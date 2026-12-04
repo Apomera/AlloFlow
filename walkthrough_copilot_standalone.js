@@ -66,7 +66,7 @@
       try {
         sessionToken = window.sessionStorage ? (window.sessionStorage.getItem(TOKEN_KEY) || '') : '';
       } catch (err) { sessionToken = ''; }
-      var saved = JSON.parse(raw);
+      var saved = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (saved && typeof saved.execUrl === 'string' && core.validateExecUrl(saved.execUrl).ok) {
         var legacyToken = typeof saved.token === 'string' ? saved.token : '';
         var resolvedToken = sessionToken || legacyToken;

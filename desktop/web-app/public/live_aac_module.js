@@ -57,7 +57,9 @@ const _alloAacStudentDeviceVoice = (text, locale) => {
     if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) return false;
   } catch (_) {}
   try {
-    if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off') return false;
+    if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) {
+      return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+    }).ttsProvider === 'off') return false;
   } catch (_) {}
   const synth = window.speechSynthesis;
   const phrase = String(text == null ? '' : text).trim();
@@ -419,7 +421,9 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
   // envelopes retain their marker so packing cannot turn them into ready prose.
   if (item.type === 'simplified' && item.dataEncoding === 'json-text/v1') {
     try {
-      const decoded = typeof item.data === 'string' ? JSON.parse(item.data) : null;
+      const decoded = typeof item.data === 'string' ? JSON.parse(item.data, function (k, v) {
+        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+      }) : null;
       if (typeof decoded === 'string') item = {
         ...item,
         data: decoded,
@@ -1015,7 +1019,9 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
       withholdEncodedReading = false;
     if (value.type === 'simplified' && value.dataEncoding === 'json-text/v1' && reading !== null) {
       try {
-        const parsed = JSON.parse(reading);
+        const parsed = JSON.parse(reading, function (k, v) {
+          return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+        });
         if (typeof parsed === 'string') {
           reading = parsed;
           decoded = true;
@@ -1652,7 +1658,7 @@ const LiveAacBoardDialog = ({
         return;
       }
       if (event.key === 'Escape') {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         if (typeof onDismissRef.current === 'function') onDismissRef.current();

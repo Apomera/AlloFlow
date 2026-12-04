@@ -13,26 +13,33 @@ const ROOT = process.cwd();
 const shell = readFileSync(resolve(ROOT, 'app', 'index.html'), 'utf8');
 
 describe('browser shell vendor assets exist where Pages serves them', () => {
-  const refs = [...shell.matchAll(/(?:src|href)="\/vendor\/([^"?]+)/g)].map((m) => m[1]);
+  const refs = [...shell.matchAll(/(?:src|href)="(\.?\/)vendor\/([^"?]+)/g)].map((m) => ({
+    prefix: m[1],
+    file: m[2],
+    dir: m[1] === './' ? resolve(ROOT, 'app', 'vendor') : resolve(ROOT, 'vendor'),
+    label: `${m[1]}vendor/${m[2]}`,
+  }));
 
   it('the shell references at least the touch drag-and-drop polyfill', () => {
-    expect(refs).toContain('drag-drop-touch-2.0.3.esm.min.js');
+    expect(refs.map((r) => r.file)).toContain('drag-drop-touch-2.0.3.esm.min.js');
   });
 
-  it.each(refs.length ? refs : ['(none)'])('/vendor/%s is a real file at the repo root', (file) => {
+  it.each(refs.length ? refs : [{ label: '(none)', file: '(none)' }])('$label is a real file where Pages serves it', ({ dir, file }) => {
     if (file === '(none)') return;
-    const p = resolve(ROOT, 'vendor', file);
+    const p = resolve(dir, file);
     expect(existsSync(p), p).toBe(true);
     expect(statSync(p).size).toBeGreaterThan(100);
     const head = readFileSync(p, 'utf8').slice(0, 200);
     expect(head.trimStart().startsWith('<'), file + ' looks like HTML, not a script').toBe(false);
   });
 
-  it('the root copy matches the React build copy byte for byte', () => {
-    for (const file of refs) {
-      const a = resolve(ROOT, 'vendor', file);
+  it('the served vendor copy matches the React build copy byte for byte', () => {
+    for (const { dir, file } of refs) {
+      const a = resolve(dir, file);
       const b = resolve(ROOT, 'desktop', 'web-app', 'public', 'vendor', file);
       if (existsSync(b)) expect(readFileSync(a), file).toEqual(readFileSync(b));
+      const rootCopy = resolve(ROOT, 'vendor', file);
+      if (rootCopy !== a && existsSync(rootCopy)) expect(readFileSync(rootCopy), file).toEqual(readFileSync(a));
     }
   });
 });

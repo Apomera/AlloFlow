@@ -185,7 +185,7 @@ function directionsBuildChecklistHtml(opts) {
     ? '<section class="card"><h2>Directions</h2><p class="body">' + esc(audit.bodyText).replace(/\r?\n/g, '<br>') + '</p></section>'
     : '';
   return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">'
     + '<title>' + esc(audit.title) + '</title>'
     + '<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #d97706;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:#78350f}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}h2{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#b45309}.body{margin:0;white-space:pre-wrap;font-size:14px}.goals{list-style:none;padding:0;margin:0}.goals li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}.goals li.done{color:#047857;text-decoration:line-through}.box{font-size:16px;line-height:1.2}.prompt{font-size:13px;color:#475569;margin:0 0 8px}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style>'
     + '</head><body>'

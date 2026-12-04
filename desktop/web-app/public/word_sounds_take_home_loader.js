@@ -7083,13 +7083,51 @@
           return { missing: ['a whole-number answer of 0 or more'] };
         }
         var answer = String(Number(p.answer));
-        return { item: { word: fact, answer: answer, target: answer, study: true, maxAttempts: 3 } };
+        var out = { word: fact, answer: answer, target: answer, study: true, maxAttempts: 3 };
+        if (typeof p.workedExample === 'string' && p.workedExample.trim()) out.workedExample = p.workedExample.replace(/\s+/g, ' ').trim().slice(0, 260);
+        return { item: out };
       },
       render: function (item, ctx) {
         var L = ctx.L;
         var fact = String(item.word);
         var answer = String(item.answer);
         var tag = String(item.id || 'fact').replace(/[^a-z0-9-]/gi, '');
+        var strategyNote = function (expr, custom) {
+          if (typeof custom === 'string' && custom.trim()) return custom.trim();
+          var m = /^(\d+)\s*([+\u2212\-\u00D7xX*\u00F7/])\s*(\d+)$/.exec(String(expr || '').trim());
+          if (!m) return '';
+          var a = Number(m[1]), op = m[2], b = Number(m[3]);
+          if (op === '+') {
+            if (a === 0 || b === 0) return 'Parallel example (+ 0): Adding 0 keeps the number (4 + 0 = 4).';
+            if (a === 1 || b === 1) return 'Parallel example (+ 1): Adding 1 counts up one (6 + 1 = 7).';
+            if (a === b) { var d = a === 4 ? 3 : 4; return 'Parallel example (Doubles): ' + d + ' + ' + d + ' = ' + (d * 2) + '. Add two equal groups.'; }
+            if (a + b === 10) { var t = (a === 6 || b === 6) ? 7 : 6; return 'Parallel example (Make 10): ' + t + ' + ' + (10 - t) + ' = 10. Fill a ten-frame.'; }
+            if (Math.abs(a - b) === 1) { var n = Math.min(a, b) === 5 ? 4 : 5; return 'Parallel example (Near doubles): ' + n + ' + ' + (n + 1) + ' -> double ' + n + ' is ' + (n * 2) + ', plus 1 = ' + (n * 2 + 1) + '.'; }
+            if (a + b > 10 && a < 10 && b < 10) return (a === 8 && b === 5) || (a === 5 && b === 8) ? 'Parallel example (Bridge 10): 7 + 5 -> 7 + 3 = 10, then 10 + 2 = 12.' : 'Parallel example (Bridge 10): 8 + 5 -> 8 + 2 = 10, then 10 + 3 = 13.';
+            return 'Parallel example (Count on): Start at the larger number and count up (6 + 3 -> 7, 8, 9).';
+          }
+          if (op === '-' || op === '\u2212') {
+            if (b === 0 || b === 1) return 'Parallel example (Take away 0 or 1): 8 \u2212 0 = 8; 8 \u2212 1 = 7.';
+            if (a === 10) return 'Parallel example (From 10): 10 \u2212 3 = 7 because 3 + 7 = 10.';
+            if (a === b * 2) return 'Parallel example (Half a double): 12 \u2212 6 = 6 because 6 + 6 = 12.';
+            if (a > 10 && a - b < 10) return 'Parallel example (Bridge to 10): 13 \u2212 5 -> 13 \u2212 3 = 10, then 10 \u2212 2 = 8.';
+            return 'Parallel example (Think addition): 9 \u2212 4 -> ask "4 + ? = 9" (4 + 5 = 9, so 9 \u2212 4 = 5).';
+          }
+          if (op === '\u00D7' || op === 'x' || op === 'X' || op === '*') {
+            if (a === 0 || b === 0) return 'Parallel example (\u00D7 0): Any groups of 0 equal 0 (5 \u00D7 0 = 0).';
+            if (a === 1 || b === 1) return 'Parallel example (\u00D7 1): One group keeps the number (6 \u00D7 1 = 6).';
+            if (a === 2 || b === 2) return 'Parallel example (\u00D7 2): Double the other number (2 \u00D7 6 -> 6 + 6 = 12).';
+            if (a === 5 || b === 5) return 'Parallel example (\u00D7 5): Skip-count by 5s (5 \u00D7 4 -> 5, 10, 15, 20).';
+            if (a === 10 || b === 10) return 'Parallel example (\u00D7 10): Put a 0 in the ones place (10 \u00D7 4 = 40).';
+            if (a === 9 || b === 9) return 'Parallel example (\u00D7 9): Multiply by 10, then subtract one group (9 \u00D7 4 -> 40 \u2212 4 = 36).';
+            if (a === b) return 'Parallel example (Squares): Picture equal rows and columns (4 \u00D7 4 -> 4 rows of 4 = 16).';
+            return 'Parallel example (Split array): 6 \u00D7 4 -> (5 \u00D7 4) + (1 \u00D7 4) = 20 + 4 = 24.';
+          }
+          if (a === 0 || b === 1) return 'Parallel example (\u00F7 1 or 0 \u00F7): 6 \u00F7 1 = 6; 0 shared equally is 0 (0 \u00F7 4 = 0).';
+          if (b === 2) return 'Parallel example (\u00F7 2): Split in half (12 \u00F7 2 = 6 because 6 + 6 = 12).';
+          return 'Parallel example (Fact family): 24 \u00F7 4 -> ask "4 \u00D7 ? = 24" (4 \u00D7 6 = 24, so 24 \u00F7 4 = 6).';
+        };
+        var exampleText = !ctx.check ? strategyNote(fact, item.workedExample) : '';
         // look: the fact and its answer. type: covered, typed from memory. copy: after a miss, the
         // answer shows and is typed while looking. done: the card is over.
         var phase = item.study ? 'look' : 'type';
@@ -7176,6 +7214,21 @@
         ctx.root.appendChild(say);
         ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [coverButton]));
         ctx.root.appendChild(pad.node);
+        if (exampleText) {
+          var exBox = ctx.el('p', { id: tag + '-ex', 'data-mf-example': '', hidden: true, style: 'margin:8px auto 0;max-width:34rem;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:.95rem;line-height:1.45;text-align:left' }, [exampleText]);
+          var exBtn = ctx.el('button', { type: 'button', 'data-mf-example-btn': '', 'aria-expanded': 'false', 'aria-controls': tag + '-ex', style: 'margin-top:8px', on: { click: function () {
+            var open = exBox.hidden;
+            exBox.hidden = !open;
+            exBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            exBtn.textContent = open ? 'Hide worked example' : 'See worked example';
+            if (open) {
+              if (ctx.support) ctx.support('workedExample');
+              if (ctx.announce) ctx.announce(exampleText);
+            }
+          } } }, ['See worked example']);
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [exBtn]));
+          ctx.root.appendChild(exBox);
+        }
         // A card that starts covered (a known fact) is timed from being shown.
         if (phase === 'look') { if (!ctx.noFocus) { try { coverButton.focus(); } catch (_) {} } } else { if (ctx.lap && !ctx.isDone()) ctx.lap('recall', true); if (!ctx.noFocus) focusPad(); }
         return {
@@ -7349,13 +7402,51 @@
         if (p.role !== 'new' && p.role !== 'known') return { missing: ['a role: new or known'] };
         if (p.study === true && p.role !== 'new') return { missing: ['a known fact that is asked, not shown first'] };
         var answer = String(Number(p.answer));
-        return { item: { word: fact, answer: answer, target: answer, role: p.role, study: p.study === true, maxAttempts: 3 } };
+        var out = { word: fact, answer: answer, target: answer, role: p.role, study: p.study === true, maxAttempts: 3 };
+        if (typeof p.workedExample === 'string' && p.workedExample.trim()) out.workedExample = p.workedExample.replace(/\s+/g, ' ').trim().slice(0, 260);
+        return { item: out };
       },
       render: function (item, ctx) {
         var L = ctx.L;
         var fact = String(item.word);
         var answer = String(item.answer);
         var tag = String(item.id || 'fact').replace(/[^a-z0-9-]/gi, '');
+        var strategyNote = function (expr, custom) {
+          if (typeof custom === 'string' && custom.trim()) return custom.trim();
+          var m = /^(\d+)\s*([+\u2212\-\u00D7xX*\u00F7/])\s*(\d+)$/.exec(String(expr || '').trim());
+          if (!m) return '';
+          var a = Number(m[1]), op = m[2], b = Number(m[3]);
+          if (op === '+') {
+            if (a === 0 || b === 0) return 'Parallel example (+ 0): Adding 0 keeps the number (4 + 0 = 4).';
+            if (a === 1 || b === 1) return 'Parallel example (+ 1): Adding 1 counts up one (6 + 1 = 7).';
+            if (a === b) { var d = a === 4 ? 3 : 4; return 'Parallel example (Doubles): ' + d + ' + ' + d + ' = ' + (d * 2) + '. Add two equal groups.'; }
+            if (a + b === 10) { var t = (a === 6 || b === 6) ? 7 : 6; return 'Parallel example (Make 10): ' + t + ' + ' + (10 - t) + ' = 10. Fill a ten-frame.'; }
+            if (Math.abs(a - b) === 1) { var n = Math.min(a, b) === 5 ? 4 : 5; return 'Parallel example (Near doubles): ' + n + ' + ' + (n + 1) + ' -> double ' + n + ' is ' + (n * 2) + ', plus 1 = ' + (n * 2 + 1) + '.'; }
+            if (a + b > 10 && a < 10 && b < 10) return (a === 8 && b === 5) || (a === 5 && b === 8) ? 'Parallel example (Bridge 10): 7 + 5 -> 7 + 3 = 10, then 10 + 2 = 12.' : 'Parallel example (Bridge 10): 8 + 5 -> 8 + 2 = 10, then 10 + 3 = 13.';
+            return 'Parallel example (Count on): Start at the larger number and count up (6 + 3 -> 7, 8, 9).';
+          }
+          if (op === '-' || op === '\u2212') {
+            if (b === 0 || b === 1) return 'Parallel example (Take away 0 or 1): 8 \u2212 0 = 8; 8 \u2212 1 = 7.';
+            if (a === 10) return 'Parallel example (From 10): 10 \u2212 3 = 7 because 3 + 7 = 10.';
+            if (a === b * 2) return 'Parallel example (Half a double): 12 \u2212 6 = 6 because 6 + 6 = 12.';
+            if (a > 10 && a - b < 10) return 'Parallel example (Bridge to 10): 13 \u2212 5 -> 13 \u2212 3 = 10, then 10 \u2212 2 = 8.';
+            return 'Parallel example (Think addition): 9 \u2212 4 -> ask "4 + ? = 9" (4 + 5 = 9, so 9 \u2212 4 = 5).';
+          }
+          if (op === '\u00D7' || op === 'x' || op === 'X' || op === '*') {
+            if (a === 0 || b === 0) return 'Parallel example (\u00D7 0): Any groups of 0 equal 0 (5 \u00D7 0 = 0).';
+            if (a === 1 || b === 1) return 'Parallel example (\u00D7 1): One group keeps the number (6 \u00D7 1 = 6).';
+            if (a === 2 || b === 2) return 'Parallel example (\u00D7 2): Double the other number (2 \u00D7 6 -> 6 + 6 = 12).';
+            if (a === 5 || b === 5) return 'Parallel example (\u00D7 5): Skip-count by 5s (5 \u00D7 4 -> 5, 10, 15, 20).';
+            if (a === 10 || b === 10) return 'Parallel example (\u00D7 10): Put a 0 in the ones place (10 \u00D7 4 = 40).';
+            if (a === 9 || b === 9) return 'Parallel example (\u00D7 9): Multiply by 10, then subtract one group (9 \u00D7 4 -> 40 \u2212 4 = 36).';
+            if (a === b) return 'Parallel example (Squares): Picture equal rows and columns (4 \u00D7 4 -> 4 rows of 4 = 16).';
+            return 'Parallel example (Split array): 6 \u00D7 4 -> (5 \u00D7 4) + (1 \u00D7 4) = 20 + 4 = 24.';
+          }
+          if (a === 0 || b === 1) return 'Parallel example (\u00F7 1 or 0 \u00F7): 6 \u00F7 1 = 6; 0 shared equally is 0 (0 \u00F7 4 = 0).';
+          if (b === 2) return 'Parallel example (\u00F7 2): Split in half (12 \u00F7 2 = 6 because 6 + 6 = 12).';
+          return 'Parallel example (Fact family): 24 \u00F7 4 -> ask "4 \u00D7 ? = 24" (4 \u00D7 6 = 24, so 24 \u00F7 4 = 6).';
+        };
+        var exampleText = !ctx.check ? strategyNote(fact, item.workedExample) : '';
         // look: the fact and its answer. type: covered, typed from memory. copy: after a miss, the
         // answer shows and is typed while looking. done: the card is over.
         var phase = item.study ? 'look' : 'type';
@@ -7442,6 +7533,21 @@
         ctx.root.appendChild(say);
         ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [coverButton]));
         ctx.root.appendChild(pad.node);
+        if (exampleText) {
+          var exBox = ctx.el('p', { id: tag + '-ex', 'data-mf-example': '', hidden: true, style: 'margin:8px auto 0;max-width:34rem;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:.95rem;line-height:1.45;text-align:left' }, [exampleText]);
+          var exBtn = ctx.el('button', { type: 'button', 'data-mf-example-btn': '', 'aria-expanded': 'false', 'aria-controls': tag + '-ex', style: 'margin-top:8px', on: { click: function () {
+            var open = exBox.hidden;
+            exBox.hidden = !open;
+            exBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            exBtn.textContent = open ? 'Hide worked example' : 'See worked example';
+            if (open) {
+              if (ctx.support) ctx.support('workedExample');
+              if (ctx.announce) ctx.announce(exampleText);
+            }
+          } } }, ['See worked example']);
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [exBtn]));
+          ctx.root.appendChild(exBox);
+        }
         // A card that starts covered (a known fact) is timed from being shown.
         if (phase === 'look') { if (!ctx.noFocus) { try { coverButton.focus(); } catch (_) {} } } else { if (ctx.lap && !ctx.isDone()) ctx.lap('recall', true); if (!ctx.noFocus) focusPad(); }
         return {
@@ -8925,6 +9031,47 @@
         if (showSyl || showPos || showBold || showDef || tapMode === 'speak' || tapMode === 'sounds') { paint(); if (showSyl) use('syllables'); if (showPos) use('partsOfSpeech'); if (showBold) use('boldStart'); if (showDef) use('wordMeanings'); }
         else if (hasPos) applyPosTheme();
         applyChunkView();
+        var raIsCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
+        if (!raIsCheck) {
+          var raExText = (typeof item.workedExample === 'string' && item.workedExample.trim())
+            ? item.workedExample.trim()
+            : ((Array.isArray(item.questions) && item.questions.length)
+                ? 'Parallel example: Read or listen to each sentence, underline or tap one key detail in the passage, then answer check-in questions by pointing back to that exact sentence ("The text explains that...").'
+                : 'Parallel example: Read or listen one sentence at a time. When you reach an unfamiliar word, read the full sentence before and after it, break it into syllables, and check any picture or glossary support.');
+          var raExOpen = false, raExLogged = false;
+          var raExBox = ctx.el('div', {
+            class: 'muted',
+            'data-ra-example': '',
+            role: 'status',
+            'aria-live': 'polite',
+            hidden: true,
+            style: 'margin:8px 0 10px;padding:8px 12px;border-inline-start:4px solid var(--accent);background:var(--soft);border-radius:8px;font-size:.95rem;line-height:1.45',
+          }, [
+            ctx.el('strong', { text: 'Worked example: ' }),
+            ctx.el('span', { text: raExText }),
+          ]);
+          var raExBtn = ctx.el('button', {
+            type: 'button',
+            'data-ra-example-btn': '1',
+            'aria-expanded': 'false',
+            style: 'min-height:44px',
+            on: { click: function () {
+              raExOpen = !raExOpen;
+              raExBox.hidden = !raExOpen;
+              raExBtn.setAttribute('aria-expanded', raExOpen ? 'true' : 'false');
+              raExBtn.textContent = raExOpen ? 'Hide worked example' : 'See worked example';
+              if (raExOpen) {
+                if (!raExLogged) {
+                  raExLogged = true;
+                  if (typeof ctx.support === 'function') ctx.support('workedExample');
+                }
+                if (typeof ctx.announce === 'function') ctx.announce('Worked example: ' + raExText);
+              }
+            } },
+          }, ['See worked example']);
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin:6px 0' }, [raExBtn]));
+          ctx.root.appendChild(raExBox);
+        }
         if (Array.isArray(item.questions) && item.questions.length) {
           var keepNote = typeof ctx.checkNote === 'function';
           var helpPlan = ctx.helpPlan && typeof ctx.helpPlan === 'object' ? ctx.helpPlan : null;
@@ -10697,6 +10844,54 @@
         ctx.root.appendChild(laneTrack);
         ctx.root.appendChild(coverButton);
         ctx.root.appendChild(padWrap);
+        if (!ctx.check) {
+          var srExText = (typeof item.workedExample === 'string' && item.workedExample.trim())
+            ? item.workedExample.trim()
+            : (item.dots > 0
+                ? 'Parallel example: Group the dots in your mind (such as 3 on top + 2 below = 5) instead of counting one by one, then press or tap the matching number.'
+                : (item.stroopInk
+                    ? 'Parallel example: Focus on the ink color around the letters rather than reading the word itself (for example, the word "RED" printed in blue ink -> choose blue).'
+                    : (item.sizePair
+                        ? 'Parallel example: Read the rule at the top carefully first (larger value vs. larger visual size), then compare the left and right numbers before tapping.'
+                        : (item.flankerCenter >= 0
+                            ? 'Parallel example: Lock your eyes onto the underlined middle character only and ignore the outside characters on either side.'
+                            : (isLockOn
+                                ? 'Parallel example: First move onto the active lane with Left/Right arrows or a tap to lock on, then press or tap the matching symbol.'
+                                : 'Parallel example: Look closely at the target symbol (such as b vs. d), say its name calmly aloud, then press or tap the matching choice.')))));
+          var srExOpen = false, srExLogged = false;
+          var srExBox = ctx.el('div', {
+            class: 'muted',
+            'data-sr-example': '',
+            role: 'status',
+            'aria-live': 'polite',
+            hidden: true,
+            style: 'margin:8px auto 0;max-width:520px;padding:8px 12px;border-inline-start:4px solid var(--accent);background:var(--soft);border-radius:8px;font-size:.95rem;line-height:1.45',
+          }, [
+            ctx.el('strong', { text: 'Worked example: ' }),
+            ctx.el('span', { text: srExText }),
+          ]);
+          var srExBtn = ctx.el('button', {
+            type: 'button',
+            'data-sr-example-btn': '1',
+            'aria-expanded': 'false',
+            style: 'min-height:44px',
+            on: { click: function () {
+              srExOpen = !srExOpen;
+              srExBox.hidden = !srExOpen;
+              srExBtn.setAttribute('aria-expanded', srExOpen ? 'true' : 'false');
+              srExBtn.textContent = srExOpen ? 'Hide worked example' : 'See worked example';
+              if (srExOpen) {
+                if (!srExLogged) {
+                  srExLogged = true;
+                  if (typeof ctx.support === 'function') ctx.support('workedExample');
+                }
+                if (typeof ctx.announce === 'function') ctx.announce('Worked example: ' + srExText);
+              }
+            } },
+          }, ['See worked example']);
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center;margin-top:10px' }, [srExBtn]));
+          ctx.root.appendChild(srExBox);
+        }
         redraw();
         if (!ctx.noFocus && phase === 'play' && !ctx.isDone()) {
           if (isLockOn && laneButtons[aimLane]) {
@@ -11336,7 +11531,7 @@
   var CSS = [
     // 2026-11-12 look pass: --soft tints the helper buttons; every theme below sets it too.
     ':root{--bg:#f1f4fc;--card:#fff;--ink:#1d2433;--muted:#4a5468;--accent:#3d3aa8;--accent-ink:#fff;--ok:#1d6b3a;--ok-bg:#e3f4e9;--warn:#8a4b00;--warn-bg:#fff1dc;--line:#c9cede;--focus:#b54700;--soft:#eeeefb;--hover:#00000012;--c0:#3d3aa8;--c1:#0e6b6b;--c2:#9a2b67;--c3:#945200;--c4:#216b3b;--c5:#1d56a8;--c0b:#ebecff;--c1b:#dff5f3;--c2b:#fce8f2;--c3b:#fff1db;--c4b:#e3f5e9;--c5b:#e4effd}',
-    '@media (prefers-color-scheme:dark){:root{--bg:#141824;--card:#1f2535;--ink:#eef1f8;--muted:#b7bfd2;--accent:#a9a7ff;--accent-ink:#141824;--ok:#8fe0ab;--ok-bg:#163423;--warn:#ffc77a;--warn-bg:#3a2a12;--line:#3a4258;--focus:#ffb070;--soft:#283048;--hover:#ffffff1c;--c0:#a9a7ff;--c1:#64d8cb;--c2:#f497c8;--c3:#f7c46c;--c4:#80de9d;--c5:#82c0ff;--c0b:#27284a;--c1b:#183539;--c2b:#3c2235;--c3b:#3b2d18;--c4b:#1a3626;--c5b:#1b2f49}}',
+    '@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141824;--card:#1f2535;--ink:#eef1f8;--muted:#b7bfd2;--accent:#a9a7ff;--accent-ink:#141824;--ok:#8fe0ab;--ok-bg:#163423;--warn:#ffc77a;--warn-bg:#3a2a12;--line:#3a4258;--focus:#ffb070;--soft:#283048;--hover:#ffffff1c;--c0:#a9a7ff;--c1:#64d8cb;--c2:#f497c8;--c3:#f7c46c;--c4:#80de9d;--c5:#82c0ff;--c0b:#27284a;--c1b:#183539;--c2b:#3c2235;--c3b:#3b2d18;--c4b:#1a3626;--c5b:#1b2f49}}',
     '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}',
     'main{max-width:760px;margin:0 auto;padding:24px 16px 48px}h1{font-size:1.6rem;margin:0 0 12px;line-height:1.25}h2{font-size:1.35rem;margin:0 0 12px;line-height:1.3}',
     'h1::before{content:"";display:inline-block;width:.5em;height:.5em;margin-inline-end:.5em;border-radius:.12em;background:var(--accent);transform:rotate(45deg)}',
@@ -11364,7 +11559,7 @@
     '.done-star::before,.done-star::after{content:"";position:absolute;inset:11px;background:var(--ink);clip-path:polygon(50% 2%,62% 36%,98% 37%,69% 59%,80% 95%,50% 74%,20% 95%,31% 59%,2% 37%,38% 36%)}.done-star::after{inset:15px;background:#f6b400}',
     '.tally{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}.tally li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 14px;border-radius:12px;background:var(--soft)}',
     '.big-row{justify-content:center;margin:16px 0}button.big{min-height:64px;padding:14px 28px;font-size:1.25rem;border-radius:16px}',
-    '.go-deeper{margin:16px 0 0;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft);text-align:center}.go-deeper p{margin:0 0 8px}.go-deeper p:last-child{margin-bottom:0}.go-deeper-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:2px solid var(--accent);border-radius:12px;color:var(--accent);font-weight:700;text-decoration:none}.go-deeper-link:hover{background:var(--accent);color:var(--accent-ink)}.go-deeper-link:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
+    '.go-deeper{margin:16px 0 0;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft);text-align:center}.go-deeper p{margin:0 0 8px}.go-deeper p:last-child{margin-bottom:0}.go-deeper-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:2px solid var(--accent);border-radius:12px;color:var(--accent);font-weight:700;text-decoration:none}.go-deeper-link:hover{background:var(--accent);color:var(--accent-ink)}.go-deeper-link:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
     '.cn-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 6px}.cn-pick select{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600}@media (max-width:480px){.cn-pick{grid-template-columns:1fr}}',
     '.save-icon{display:inline-block;position:relative;width:1em;height:1em;margin-inline-end:.5em;vertical-align:-.12em;border-bottom:.16em solid currentColor;box-sizing:border-box}',
     '.save-icon::before{content:"";position:absolute;left:50%;top:0;height:.5em;margin-left:-.08em;border-left:.16em solid currentColor}',
@@ -11400,12 +11595,12 @@
     '.lt-bar{min-height:48px;overflow-anchor:none}.lt-bar>button{white-space:nowrap;flex-shrink:0}',
     '@media (max-width:480px){[data-step] .lt-bar{max-width:100%;overflow-x:auto;scrollbar-width:none}}',
     '@media (max-width:480px){.choices:not([style]):has(>.choice:nth-child(4)){grid-template-columns:1fr 1fr;gap:10px}.choices:not([style]):has(>.choice:nth-child(4))>.choice:not([style]){flex-direction:column;padding:8px}.choices:not([style]):has(>.choice:nth-child(4))>.choice>button{flex:none;padding-inline:8px;overflow-wrap:anywhere}[data-lt-size="2"] .choices:not([style]):has(>.choice:nth-child(4)),[data-lt-size="3"] .choices:not([style]):has(>.choice:nth-child(4)){grid-template-columns:1fr}}',
-    'button[data-playing="true"]{outline:3px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px var(--soft)}.lt-slow{min-height:44px;min-width:44px;padding:6px 10px;font-size:.92rem;font-weight:700;border-radius:999px;white-space:nowrap}.lt-slow[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}[data-ws-box]:empty::before{content:attr(data-box-n);opacity:.48;font-size:.95rem;font-weight:700}@media (forced-colors:active){button[data-playing="true"]{outline:3px solid Highlight;box-shadow:none}}',
+    'button[data-playing="true"]{outline:3px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px var(--soft)}.lt-slow{min-height:44px;min-width:44px;padding:6px 10px;font-size:.92rem;font-weight:700;border-radius:999px;white-space:nowrap}.lt-slow[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}[data-ws-box]:empty::before{content:attr(data-box-n);opacity:.72;font-size:.95rem;font-weight:700}[data-lt-colors="1"] [data-ws-box]:empty::before{opacity:1}@media (forced-colors:active){button[data-playing="true"]{outline:3px solid Highlight;box-shadow:none}}',
     '@media (min-width:960px){:root{--seg-sz:78px;--seg-box:94px;--map-sz:86px;--map-h:66px;--map-box:94px;--map-span:184px;--map-span-box:196px;--ws-tile:70px;--ws-box-w:76px;--ws-box-h:78px;--trace-sz:360px;--sr-lane:680px;--sr-keys:640px}main{max-width:min(1080px,90vw);padding:32px 28px 56px}.card{padding:clamp(24px,3vw,36px) clamp(24px,3.5vw,42px)}.choices{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}.slots{gap:16px}.row{gap:14px}.picture{max-width:220px;max-height:220px}[data-seg-tray]{gap:18px!important;margin:18px 0!important}}',
     '.help-ladder-bar{margin:0 0 12px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);color:var(--ink)}.help-ladder-head{justify-content:space-between;align-items:center;margin:0}.help-ladder-msg{margin:0;font-weight:700}.help-ladder-boxes{justify-content:center;margin:10px 0 0}.help-ladder-box{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;font-weight:800;border-width:3px;border-radius:12px;background:var(--card);color:var(--ink);border-color:var(--line)}.help-ladder-box.is-lit{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.help-ladder-box.is-now{outline:3px solid var(--ink);outline-offset:2px}.help-ladder-count{margin:8px 0 0;text-align:center;font-weight:800}[data-help-dimmed="true"]{opacity:.42}[data-lt-colors="1"] .help-ladder-bar{border-width:3px}[data-lt-colors="1"] [data-help-dimmed="true"]{opacity:.6;text-decoration:line-through}@media (forced-colors:active){.help-ladder-bar{border-color:Highlight}.help-ladder-box.is-lit{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}.help-ladder-box.is-now{outline:3px solid Highlight}}',
     // Reading tools (takeHomeTools): attributes on <html> set the size, the colors (the variables above) and the spacing.
     '[data-lt-size="1"]{font-size:125%}[data-lt-size="2"]{font-size:150%}[data-lt-size] body{font-size:1.125rem}[data-lt-size="3"]{font-size:175%}[data-lt-size] button,[data-lt-size] .letters{overflow-wrap:anywhere}',
-    '[data-lt-colors="1"]{--bg:#000;--card:#000;--ink:#fff;--muted:#fff;--accent:#ffeb3b;--accent-ink:#000;--ok:#7dff8f;--ok-bg:#000;--warn:#ffeb3b;--warn-bg:#000;--line:#fff;--focus:#00e5ff;--soft:#000;--hover:#ffffff28;--c0:#ffeb3b;--c1:#00e5ff;--c2:#7dff8f;--c3:#ff8ef0;--c4:#ffb74d;--c5:#9ec5ff;--c0b:#000;--c1b:#000;--c2b:#000;--c3b:#000;--c4b:#000;--c5b:#000}[data-lt-colors="1"] .card,[data-lt-colors="1"] .status,[data-lt-colors="1"] .halfway-banner{border:3px solid}[data-lt-colors="1"] .progress{background:var(--soft);border:1px solid var(--line)}',
+    '[data-lt-colors="1"]{color-scheme:dark;--bg:#000;--card:#000;--ink:#fff;--muted:#fff;--accent:#ffeb3b;--accent-ink:#000;--ok:#7dff8f;--ok-bg:#000;--warn:#ffeb3b;--warn-bg:#000;--line:#fff;--focus:#00e5ff;--soft:#000;--hover:#ffffff28;--c0:#ffeb3b;--c1:#00e5ff;--c2:#7dff8f;--c3:#ff8ef0;--c4:#ffb74d;--c5:#9ec5ff;--c0b:#000;--c1b:#000;--c2b:#000;--c3b:#000;--c4b:#000;--c5b:#000}[data-lt-colors="1"] .card,[data-lt-colors="1"] .status,[data-lt-colors="1"] .halfway-banner{border:3px solid}[data-lt-colors="1"] .progress{background:var(--soft);border:1px solid var(--line)}',
     '[data-lt-colors="2"]{--bg:#f4ead2;--card:#fdf6e3;--ink:#2a2216;--muted:#4d4230;--accent:#4b3f99;--accent-ink:#fff;--ok:#1f5e33;--ok-bg:#e4efd5;--warn:#7a4100;--warn-bg:#f8e2c0;--line:#bfae86;--focus:#a33f00;--soft:#f6ebcf;--hover:#00000012;--c0:#4b3f99;--c1:#1e665c;--c2:#963c2c;--c3:#855200;--c4:#35632a;--c5:#2c5887;--c0b:#ece6f5;--c1b:#e3f0ea;--c2b:#f7e4dc;--c3b:#f7ebd0;--c4b:#e7f0de;--c5b:#e4ecf2}',
     // 2026-11-12: themes a student may choose (Dark whatever the device says, Ocean, Sunny, Forest); each passes AA in every state (tests/packets_learner_tools.test.js).
     '[data-lt-colors="3"]{--bg:#141824;--card:#1f2535;--ink:#eef1f8;--muted:#b7bfd2;--accent:#a9a7ff;--accent-ink:#141824;--ok:#8fe0ab;--ok-bg:#163423;--warn:#ffc77a;--warn-bg:#3a2a12;--line:#3a4258;--focus:#ffb070;--soft:#283048;--hover:#ffffff1c;--c0:#a9a7ff;--c1:#64d8cb;--c2:#f497c8;--c3:#f7c46c;--c4:#80de9d;--c5:#82c0ff;--c0b:#27284a;--c1b:#183539;--c2b:#3c2235;--c3b:#3b2d18;--c4b:#1a3626;--c5b:#1b2f49;color-scheme:dark}',
@@ -11422,7 +11617,7 @@
     '[data-lt-font="1"] body,[data-tool=font-1]{font-family:Lexend,system-ui,sans-serif}[data-lt-font="2"] body,[data-tool=font-2]{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}',
     '[data-lt-font="3"] body,[data-tool=font-3]{font-family:Georgia,"Times New Roman",Times,serif}[data-lt-font="4"] body,[data-tool=font-4]{font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Comic Neue","Comic Relief",system-ui,sans-serif}',
     '[data-lt-font="5"] body,[data-tool=font-5]{font-family:ui-monospace,"SF Mono",Consolas,monospace}[data-lt-font="6"] body,[data-tool=font-6]{font-family:"OpenDyslexic","OpenDyslexic3","Atkinson Hyperlegible",system-ui,sans-serif}',
-    '.lt-top{position:sticky;top:0;z-index:3;background:var(--card);padding:4px 0 8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}.lt-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 8px}.lt-panel{clear:both;display:flex;flex-direction:column;max-height:min(78vh,620px);overflow-y:auto}.lt-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}.lt-tabs button{min-height:40px;padding:6px 14px;border-radius:999px;font-weight:700}.lt-tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.lt-panel[data-lt-tab="look"] [data-lt-pane]:not([data-lt-pane="look"]),.lt-panel[data-lt-tab="read"] [data-lt-pane]:not([data-lt-pane="read"]),.lt-panel[data-lt-tab="access"] [data-lt-pane]:not([data-lt-pane="access"]){display:none}.lt-more{margin:8px 0;border-top:1px solid var(--line)}.lt-shortcuts{margin:8px 0;border-top:1px solid var(--line);padding-top:4px}.lt-shortcuts summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:44px;display:flex;align-items:center}.lt-keys{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;font-size:.92rem}.lt-keys li{display:flex;align-items:baseline;gap:8px}.lt-keys kbd{display:inline-block;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:.85em;font-weight:700;white-space:nowrap}.lt-h,.lt-l{font-weight:700;margin:0;min-width:7em}@media (max-width:480px){.lt-g .lt-l{flex-basis:100%}}',
+    '.lt-top{position:sticky;top:0;z-index:3;background:var(--card);padding:4px 0 8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}.lt-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 8px}.lt-panel{clear:both;display:flex;flex-direction:column;max-height:min(78vh,620px);overflow-y:auto}.lt-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}.lt-tabs button{min-height:44px;padding:6px 14px;border-radius:999px;font-weight:700}.lt-tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.lt-panel[data-lt-tab="look"] [data-lt-pane]:not([data-lt-pane="look"]),.lt-panel[data-lt-tab="read"] [data-lt-pane]:not([data-lt-pane="read"]),.lt-panel[data-lt-tab="access"] [data-lt-pane]:not([data-lt-pane="access"]){display:none}.lt-more{margin:8px 0;border-top:1px solid var(--line)}.lt-shortcuts{margin:8px 0;border-top:1px solid var(--line);padding-top:4px}.lt-shortcuts summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:44px;display:flex;align-items:center}.lt-keys{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;font-size:.92rem}.lt-keys li{display:flex;align-items:baseline;gap:8px}.lt-keys kbd{display:inline-block;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:.85em;font-weight:700;white-space:nowrap}.lt-h,.lt-l{font-weight:700;margin:0;min-width:7em}@media (max-width:480px){.lt-g .lt-l{flex-basis:100%}}',
     '.lt-g{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.lt-g p{flex-basis:100%;margin:0}.lt-panel [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.lt-panel [aria-pressed=true]:not(:focus-visible){outline:none}',
     '.lt-read{position:relative}.lt-shade,.lt-line{position:absolute;left:0;right:0;pointer-events:none}.lt-shade{top:0;bottom:0}.lt-line{outline:3px solid var(--accent);border-radius:6px}',
     '.lt-ruler{position:fixed;left:0;right:0;height:2.4em;pointer-events:none;z-index:40;transform:translateY(-50%);background:rgba(254,240,138,.36);border-top:2px solid rgba(202,138,4,.75);border-bottom:2px solid rgba(202,138,4,.75)}.lt-ruler[data-ruler-size=tall]{height:4.4em}.lt-ruler[data-ruler-tint=sky]{background:rgba(125,211,252,.32);border-color:rgba(2,132,199,.75)}.lt-ruler[data-ruler-tint=rose]{background:rgba(253,164,175,.32);border-color:rgba(225,29,72,.7)}.lt-ruler[data-ruler-tint=mint]{background:rgba(134,239,172,.32);border-color:rgba(22,163,74,.7)}.lt-ruler[data-ruler-tint=line]{height:0!important;background:none;border-top:0;border-bottom:3px solid var(--accent)}.lt-ruler-sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%;margin-top:4px}.lt-ruler-sub button{min-height:44px;min-width:44px;padding:6px 12px;font-size:.86rem}',
@@ -11430,7 +11625,7 @@
     '.lt-grip{position:fixed;z-index:2;padding:0;border-radius:50%;background:var(--accent);color:var(--accent-ink);pointer-events:none}.lt-grip[data-touch]{pointer-events:auto;touch-action:none}',
     '.ra-bionic{font-weight:800}',
     '.lt-custom-colors{display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex-basis:100%;margin-top:4px}.lt-custom-colors label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:.92rem}.lt-custom-colors input[type=color]{width:44px;height:44px;min-height:44px;padding:2px;border-radius:8px;cursor:pointer}.lt-custom-size{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-basis:100%;margin-top:4px;font-size:.92rem}.lt-custom-size input[type=range]{width:140px;min-height:44px;padding:0;border:0}',
-    '@media (forced-colors:active){[data-tool-group=colors]{display:none!important}.lt-line,.lt-panel [aria-pressed=true]{outline:3px solid Highlight}.ra-word-active,.choice.right::after,.progress span{forced-color-adjust:none;background:Highlight;color:HighlightText}[data-feedback]:not(:empty)::before,.done-star::after{forced-color-adjust:none;background:Highlight;color:HighlightText}}@media print{.lt-bar,.lt-panel,.lt-lens,.lt-ruler,.progress,[data-read-aloud],[data-hear-all],.ra-mic-bar,.ra-resume-bar,.ra-def-box{display:none!important}}',
+    '@media (forced-colors:active){[data-tool-group=colors]{display:none!important}.lt-line,.lt-panel [aria-pressed=true]{outline:3px solid Highlight}.lt-ruler{border-color:Highlight}.ra-word-active,.choice.right::after,.progress span{forced-color-adjust:none;background:Highlight;color:HighlightText}[data-feedback]:not(:empty)::before,.done-star::after{forced-color-adjust:none;background:Highlight;color:HighlightText}}@media print{.lt-bar,.lt-panel,.lt-lens,.lt-ruler,.progress,[data-read-aloud],[data-hear-all],.ra-mic-bar,.ra-resume-bar,.ra-def-box{display:none!important}}',
     // 2026-11-13/19: printed with backgrounds off (including Dark / High Contrast), force dark ink on white paper.
     '@media print{:root,[data-lt-colors]{--bg:#fff;--card:#fff;--ink:#000;--muted:#333;--line:#999;--soft:#f5f5f5;--ok:#000;--ok-bg:#fff;--warn:#000;--warn-bg:#fff;color-scheme:light}button.primary{color:inherit;box-shadow:none}}',
   ].join('\n');
@@ -11444,19 +11639,20 @@
     '[data-lt-colors="1"] [data-pos-scheme=montessori],[data-lt-colors="3"] [data-pos-scheme=montessori]{--pos-n:#e5e7eb;--pos-v:#fca5a5;--pos-j:#93c5fd;--pos-a:#fdba74;--pos-p:#d8b4fe;--pos-r:#86efac;--pos-c:#f9a8d4}',
     '[data-pos-scheme=okabe]{--pos-n:#0072b2;--pos-v:#d55e00;--pos-j:#009e73;--pos-a:#cc79a7;--pos-p:#b45309;--pos-r:#0369a1;--pos-c:#581c87}',
     '[data-lt-colors="1"] [data-pos-scheme=okabe],[data-lt-colors="3"] [data-pos-scheme=okabe]{--pos-n:#56b4e9;--pos-v:#f0e442;--pos-j:#66e0b8;--pos-a:#f4b6d8;--pos-p:#fdb863;--pos-r:#93c5fd;--pos-c:#d8b4fe}',
+    '@media (prefers-color-scheme:dark){:root:not([data-lt-colors]){--pos-n:#e9d5ff;--pos-v:#99f6e4;--pos-j:#bfdbfe;--pos-a:#fde68a;--pos-p:#ddd6fe;--pos-r:#a5f3fc;--pos-c:#fbcfe8}:root:not([data-lt-colors]) [data-pos-scheme=fitzgerald]{--pos-n:#fdba74;--pos-v:#86efac;--pos-j:#93c5fd;--pos-a:#d6b48c;--pos-p:#fde047;--pos-r:#f9a8d4;--pos-c:#5eead4}:root:not([data-lt-colors]) [data-pos-scheme=montessori]{--pos-n:#e5e7eb;--pos-v:#fca5a5;--pos-j:#93c5fd;--pos-a:#fdba74;--pos-p:#d8b4fe;--pos-r:#86efac;--pos-c:#f9a8d4}:root:not([data-lt-colors]) [data-pos-scheme=okabe]{--pos-n:#56b4e9;--pos-v:#f0e442;--pos-j:#66e0b8;--pos-a:#f4b6d8;--pos-p:#fdb863;--pos-r:#93c5fd;--pos-c:#d8b4fe}}',
     '[data-pos-scheme=mono]{--pos-n:currentColor;--pos-v:currentColor;--pos-j:currentColor;--pos-a:currentColor;--pos-p:currentColor;--pos-r:currentColor;--pos-c:currentColor}',
-    '.ra-pos-legend{display:flex;flex-wrap:wrap;gap:10px 8px;align-items:center;margin:6px 0 10px;font-size:.95rem}.ra-pos{border-radius:3px;padding:0 1px}.ra-pos-pill{min-height:36px;padding:4px 10px;font-size:.9rem;background:var(--card);border:1px solid var(--line)}.ra-pos-pill[data-pos-filter][aria-pressed=false]{opacity:.45;text-decoration:line-through}.ra-pos-pill[data-pos-labels][aria-pressed=false]{opacity:.85}.ra-pos-sel{min-height:34px;font:inherit;font-size:.86rem;padding:3px 7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}',
+    '.ra-pos-legend{display:flex;flex-wrap:wrap;gap:10px 8px;align-items:center;margin:6px 0 10px;font-size:.95rem}.ra-pos{border-radius:3px;padding:0 1px}.ra-pos-pill{min-height:44px;padding:4px 10px;font-size:.9rem;background:var(--card);border:1px solid var(--line)}.ra-pos-pill[data-pos-filter][aria-pressed=false]{opacity:.45;text-decoration:line-through}.ra-pos-pill[data-pos-labels][aria-pressed=false]{opacity:.85}.ra-pos-sel{min-height:44px;font:inherit;font-size:.86rem;padding:3px 7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}',
     '.ra-pos-n{color:var(--pos-n);border-bottom:2px solid var(--pos-n)}.ra-pos-v{color:var(--pos-v);border-bottom:3px double var(--pos-v)}.ra-pos-j{color:var(--pos-j);border-bottom:2px dashed var(--pos-j)}.ra-pos-a{color:var(--pos-a);border-bottom:2px dotted var(--pos-a)}.ra-pos-p{color:var(--pos-p);border-bottom:2px solid var(--pos-p)}.ra-pos-r{color:var(--pos-r);border-bottom:2px dashed var(--pos-r)}.ra-pos-c{color:var(--pos-c);border-bottom:2px dotted var(--pos-c)}',
     '[data-pos-style=pill] .ra-pos{border-bottom:0;border-radius:6px;padding:1px 5px;background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 40%,transparent)}',
     '[data-pos-tags="1"] [data-pos-tag],[data-pos-style=tags] [data-pos-tag],[data-pos-scheme=mono] [data-pos-tag]{white-space:nowrap}[data-pos-tags="1"] [data-pos-tag]::after,[data-pos-style=tags] [data-pos-tag]::after,[data-pos-scheme=mono] [data-pos-tag]::after{content:"\\00a0" attr(data-pos-tag);font-size:.56em;font-weight:700;vertical-align:super;opacity:.88}',
   ].join('\n');
 
-  var RA_CHECKS_CSS = '.ra-checks{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.ra-checks h3{margin:0 0 10px;font-size:1.08rem}.ra-chk-q{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.ra-chk-p{margin:0 0 8px;font-weight:700}.ra-chk-opts{display:flex;flex-wrap:wrap;gap:8px}.ra-chk-opts button{min-height:40px;padding:6px 12px;border-radius:10px;background:var(--bg);text-align:start}.ra-chk-opts button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.ra-chk-opts button[data-dimmed="1"]{opacity:.42}.ra-chk-opts button[data-shown-answer="1"]{outline:3px solid var(--accent);outline-offset:2px}.ra-chk-fb{margin:8px 0 0;font-weight:700;font-size:.94rem}.ra-chk-fb[data-ok="1"]{color:var(--ok)}.ra-chk-fb[data-ok="0"]{color:var(--warn)}.ra-chk-open{width:100%;min-height:76px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}.ra-chk-help{margin:10px 0 0;padding:10px 12px;border:2px solid var(--accent);border-radius:10px;background:var(--soft);color:var(--ink)}.ra-chk-order-list{margin:8px 0;padding-inline-start:22px}.ra-chk-order-item{display:flex;align-items:center;gap:8px;margin:4px 0;padding:4px 6px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}.ra-chk-order-text{flex:1}[data-evidence-hit="1"]{background:var(--ok-bg);outline:2px solid var(--accent);border-radius:6px}[data-lt-colors="1"] .ra-chk-help{border-width:3px}[data-lt-colors="1"] [data-evidence-hit="1"]{background:var(--soft);outline:3px solid var(--accent)}[data-lt-colors="1"] .ra-chk-opts button[data-dimmed="1"]{opacity:.6;text-decoration:line-through}@media (forced-colors:active){.ra-chk-help,[data-evidence-hit="1"],.ra-chk-opts button[data-shown-answer="1"]{outline:3px solid Highlight;border-color:Highlight}}';
+  var RA_CHECKS_CSS = '.ra-checks{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.ra-checks h3{margin:0 0 10px;font-size:1.08rem}.ra-chk-q{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.ra-chk-p{margin:0 0 8px;font-weight:700}.ra-chk-opts{display:flex;flex-wrap:wrap;gap:8px}.ra-chk-opts button{min-height:44px;padding:6px 12px;border-radius:10px;background:var(--bg);text-align:start}.ra-chk-opts button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.ra-chk-opts button[data-dimmed="1"]{opacity:.42}.ra-chk-opts button[data-shown-answer="1"]{outline:3px solid var(--accent);outline-offset:2px}.ra-chk-fb{margin:8px 0 0;font-weight:700;font-size:.94rem}.ra-chk-fb[data-ok="1"]{color:var(--ok)}.ra-chk-fb[data-ok="0"]{color:var(--warn)}.ra-chk-open{width:100%;min-height:76px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}.ra-chk-help{margin:10px 0 0;padding:10px 12px;border:2px solid var(--accent);border-radius:10px;background:var(--soft);color:var(--ink)}.ra-chk-order-list{margin:8px 0;padding-inline-start:22px}.ra-chk-order-item{display:flex;align-items:center;gap:8px;margin:4px 0;padding:4px 6px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}.ra-chk-order-text{flex:1}[data-evidence-hit="1"]{background:var(--ok-bg);outline:2px solid var(--accent);border-radius:6px}[data-lt-colors="1"] .ra-chk-help{border-width:3px}[data-lt-colors="1"] [data-evidence-hit="1"]{background:var(--soft);outline:3px solid var(--accent)}[data-lt-colors="1"] .ra-chk-opts button[data-dimmed="1"]{opacity:.6;text-decoration:line-through}@media (forced-colors:active){.ra-chk-help,[data-evidence-hit="1"],.ra-chk-opts button[data-shown-answer="1"]{outline:3px solid Highlight;border-color:Highlight}}';
 
   var RA_CSS = [
     '.ra-word-active{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 2px}.ra-resume-bar{margin:8px 0 12px;padding:12px 14px;border:1px solid var(--accent);border-radius:12px;background:var(--soft)}',
-    '.ra-def-word{text-decoration:underline dotted var(--accent);text-underline-offset:.2em;cursor:help}.ra-def-box{margin:10px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.ra-def-card{margin:0 0 10px}.ra-def-layout{display:flex;align-items:flex-start;gap:12px}.ra-def-img{width:76px;height:76px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line);padding:4px;flex-shrink:0}.ra-def-body{min-width:0;flex:1}.ra-def-head{margin:0;font-weight:700}.ra-def-picks{display:flex;flex-wrap:wrap;gap:6px}.ra-def-pick{min-height:36px;padding:4px 10px;font-size:.9rem}.ra-def-pick[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}',
-    '.ra-overlay{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg);color:var(--ink);overflow:auto}.ra-ov-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.ra-ov-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ra-ov-range{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600}.ra-ov-range input[type=range]{width:110px;min-height:36px;padding:0;border:0}.ra-ov-range select{min-height:40px;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.ra-ov-hint{margin:0;text-align:center;font-size:.9rem;opacity:.85}',
+    '.ra-def-word{text-decoration:underline dotted var(--accent);text-underline-offset:.2em;cursor:help}.ra-def-box{margin:10px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.ra-def-card{margin:0 0 10px}.ra-def-layout{display:flex;align-items:flex-start;gap:12px}.ra-def-img{width:76px;height:76px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line);padding:4px;flex-shrink:0}.ra-def-body{min-width:0;flex:1}.ra-def-head{margin:0;font-weight:700}.ra-def-picks{display:flex;flex-wrap:wrap;gap:6px}.ra-def-pick{min-height:44px;padding:4px 10px;font-size:.9rem}.ra-def-pick[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}',
+    '.ra-overlay{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg);color:var(--ink);overflow:auto}.ra-ov-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.ra-ov-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ra-ov-range{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600}.ra-ov-range input[type=range]{width:110px;min-height:44px;padding:0;border:0}.ra-ov-range select{min-height:44px;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.ra-ov-hint{margin:0;text-align:center;font-size:.9rem;opacity:.85}',
     '.ra-rsvp-stage{flex:1;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(2rem,6vw,3.5rem);font-weight:600;border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--card);position:relative;cursor:pointer}.ra-rsvp-chunk{display:block;max-width:100%;line-height:1.3;overflow-wrap:break-word;word-spacing:.14em}.ra-rsvp-word{display:inline}.ra-rsvp-orp{color:var(--warn);font-weight:900;text-decoration:underline}.ra-rsvp-countdown{font-size:clamp(4rem,14vw,7rem);font-weight:900;color:var(--accent)}.ra-rsvp-swatches{display:inline-flex;align-items:center;gap:7px;margin-inline-start:4px}.ra-rsvp-swatch{width:28px;min-width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:2px solid transparent}.ra-rsvp-swatch[aria-pressed=true]{border-color:var(--ink);transform:scale(1.12)}',
     '.ra-crawl-view{flex:1;min-height:220px;overflow:hidden;position:relative;border-radius:14px;padding:24px;perspective:960px;cursor:pointer}.ra-crawl-text{max-width:min(48rem,92%);margin:0 auto;font-size:clamp(1.75rem,3.6vw,2.8rem);line-height:1.65;font-weight:700;transform-origin:50% 100%}.ra-crawl-view:not(.is-flat) .ra-crawl-text{position:absolute;left:0;right:0;top:100%;padding:0 16px;transform:rotateX(18deg)}.ra-crawl-view.is-flat{overflow:auto;perspective:none}.ra-crawl-page-sep{margin:1.2em 0 .6em;font-size:max(1rem,.82em);letter-spacing:.08em;text-transform:uppercase;opacity:.88;border-top:1px solid currentColor;padding-top:.5em}.ra-crawl-h{margin:.9em 0 .35em;line-height:1.3}.ra-crawl-h1{font-size:1.3em}.ra-crawl-h2{font-size:1.15em}.ra-crawl-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.72);text-align:center;padding:20px}.ra-crawl-end h3{margin:0;font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:.14em}',
     '.ra-page-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px}.ra-page-jump{min-height:36px;max-width:220px;font:inherit;font-size:.9rem;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.ra-bookmark-btn{min-height:36px;padding:4px 10px;font-size:.88rem;border-radius:999px;border:1px solid var(--line);background:var(--card)}.ra-bookmark-btn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.ra-jump-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:8px 12px;border:1px solid var(--accent);border-radius:10px;background:var(--soft);font-size:.92rem}.ra-jump-note button{min-height:36px;padding:4px 10px;font-size:.88rem}',
@@ -13802,6 +13998,42 @@
         },
       };
       var hlSlot = hl && hl.active(entry.activity) ? el('div', { 'data-help-ladder': '' }) : null;
+      var wsExWrap = null;
+      if (!check && !(hl && hl.plan && hl.plan.mode === 'check') && kit.wsWorkedExamples && typeof kit.wsWorkedExamples === 'object') {
+        var wsExText = (typeof item.workedExample === 'string' && item.workedExample.trim())
+          ? item.workedExample.trim()
+          : (Object.prototype.hasOwnProperty.call(kit.wsWorkedExamples, entry.activity) ? kit.wsWorkedExamples[entry.activity] : '');
+        if (wsExText) {
+          var wsExOpen = false, wsExLogged = false;
+          var wsExBox = el('div', { class: 'muted', 'data-ws-example': '', role: 'status', 'aria-live': 'polite', hidden: true, style: 'margin:8px 0 0;padding:8px 12px;border-inline-start:4px solid var(--accent);background:var(--soft);border-radius:8px;font-size:.95rem;line-height:1.45' }, [
+            el('strong', { text: 'Worked example: ' }),
+            el('span', { text: wsExText }),
+          ]);
+          var wsExBtn = el('button', {
+            type: 'button',
+            'data-ws-example-btn': '1',
+            'aria-expanded': 'false',
+            style: 'min-height:44px',
+            on: { click: function () {
+              wsExOpen = !wsExOpen;
+              wsExBox.hidden = !wsExOpen;
+              wsExBtn.setAttribute('aria-expanded', wsExOpen ? 'true' : 'false');
+              wsExBtn.textContent = wsExOpen ? 'Hide worked example' : 'See worked example';
+              if (wsExOpen) {
+                if (!wsExLogged) {
+                  wsExLogged = true;
+                  ctx.support('workedExample');
+                }
+                announce('Worked example: ' + wsExText);
+              }
+            } },
+          }, ['See worked example']);
+          wsExWrap = el('div', { 'data-ws-example-wrap': '', style: 'margin-top:10px' }, [
+            el('div', { class: 'row' }, [wsExBtn]),
+            wsExBox,
+          ]);
+        }
+      }
       // Where the student is in the whole file, when it has more than one activity.
       screen(entry.again ? fmt(L.again_of, { n: entry.n, total: entry.total }) : fmt(L.item_of, { activity: activityTitle(entry.activity), n: entry.n, total: entry.total }), [
         entry.total < items.length ? el('p', { class: ownOrder ? '' : 'muted', 'data-progress': '', style: ownOrder ? 'margin:0;font-weight:700' : 'margin:0',
@@ -13810,7 +14042,7 @@
           var pct = Math.round(100 * (state.index + 1) / items.length);
           return el('div', { class: 'progress', role: 'progressbar', 'aria-label': 'Progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-valuetext': (state.index + 1) + ' of ' + items.length + ' (' + pct + '%)' }, [el('span', { style: 'width:' + pct + '%' })]);
         })(),
-        el('div', { class: 'card' }, [bi && bi.v('item', item), ad && ad.banner(entry), halfwayBanner, hlSlot, area, feedback, nextButton]),
+        el('div', { class: 'card' }, [bi && bi.v('item', item), ad && ad.banner(entry), halfwayBanner, hlSlot, area, wsExWrap, feedback, nextButton]),
       ]);
       keyItem = { area: area, item: item, activity: entry.activity, shownAt: shownAt, replay: function () { ctx.support('questionReplays'); } };
       try { handle = render(item, ctx) || null; } catch (err) { area.appendChild(statusLine(L.audio_missing, 'warn')); }
@@ -15371,7 +15603,8 @@
         try {
           synth.cancel();
           var u = new view.SpeechSynthesisUtterance(text);
-          var baseRate = ctx.speedRate ? (ctx.speedRate() === 1 ? 0.9 : Math.max(0.5, Math.min(1.5, Math.round(ctx.speedRate() * 0.975 * 100) / 100))) : (ctx.slow && ctx.slow() ? 0.78 : 0.9);
+          var sr = ctx.speedRate ? Number(ctx.speedRate()) : 0;
+          var baseRate = sr > 0 ? (sr === 1 ? 0.9 : (sr === 0.75 ? 0.75 : Math.max(0.5, Math.min(1.5, Math.round(sr * 0.975 * 100) / 100)))) : (ctx.slow && ctx.slow() ? 0.75 : 0.9);
           if (ctx.toolPref && ctx.toolPref('audioSpeed')) {
             if (baseRate > 0.75) baseRate = 0.75;
             if (typeof ctx.support === 'function') ctx.support('slowAudio');
@@ -15538,7 +15771,7 @@
       }, [L.vocab_syllables || 'Syllables (a\u00b7b\u00b7c)']);
       readRow.appendChild(sylBtn);
     }
-    var hintBtn = null, hintBox = null;
+    var hintBtn = null, hintBox = null, exBtn = null, exBox = null;
     if (!ctx.check) {
       var hintList = Array.isArray(item.hints) ? item.hints.filter(function (h) { return typeof h === 'string' && h.trim(); }).slice(0, 2) : [];
       if (!hintList.length) {
@@ -15574,8 +15807,44 @@
         }, [L.vocab_hint_btn || 'Show a hint']);
         readRow.appendChild(hintBtn);
       }
+      var exText = (typeof item.workedExample === 'string' && item.workedExample.trim())
+        ? item.workedExample.trim()
+        : (P === 'vocab_word_'
+            ? 'Parallel example: For "to keep warm in winter" -> picture the action first, rule out words that name a place or person, then match the exact word ("insulate").'
+            : (P === 'vocab_blank_'
+                ? 'Parallel example: For "The frog ___ into the pond" -> read the full sentence with each choice aloud and pick the word that fits both grammar and meaning ("leaped").'
+                : (P === 'vocab_picture_'
+                    ? 'Parallel example: For "compass" -> think of one clear feature of the word (a dial with a needle pointing north), then scan all 4 pictures for that exact feature.'
+                    : (P === 'vocab_picture_word_'
+                        ? 'Parallel example: Look closely at what the picture shows (a small boat with oars), say the word in your head first, then match it among the choices ("canoe").'
+                        : 'Parallel example: For "evaporate" -> read all choices, look for familiar word parts ("vapor" = steam/gas), and pick "to turn from liquid into gas."'))));
+      var exOpen = false, exLogged = false;
+      exBox = ctx.el('div', { class: 'muted', 'data-vocab-example': '', role: 'status', 'aria-live': 'polite', hidden: true, style: 'margin:8px 0;padding:8px 12px;border-inline-start:4px solid var(--accent);background:var(--soft);border-radius:8px' }, [
+        ctx.el('strong', { text: 'Worked example: ' }),
+        ctx.el('span', { text: exText })
+      ]);
+      exBtn = ctx.el('button', {
+        type: 'button',
+        'data-vocab-example-btn': '1',
+        'aria-expanded': 'false',
+        on: { click: function () {
+          exOpen = !exOpen;
+          exBox.hidden = !exOpen;
+          exBtn.setAttribute('aria-expanded', exOpen ? 'true' : 'false');
+          exBtn.textContent = exOpen ? 'Hide worked example' : 'See worked example';
+          if (exOpen) {
+            if (!exLogged) {
+              exLogged = true;
+              if (typeof ctx.support === 'function') ctx.support('workedExample');
+            }
+            if (typeof ctx.announce === 'function') ctx.announce('Worked example: ' + exText);
+          }
+        } }
+      }, ['See worked example']);
+      readRow.appendChild(exBtn);
     }
     if (hintBox) ctx.root.appendChild(hintBox);
+    if (exBox) ctx.root.appendChild(exBox);
     ctx.root.appendChild(list);
     if (hasSyl && sylOn) applySyl(true);
     showReaders();
@@ -16463,8 +16732,14 @@
       lesson = Object.assign({}, lesson, { adaptiveScaffold: opts.adaptiveScaffold });
     }
     // Optional curated offline Bilingual / Home-Language Bridge (opt-in via lesson.homeLanguages / lesson.bilingualGlossary).
+    // Practice-only bilingual glossaries are strictly omitted in Check mode (probe or helpPlan check); home-language UI directions remain allowed.
+    var isCheckBilingual = probe || !!(helpPlan && helpPlan.mode === 'check');
+    if (isCheckBilingual && lesson.bilingualGlossary) {
+      lesson = Object.assign({}, lesson);
+      delete lesson.bilingualGlossary;
+    }
     var rawHomeLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
-    var rawGlossary = opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary;
+    var rawGlossary = isCheckBilingual ? null : (opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary);
     var bilingualMod = null, bilingualData = null;
     if (rawHomeLangs || rawGlossary) {
       bilingualMod = resolveStationBilingual(opts);
@@ -16533,7 +16808,39 @@
     var hasReadAloud = opts.readAloud === true || lesson.readAloud === true || (probe && !!(lesson.check && lesson.check.readAloudAccommodation === true));
     var hasStudentMic = !probe && lesson.studentMic === true && hasReadAlong;
     var hasDeviceVoice = (!probe && lesson.deviceVoice === true && hasReadAlong) || hasReadAloud;
+    var WS_WORKED_EXAMPLES = {
+      isolation: 'Parallel example: For "sun" (first sound) -> stretch the word slowly ("sss-u-n") and pick the opening sound /s/.',
+      blending: 'Parallel example: Hear /m/ - /a/ - /p/ -> glide the sounds smoothly together ("mmmaaap") to recognize "map."',
+      counting: 'Parallel example: For "ship" -> tap one finger for each distinct sound (/sh/ - /i/ - /p/) to count 3 sounds (digraph "sh" is 1 sound).',
+      decoding: 'Parallel example: For "frog" -> blend each sound left to right (/f/ /r/ /o/ /g/) before matching the picture or word.',
+      letter_tracing: 'Parallel example: Start at the top starting dot, follow the numbered arrow strokes slowly, and say the letter name aloud as you trace.',
+      manipulation: 'Parallel example: Change the /c/ in "cat" to /h/ -> keep the ending "-at" the same and blend /h/ + "at" = "hat."',
+      mapping: 'Parallel example: For "chat" -> say each sound (/ch/ /a/ /t/) and put one sound tile (including team "ch") into each sound box.',
+      missing_letter: 'Parallel example: For "c _ p" ("cap") -> stretch the middle vowel sound (/a/) slowly and choose the letter "a" that spells it.',
+      orthography: 'Parallel example: For "rain" -> listen for the long vowel /ai/ and check which spelling pattern matches the word family.',
+      read_passage: 'Parallel example: Track one line at a time, pause at periods, and tap any tricky word to break it into sounds before rereading the sentence smoothly.',
+      read_sentence: 'Parallel example: Read each decodable word left to right, then reread the whole sentence smoothly to check that it makes sense.',
+      rhyming: 'Parallel example: For "cake" -> focus on the ending rime "-ake" and pick the word with the same ending sound ("lake").',
+      segmentation: 'Parallel example: For "dog" -> pull the word apart into its first, middle, and last sounds (/d/ - /o/ - /g/) one box at a time.',
+      sentence_match: 'Parallel example: Read the full sentence and picture the action in your mind, then choose the picture that matches every detail.',
+      sound_sort: 'Parallel example: Say each word aloud, listen carefully for the target sound, and place it into the matching sound group.',
+      spelling_bee: 'Parallel example: Listen to the whole word, tap out every sound (/s/ /t/ /o/ /p/), then type one spelling for each sound and reread.',
+      syllable_blending: 'Parallel example: Hear "rain" + "bow" -> put the two spoken word parts right next to each other to make "rainbow."',
+      syllable_counting: 'Parallel example: For "ba-na-na" -> hold your hand under your chin and count each chin drop (or clap) to find 3 syllables.',
+      word_families: 'Parallel example: Look at the shared rime pattern ("-ig" in "big", "dig", "pig") and swap only the beginning sound.',
+      word_scramble: 'Parallel example: Listen to the word, find the first letter sound first, place the vowel in the middle, and read your unscrambled word aloud to check.',
+    };
+    var wsExSubset = null;
+    if (!probe && !(helpPlan && helpPlan.mode === 'check')) {
+      used.forEach(function (id) {
+        if (Object.prototype.hasOwnProperty.call(WS_WORKED_EXAMPLES, id)) {
+          if (!wsExSubset) wsExSubset = {};
+          wsExSubset[id] = WS_WORKED_EXAMPLES[id];
+        }
+      });
+    }
     var sharedParts = (hasVocab ? 'kit.vocabChoice=' + stripSrc(takeHomeVocab) + ';\n' : '')
+      + (wsExSubset ? 'kit.wsWorkedExamples=' + safeJson(wsExSubset) + ';\n' : '')
       + (hasKeypad ? 'kit.keypad=' + stripSrc(takeHomeKeypad) + ';\n' : '')
       + (hasStudentMic ? 'kit.studentMic=' + stripSrc(takeHomeStudentMic) + ';\n' : '')
       + (hasDeviceVoice ? 'kit.deviceVoice=' + stripSrc(takeHomeDeviceVoice) + ';\n' : '')

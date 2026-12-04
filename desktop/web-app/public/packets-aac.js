@@ -551,6 +551,26 @@
       wrap.appendChild(grid);
       host.appendChild(wrap);
     });
+    var aacLiveGloss = parseGlossaryText(state && state.glossaryText);
+    if (aacLiveGloss && Object.keys(aacLiveGloss).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
+      var aacLiveGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, aacLiveGloss, { homeLanguages: state && state.homeLanguages });
+      if (aacLiveGlossCard) host.appendChild(aacLiveGlossCard);
+    }
+    var aacLiveEx = el('aside', 'paper-examples');
+    aacLiveEx.setAttribute('data-paper-examples', '1');
+    aacLiveEx.setAttribute('aria-label', 'How to use AAC board model example');
+    aacLiveEx.appendChild(el('p', 'paper-examples-head', 'How to Use / Model Example'));
+    var aacLiveList = el('ul', 'paper-examples-list');
+    var aacLi1 = el('li', 'paper-examples-item');
+    aacLi1.appendChild(el('strong', '', 'Model a Core + Fringe Phrase: '));
+    aacLi1.appendChild(document.createTextNode('Point to 2\u20133 symbols in order ("I" + "want" + "help" or "more" + "break") while saying each word aloud naturally \u2014 no hand-over-hand required.'));
+    var aacLi2 = el('li', 'paper-examples-item');
+    aacLi2.appendChild(el('strong', '', 'Partner-Assisted Scanning Tip: '));
+    aacLi2.appendChild(document.createTextNode('Sweep across Row 1 ("Row 1?"), pause for the communicator\'s yes signal, then name each symbol in that row calmly.'));
+    aacLiveList.appendChild(aacLi1);
+    aacLiveList.appendChild(aacLi2);
+    aacLiveEx.appendChild(aacLiveList);
+    host.appendChild(aacLiveEx);
     sheet.hidden = folders.length === 0;
   }
 
@@ -585,6 +605,14 @@
       '.ws-sym { font-size: 1.5em; line-height: 1.1; }',
       '.ws-lbl { font-weight: 700; font-size: 1.02em; color: #000000; }',
       '.ws-role { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.04em; color: #808080; }',
+      '.paper-glossary { margin: 10px 0 0; padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-glossary-head { margin: 0 0 6px; font-size: 0.95em; font-weight: 700; color: #000000; }',
+      '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; font-size: 0.88em; }',
+      '.paper-glossary-item { break-inside: avoid; }',
+      '.paper-examples { margin: 10px 0 0; padding: 9px 12px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-examples-head { margin: 0 0 4px; font-size: 0.94em; font-weight: 700; color: #000000; }',
+      '.paper-examples-list { margin: 0; padding-left: 18px; font-size: 0.88em; line-height: 1.4; }',
+      '.paper-examples-item { margin: 2px 0; break-inside: avoid; }',
       '@media print { body { padding: 0; } }'
     ].join('\n');
 
@@ -617,6 +645,17 @@
       });
       body.push('</div></section>');
     });
+    var aacPaperGloss = parseGlossaryText(state && state.glossaryText);
+    if (aacPaperGloss && Object.keys(aacPaperGloss).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var aacGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(aacPaperGloss, { homeLanguages: state && state.homeLanguages });
+      if (aacGlossHtml) body.push(aacGlossHtml);
+    }
+    body.push('<aside class="paper-examples" data-paper-examples="1" aria-label="How to use AAC board model example">'
+      + '<p class="paper-examples-head">How to Use / Model Example</p>'
+      + '<ul class="paper-examples-list">'
+      + '<li class="paper-examples-item"><strong>Model a Core + Fringe Phrase:</strong> Point to 2\u20133 symbols in order (&ldquo;I&rdquo; + &ldquo;want&rdquo; + &ldquo;help&rdquo; or &ldquo;more&rdquo; + &ldquo;break&rdquo;) while saying each word aloud naturally &mdash; no hand-over-hand required.</li>'
+      + '<li class="paper-examples-item"><strong>Partner-Assisted Scanning Tip:</strong> Sweep across Row 1 (&ldquo;Row 1?&rdquo;), pause for the communicator\'s yes signal, then name each symbol in that row calmly.</li>'
+      + '</ul></aside>');
     body.push('</main>');
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
@@ -778,6 +817,13 @@
       folders: folders.map(function (f) { return { id: f.id, name: f.name, kind: f.kind, tileCount: f.tiles.length }; }),
       cells: cells,
     };
+    var aacDocxGloss = parseGlossaryText(state && state.glossaryText);
+    if (aacDocxGloss && Object.keys(aacDocxGloss).length) modelOut.bilingualGlossary = aacDocxGloss;
+    if (state && Array.isArray(state.homeLanguages) && state.homeLanguages.length) modelOut.homeLanguages = state.homeLanguages.slice();
+    modelOut.modelExamples = [
+      { label: 'Model a Core + Fringe Phrase', text: 'Point to 2-3 symbols in order ("I" + "want" + "help" or "more" + "break") while saying each word aloud naturally - no hand-over-hand required.' },
+      { label: 'Partner-Assisted Scanning Tip', text: 'Sweep across Row 1 ("Row 1?"), pause for the communicator\'s yes signal, then name each symbol in that row calmly.' },
+    ];
     if (isToken) {
       var starSlots = [];
       for (var si = 0; si < tokCount; si++) starSlots.push('[ \u2606 ]');
@@ -1041,6 +1087,7 @@
           }
           var glossN = Object.keys(parseGlossaryText(state.glossaryText)).length;
           lines.push('Family directions: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Non-scored communication support');
+          lines.push('Printable support: includes paper communication backup and How-to-Use modeling guide.');
           lines.push('Runs offline with zero AI and zero network connections.');
           return lines.join('\n');
         },

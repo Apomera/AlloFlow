@@ -8,8 +8,8 @@ const yaml = require(require.resolve('js-yaml', { paths: [path.resolve(__dirname
 
 const desktopRoot = path.resolve(__dirname, '..');
 const distDir = path.resolve(process.env.ALLOFLOW_DESKTOP_DIST_DIR || path.join(desktopRoot, 'dist'));
-const packageJson = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'package.json'), 'utf8'));
-const builderConfig = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'electron-builder.json'), 'utf8'));
+const packageJson = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'package.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+const builderConfig = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'electron-builder.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 const windowsDifferentialPackage = builderConfig.nsis?.differentialPackage !== false;
 const version = packageJson.version || '0.0.0';
 const platformArg = process.argv.find((arg) => arg.startsWith('--platform='))

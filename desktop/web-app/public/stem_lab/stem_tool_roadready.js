@@ -581,7 +581,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // component can show a single user-facing toast. Previously a silent catch hid
   // the problem entirely — students could spend 45 min building permit-test
   // mastery, close the browser, and find all progress vanished with zero warning.
-  function lsGet(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch(e) { return fallback; } }
+  function lsGet(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : fallback; } catch(e) { return fallback; } }
   function lsSet(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); }
     catch(e) {

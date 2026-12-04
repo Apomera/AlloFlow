@@ -3107,7 +3107,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       function loadA11ySettings() {
         try {
           var raw = window.localStorage.getItem(ACCESSIBILITY_KEY);
-          return raw ? JSON.parse(raw) : {
+          return raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : {
             colorPalette: 'default',     // 'default' | 'deuteranopia' | 'protanopia' | 'tritanopia' | 'achromatopsia'
             highContrast: false,
             captionMode: false,
@@ -10965,7 +10965,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       function loadAchievements() {
         try {
           var raw = window.localStorage.getItem(ACHIEVEMENT_KEY);
-          return raw ? JSON.parse(raw) : {};
+          return raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : {};
         } catch (_) { return {}; }
       }
       function saveAchievements(a) {
@@ -11859,7 +11859,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       function loadAudioSettings() {
         try {
           var raw = window.localStorage.getItem(AUDIO_KEY);
-          return raw ? JSON.parse(raw) : { volume: 0.5, muted: false };
+          return raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : { volume: 0.5, muted: false };
         } catch (_) { return { volume: 0.5, muted: false }; }
       }
       function saveAudioSettings(s) {
@@ -11874,7 +11874,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       function loadPearls() {
         try {
           var raw = window.localStorage.getItem(PEARL_KEY);
-          return raw ? JSON.parse(raw) : { total: 0, byLandmark: {} };
+          return raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : { total: 0, byLandmark: {} };
         } catch (_) { return { total: 0, byLandmark: {} }; }
       }
       function savePearls(p) {
@@ -11889,7 +11889,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       var CL_HUNT_RECORD_MODES = ['reefMission','free','observe'];
       function clHuntRecordObject(value) { return !!value && typeof value==='object' && !Array.isArray(value); }
       function clHuntReadRecordBook(key) {
-        try { var value=JSON.parse(window.localStorage.getItem(key)||'null');return clHuntRecordObject(value)?value:{}; }
+        try { var value=JSON.parse(window.localStorage.getItem(key)||'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });return clHuntRecordObject(value)?value:{}; }
         catch (_) { return {}; }
       }
       function loadLeaderboard() {
@@ -12010,7 +12010,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             var pearlSt = (function() {
               try {
                 var raw = window.localStorage.getItem('allo.cephalopodlab.pearls.v1');
-                return raw ? JSON.parse(raw) : { total: 0, byLandmark: {} };
+                return raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : { total: 0, byLandmark: {} };
               } catch (_) { return { total: 0, byLandmark: {} }; }
             })();
             return h('div', { style: cardStyle() },

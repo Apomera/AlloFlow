@@ -3721,7 +3721,7 @@ function MemoryAidView(props) {
       const lang = String(document.documentElement?.lang || "en").replace(/[^\w-]/g, "") || "en";
       popup.document.open();
       popup.document.write(
-        '<!doctype html><html lang="' + escapeHtml(lang) + '"' + (document.documentElement?.dir === "rtl" ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none';"><title>Memory Aid</title></head><body>` + sanitizeHtml(renderMemoryAidPreset(printable.data, preset, tr)) + "</body></html>"
+        '<!doctype html><html lang="' + escapeHtml(lang) + '"' + (document.documentElement?.dir === "rtl" ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Memory Aid</title></head><body>` + sanitizeHtml(renderMemoryAidPreset(printable.data, preset, tr)) + "</body></html>"
       );
       popup.document.close();
       popup.focus();
@@ -3831,6 +3831,15 @@ function MemoryAidView(props) {
           "aria-label": tr("target_filter_aria", "Filter memory targets"),
           value: targetFilter,
           onChange: (e) => setTargetFilter(e.target.value),
+          onKeyDown: (e) => {
+            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === "Escape" && targetFilter) {
+              e.preventDefault();
+              e.stopPropagation();
+              if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === "function") e.nativeEvent.stopPropagation();
+              setTargetFilter("");
+            }
+          },
           placeholder: tr("target_filter_placeholder", "Filter memory targets\u2026"),
           className: "min-h-11 flex-1 min-w-[12rem] rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:ring-2 focus-visible:ring-teal-600"
         }
@@ -3839,7 +3848,14 @@ function MemoryAidView(props) {
         {
           type: "button",
           "data-memory-aid-target-filter-clear": "true",
-          onClick: () => setTargetFilter(""),
+          onClick: (e) => {
+            const prev = e.currentTarget.previousElementSibling;
+            setTargetFilter("");
+            try {
+              prev && typeof prev.focus === "function" && prev.focus();
+            } catch (_) {
+            }
+          },
           className: "min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-teal-600"
         },
         tr("target_filter_clear", "Show all")

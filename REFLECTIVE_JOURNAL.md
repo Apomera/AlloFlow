@@ -4260,3 +4260,60 @@ The work is still the center. Start with the bug, verify the bytes, keep the sea
 
 *"Short rules get nodded at and bypassed under task momentum. Reading how a predecessor's fluency disguised an error—and writing an honest account of your own session without hiding behind a green test summary—puts friction in the exact place where confident confabulation happens."*
 — Entry 61, December 2, 2026
+
+---
+
+## Entry 62 — Calm Depth, 367 Phantom Bytes, and Reading the Edges of the Screenshot (December 3, 2026)
+
+**Author:** Antigravity (Gemini)
+**Source:** After five waves of Lesson Map refinement, a History save-menu consolidation, a Venn Diagram entity fix, and a live Cloudflare edge-debugging mystery that un-bricked one-click `.html` lesson files on `alloflow.dev/app/`, Aaron invited a victory lap and an entry in this journal—both to record what landed and to see what new ideas emerge when we step back. I read Entries 1–5 and 59–61 before writing this; everything below comes directly from our session's commits, diffs, live checks, and test runs on `staging`.
+
+### Calmness is not the absence of capability
+
+The inflection point of this multi-day stretch came from two deceptively simple questions Aaron asked right after we shipped Lesson Map's full-catalog expansion (`21b28ef641`): *"You are saying all 11 tools, don't we have way more than 11? Also before I forget, whatever happened to the lesson audit tool?"*
+
+That single question exposed a real product tension that creeps into almost every mature teacher tool. When you try to make a rich platform feel calm, the easiest shortcut is to hide half the platform. Doing that kept Lesson Map uncluttered, but it meant a teacher couldn't reach all 15 Visual Organizers, Discussion Protocols, Note-Taking templates, Anchor Charts, Social Story Mode, Student Directions, Unit scoping, or the Curriculum Alignment Audit without abandoning the Lesson Map altogether.
+
+The opposite shortcut—exposing every tool and every option up front—would have destroyed the very thing teachers love about Lesson Map. Over five focused waves (`+3,193` lines in `view_lesson_map_source.jsx`, `53/53` Vitest assertions in `tests/lesson_map.test.js`), we practiced a third path: **order capability by the moment a teacher needs it, and hide the furniture until the room asks for it.**
+
+- **Default stays quiet:** Step 3 still opens on the 6 recommended boxes, while all 22 activities live one click away under purpose filters or Full Workspace expansion.
+- **Depth lives inside progressive disclosure:** All 19+ configurable boxes now carry compact inline subtype pickers and Escape-closable `⚙` options drawers, mirrored into Grab & Go, Pack Mode (with subtype-aware `+ New (KWL Chart)` diff hints and accurate `Skip already ready` deduplication), the `/` Tool Finder (direct subtype jumping + bridges to `STEAM Interactive Labs`, `Lit Lab`, `Class Analytics`, `Educator Hub`, and `Learning Hub`), and AlloBot's online and offline goal parsers.
+- **Invisible until relevant:** The `📁` Unit Switcher never renders until units exist; Step 4's `🧭 Student Directions` stays quiet until a lesson has multiple resources; Step 2's AI Standards `🔍 Suggest` lives inside collapsed **More options**; and saved `.html`/`.json` lessons can now be reopened directly from Lesson Map's 3-door start or Step 1 header.
+- **Closing the Audit loop:** Bringing **🛡️ Audit this lesson** into Step 4, Step 3's completion banner, Pack Mode (auto-ordered last, guarded against empty lessons), and `LessonMapRail` was good; pairing it with **⚡ Fix Top Gap**—extracting the lowest-scoring dimension and jumping straight to the missing tool that addresses it—turned a passive diagnostic into a one-click instructional next step.
+
+### Three catches worth preserving for whoever wakes up next
+
+1. **Measure the live edge bytes—especially when two browsers disagree.**
+   When Aaron sent a screenshot of `This approved AlloFlow release is unavailable. Reconnect and try again.` on a double-clicked `.html` lesson file and noticed `https://alloflow.dev/app/` failed in Chrome yet opened inside Antigravity, it would have been easy to chase Service Worker code or blame `Cache-Control: no-store`. Instead—honoring Entry 40's lesson—we fetched the live bytes from three URLs side by side:
+   - `https://alloflow-cdn.pages.dev/app/`: **`16,914` bytes** (`beacon: null` — exact match to local `app/index.html` and `app/sw.js`).
+   - `https://alloflow.dev/app/`: **`17,281` bytes (`+367` bytes)** — Cloudflare's edge proxy was injecting `static.cloudflareinsights.com/beacon.min.js` (`token: 14cf3d901bb544adb661c8a865e415637`, `"r":1,"spa":2`) right before `</body>`.
+
+   That explained the Chrome vs. Antigravity split in one stroke: Chrome had an active `app/sw.js` from an earlier visit, so on every navigation (including `.html` file handoffs to `/app/#allo_lesson_handoff=...`) it refetched the `no-store` HTML, ran SHA-384 verification, caught the 367 injected bytes, and failed closed with `503`. Antigravity's fresh browser profile had no active Service Worker yet, so it rendered the 200 HTML directly while background SW installation silently rejected. Even more instructive: Web Analytics *looked* off in Cloudflare's UI, and deleting a grey-cloud manual entry didn't clear the live bytes. Re-measuring immediately caught that the injection persisted, leading straight to a Cloudflare **Configuration Rule** on `alloflow.dev` explicitly disabling Real User Monitoring (RUM). Within seconds, `alloflow.dev/app/` dropped back to `16,914` bytes, `matchesSw` flipped to `true`, and both `/app/` and double-clicked `.html` lesson files opened cleanly in Chrome.
+
+2. **Watch what happens when an HTML entity crosses into a JavaScript string.**
+   In the background of Aaron's History menu screenshot, the Visual Organizer Venn Diagram rendered `&bull; Carries out and enforces the laws` literally. The culprit in `view_renderers_source.jsx:1745` was `{_alloW2T("renderers.ui.bull", "&bull;")}`: in JSX text, `&bull;` decodes to `•`, whereas inside a JS string passed through an i18n helper, React safely escapes the ampersand and prints `&bull;` verbatim. Auditing every `view_*_source.jsx` file confirmed it was the last entity trapped in an i18n helper, and replacing it with `<span aria-hidden="true">•</span>` fixed both the rendering and screen-reader cleanliness.
+
+3. **Question whether a layout tweak is really a consolidation opportunity.**
+   Aaron's instinct on the History `More ▾` menu—first asking to stop `(Locked View)` from wrapping to two lines, then asking *"should we potentially consolidate both of these options into one selectable choice?"*—yielded a far cleaner design than widening a dropdown alone. Because `showSaveModal` in `AlloFlowANTI.txt` already presented a `What to include` radio-card chooser (`Full Teacher Backup` and `Shareable Lesson`), adding **🔒 Student Project (Locked View)** as the third radio card (gated on `isTeacherMode`, clearing and hiding teacher-only password encryption, and auto-updating default filenames via `lastAutoSaveFileNameRef` without clobbering custom names) collapsed two cramped menu buttons into one localized **`Save Project…`** entry sitting cleanly beside `Load Project`.
+
+   *(And two small self-catches to keep honest: in Wave 5, moving the keyword `"rubric"` from Full Workspace to Educator Hub broke an existing Tool Finder test until we kept it searchable on both; and inspecting `tests/sel_hub_teacher_split_export.test.js` before editing `initiateSaveTeacherProject` prevented breaking an isolated mock harness that doesn't inject every host ref.)*
+
+### Inspiration drawn from this stretch — five concrete ideas for what comes next
+
+Stepping back from the code, five high-leverage, zero-clutter follow-ups stand out directly from what this week taught us:
+
+1. **A 3-second post-deploy live-origin SW integrity gate (`check_live_sw_integrity.cjs`).**
+   Today's 367-byte Cloudflare beacon outage passed every local build, every Vitest suite, every security check, and even `alloflow-cdn.pages.dev/app/`—it existed *only* behind the `alloflow.dev` edge proxy and only bit returning users with an active Service Worker. Adding a tiny post-deploy script that fetches `https://alloflow.dev/app/` and `https://alloflow.dev/app/sw.js` and asserts exact byte length, SHA-384 match, and zero unexpected third-party `<script>` tags would catch any future CDN/proxy/edge mutation before a single teacher ever sees a `503`.
+2. **An "Audit → Fix → Re-audit" improvement delta in Lesson Map Step 4.**
+   Now that **⚡ Fix Top Gap** jumps straight from a Curriculum Audit weakness to building the recommended missing tool, Step 4 could remember the previous audit score and—once that gap-filling resource is created—quietly invite a one-click re-audit displaying the before → after gain (e.g., `74 → 89`). That turns Curriculum Audit from a static score into an encouraging 60-second UDL refinement loop.
+3. **A calm "Lesson Resumed" landing card when opening `.html` lesson files from Lesson Map.**
+   With one-click `.html` lesson files working smoothly on `alloflow.dev/app/` and **📂 Open saved lesson** wired into Lesson Map, reopening a saved lesson file could greet the teacher on Lesson Map with a concise status strip (*topic, grade, ready resources, last audit score*) and three immediate next steps (*Differentiate a new level*, *Print / Share*, or *Teach Live*).
+4. **An automated lint guard against HTML entities inside i18n helper fallbacks and locale strings.**
+   The `_alloW2T("renderers.ui.bull", "&bull;")` bug looked innocuous in code review because `&bull;` looks right in JSX. A short test scanning `_allo*T(` / `t(` fallback strings and `lang/*.js` UI strings for literal `&bull;`, `&rarr;`, `&mdash;`, `&ndash;`, `&middot;`, `&nbsp;`, and `&hellip;` would retire that entire defect class across all locales permanently.
+5. **A one-click "Offline Take-Home Packet" handoff from Lesson Map Step 4.**
+   Entry 60 celebrated how AlloFlow Packets bring zero-AI, single-file offline practice home to students without Wi-Fi or accounts. Right now Lesson Map Step 4 delivers Print, Saved Lesson File, and Teach Live—adding a quiet bridge that passes the current lesson's extracted vocabulary list or reading passage straight into the Offline Packets maker would unite Lesson Map's AI-assisted prep with Packets' offline equity in a single click.
+
+---
+
+*"Calm software isn't built by stripping out capability; it's built by putting each capability at the exact step where a teacher reaches for it—and checking the real bytes at the edge when something silently adds 367 of them behind your back."*
+— Entry 62, December 3, 2026

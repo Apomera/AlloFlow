@@ -146,7 +146,7 @@ function _alloS2T(key, fallback, params) {
       // bound, and retain the original representation when nothing is removed.
       text = text.replace(/"(?:\\.|[^"\\])*"/g, function (quoted, offset, source) {
         try {
-          var decoded = JSON.parse(quoted);
+          var decoded = JSON.parse(quoted, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           if (isCredentialField(decoded) && /^\s*:/.test(source.slice(offset + quoted.length))) return JSON.stringify(decoded);
           var cleaned = redactSecrets(decoded, depth + 1);
           return cleaned === decoded ? quoted : JSON.stringify(cleaned);
@@ -256,7 +256,7 @@ function _alloS2T(key, fallback, params) {
     if (Date.now() - rosterCache.at < 5000) return rosterCache.names;
     var names = [];
     try {
-      var roster = JSON.parse(window.localStorage.getItem('alloflow_roster_key') || 'null');
+      var roster = JSON.parse(window.localStorage.getItem('alloflow_roster_key') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       var students = roster && roster.students && typeof roster.students === 'object' && !Array.isArray(roster.students) ? roster.students : {};
       names = Object.keys(students).map(function (n) { return String(n).trim(); }).filter(function (n) { return n.length >= 2 && n.length <= 80; });
     } catch (_) {}
@@ -360,7 +360,7 @@ function _alloS2T(key, fallback, params) {
   // were captured before the pattern was added).
   var buffer = (function () {
     try {
-      var stored = JSON.parse((logStore && logStore.getItem(STORAGE_KEY)) || '[]');
+      var stored = JSON.parse((logStore && logStore.getItem(STORAGE_KEY)) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!Array.isArray(stored)) return [];
       var now = Date.now();
       return stored.filter(function (entry) {

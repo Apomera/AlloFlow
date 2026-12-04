@@ -718,7 +718,13 @@
           else {
             var raw = String(row[2] == null ? '' : row[2]);
             var parsed = null;
-            if (raw.length <= 8000) { try { parsed = JSON.parse(raw); } catch (_) { parsed = null; } }
+            if (raw.length <= 8000) {
+              try {
+                parsed = JSON.parse(raw, function (k, v) {
+                  return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+                });
+              } catch (_) { parsed = null; }
+            }
             if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) into.score = parsed;
           }
         }

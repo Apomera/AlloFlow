@@ -2271,7 +2271,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
           try {
             var cleaned = String(result == null ? '' : result).trim();
             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-            var audit = sanitizeAudit(JSON.parse(cleaned));
+            var audit = sanitizeAudit(JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
             if (!audit || audit.score < 0) throw new Error('no score');
             var newHistory = auditHistory.concat([{ input: safeLabel, type: 'vision', score: audit.score, grade: audit.grade, date: new Date().toISOString() }]);
             var newWorst = Math.min(worstScore === 999 ? audit.score : worstScore, audit.score);
@@ -2357,7 +2357,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
           try {
             var cleaned = String(result == null ? '' : result).trim();
             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-            var audit = sanitizeAudit(JSON.parse(cleaned));
+            var audit = sanitizeAudit(JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
             if (!audit || audit.score < 0) throw new Error('no score');
             // History keeps the platform, not the post text: the post is kept for this visit only.
             var srcLabel = 'Social media post (' + socialPlatform + ')';
@@ -2444,7 +2444,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
           try {
             var cleaned = String(result == null ? '' : result).trim();
             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-            var audit = sanitizeAudit(JSON.parse(cleaned));
+            var audit = sanitizeAudit(JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
             if (!audit || audit.score < 0) throw new Error('no score');
             var newHistory = auditHistory.concat([{ input: govUrl.substring(0, 100), type: 'gov', score: audit.score, grade: audit.grade, date: new Date().toISOString() }]);
             var newWorst = Math.min(worstScore === 999 ? audit.score : worstScore, audit.score);
@@ -2473,7 +2473,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
           if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n');
           if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```'));
         }
-        return JSON.parse(cleaned);
+        return JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       };
 
       var runAudit = function(input, inputType) {

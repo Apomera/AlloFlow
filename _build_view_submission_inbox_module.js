@@ -85,6 +85,7 @@ ${compiled}
       studentCopyOnlyGrades: siStudentCopyOnlyGrades,
       buildStudentFeedbackHtml: siBuildStudentFeedbackHtml,
       buildBatchFeedbackHtml: siBuildBatchFeedbackHtml,
+      buildGradebookSummaryHtml: siBuildGradebookSummaryHtml,
       lookupTrustedHistoryPrompt: siLookupTrustedHistoryPrompt,
       calibrationSamplesForKey: siCalibrationSamplesForKey,
       responseResourcePrefix: siResponseResourcePrefix,

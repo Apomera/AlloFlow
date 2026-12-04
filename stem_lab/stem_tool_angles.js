@@ -2296,7 +2296,7 @@ window.StemLab = window.StemLab || {
           if (thisReqId === window.__anglesAiReqId) window.__anglesAiInFlight = false;
           if (!_mountedRef.current || thisReqId !== window.__anglesAiReqId) return;
           try {
-            var parsed = typeof resp === 'string' ? JSON.parse(resp.replace(/```json\s*/g, '').replace(/```/g, '').trim()) : resp;
+            var parsed = typeof resp === 'string' ? JSON.parse(resp.replace(/```json\s*/g, '').replace(/```/g, '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : resp;
             var text = '';
             if (parsed && parsed.tips) parsed.tips.forEach(function(tip, i) { text += (i > 0 ? '\n' : '') + tip; });
             if (parsed && parsed.funFact) text += '\n\n📐 ' + parsed.funFact;

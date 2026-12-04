@@ -1,7 +1,7 @@
 'use strict';
 
 // Blueprint, official public HTTPS reference URLs, 5 official NREMT EMT-Basic cognitive domains
-// (Airway=45, Cardiology=45, Trauma=45, Medical/OB-GYN=50, EMS Operations=35; total=220 items),
+// (Airway=65, Cardiology=65, Trauma=65, Medical/OB-GYN=75, EMS Operations=50; total=320 items),
 // 20 topics (4 per domain), and >= 26 core programmatic EMS quantitative/clinical verification routines.
 
 const NREMT_EMT_URL = 'https://www.nremt.org/EMT/Certification';
@@ -30,7 +30,7 @@ const EMT_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 45,
+    targetItems: 65,
   },
   {
     id: 'emt-d2-cardiology',
@@ -41,7 +41,7 @@ const EMT_UNITS = [
     weight: 0.20,
     officialWeightMin: 20,
     officialWeightMax: 24,
-    targetItems: 45,
+    targetItems: 65,
   },
   {
     id: 'emt-d3-trauma',
@@ -52,7 +52,7 @@ const EMT_UNITS = [
     weight: 0.20,
     officialWeightMin: 14,
     officialWeightMax: 18,
-    targetItems: 45,
+    targetItems: 65,
   },
   {
     id: 'emt-d4-medical-ob',
@@ -63,7 +63,7 @@ const EMT_UNITS = [
     weight: 0.24,
     officialWeightMin: 27,
     officialWeightMax: 31,
-    targetItems: 50,
+    targetItems: 75,
   },
   {
     id: 'emt-d5-operations',
@@ -74,7 +74,7 @@ const EMT_UNITS = [
     weight: 0.16,
     officialWeightMin: 10,
     officialWeightMax: 14,
-    targetItems: 35,
+    targetItems: 50,
   },
 ];
 

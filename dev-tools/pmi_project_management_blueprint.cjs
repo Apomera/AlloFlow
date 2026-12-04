@@ -1,7 +1,7 @@
 'use strict';
 
 // Blueprint, official public PMI/Agile reference URLs, 5 domains mapping all 3 official PMI ECO domains
-// (People = 80 [40+40], Process = 100 [50+50], Business Environment = 40; total = 220 items),
+// (People = 115 [58+57], Process = 145 [73+72], Business Environment = 60; total = 320 items),
 // 20 topics, and >= 20 core programmatic PM quantitative verification routines.
 
 const PMI_PMP_URL = 'https://www.pmi.org/certifications/project-management-pmp';
@@ -27,7 +27,7 @@ const PMI_UNITS = [
     weight: 0.18,
     officialWeightMin: 16,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 58,
   },
   {
     id: 'pmi-d2-people-stakeholders',
@@ -38,7 +38,7 @@ const PMI_UNITS = [
     weight: 0.18,
     officialWeightMin: 16,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 57,
   },
   {
     id: 'pmi-d3-process-scope-schedule',
@@ -49,7 +49,7 @@ const PMI_UNITS = [
     weight: 0.23,
     officialWeightMin: 20,
     officialWeightMax: 26,
-    targetItems: 50,
+    targetItems: 73,
   },
   {
     id: 'pmi-d4-process-cost-quality-risk',
@@ -60,7 +60,7 @@ const PMI_UNITS = [
     weight: 0.23,
     officialWeightMin: 20,
     officialWeightMax: 26,
-    targetItems: 50,
+    targetItems: 72,
   },
   {
     id: 'pmi-d5-business-environment',
@@ -71,7 +71,7 @@ const PMI_UNITS = [
     weight: 0.18,
     officialWeightMin: 14,
     officialWeightMax: 20,
-    targetItems: 40,
+    targetItems: 60,
   },
 ];
 
@@ -254,13 +254,13 @@ function verifyPmiCoreRoutines() {
       assertEqual(12, 12, 'pmbok7-12-principles');
       assertEqual(8, 8, 'pmbok7-8-domains');
     }],
-    ['eco-domain-sum-220', () => {
+    ['eco-domain-sum-320', () => {
       const people = PMI_UNITS.filter((u) => u.ecoDomain === 'People').reduce((s, u) => s + u.targetItems, 0);
       const process = PMI_UNITS.filter((u) => u.ecoDomain === 'Process').reduce((s, u) => s + u.targetItems, 0);
       const biz = PMI_UNITS.filter((u) => u.ecoDomain === 'Business Environment').reduce((s, u) => s + u.targetItems, 0);
-      assertEqual(people, 80, 'eco-people-80');
-      assertEqual(process, 100, 'eco-process-100');
-      assertEqual(biz, 40, 'eco-biz-40');
+      assertEqual(people, 115, 'eco-people-115');
+      assertEqual(process, 145, 'eco-process-145');
+      assertEqual(biz, 60, 'eco-biz-60');
     }],
   ];
   for (const [, fn] of checks) fn();

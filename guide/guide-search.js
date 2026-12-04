@@ -163,7 +163,7 @@
     var data = document.getElementById('guide-search-data');
     if (!data) return null;
     try {
-      var parsed = JSON.parse(data.textContent || '[]');
+      var parsed = JSON.parse(data.textContent || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       return Array.isArray(parsed) ? parsed.filter(validRecord) : [];
     } catch (_error) {
       return [];

@@ -14017,7 +14017,7 @@ return plaza;
       if(airMoving&&now-airLastHud<120)return;airLastHud=now;
       var ground=everestHeight(data,airPose.east/8849,-airPose.north/8849)*8849,
         heading=Math.round(airPose.heading)%360,
-        cardinals=(function(){try{var p=JSON.parse(panel.dataset.airCardinals||'[]');return Array.isArray(p)&&p.length>=8?p:['N','NE','E','SE','S','SW','W','NW'];}catch(_){return ['N','NE','E','SE','S','SW','W','NW'];}})(),
+        cardinals=(function(){try{var p=JSON.parse(panel.dataset.airCardinals||'[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });return Array.isArray(p)&&p.length>=8?p:['N','NE','E','SE','S','SW','W','NW'];}catch(_){return ['N','NE','E','SE','S','SW','W','NW'];}})(),
         edge=Math.abs(airPose.east)>=8749.9||Math.abs(airPose.north)>=8749.9;
       var values={heading:('00'+heading).slice(-3)+'° '+cardinals[Math.round(heading/45)%8],clearance:Math.round(airPose.altitude-ground).toLocaleString()+' m',
         altitude:Math.round(airPose.altitude).toLocaleString()+' m',status:edge?panel.dataset.airEdge:airMoving?panel.dataset.airMoving:panel.dataset.airReady};

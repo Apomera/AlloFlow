@@ -1,7 +1,7 @@
 'use strict';
 
 // Blueprint, official public HTTPS reference URLs, 4 official ATI TEAS 7 sections
-// (Reading=55, Mathematics=55, Science=70, English & Language Usage=40; total=220 items),
+// (Reading=80, Mathematics=80, Science=100, English & Language Usage=60; total=320 items),
 // 20 topics (5 per section), and >= 28 core programmatic quantitative/science verification routines.
 
 const TEAS_EXAM_URL = 'https://www.atitesting.com/teas/teas-exam';
@@ -25,10 +25,10 @@ const TEAS_UNITS = [
     officialSection: 'Reading',
     label: 'Section 1: Reading (Key Ideas, Craft & Structure, Evidence Integration)',
     shortLabel: 'Reading Comprehension',
-    weight: 0.25,
+    weight: 80 / 320,
     officialWeightMin: 24,
     officialWeightMax: 30,
-    targetItems: 55,
+    targetItems: 80,
   },
   {
     id: 'teas7-d2-mathematics',
@@ -36,10 +36,10 @@ const TEAS_UNITS = [
     officialSection: 'Mathematics',
     label: 'Section 2: Mathematics (Algebra, Ratios, Conversions, Geometry & Statistics)',
     shortLabel: 'Mathematics & Conversions',
-    weight: 0.25,
+    weight: 80 / 320,
     officialWeightMin: 22,
     officialWeightMax: 28,
-    targetItems: 55,
+    targetItems: 80,
   },
   {
     id: 'teas7-d3-science',
@@ -47,10 +47,10 @@ const TEAS_UNITS = [
     officialSection: 'Science',
     label: 'Section 3: Science (Human A&P, Biology, Genetics, Chemistry & Scientific Reasoning)',
     shortLabel: 'Human A&P, Bio & Chem',
-    weight: 0.32,
+    weight: 100 / 320,
     officialWeightMin: 29,
     officialWeightMax: 34,
-    targetItems: 70,
+    targetItems: 100,
   },
   {
     id: 'teas7-d4-english',
@@ -58,10 +58,10 @@ const TEAS_UNITS = [
     officialSection: 'English and Language Usage',
     label: 'Section 4: English & Language Usage (Conventions, Clarity & Medical Roots)',
     shortLabel: 'English & Medical Roots',
-    weight: 0.18,
+    weight: 60 / 320,
     officialWeightMin: 16,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
 ];
 

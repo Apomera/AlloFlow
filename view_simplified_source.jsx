@@ -3,7 +3,7 @@
   function simplifiedStudentDeviceVoice(text, language, rate, onEnd) {
     if (typeof window === 'undefined' || window.__alloStudentAiDisabled !== true) return false;
     try { if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) return false; } catch (_) {}
-    try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off') return false; } catch (_) {}
+    try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') return false; } catch (_) {}
     var synth = window.speechSynthesis;
     var phrase = String(text == null ? '' : text).trim();
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !phrase) return false;
@@ -658,7 +658,7 @@
   }
   function claimAutoWordSupportRun() {
     var day = autoWordSupportsToday(), stored = null;
-    try { stored = JSON.parse(localStorage.getItem(AUTO_WORD_SUPPORTS_DAY_KEY) || 'null'); } catch (_) {}
+    try { stored = JSON.parse(localStorage.getItem(AUTO_WORD_SUPPORTS_DAY_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
     var countOf = record => record && record.day === day && Number.isInteger(record.count) && record.count > 0 ? record.count : 0;
     // Storage can refuse writes; the page's own count still holds the limit.
     var count = Math.max(countOf(stored), countOf(autoWordSupportsMemoryDay));
@@ -844,7 +844,7 @@
             }
         `;
       var result = await callGemini(prompt, true);
-      var parsedAnalysis = JSON.parse(cleanJson(result));
+      var parsedAnalysis = JSON.parse(cleanJson(result), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       var fingerprintText = contextModule && typeof contextModule.fingerprintText === 'function'
         ? contextModule.fingerprintText(textToCheck)
         : String(textToCheck.length) + '|' + textToCheck.slice(0, 64) + '|' + textToCheck.slice(-64);
@@ -1758,7 +1758,7 @@
   // device (the first view sets the baseline), so it survives a reload.
   var READING_REVIEWED_KEY = 'alloflow_reading_reviewed_v1', readingReviewedMemory = {};
   function readReadingReviewed() {
-    try { var saved = JSON.parse(localStorage.getItem(READING_REVIEWED_KEY) || '{}'); return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}; } catch (_) { return {}; }
+    try { var saved = JSON.parse(localStorage.getItem(READING_REVIEWED_KEY) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}; } catch (_) { return {}; }
   }
   function readingReviewedFingerprint(itemId) {
     var saved = readReadingReviewed();
@@ -2290,7 +2290,7 @@
       {isOpen && <div id={panelId} className={embedded ? 'space-y-3' : 'mt-2 space-y-3'}>
         <p className="text-sm leading-relaxed text-slate-600">{adapted ? simplifiedText('simplified.gloss_add_or_adjust_explanations_for_words', 'Add or adjust explanations for words in the adapted text.') : simplifiedText('simplified.gloss_add_or_adjust_explanations_beside_the', 'Add or adjust explanations beside the original words.')}{' '}{simplifiedText('simplified.gloss_teacher_edits_and_removed_supports_are', 'Teacher edits and removed explanations are kept when AI suggestions are refreshed.')}</p>
         <button ref={addRef} type="button" disabled={disabled || busy || !!pendingAction} onClick={() => requestAction({ type: 'add' })} className="min-h-11 rounded-lg border border-indigo-300 px-3 text-indigo-900 disabled:opacity-50">{simplifiedText('simplified.gloss_add_a_word_or_phrase', 'Add a word or phrase')}</button>
-        {pendingAction && <div role="alertdialog" aria-labelledby={panelId + '-discard-title'} aria-describedby={panelId + '-discard-description'} className="space-y-2 rounded-lg border border-amber-400 bg-amber-50 p-3" onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); dismissPending(); } }}>
+        {pendingAction && <div role="alertdialog" aria-labelledby={panelId + '-discard-title'} aria-describedby={panelId + '-discard-description'} className="space-y-2 rounded-lg border border-amber-400 bg-amber-50 p-3" onKeyDown={event => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); dismissPending(); } }}>
           <p id={panelId + '-discard-title'} className="font-bold">{simplifiedText('simplified.gloss_discard_unsaved_word_support_changes', 'Discard unsaved word help changes?')}</p><p id={panelId + '-discard-description'}>{pickingPicture || preparingPicture ? simplifiedText('simplified.gloss_picture_selection_pending', 'Your picture selection is still open. Keep editing to finish choosing or cancel the picture search, or discard it to continue.') : simplifiedText('simplified.gloss_unsaved_choices', 'Save these changes before continuing, keep editing, or discard them.')}</p>
           <div className="flex flex-wrap gap-2"><button ref={keepRef} type="button" className="min-h-11 rounded border border-indigo-300 px-3" onClick={dismissPending}>{simplifiedText('simplified.gloss_keep_editing', 'Keep editing')}</button><button type="button" disabled={disabled || busy || pickingPicture || preparingPicture || staleDraft || supportsStale} className="min-h-11 rounded border border-indigo-700 px-3 disabled:opacity-50" onClick={saveAndContinue}>{busy ? simplifiedText('common.saving', 'Saving…') : simplifiedText('simplified.gloss_save_and_continue', 'Save and continue')}</button><button type="button" disabled={busy} className="min-h-11 rounded border border-amber-700 px-3 disabled:opacity-50" onClick={() => { const action = pendingAction; cancelPicture(); setDraft(null); setBaseline(''); performAction(action); }}>{simplifiedText('simplified.gloss_discard_changes', 'Discard changes')}</button></div>
         </div>}
@@ -2300,7 +2300,7 @@
         <p role="status" data-gloss-notice className={notice ? 'rounded bg-indigo-50 p-2 text-indigo-900' : 'sr-only'}>{notice}</p>
         {!entries.length && !draft && <p className="text-slate-600">{simplifiedText('simplified.gloss_no_word_supports_yet_add_your', 'No word help yet. Add your own explanation or generate suggestions.')}</p>}
         {canFilter && <div data-gloss-filter role="search" aria-label={simplifiedText('simplified.gloss_find_a_word_support', 'Find word help')} className="flex flex-wrap items-end gap-2">
-          <label className="flex min-w-0 flex-1 flex-col font-semibold">{simplifiedText('simplified.gloss_find_a_word_support', 'Find word help')}<input type="search" value={filterQuery} onChange={event => setFilterQuery(event.target.value)} className="mt-1 min-h-11 w-full min-w-0 rounded border border-slate-400 bg-white px-2 font-normal" /></label>
+          <label className="flex min-w-0 flex-1 flex-col font-semibold">{simplifiedText('simplified.gloss_find_a_word_support', 'Find word help')}<input type="search" value={filterQuery} onChange={event => setFilterQuery(event.target.value)} onKeyDown={event => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape' && filterQuery) { event.preventDefault(); event.stopPropagation(); if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation(); setFilterQuery(''); } }} className="mt-1 min-h-11 w-full min-w-0 rounded border border-slate-400 bg-white px-2 font-normal" /></label>
           <label className="flex flex-col font-semibold">{simplifiedText('simplified.gloss_filter_show', 'Show')}<select value={filterKind} onChange={event => setFilterKind(event.target.value)} className="mt-1 min-h-11 rounded border border-slate-400 bg-white px-2 font-normal"><option value="all">{simplifiedText('simplified.gloss_filter_all', 'All word help')}</option><option value="essential">{simplifiedText('simplified.gloss_essential', 'Essential')}</option><option value="educator">{simplifiedText('simplified.gloss_teacher_edited', 'Teacher edited')}</option><option value="suggested">{simplifiedText('simplified.gloss_suggested', 'Suggested')}</option></select></label>
           {filtering && <button type="button" onClick={() => { setFilterQuery(''); setFilterKind('all'); }} className="min-h-11 rounded-lg border border-slate-300 px-3">{simplifiedText('simplified.gloss_filter_clear', 'Show all')}</button>}
         </div>}
@@ -7669,6 +7669,7 @@
               if (!stops.length || (e.shiftKey ? [stops[0], e.currentTarget].includes(document.activeElement) : document.activeElement === stops[stops.length - 1])) { e.preventDefault(); closeWordHelpCard(); }
               return;
             }
+            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); closeWordHelpCard();
           }} {...immersivePopupProps} className={`fixed ${_popupZ} rounded-xl border-2 border-indigo-200 bg-white p-4 text-slate-900 shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600`} style={{ ...wordHelpCardStyle(wordHelpCard), ...immersivePopupFontStyle }}>
             <div className="mb-2 flex items-start justify-between gap-2"><div className="min-w-0"><h5 id={wordHelpDialogId + '-title'} lang={simplifiedLanguageTag(cardLanguage)} dir={cardDirection} className="break-words text-lg font-bold text-indigo-900">{entry.quote}</h5><p className="text-xs font-semibold text-indigo-700">{viewText('simplified.word_help_card_prepared', 'Word help from your teacher')}</p></div><button type="button" onClick={() => closeWordHelpCard()} aria-label={viewText('common.close', 'Close')} className="min-h-11 min-w-11 shrink-0 rounded-full bg-slate-100 p-2 text-slate-600 hover:bg-slate-200 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"><X size={14} /></button></div>

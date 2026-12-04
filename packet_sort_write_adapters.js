@@ -124,6 +124,7 @@
       target: str(r.target || (cards.length + ' cards in ' + categories.length + ' groups'), 40),
       prompt: str(r.prompt || 'Sort each card into the best matching group.', 220),
       hint: str(r.hint, 220),
+      workedExample: str(r.workedExample, 280),
       categories: categories,
       cards: cards,
       maxAttempts: Math.max(1, Math.min(3, Math.floor(Number(r.maxAttempts) || 2))),
@@ -156,6 +157,7 @@
       target: str(r.target || (steps.length + ' steps in order'), 40),
       prompt: str(r.prompt || 'Put these steps in order from first to last.', 220),
       hint: str(r.hint, 220),
+      workedExample: str(r.workedExample, 280),
       steps: steps,
       maxAttempts: Math.max(1, Math.min(3, Math.floor(Number(r.maxAttempts) || 2))),
     };
@@ -178,6 +180,7 @@
       target: str(r.target || ('Written response (' + minWords + '+ words)'), 40),
       prompt: str(r.prompt || 'Write a response that explains your thinking.', 280),
       hint: str(r.hint, 260),
+      workedExample: str(r.workedExample, 280),
       passageTitle: str(r.passageTitle, 100),
       passage: cleanMultiline(r.passage, 1800),
       minWords: minWords,
@@ -210,6 +213,7 @@
     return {
       prompt: str(r.prompt || 'Fill in each blank to show what you know.', 220),
       hint: str(r.hint, 220),
+      workedExample: str(r.workedExample, 280),
       wordBank: wordBank,
       questions: questions,
     };
@@ -267,6 +271,8 @@
       target: str(r.target || 'Show mastery via chosen path', 40),
       goal: str(r.goal || r.prompt || 'Choose one way to show what you know.', 240),
       prompt: str(r.prompt || 'Pick the option that fits you best. You can switch before finishing.', 220),
+      hint: str(r.hint, 260),
+      workedExample: str(r.workedExample, 280),
       pathways: pathways,
       maxAttempts: Math.max(1, Math.min(3, Math.floor(Number(r.maxAttempts) || 2))),
     };
@@ -433,8 +439,8 @@
 
     var promptEl = el('p', { class: 'sw-prompt', text: item.prompt || L.cs_directions || 'Sort each card into a group.' });
     var dirEl = el('p', { class: 'muted sw-sub', text: L.cs_directions || '' });
-    var hintBox = item.hint ? el('p', { class: 'sw-hint', hidden: true, 'data-cs-hint': '', text: item.hint }) : null;
-    var hintBtn = item.hint ? el('button', {
+    var hintBox = (!ctx.check && item.hint) ? el('p', { class: 'sw-hint', hidden: true, 'data-cs-hint': '', text: item.hint }) : null;
+    var hintBtn = (!ctx.check && item.hint) ? el('button', {
       type: 'button',
       class: 'sw-btn-sm',
       'data-cs-hint-btn': '',
@@ -449,6 +455,27 @@
         },
       },
       text: L.cs_hint_show || 'Show hint',
+    }) : null;
+    var exVisible = false;
+    var exBox = (!ctx.check && item.workedExample) ? el('div', { class: 'sw-example', hidden: true, 'data-cs-example': '' }, [
+      el('strong', { text: 'Worked example: ' }),
+      el('span', { text: item.workedExample }),
+    ]) : null;
+    var exBtn = (!ctx.check && item.workedExample) ? el('button', {
+      type: 'button',
+      class: 'sw-btn-sm',
+      'data-cs-example-btn': '',
+      'aria-expanded': 'false',
+      on: {
+        click: function () {
+          exVisible = !exVisible;
+          exBox.hidden = !exVisible;
+          exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
+          exBtn.textContent = exVisible ? 'Hide worked example' : 'See worked example';
+          if (exVisible && ctx.support) ctx.support('workedExample');
+        },
+      },
+      text: 'See worked example',
     }) : null;
 
     var selNote = el('p', { class: 'sw-select-note', role: 'status', 'aria-live': 'polite', hidden: true, 'data-cs-selected': '' });
@@ -695,8 +722,10 @@
 
     root.appendChild(promptEl);
     if (dirEl.textContent) root.appendChild(dirEl);
-    if (hintBtn) root.appendChild(el('div', { class: 'row sw-tools-row' }, [hintBtn]));
+    var csTools = [hintBtn, exBtn].filter(Boolean);
+    if (csTools.length) root.appendChild(el('div', { class: 'row sw-tools-row' }, csTools));
     if (hintBox) root.appendChild(hintBox);
+    if (exBox) root.appendChild(exBox);
     root.appendChild(selNote);
     root.appendChild(trayWrap);
     root.appendChild(binsWrap);
@@ -809,8 +838,8 @@
 
     var promptEl = el('p', { class: 'sw-prompt', text: item.prompt || L.sq_directions || 'Put these steps in order.' });
     var dirEl = el('p', { class: 'muted sw-sub', text: L.sq_directions || '' });
-    var hintBox = item.hint ? el('p', { class: 'sw-hint', hidden: true, 'data-sq-hint': '', text: item.hint }) : null;
-    var hintBtn = item.hint ? el('button', {
+    var hintBox = (!ctx.check && item.hint) ? el('p', { class: 'sw-hint', hidden: true, 'data-sq-hint': '', text: item.hint }) : null;
+    var hintBtn = (!ctx.check && item.hint) ? el('button', {
       type: 'button',
       class: 'sw-btn-sm',
       'data-sq-hint-btn': '',
@@ -825,6 +854,27 @@
         },
       },
       text: L.sq_hint_show || 'Show hint',
+    }) : null;
+    var exVisible = false;
+    var exBox = (!ctx.check && item.workedExample) ? el('div', { class: 'sw-example', hidden: true, 'data-sq-example': '' }, [
+      el('strong', { text: 'Worked example: ' }),
+      el('span', { text: item.workedExample }),
+    ]) : null;
+    var exBtn = (!ctx.check && item.workedExample) ? el('button', {
+      type: 'button',
+      class: 'sw-btn-sm',
+      'data-sq-example-btn': '',
+      'aria-expanded': 'false',
+      on: {
+        click: function () {
+          exVisible = !exVisible;
+          exBox.hidden = !exVisible;
+          exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
+          exBtn.textContent = exVisible ? 'Hide worked example' : 'See worked example';
+          if (exVisible && ctx.support) ctx.support('workedExample');
+        },
+      },
+      text: 'See worked example',
     }) : null;
 
     var listEl = el('ol', { class: 'sq-list', 'data-sq-list': '' });
@@ -1004,8 +1054,10 @@
 
     root.appendChild(promptEl);
     if (dirEl.textContent) root.appendChild(dirEl);
-    if (hintBtn) root.appendChild(el('div', { class: 'row sw-tools-row' }, [hintBtn]));
+    var sqTools = [hintBtn, exBtn].filter(Boolean);
+    if (sqTools.length) root.appendChild(el('div', { class: 'row sw-tools-row' }, sqTools));
     if (hintBox) root.appendChild(hintBox);
+    if (exBox) root.appendChild(exBox);
     root.appendChild(listEl);
     root.appendChild(el('div', { class: 'row sw-actions' }, [checkBtn, resetBtn]));
     root.appendChild(revealBox);
@@ -1424,6 +1476,26 @@
       },
       text: L.cs_hint_show || 'Show hint',
     }) : null;
+    var exBox = (!ctx.check && item.workedExample) ? el('div', { class: 'sw-example', hidden: true, 'data-tw-example': '' }, [
+      el('strong', { text: 'Worked example: ' }),
+      el('span', { text: item.workedExample }),
+    ]) : null;
+    var exBtn = (!ctx.check && item.workedExample) ? el('button', {
+      type: 'button',
+      class: 'sw-btn-sm',
+      'data-tw-example-btn': '',
+      'aria-expanded': 'false',
+      on: {
+        click: function () {
+          var show = exBox.hidden;
+          exBox.hidden = !show;
+          exBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+          exBtn.textContent = show ? 'Hide worked example' : 'See worked example';
+          if (show && ctx.support) ctx.support('workedExample');
+        },
+      },
+      text: 'See worked example',
+    }) : null;
     if (item.passage) {
       root.appendChild(el('section', { class: 'tw-passage', 'aria-label': item.passageTitle || 'Source text' }, [
         item.passageTitle ? el('h3', { class: 'sw-h3', text: item.passageTitle }) : null,
@@ -1432,8 +1504,10 @@
     }
     root.appendChild(el('p', { class: 'sw-prompt', text: item.prompt || '' }));
     root.appendChild(el('p', { class: 'muted sw-sub', text: L.tw_directions || '' }));
-    if (hintBtn) root.appendChild(el('div', { class: 'row' }, [hintBtn]));
+    var twTools = [hintBtn, exBtn].filter(Boolean);
+    if (twTools.length) root.appendChild(el('div', { class: 'row sw-tools-row' }, twTools));
     if (hintBox) root.appendChild(hintBox);
+    if (exBox) root.appendChild(exBox);
     root.appendChild(switcher);
     root.appendChild(framesPanel);
     root.appendChild(editorPanel);
@@ -1528,27 +1602,61 @@
     };
 
     var appendSubHint = function (subItem, subCtx, showLbl, hideLbl) {
-      if (subCtx.check || !subItem || !subItem.hint) return;
-      var hintVisible = false;
-      var hintBox = el('p', { class: 'sw-hint', hidden: true, 'data-cb-hint': '', text: subItem.hint });
-      var hintBtn = el('button', {
-        type: 'button',
-        class: 'sw-btn-sm',
-        'data-cb-hint-btn': '',
-        'aria-expanded': 'false',
-        on: {
-          click: function () {
-            hintVisible = !hintVisible;
-            hintBox.hidden = !hintVisible;
-            hintBtn.setAttribute('aria-expanded', hintVisible ? 'true' : 'false');
-            hintBtn.textContent = hintVisible ? (hideLbl || 'Hide hint') : (showLbl || 'Show hint');
-            if (hintVisible && subCtx.support) subCtx.support('hint_shown');
+      if (subCtx.check || !subItem) return;
+      var hasHint = !!(subItem.hint && String(subItem.hint).trim());
+      var hasEx = !!(subItem.workedExample && String(subItem.workedExample).trim());
+      if (!hasHint && !hasEx) return;
+      var tools = [];
+      var hintBox = null;
+      if (hasHint) {
+        var hintVisible = false;
+        hintBox = el('p', { class: 'sw-hint', hidden: true, 'data-cb-hint': '', text: subItem.hint });
+        var hintBtn = el('button', {
+          type: 'button',
+          class: 'sw-btn-sm',
+          'data-cb-hint-btn': '',
+          'aria-expanded': 'false',
+          on: {
+            click: function () {
+              hintVisible = !hintVisible;
+              hintBox.hidden = !hintVisible;
+              hintBtn.setAttribute('aria-expanded', hintVisible ? 'true' : 'false');
+              hintBtn.textContent = hintVisible ? (hideLbl || 'Hide hint') : (showLbl || 'Show hint');
+              if (hintVisible && subCtx.support) subCtx.support('hint_shown');
+            },
           },
-        },
-        text: showLbl || 'Show hint',
-      });
-      subCtx.root.appendChild(el('div', { class: 'row sw-tools-row' }, [hintBtn]));
-      subCtx.root.appendChild(hintBox);
+          text: showLbl || 'Show hint',
+        });
+        tools.push(hintBtn);
+      }
+      var exBox = null;
+      if (hasEx) {
+        var exVisible = false;
+        exBox = el('div', { class: 'sw-example', hidden: true, 'data-cb-example': '' }, [
+          el('strong', { text: 'Worked example: ' }),
+          el('span', { text: subItem.workedExample }),
+        ]);
+        var exBtn = el('button', {
+          type: 'button',
+          class: 'sw-btn-sm',
+          'data-cb-example-btn': '',
+          'aria-expanded': 'false',
+          on: {
+            click: function () {
+              exVisible = !exVisible;
+              exBox.hidden = !exVisible;
+              exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
+              exBtn.textContent = exVisible ? 'Hide worked example' : 'See worked example';
+              if (exVisible && subCtx.support) subCtx.support('workedExample');
+            },
+          },
+          text: 'See worked example',
+        });
+        tools.push(exBtn);
+      }
+      if (tools.length) subCtx.root.appendChild(el('div', { class: 'row sw-tools-row' }, tools));
+      if (hintBox) subCtx.root.appendChild(hintBox);
+      if (exBox) subCtx.root.appendChild(exBox);
     };
 
     var parsePathKey = function (rawKey, kind) {
@@ -2221,6 +2329,59 @@
 
     pickerWrap.appendChild(el('h3', { class: 'sw-h3', text: L.cb_pick_heading || 'Choose how to show what you know' }));
     pickerWrap.appendChild(el('p', { class: 'muted sw-sub', text: item.prompt || L.cb_directions || '' }));
+    if (!ctx.check && (item.hint || item.workedExample)) {
+      var cbPlanTools = [];
+      var cbPlanBox = null;
+      if (item.hint) {
+        var planOpen = false;
+        cbPlanBox = el('p', { class: 'sw-hint', hidden: true, 'data-cb-plan': '', text: item.hint });
+        var cbPlanBtn = el('button', {
+          type: 'button',
+          class: 'sw-btn-sm',
+          'data-cb-plan-btn': '',
+          'aria-expanded': 'false',
+          on: {
+            click: function () {
+              planOpen = !planOpen;
+              cbPlanBox.hidden = !planOpen;
+              cbPlanBtn.setAttribute('aria-expanded', planOpen ? 'true' : 'false');
+              cbPlanBtn.textContent = planOpen ? 'Hide planning tip' : 'Show planning tip';
+              if (planOpen && ctx.support) ctx.support('hint_shown');
+            },
+          },
+          text: 'Show planning tip',
+        });
+        cbPlanTools.push(cbPlanBtn);
+      }
+      var cbExBox = null;
+      if (item.workedExample) {
+        var boardExOpen = false;
+        cbExBox = el('div', { class: 'sw-example', hidden: true, 'data-cb-board-example': '' }, [
+          el('strong', { text: 'Worked example: ' }),
+          el('span', { text: item.workedExample }),
+        ]);
+        var cbExBtn = el('button', {
+          type: 'button',
+          class: 'sw-btn-sm',
+          'data-cb-board-example-btn': '',
+          'aria-expanded': 'false',
+          on: {
+            click: function () {
+              boardExOpen = !boardExOpen;
+              cbExBox.hidden = !boardExOpen;
+              cbExBtn.setAttribute('aria-expanded', boardExOpen ? 'true' : 'false');
+              cbExBtn.textContent = boardExOpen ? 'Hide worked example' : 'See worked example';
+              if (boardExOpen && ctx.support) ctx.support('workedExample');
+            },
+          },
+          text: 'See worked example',
+        });
+        cbPlanTools.push(cbExBtn);
+      }
+      if (cbPlanTools.length) pickerWrap.appendChild(el('div', { class: 'row sw-tools-row' }, cbPlanTools));
+      if (cbPlanBox) pickerWrap.appendChild(cbPlanBox);
+      if (cbExBox) pickerWrap.appendChild(cbExBox);
+    }
     pickerWrap.appendChild(el('div', { class: 'cb-grid' }, pathways.map(function (p, pi) {
       return el('button', {
         type: 'button',
@@ -2378,8 +2539,11 @@
 
   function prepareTieredWritingCheck(raw) {
     var norm = normalizeTieredWritingItem(raw, 0);
+    var clean = Object.assign({}, norm, { answer: 'written' });
+    delete clean.hint;
+    delete clean.workedExample;
     return {
-      item: Object.assign({}, norm, { answer: 'written' }),
+      item: clean,
     };
   }
 
@@ -2448,18 +2612,24 @@
       }
       if (p.kind === 'tiered_writing') {
         checkKey.tiered_writing = 'written';
+        var twClean = Object.assign({}, d);
+        delete twClean.hint;
+        delete twClean.workedExample;
         return {
           id: p.id,
           kind: p.kind,
           title: p.title,
           summary: p.summary,
-          data: Object.assign({}, d),
+          data: twClean,
         };
       }
       return p;
     });
+    var boardClean = Object.assign({}, norm, { pathways: strippedPathways, answer: JSON.stringify(checkKey) });
+    delete boardClean.hint;
+    delete boardClean.workedExample;
     return {
-      item: Object.assign({}, norm, { pathways: strippedPathways, answer: JSON.stringify(checkKey) }),
+      item: boardClean,
       checkKey: checkKey,
     };
   }
@@ -2476,6 +2646,8 @@
     '.sw-actions{margin-top:16px}',
     '.sw-btn-sm{min-height:44px;min-width:44px;padding:6px 12px;font-size:.9rem;border-radius:10px}',
     '.sw-hint{margin:6px 0 12px;padding:10px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--soft)}',
+    '.sw-example{margin:6px 0 12px;padding:10px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--soft);font-size:.94rem;line-height:1.45}',
+    '.sw-example[hidden]{display:none}',
     '.sw-select-note{margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--accent);font-weight:700;font-size:.94rem}',
     '.sw-badge{display:inline-block;align-self:flex-start;width:fit-content;margin-inline-start:8px;padding:2px 8px;border-radius:999px;font-size:.82rem;font-weight:700;border:1px solid var(--line)}.cs-card>.sw-badge{margin-inline-start:0}',
     '.sw-badge.is-right{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}',

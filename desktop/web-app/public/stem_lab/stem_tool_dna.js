@@ -4063,7 +4063,7 @@ window.StemLab = window.StemLab || {
           if (!_dnaMountedRef.current || !ownsDnaQuizRequest(request, dnaQuizDataRef.current)) return;
           var parsed;
           try {
-            parsed = JSON.parse((typeof response === 'string' ? response : '').replace(/```json\s*/gi, '').replace(/```/g, '').trim());
+            parsed = JSON.parse((typeof response === 'string' ? response : '').replace(/```json\s*/gi, '').replace(/```/g, '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (!parsed || typeof parsed.question !== 'string' || !parsed.question.trim() || typeof parsed.answer !== 'string' || !parsed.answer.trim() || (parsed.hint != null && typeof parsed.hint !== 'string')) throw new Error('Invalid quiz');
             parsed = { question: parsed.question.trim(), answer: parsed.answer.trim(), hint: typeof parsed.hint === 'string' ? parsed.hint : '' };
           } catch (error) { request.fallback(request); return; }

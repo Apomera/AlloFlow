@@ -262,6 +262,54 @@
       + '<p class="ws-bilingual-text">' + wsEsc(pack.familyNote) + '</p>'
       + '</aside>';
   }
+  function wsCleanGlossary(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var out = {};
+    var count = 0;
+    Object.keys(raw).slice(0, 24).forEach(function (rawTerm) {
+      if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
+      var term = String(rawTerm).replace(/\s+/g, ' ').trim();
+      var map = raw[rawTerm];
+      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      var kept = {};
+      Object.keys(map).slice(0, 10).forEach(function (code) {
+        if (!code || code === '__proto__' || code === 'constructor' || code === 'prototype') return;
+        var lc = String(code).trim().toLowerCase();
+        var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim() : '';
+        if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+      });
+      if (Object.keys(kept).length) { out[term] = kept; count++; }
+    });
+    return count ? out : null;
+  }
+  function wsBilingualGlossaryHtml(glossary, bilingualLang, homeLanguages) {
+    var clean = wsCleanGlossary(glossary);
+    if (!clean) return '';
+    var pref = [];
+    if (typeof bilingualLang === 'string' && bilingualLang.trim()) pref.push(bilingualLang.trim().toLowerCase());
+    if (Array.isArray(homeLanguages)) {
+      homeLanguages.forEach(function (c) {
+        var lc = String(c || '').trim().toLowerCase();
+        if (lc && pref.indexOf(lc) < 0) pref.push(lc);
+      });
+    }
+    var items = Object.keys(clean).map(function (term) {
+      var map = clean[term];
+      var codes = Object.keys(map);
+      var matched = pref.length ? codes.filter(function (c) { return pref.indexOf(c) >= 0; }) : [];
+      var useCodes = matched.length ? matched : codes.slice(0, 3);
+      var vals = useCodes.map(function (c) {
+        var rtl = c === 'ar' || c === 'fa';
+        return '<span lang="' + wsEsc(c) + '"' + (rtl ? ' dir="rtl"' : '') + '>' + wsEsc(map[c]) + '</span>';
+      }).join(' <span aria-hidden="true">/</span> ');
+      return '<li class="ws-gloss-item"><strong>' + wsEsc(term) + '</strong> \u2014 ' + vals + '</li>';
+    }).join('');
+    if (!items) return '';
+    return '<aside class="ws-glossary" data-bilingual-glossary="1" aria-label="Key vocabulary bilingual glossary">'
+      + '<p class="ws-bilingual-head">Key Vocabulary / Bilingual Glossary</p>'
+      + '<ul class="ws-gloss-grid">' + items + '</ul>'
+      + '</aside>';
+  }
   function wsSelfReflectionHtml(enabled) {
     if (!enabled) return '';
     return '<aside class="ws-self-reflect" data-self-reflection="true" aria-label="Student self-reflection">'
@@ -2251,9 +2299,14 @@
       return lines;
     };
 
+    var wsIsCheck = opts.mode === 'probe' || opts.mode === 'check'
+      || (src && (src.mode === 'probe' || src.mode === 'check' || src.helpMode === 'check'))
+      || (lesson && (lesson.mode === 'probe' || lesson.mode === 'check'));
+
     return {
       title: title,
       subtitle: custom.subtitle,
+      mode: wsIsCheck ? 'probe' : 'practice',
       headerFields: custom.headerFields,
       density: custom.density,
       form: form,
@@ -2263,6 +2316,11 @@
       pageSize: pageSize,
       bilingualLang: bilingualLang,
       bilingual: bilingual,
+      homeLanguages: Array.isArray(opts.homeLanguages) ? opts.homeLanguages.slice() : (Array.isArray(src.homeLanguages) ? src.homeLanguages.slice() : []),
+      bilingualGlossary: wsIsCheck ? null : wsCleanGlossary(opts.bilingualGlossary || src.bilingualGlossary || (lesson && lesson.bilingual && lesson.bilingual.glossary)),
+      workedExamples: (opts.workedExamples === false || wsIsCheck)
+        ? []
+        : (Array.isArray(opts.workedExamples) ? opts.workedExamples : wsWorkedExamplesForSections(sections)),
       selfReflection: !!custom.selfReflection,
       teacherReadAloud: teacherReadAloud,
       sections: sections,
@@ -2330,6 +2388,13 @@
     '.ws-subtitle{margin:-4px 0 10px;font-size:14px;font-style:italic;color:#000000}',
     '.ws-bilingual-box,.ws-family-note{margin:10px 0 14px;padding:9px 12px;border:1.5px solid #000000;border-radius:6px;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
     '.ws-bilingual-box[dir="rtl"],.ws-family-note[dir="rtl"]{text-align:right}',
+    '.ws-glossary{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}',
+    '.ws-gloss-grid{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:.92em}',
+    '.ws-gloss-item{margin:0;break-inside:avoid}',
+    '.ws-examples{margin:8px 0 10px;padding:7px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
+    '.ws-examples-head{margin:0 0 3px;font-weight:700;font-size:12px;color:#000000}',
+    '.ws-examples-list{margin:0;padding-left:18px;font-size:12px;line-height:1.35}',
+    '.ws-examples-item{margin:2px 0;break-inside:avoid}',
     '.ws-bilingual-head{margin:0 0 4px;font-size:13px;font-weight:700;color:#000000}',
     '.ws-bilingual-text{margin:0;font-size:13.5px;line-height:1.45;color:#000000}',
     '.ws-family-note{margin-top:18px;border-style:dashed}',
@@ -2412,6 +2477,10 @@
     '.ws-passage{margin:6px 0 8px;padding:10px 12px;border:1.5px solid #000000;font-size:15px;line-height:1.65}',
     '.ws-passage p{margin:0 0 6px}.ws-passage p:last-child{margin-bottom:0}',
     '.ws-credits{margin-top:18px;padding-top:8px;border-top:1px solid #808080;font-size:11px;line-height:1.4;color:#000000}',
+    '.ws-examples{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
+    '.ws-examples-head{margin:0 0 4px;font-weight:700;font-size:12.5px;color:#000000}',
+    '.ws-examples-list{margin:0;padding-left:18px;font-size:12.5px;line-height:1.4}',
+    '.ws-examples-item{margin:2px 0;break-inside:avoid}',
     '.ws-credits p{margin:2px 0;overflow-wrap:anywhere}',
     '.ws-key{break-before:page;page-break-before:always;margin-top:24px;padding-top:12px;border-top:2px solid #000000}',
     '.ws-read-aloud{break-before:page;page-break-before:always;margin-top:24px;padding-top:12px;border-top:2px solid #000000}',
@@ -2459,6 +2528,55 @@
     'body.ws-density-primary .ws-trace-letter{font-size:84px}',
     '@media print{body{margin:0;max-width:none;padding:0}.ws-noprint{display:none}.ws-key,.ws-read-aloud{break-before:page;page-break-before:always;margin-top:0;border-top:none}}'
   ].join('');
+
+  function wsWorkedExamplesForSections(sections) {
+    var out = [];
+    var seen = Object.create(null);
+    var add = function (key, label, text) {
+      if (seen[key] || out.length >= 3) return;
+      seen[key] = true;
+      out.push({ label: label, text: text });
+    };
+    (Array.isArray(sections) ? sections : []).forEach(function (sec) {
+      var act = sec && String(sec.activity || '');
+      if (act === 'mapping' || act === 'orthography') {
+        add('map', 'Sound-to-Letter Mapping', 'Parallel example: Say "ship" slowly -> /sh/ /i/ /p/ (3 sounds, 3 sound boxes: [sh] [i] [p]).');
+      } else if (act === 'blending') {
+        add('blend', 'Blending Sounds', 'Parallel example: Slide the sounds together smoothly: /m/ - /a/ - /p/ -> "map".');
+      } else if (act === 'segmentation' || act === 'counting') {
+        add('seg', 'Counting & Segmenting Sounds', 'Parallel example: Tap one finger for each sound in "frog": /f/ /r/ /o/ /g/ (4 sounds).');
+      } else if (act === 'decoding' || act === 'word_families') {
+        add('dec', 'Decoding Word Patterns', 'Parallel example: Spot the vowel pattern first: in "cake", final e makes the a say its name.');
+      } else if (act === 'syllable_counting' || act === 'syllable_blending') {
+        add('syl', 'Syllable Claps & Scoops', 'Parallel example: Clap each vowel beat: "bas-ket" = 2 syllables; "but-ter-fly" = 3 syllables.');
+      } else if (act === 'rhyming') {
+        add('rhyme', 'Listening for Rhymes', 'Parallel example: Rhyming words share the same ending sound: "cat" and "hat" both end in "-at".');
+      } else if (act === 'sound_sort') {
+        add('sort', 'Sorting by Sound Pattern', 'Parallel example: Say each word aloud, listen for the target vowel or blend, and write it in the matching column.');
+      } else if (act === 'spelling_bee' || act === 'missing_letter' || act === 'word_scramble') {
+        add('spell', 'Spelling & Missing Letters', 'Parallel example: Stretch the word sound by sound ("s-t-o-p") and check each letter matches a sound.');
+      } else if (act === 'manipulation') {
+        add('manip', 'Sound Swapping', 'Parallel example: Change the first sound in "cat" from /c/ to /b/ -> "bat".');
+      } else if (act === 'read_sentence' || act === 'sentence_match' || act === 'read_passage') {
+        add('read', 'Reading in Context', 'Parallel example: Sound out tricky words smoothly, then reread the full sentence to check that it makes sense.');
+      } else if (act === 'letter_tracing') {
+        add('trace', 'Letter Formation', 'Parallel example: Start at the top dot, follow the stroke path smoothly, and rest letters on the baseline.');
+      }
+    });
+    return out;
+  }
+
+  function wsWorkedExamplesHtml(list) {
+    var items = Array.isArray(list) ? list.filter(function (ex) { return ex && ex.text; }) : [];
+    if (!items.length) return '';
+    return '<section class="ws-examples" data-paper-examples="1">'
+      + '<p class="ws-examples-head">Worked Example Reference (Practice)</p>'
+      + '<ul class="ws-examples-list">'
+      + items.map(function (ex) {
+          return '<li class="ws-examples-item"><strong>' + wsEsc(ex.label || 'Example') + ':</strong> ' + wsEsc(ex.text) + '</li>';
+        }).join('')
+      + '</ul></section>';
+  }
 
   function buildWordSoundsWorksheetHtml(lessonOrState, options) {
     var model = normalizeWorksheetModel(lessonOrState, options);
@@ -2800,6 +2918,8 @@
       wsHeaderMetaHtml(model.headerFields),
       '</header>',
       wsBilingualHeaderHtml(model.bilingual),
+      wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
+      wsWorkedExamplesHtml(model.workedExamples),
       sectionsHtml || '<p>No worksheet items are available yet.</p>',
       wsSelfReflectionHtml(model.selfReflection),
       wsBilingualFamilyHtml(model.bilingual),
@@ -4514,9 +4634,14 @@
       return creditsFor(usedPicWords, usedPicByWord, symbols, creditLine);
     };
 
+    var vocIsCheck = opts.mode === 'probe' || opts.mode === 'check'
+      || (src && (src.mode === 'probe' || src.mode === 'check'))
+      || (src && src.lesson && (src.lesson.mode === 'probe' || src.lesson.mode === 'check'));
+
     return {
       title: title,
       subtitle: custom.subtitle,
+      mode: vocIsCheck ? 'probe' : 'practice',
       headerFields: custom.headerFields,
       density: custom.density,
       form: form,
@@ -4526,6 +4651,15 @@
       pageSize: pageSize,
       bilingualLang: bilingualLang,
       bilingual: bilingual,
+      homeLanguages: Array.isArray(opts.homeLanguages) ? opts.homeLanguages.slice() : (Array.isArray(src.homeLanguages) ? src.homeLanguages.slice() : []),
+      bilingualGlossary: vocIsCheck ? null : wsCleanGlossary(opts.bilingualGlossary || src.bilingualGlossary),
+      workedExamples: (opts.workedExamples === false || vocIsCheck)
+        ? []
+        : (Array.isArray(opts.workedExamples) ? opts.workedExamples : [
+            { label: 'Match Word to Meaning', text: 'Parallel example: Look for key clue words in the definition ("a huge area of salt water" -> "ocean") and check the part of speech.' },
+            { label: 'Context Clues (Fill in the Blank)', text: 'Parallel example: "The desert is very ____ because rain rarely falls." Clue: "rain rarely falls" -> "arid" fits best.' },
+            { label: 'Word Parts', text: 'Parallel example: Break longer words into prefix + root + suffix ("re-build" = build again; "care-ful" = full of care).' }
+          ]),
       selfReflection: !!custom.selfReflection,
       entries: entries,
       allEntries: orderedAllEntries,
@@ -4721,6 +4855,8 @@
       wsHeaderMetaHtml(model.headerFields),
       '</header>',
       wsBilingualHeaderHtml(model.bilingual),
+      wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
+      wsWorkedExamplesHtml(model.workedExamples),
       bankHtml,
       partsHtml.length ? partsHtml.join('\n') : '<p>No vocabulary words are available yet.</p>',
       wsSelfReflectionHtml(model.selfReflection),
@@ -4828,6 +4964,13 @@
     '.ws-score-blank{display:inline-block;width:40px;border-bottom:1.5px solid #000000;height:15px}',
     '.ws-bilingual-box,.ws-family-note{margin:8px 0 10px;padding:8px 10px;border:1.5px solid #000000;border-radius:6px;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
     '.ws-bilingual-box[dir="rtl"],.ws-family-note[dir="rtl"]{text-align:right}',
+    '.ws-glossary{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}',
+    '.ws-gloss-grid{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:.92em}',
+    '.ws-gloss-item{margin:0;break-inside:avoid}',
+    '.ws-examples{margin:8px 0 10px;padding:7px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
+    '.ws-examples-head{margin:0 0 3px;font-weight:700;font-size:12px;color:#000000}',
+    '.ws-examples-list{margin:0;padding-left:18px;font-size:12px;line-height:1.35}',
+    '.ws-examples-item{margin:2px 0;break-inside:avoid}',
     '.ws-bilingual-head{margin:0 0 3px;font-size:12.5px;font-weight:700;color:#000000}',
     '.ws-bilingual-text{margin:0;font-size:13px;line-height:1.4;color:#000000}',
     '.ws-family-note{margin-top:12px;border-style:dashed}',
@@ -4919,6 +5062,10 @@
         }).join('') + '</footer>'
       : '';
 
+    var isFrayerCheck = opts.workedExamples === false || model.mode === 'probe' || opts.mode === 'probe' || opts.mode === 'check' || (rawState && (rawState.mode === 'probe' || rawState.mode === 'check'));
+    var frayerExamples = isFrayerCheck ? [] : (Array.isArray(opts.workedExamples) ? opts.workedExamples : [
+      { label: 'Frayer Model Example ("Mammal")', text: 'Definition: Warm-blooded animal with hair or fur. Characteristics: Feeds milk to its young. Examples: Dog, whale, bat. Non-Examples: Frog, snake, robin.' }
+    ]);
     var pagesHtml = pages.length ? pages.map(function (pair, pIdx) {
       var isFirst = pIdx === 0;
       var isLast = pIdx === pages.length - 1;
@@ -4927,7 +5074,9 @@
           + wsSubtitleHtml(model.subtitle)
           + wsHeaderMetaHtml(model.headerFields)
           + '</header>'
-          + wsBilingualHeaderHtml(model.bilingual))
+          + wsBilingualHeaderHtml(model.bilingual)
+          + wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages)
+          + wsWorkedExamplesHtml(frayerExamples))
         : ('<div class="frayer-page-runhead"><span>' + wsEsc(model.title) + ' \u2014 Frayer Models</span><span>Page ' + (pIdx + 1) + ' of ' + pages.length + '</span></div>');
       var bottom = isLast
         ? (wsSelfReflectionHtml(model.selfReflection) + wsBilingualFamilyHtml(model.bilingual) + creditsHtml)
@@ -7807,6 +7956,7 @@
       return {
         title: model.title,
         subtitle: model.subtitle,
+        mode: model.mode || 'practice',
         headerFields: model.headerFields,
         density: model.density,
         form: model.form || 'A',
@@ -7814,7 +7964,10 @@
         fontFamily: wsDocxFontName(model.fontFamily),
         pageSize: wsNormalizePageSize(model.pageSize),
         bilingualLang: model.bilingualLang || '',
+        homeLanguages: Array.isArray(model.homeLanguages) ? model.homeLanguages.slice() : [],
         bilingual: model.bilingual || null,
+        bilingualGlossary: model.bilingualGlossary || null,
+        workedExamples: Array.isArray(model.workedExamples) && model.workedExamples.length ? model.workedExamples : undefined,
         selfReflection: !!model.selfReflection,
         sections: docSections,
         picturesOn: !!model.picturesOn,
@@ -8954,6 +9107,7 @@
       return {
         title: model.title,
         subtitle: model.subtitle,
+        mode: model.mode || 'practice',
         headerFields: model.headerFields,
         density: model.density,
         form: model.form || 'A',
@@ -8961,7 +9115,10 @@
         fontFamily: wsDocxFontName(model.fontFamily),
         pageSize: wsNormalizePageSize(model.pageSize),
         bilingualLang: model.bilingualLang || '',
+        homeLanguages: Array.isArray(model.homeLanguages) ? model.homeLanguages.slice() : [],
         bilingual: model.bilingual || null,
+        bilingualGlossary: model.bilingualGlossary || null,
+        workedExamples: Array.isArray(model.workedExamples) && model.workedExamples.length ? model.workedExamples : undefined,
         selfReflection: !!model.selfReflection,
         syllablesOn: !!model.syllablesOn,
         syllablesSrc: model.syllablesSrc || null,

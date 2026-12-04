@@ -2,6 +2,7 @@ import { beforeAll, afterEach, describe, it, expect } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { readReflection, saveReflection, reflectionKey } from '../connected_escape_room_reflection.js';
+import { auditEscapeReflectionEvidence } from '../connected_escape_room_quality.js';
 const require=createRequire(import.meta.url),React=require('../desktop/web-app/node_modules/react'),{createRoot}=require('../desktop/web-app/node_modules/react-dom/client'),{act}=React,babel=require('@babel/core');
 const solo=require('../concept_quest_solo_engine.js');
 let root,host,Practice,Reflection,latest;
@@ -9,9 +10,9 @@ const compile=source=>babel.transformSync(source,{plugins:['@babel/plugin-transf
 beforeAll(()=>{
  window.React=React;window.AlloModules.ConceptQuestSoloEngine=solo;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const question=readFileSync('concept_quest_solo_question_source.jsx','utf8'),source=readFileSync('concept_quest_solo_source.jsx','utf8'),component=source.slice(source.indexOf('function ConceptQuestTargetedPractice'),source.indexOf('function ConceptQuestSolo('));
- Practice=new Function('React','window',compile(question+'\n'+component)+'\nreturn ConceptQuestTargetedPractice;')(React,window);
+ Practice=new Function('React','window','_ensureConceptQuestSoloA11yCss',compile(question+'\n'+component)+'\nreturn ConceptQuestTargetedPractice;')(React,window,()=>{});
  const reflection=readFileSync('connected_escape_room_debrief.jsx','utf8').replace(/^import .*;\r?\n/gm,'').split('export function RoomDebrief')[0];
- Reflection=new Function('window','readReflection','saveReflection','reflectionKey',compile(reflection)+'\nreturn PersonalReflection;')(window,readReflection,saveReflection,reflectionKey);
+ Reflection=new Function('window','readReflection','saveReflection','reflectionKey','auditEscapeReflectionEvidence',compile(reflection)+'\nreturn PersonalReflection;')(window,readReflection,saveReflection,reflectionKey,auditEscapeReflectionEvidence);
 });
 afterEach(async()=>{if(root)await act(async()=>root.unmount());host?.remove();root=null;window.localStorage.clear();});
 async function mount(element){host=document.createElement('div');document.body.append(host);root=createRoot(host);await act(async()=>root.render(element));}

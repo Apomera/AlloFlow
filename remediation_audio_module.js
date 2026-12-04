@@ -38,7 +38,11 @@ var _getAudioCtx = function () {
         return _fallbackAudioCtx;
     }
     var Ctx = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
-    _fallbackAudioCtx = Ctx ? new Ctx() : null;
+    try {
+        _fallbackAudioCtx = Ctx ? new Ctx() : null;
+    } catch (_) {
+        _fallbackAudioCtx = null;
+    }
     return _fallbackAudioCtx;
 };
 

@@ -318,7 +318,7 @@ exports.searchProxy = onRequest(
         sendError(res, 502, "search-provider-error");
         return;
       }
-      const data = JSON.parse(rawText);
+      const data = JSON.parse(rawText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       const results = (Array.isArray(data.organic) ? data.organic : []).slice(0, num).map((item) => ({
         url: safeHttpUrl(item && item.link),
         title: safeText(item && item.title, 300),

@@ -105,7 +105,7 @@ function unwrap(value, notes) {
 export function readBoardJson(text) {
   if (typeof text !== 'string' || !text.trim()) throw jsonError('empty');
   const stripped = text.replace(/^\ufeff/, '').replace(/^\s*```[a-zA-Z]*[ \t]*\r?\n?/, '').replace(/\s*```\s*$/, '').trim();
-  try { const strict = JSON.parse(stripped); if (isObject(strict) || Array.isArray(strict)) return unwrap(strict, new Set()); } catch (_) {}
+  try { const strict = JSON.parse(stripped, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); if (isObject(strict) || Array.isArray(strict)) return unwrap(strict, new Set()); } catch (_) {}
   // Try each plausible start (plus a missing outer brace) and keep the most board-like result.
   const texts = [[stripped, stripped.indexOf('{')], [stripped, stripped.indexOf('[')], ...(/^\s*["']?\w+["']?\s*:/.test(stripped) ? [['{' + stripped, 0]] : [])].filter(([, at]) => at >= 0);
   let failure = jsonError('no-object'), best = null;

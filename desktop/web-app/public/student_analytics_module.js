@@ -1155,7 +1155,7 @@ try {
       return Object.assign({}, h, { invalid: true, invalidReason: 'qd-blank-choices-before-2026-10-18' });
     }
     try {
-      var parsed = JSON.parse(raw || '[]');
+      var parsed = JSON.parse(raw || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!Array.isArray(parsed)) return [];
       return parsed.filter(function(s) {
         return !!(s && typeof s === 'object' && typeof s.name === 'string' && s.name);
@@ -2759,7 +2759,7 @@ try {
   // The teacher's choices, kept by a one-way fingerprint of the typed label.
   function _acThRestoreLabels(raw) {
     try {
-      var parsed = JSON.parse(raw || '{}');
+      var parsed = JSON.parse(raw || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
       var out = {};
       Object.keys(parsed).slice(0, 500).forEach(function(key) {
@@ -3117,7 +3117,7 @@ try {
   // again (the study-bundle idiom).
   function _acCkWriteProbeStore(change) {
     try {
-      var store = JSON.parse(localStorage.getItem(AC_PROBE_STORE_KEY) || '{}');
+      var store = JSON.parse(localStorage.getItem(AC_PROBE_STORE_KEY) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!store || typeof store !== 'object' || Array.isArray(store)) store = {};
       var count = change(store);
       if (!count) return 0;
@@ -4333,7 +4333,7 @@ try {
     const [rtiThresholds, setRtiThresholds] = React.useState(() => {
       try {
         const saved = safeGetItem('alloflow_rti_thresholds');
-        if (saved) return JSON.parse(saved);
+        if (saved) return JSON.parse(saved, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       } catch (e) {/* localStorage unavailable */}
       return {
         quizTier3: 50,
@@ -5651,7 +5651,7 @@ try {
     // ── Session-level CSV export (fidelity log data) ──
     const exportSessionLogCSV = () => {
       var log;
-      try { log = JSON.parse(localStorage.getItem('alloflow_fidelity_log') || '[]'); } catch { log = []; }
+      try { log = JSON.parse(localStorage.getItem('alloflow_fidelity_log') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch { log = []; }
       if (!log.length) { addToast && addToast(t('toasts.session_log_data_export'), 'info'); return; }
       var headers = ['Date', 'Weekday', 'Student', 'Activity', 'Duration_Minutes', 'Study_Name'];
       var rows = log.map(function(s) {
@@ -5744,7 +5744,7 @@ try {
       STUDY_BUNDLE_KEYS.forEach(function (k) {
         try {
           const raw = localStorage.getItem(k);
-          bundle[k] = raw ? JSON.parse(raw) : null;
+          bundle[k] = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null;
         } catch {
           bundle[k] = null;
         }
@@ -5834,7 +5834,7 @@ try {
 
     const [externalCBMScores, setExternalCBMScores] = React.useState(() => {
       try {
-        return JSON.parse(localStorage.getItem('alloflow_external_cbm') || '{}');
+        return JSON.parse(localStorage.getItem('alloflow_external_cbm') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       } catch {
         return {};
       }
@@ -5865,11 +5865,11 @@ try {
     // live edits.
     React.useEffect(() => {
       const rereadResearchStores = () => {
-        try { setResearchMode(JSON.parse(localStorage.getItem('alloflow_research_mode') || 'null')); } catch {}
-        try { setFidelityLog(JSON.parse(localStorage.getItem('alloflow_fidelity_log') || '[]')); } catch {}
-        try { setSurveyResponses(JSON.parse(localStorage.getItem('alloflow_survey_responses') || '{}')); } catch {}
+        try { setResearchMode(JSON.parse(localStorage.getItem('alloflow_research_mode') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch {}
+        try { setFidelityLog(JSON.parse(localStorage.getItem('alloflow_fidelity_log') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch {}
+        try { setSurveyResponses(JSON.parse(localStorage.getItem('alloflow_survey_responses') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch {}
         try { setSessionCounter(parseInt(localStorage.getItem('alloflow_session_counter') || '0', 10) || 0); } catch {}
-        try { setExternalCBMScores(JSON.parse(localStorage.getItem('alloflow_external_cbm') || '{}')); } catch {}
+        try { setExternalCBMScores(JSON.parse(localStorage.getItem('alloflow_external_cbm') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch {}
       };
       window.addEventListener('alloflow:study-bundle-imported', rereadResearchStores);
       return () => window.removeEventListener('alloflow:study-bundle-imported', rereadResearchStores);
@@ -5946,7 +5946,7 @@ try {
       // Purge the old localStorage form, which could retain real names forever.
       safeRemoveItem(AC_LINK_UNDO_KEY);
       try {
-        const snap = JSON.parse(safeSessionGetItem(AC_LINK_UNDO_KEY) || 'null');
+        const snap = JSON.parse(safeSessionGetItem(AC_LINK_UNDO_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         if (snap && snap.at && Date.now() - Number(snap.at) < AC_LINK_UNDO_TTL_MS) return snap;
       } catch (e) {}
       safeSessionRemoveItem(AC_LINK_UNDO_KEY);
@@ -6038,7 +6038,7 @@ try {
       Object.keys(snap.stores).forEach(function (storageKey) {
         try {
           const slice = snap.stores[storageKey] || {};
-          const store = JSON.parse(localStorage.getItem(storageKey) || '{}');
+          const store = JSON.parse(localStorage.getItem(storageKey) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           if (slice.from === undefined) delete store[snap.fromName]; else store[snap.fromName] = slice.from;
           if (slice.to === undefined) delete store[snap.toName]; else store[snap.toName] = slice.to;
           localStorage.setItem(storageKey, JSON.stringify(store));
@@ -6301,7 +6301,7 @@ try {
     };
     const [surveyResponses, setSurveyResponses] = React.useState(() => {
       try {
-        return JSON.parse(localStorage.getItem('alloflow_survey_responses') || '{}');
+        return JSON.parse(localStorage.getItem('alloflow_survey_responses') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       } catch {
         return {};
       }
@@ -6310,7 +6310,7 @@ try {
       // The host writes this store when it imports mailbox survey results;
       // re-read so an open panel shows them without a remount.
       const refresh = () => {
-        try { setSurveyResponses(JSON.parse(localStorage.getItem('alloflow_survey_responses') || '{}')); } catch (e) {}
+        try { setSurveyResponses(JSON.parse(localStorage.getItem('alloflow_survey_responses') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (e) {}
       };
       window.addEventListener('alloflow:survey-responses-updated', refresh);
       return () => window.removeEventListener('alloflow:survey-responses-updated', refresh);
@@ -7067,7 +7067,7 @@ try {
     };
     const [researchMode, setResearchMode] = React.useState(() => {
       try {
-        return JSON.parse(localStorage.getItem('alloflow_research_mode') || 'null');
+        return JSON.parse(localStorage.getItem('alloflow_research_mode') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       } catch {
         return null;
       }
@@ -7081,7 +7081,7 @@ try {
     };
     const [fidelityLog, setFidelityLog] = React.useState(() => {
       try {
-        return JSON.parse(localStorage.getItem('alloflow_fidelity_log') || '[]');
+        return JSON.parse(localStorage.getItem('alloflow_fidelity_log') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       } catch {
         return [];
       }

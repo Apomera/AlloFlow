@@ -39,7 +39,7 @@ function setup(compiled = false, overrides = {}) {
     ...overrides,
   };
   const hostSource = read(compiled ? 'host_handlers_module.js' : 'host_handlers_source.jsx');
-  const bridgeSource = section(hostSource, compiled ? 'const loadProjectFromJson=' : 'const loadProjectFromJson =', compiled ? 'const handleBotFinishedSpeaking=' : 'const handleBotFinishedSpeaking =');
+  const bridgeSource = section(hostSource, compiled ? 'const loadProjectFromText=' : 'const loadProjectFromText =', compiled ? 'const handleBotFinishedSpeaking=' : 'const handleBotFinishedSpeaking =');
   const bridgeDeps = { handleLoadProject: event => runtime.handleLoadProject(event, deps), addToast() {}, t: key => key };
   const importLesson = new Function('__d', 'Blob', 'File', bridgeSource + '\nreturn loadProjectFromJson;')(bridgeDeps, Blob, File);
   return { ...runtime, importLesson, bridgeDeps, readers, state, events };

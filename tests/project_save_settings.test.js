@@ -5,7 +5,9 @@ import { loadAlloModule } from './setup.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react'));
+const ReactDOMClient = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom/client'));
 const ReactDOMServer = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom/server'));
+const act = React.act || require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom/test-utils')).act;
 
 let PhaseKHelpers;
 let ProjectSettingsView;
@@ -293,7 +295,11 @@ describe('Project Settings progressive disclosure', () => {
     const savePortal = vi.fn((value) => value === 'bad-url'
       ? { ok: false, error: 'Use the district Apps Script /exec URL.' }
       : { ok: true, url: value, connected: !!value });
-    const tree = ProjectSettingsView({
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = ReactDOMClient.createRoot(host);
+    const baseProps = {
       t: (key) => key,
       studentProjectSettings: defaultSettings(),
       setStudentProjectSettings() {},
@@ -303,36 +309,48 @@ describe('Project Settings progressive disclosure', () => {
       evaluationPortalUrl: url,
       isEvaluationPortalConnected: true,
       onSaveEvaluationPortalUrl: savePortal
-    });
+    };
+    try {
+      act(() => { root.render(React.createElement(ProjectSettingsView, baseProps)); });
 
-    expect(textOf(tree)).toContain('District portal connected');
-    expect(textOf(tree)).toContain('Open district portal');
-    // A rewards-portal form now precedes this one — pick the form whose
-    // submit handler routes to the evaluation portal.
-    const form = find(tree, (node) => node.type === 'form'
-      && String(node.props?.onSubmit || '').includes('EvaluationPortal'));
-    expect(form).toBeTruthy();
-    form.props.onSubmit({ preventDefault: vi.fn() });
-    expect(savePortal).toHaveBeenCalledWith(url);
-    const disconnect = find(tree, (node) => node.type === 'button' && textOf(node).includes('Disconnect'));
-    disconnect.props.onClick();
-    expect(savePortal).toHaveBeenCalledWith('');
-    const input = find(tree, (node) => node.props?.id === 'principal-evaluation-portal-url');
-    input.props.onChange({ target: { value: 'bad-url' } });
-    form.props.onSubmit({ preventDefault: vi.fn() });
-    expect(savePortal).toHaveBeenCalledWith('bad-url');
-    const rerender = ProjectSettingsView({
-      t: (key) => key,
-      studentProjectSettings: defaultSettings(),
-      setStudentProjectSettings() {},
-      isTeacherMode: true,
-      handleSetIsProjectSettingsOpenToFalse() {},
-      onOpenPrincipalEvaluation: vi.fn(),
-      evaluationPortalUrl: '',
-      isEvaluationPortalConnected: false,
-      onSaveEvaluationPortalUrl: savePortal
-    });
-    expect(textOf(rerender)).toContain('Connect portal');
+      expect(host.textContent).toContain('District portal connected');
+      expect(host.textContent).toContain('Open district portal');
+      const input = host.querySelector('#principal-evaluation-portal-url');
+      expect(input).toBeTruthy();
+      const form = input.closest('form');
+      expect(form).toBeTruthy();
+      act(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+      expect(savePortal).toHaveBeenCalledWith(url);
+
+      const disconnect = [...form.querySelectorAll('button')].find((b) => b.textContent.includes('Disconnect'));
+      expect(disconnect).toBeTruthy();
+      act(() => { disconnect.click(); });
+      const confirmDisconnect = [...form.querySelectorAll('button')].find((b) => b.textContent.includes('Confirm disconnect'));
+      expect(confirmDisconnect).toBeTruthy();
+      act(() => { confirmDisconnect.click(); });
+      expect(savePortal).toHaveBeenCalledWith('');
+
+      const valueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      act(() => {
+        valueSetter.call(input, 'bad-url');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      act(() => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+      expect(savePortal).toHaveBeenCalledWith('bad-url');
+
+      act(() => {
+        root.render(React.createElement(ProjectSettingsView, {
+          ...baseProps,
+          evaluationPortalUrl: '',
+          isEvaluationPortalConnected: false,
+        }));
+      });
+      expect(host.textContent).toContain('Connect portal');
+    } finally {
+      act(() => { root.unmount(); });
+      host.remove();
+      delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+    }
   });
 
   it('does not show the Principal Evaluation launcher outside teacher mode', () => {

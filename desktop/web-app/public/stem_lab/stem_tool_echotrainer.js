@@ -114,7 +114,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
     try {
       var raw = localStorage.getItem(ECHO_STORAGE_KEY);
       if (!raw) return null;
-      var parsed = JSON.parse(raw);
+      var parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!parsed || typeof parsed !== 'object') return null;
       return parsed;
     } catch (e) { return null; }

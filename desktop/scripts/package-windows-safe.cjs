@@ -9,8 +9,8 @@ const { spawnSync } = require('child_process');
 
 const desktopRoot = path.resolve(__dirname, '..');
 const workspaceDist = path.join(desktopRoot, 'dist');
-const packageJson = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'package.json'), 'utf8'));
-const builderConfig = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'electron-builder.json'), 'utf8'));
+const packageJson = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'package.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+const builderConfig = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'electron-builder.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 const version = packageJson.version;
 const channel = String(process.env.ALLOFLOW_UPDATE_CHANNEL || 'latest').toLowerCase() === 'beta' ? 'beta' : 'latest';
 const differentialPackage = builderConfig.nsis?.differentialPackage !== false;
@@ -169,7 +169,7 @@ console.log('destination: ' + workspaceDist);
 try {
   const builderCli = require.resolve('electron-builder/cli.js');
   const stagedConfigPath = path.join(stageDir, 'electron-builder.effective.json');
-  const effectiveConfig = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'electron-builder.json'), 'utf8'));
+  const effectiveConfig = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'electron-builder.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   effectiveConfig.directories = { ...(effectiveConfig.directories || {}), output: stageDist };
   if (Array.isArray(effectiveConfig.publish)) {
     effectiveConfig.publish = effectiveConfig.publish.map((pub) => ({ ...pub, channel }));

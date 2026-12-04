@@ -1143,7 +1143,42 @@ function ToolCatalogControls(props) {
       className: "min-h-10 shrink-0 rounded-lg px-2 text-xs font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500"
     },
     filterActive ? translate("sidebar.tool_finder_show_all") || "Show all tools" : translate("sidebar.tool_finder_hide") || "Hide this panel"
-  )), /* @__PURE__ */ React.createElement("div", { id: "tool-catalog-discovery-controls", hidden: !isExpanded }, /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex items-baseline justify-between gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "tool-catalog-search", className: "text-xs font-bold text-slate-700" }, translate("sidebar.tool_finder_search_label") || "Search by name"), /* @__PURE__ */ React.createElement("span", { className: "shrink-0 rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700", "aria-live": "polite" }, (translate("sidebar.tool_finder_shown") || "{n} shown").replace("{n}", String(shownCount)))), /* @__PURE__ */ React.createElement("div", { className: "relative mt-1" }, /* @__PURE__ */ React.createElement(Search, { size: 16, "aria-hidden": "true", className: "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" }), /* @__PURE__ */ React.createElement("input", { id: "tool-catalog-search", type: "search", value: query, onChange: (event) => onQueryChange(event.target.value), placeholder: translate("sidebar.tool_finder_search_placeholder") || "Search glossary, visuals, assessment...", className: "min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2 ps-9 pe-3 text-base text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 sm:text-sm" })), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": translate("sidebar.tool_finder_group_aria") || "Narrow the tool list by purpose", className: "mt-3 flex flex-wrap gap-2" }, TOOL_CATALOG_PURPOSE_FILTERS.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "aria-pressed": !query && group === id, onClick: () => onGroupChange(id), className: `min-h-10 rounded-xl border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${!query && group === id ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"}` }, translate("sidebar.tool_finder_group_" + id) || label))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex justify-end" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onToggleAll, className: "min-h-10 rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500", title: toggleAllTitle }, toggleAllLabel))));
+  )), /* @__PURE__ */ React.createElement("div", { id: "tool-catalog-discovery-controls", hidden: !isExpanded }, /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex items-baseline justify-between gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "tool-catalog-search", className: "text-xs font-bold text-slate-700" }, translate("sidebar.tool_finder_search_label") || "Search by name"), /* @__PURE__ */ React.createElement("span", { className: "shrink-0 rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700", "aria-live": "polite" }, (translate("sidebar.tool_finder_shown") || "{n} shown").replace("{n}", String(shownCount)))), /* @__PURE__ */ React.createElement("div", { className: "relative mt-1" }, /* @__PURE__ */ React.createElement(Search, { size: 16, "aria-hidden": "true", className: "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" }), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      id: "tool-catalog-search",
+      type: "search",
+      value: query,
+      onChange: (event) => onQueryChange(event.target.value),
+      onKeyDown: (event) => {
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === "Escape" && query) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === "function") event.nativeEvent.stopPropagation();
+          onQueryChange("");
+        }
+      },
+      placeholder: translate("sidebar.tool_finder_search_placeholder") || "Search glossary, visuals, assessment...",
+      className: "min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2 ps-9 pe-11 text-base text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 sm:text-sm"
+    }
+  ), query && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-tool-catalog-search-clear": true,
+      onClick: () => {
+        onQueryChange("");
+        try {
+          document.getElementById("tool-catalog-search")?.focus();
+        } catch (_) {
+        }
+      },
+      "aria-label": translate("sidebar.tool_finder_clear_search") || "Clear tool search",
+      className: "absolute end-0 top-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-e-xl text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+    },
+    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2715")
+  )), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": translate("sidebar.tool_finder_group_aria") || "Narrow the tool list by purpose", className: "mt-3 flex flex-wrap gap-2" }, TOOL_CATALOG_PURPOSE_FILTERS.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "aria-pressed": !query && group === id, onClick: () => onGroupChange(id), className: `min-h-10 rounded-xl border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${!query && group === id ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"}` }, translate("sidebar.tool_finder_group_" + id) || label))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex justify-end" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onToggleAll, className: "min-h-10 rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500", title: toggleAllTitle }, toggleAllLabel))));
 }
 const UNIVERSAL_DIFFERENTIABLE_TYPES = [
   "simplified",

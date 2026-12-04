@@ -789,7 +789,7 @@ const ReadAloudArtifactContract = (() => {
             ]);
         }
         let parsed;
-        try { parsed = JSON.parse(serialized); }
+        try { parsed = JSON.parse(serialized, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
         catch (_) {
             throw contractError('invalid-json', 'Serialized read-aloud artifact is not valid JSON.', [
                 issue('invalid-json', '', 'Serialized artifact is not valid JSON.'),

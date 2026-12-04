@@ -43,6 +43,11 @@ function batchHarness(overrides = {}) {
     _alloDeriveVerificationState: () => ({ verificationState: 'partial', requiresManualReview: true }),
     _alloNormalizeStoredVerification: (_stored, derived) => derived,
     _discardResumableBatch: vi.fn(async () => true), _clearBatchCheckpoint: vi.fn(async () => true), _clearActiveBatch: vi.fn(async () => true),
+    _alloW2T: (_k, fb, params) => {
+      let out = String(fb || '');
+      if (params && typeof params === 'object') Object.keys(params).forEach(n => { out = out.split('{' + n + '}').join(String(params[n])); });
+      return out;
+    },
     ...overrides.deps,
   };
   const run = new Function(...Object.keys(deps), batchSource + '\nreturn runPdfBatchRemediation;')(...Object.values(deps));
@@ -154,6 +159,11 @@ function retryHarness({ ready = true, run = vi.fn(async () => {}) } = {}) {
     _batchActionBusyRef: { current: false }, pdfAuditLoading: false,
     _requireRemediationReady: () => ready, runPdfBatchRemediation: run,
     setBatchActionBusy: vi.fn(), addToast: vi.fn(),
+    __t: (_k, fb, params) => {
+      let out = String(fb || '');
+      if (params && typeof params === 'object') Object.keys(params).forEach(n => { out = out.split('{' + n + '}').join(String(params[n])); });
+      return out;
+    },
   };
   deps._modalHasActiveWork = () => deps._batchActionBusyRef.current;
   const retry = new Function(...Object.keys(deps), retrySource + '\nreturn _runBatchSelection;')(...Object.values(deps));
@@ -303,6 +313,11 @@ function savedActionsHarness(overrides = {}) {
     _batchActionBusyRef: { current: false }, setBatchActionBusy: vi.fn(), _requireRemediationReady: () => true,
     capturePdfDocumentIntakeEpoch: () => state.epoch, isPdfDocumentIntakeCurrent: epoch => epoch === state.epoch,
     t: () => '', addToast: vi.fn(), runPdfBatchRemediation: vi.fn(async () => {}),
+    __t: (_k, fb, params) => {
+      let out = String(fb || '');
+      if (params && typeof params === 'object') Object.keys(params).forEach(n => { out = out.split('{' + n + '}').join(String(params[n])); });
+      return out;
+    },
     _docPipeline: { discardResumableBatch: vi.fn(async () => true) },
     setResumableBatch: vi.fn(next => { state.saved = typeof next === 'function' ? next(state.saved) : next; }),
     ...overrides,

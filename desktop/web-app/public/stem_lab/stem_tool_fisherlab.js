@@ -13904,7 +13904,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (!raw) return { ok: false, checkpoint: null, error: 'invalid-file' };
     var payload;
     try {
-      payload = JSON.parse(raw);
+      payload = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (_) {
       return { ok: false, checkpoint: null, error: 'invalid-json' };
     }
@@ -14404,13 +14404,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       topics.map(function(topic) { return buildCoreLearningNoteText(topic, notes[topic]); }).join('\n----------------------------------------\n\n')].join('\n');
   }
   function loadCoreLearningNotes() {
-    try { return normalizeCoreLearningNotes(JSON.parse(window.localStorage.getItem('fisherLab.learningNotes.v1') || '{}')); }
+    try { return normalizeCoreLearningNotes(JSON.parse(window.localStorage.getItem('fisherLab.learningNotes.v1') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); }
     catch (_) { return normalizeCoreLearningNotes(null); }
   }
   function writeCoreLearningNote(storage, topic, draft) {
     if (['navigation', 'sampling', 'measurement'].indexOf(topic) < 0) return { ok: false };
     try {
-      var notes = normalizeCoreLearningNotes(JSON.parse(storage.getItem('fisherLab.learningNotes.v1') || '{}'));
+      var notes = normalizeCoreLearningNotes(JSON.parse(storage.getItem('fisherLab.learningNotes.v1') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
       var input = {}; input[topic] = draft;
       notes[topic] = normalizeCoreLearningNotes(input)[topic];
       storage.setItem('fisherLab.learningNotes.v1', JSON.stringify(notes));
@@ -14465,7 +14465,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function loadState() {
     try {
       var raw = window.localStorage.getItem(FL_KEY);
-      return normalizeFisherLabState(raw ? JSON.parse(raw) : {});
+      return normalizeFisherLabState(raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : {});
     } catch (_) {
       return normalizeFisherLabState({});
     }

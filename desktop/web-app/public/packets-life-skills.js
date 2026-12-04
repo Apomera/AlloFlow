@@ -472,7 +472,7 @@
       teacherCode: state.mode === 'probe' ? String(state.teacherCode || '').trim() : '',
       allowReadAloudInCheck: readAloudForBuild(),
       homeLanguages: state.homeLanguages.slice(),
-      bilingualGlossary: parseGlossaryText(state.glossaryText),
+      bilingualGlossary: state.mode === 'probe' ? undefined : parseGlossaryText(state.glossaryText),
       stationMode: !!state.stationMode,
       qrPublicKey: String(state.qrPublicKey || '').trim() || undefined,
     };
@@ -903,10 +903,19 @@
       biBox.appendChild(el('p', '', pack.directionsText));
       sheet.appendChild(biBox);
     });
-    var lsPaperGloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
-    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
+    var lsMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var lsIsCheck = lsMode === 'probe' || lsMode === 'check';
+    var lsPaperGloss = lsIsCheck ? null : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
+    if (!lsIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
       var lsGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, lsPaperGloss, { homeLanguages: cfg && cfg.homeLanguages, bilingualLang: opts.bilingualLang });
       if (lsGlossCard) sheet.appendChild(lsGlossCard);
+    }
+    if (!lsIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesCard === 'function') {
+      var lsExCard = window.AlloPacketHandoff.renderPaperWorkedExamplesCard(document, (prep.entries || []).map(function (entry, i) {
+        var it = entry && entry.item ? entry.item : {};
+        return { label: it.word || ('Scenario ' + (i + 1)), text: it.workedExample };
+      }), { mode: lsMode, max: 3 });
+      if (lsExCard) sheet.appendChild(lsExCard);
     }
 
     var itemsWrap = el('div', 'paper-ls-items');
@@ -1131,6 +1140,10 @@
       '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
       '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
       '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
+      '.paper-glossary, .paper-examples { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-glossary-head, .paper-examples-head { margin: 0 0 4px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 0.88em; }',
+      '.paper-examples-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.88em; }',
       '.ws-items { display: grid; gap: 12px; margin-top: 10px; }',
       '.ws-card { padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
       '.ws-kicker { margin: 0 0 4px; font-size: 0.8em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #808080; }',
@@ -1187,6 +1200,20 @@
       body.push('<p class="ws-bilingual-text">' + wsEsc(pack.directionsText) + '</p>');
       body.push('</div>');
     });
+    var lsWsMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var lsWsIsCheck = lsWsMode === 'probe' || lsWsMode === 'check';
+    var lsWsGloss = lsWsIsCheck ? null : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
+    if (!lsWsIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var lsWsGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(lsWsGloss, { homeLanguages: cfg && cfg.homeLanguages, bilingualLang: opts.bilingualLang });
+      if (lsWsGlossHtml) body.push(lsWsGlossHtml);
+    }
+    if (!lsWsIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+      var lsWsExHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml((prep.entries || []).map(function (entry, i) {
+        var it = entry && entry.item ? entry.item : {};
+        return { label: it.word || ('Scenario ' + (i + 1)), text: it.workedExample };
+      }), { mode: lsWsMode, max: 3 });
+      if (lsWsExHtml) body.push(lsWsExHtml);
+    }
 
     body.push('<div class="ws-items">');
     prep.entries.forEach(function (entry, eIdx) {
@@ -1361,9 +1388,12 @@
 
   function buildLifeSkillsDocxOptions(cfg, overrides) {
     var opts = getLifeSkillsPrintOpts(cfg, overrides);
-    var gloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
+    var mode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var isCheck = mode === 'probe' || mode === 'check';
+    var gloss = isCheck ? null : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
     return {
       zip: window.AlloPacketZip,
+      mode: mode,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
@@ -1390,6 +1420,21 @@
           return { title: p.directionsHeading, detail: p.directionsText };
         }),
       });
+    }
+    var lsDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    if (lsDocxMode !== 'probe' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function') {
+      var lsExRows = window.AlloPacketHandoff.normalizePaperWorkedExamples((prep.entries || []).map(function (entry, i) {
+        var it = entry && entry.item ? entry.item : {};
+        return { label: it.word || ('Scenario ' + (i + 1)), text: it.workedExample };
+      }), { mode: lsDocxMode, max: 3 });
+      if (lsExRows.length) {
+        sections.push({
+          heading: 'Worked Example Reference (Practice)',
+          type: 'boxes',
+          columns: 1,
+          items: lsExRows.map(function (r) { return { title: r.label || 'Example', detail: r.text }; }),
+        });
+      }
     }
 
     prep.entries.forEach(function (entry, eIdx) {
@@ -1561,14 +1606,20 @@
         }],
       });
     }
+    var lsDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var lsDocxLangs = (cfg && Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length)
+      ? cfg.homeLanguages.slice()
+      : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []);
     var subBase = 'Functional Life Skills & Transition Handout';
     return {
       title: prep.title,
       subtitle: opts.formBadge ? (subBase + ' \u2014 ' + opts.formBadge) : subBase,
       kind: prep.activity || 'life-skills',
+      mode: lsDocxMode,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
+      homeLanguages: lsDocxLangs,
       bilingual: opts.bilingual,
       sections: sections,
       answerKey: keyEntries.length ? [{ heading: 'Scenario Answers' + (opts.formBadge ? ' (' + opts.formBadge + ')' : ''), lines: keyEntries }] : [],
@@ -1774,7 +1825,7 @@
               lines.push('Adaptive scaffolding: ' + (cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off'));
             }
             lines.push('File: ' + (result.name || 'life-skills-packet.html') + ' (' + fileSize(result.bytes) + ')');
-            var glossN = cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
+            var glossN = result.mode !== 'probe' && cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
             lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Station Mode: ' + (cfg.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (cfg.qrPublicKey ? 'Enabled' : 'Off'));
             lines.push('Runs offline with zero AI and zero network connections.');
             return lines.join('\n');

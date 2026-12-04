@@ -866,7 +866,7 @@ function GlossaryImageControls({
     "aria-label": text('glossary.images.upload_aria', 'Upload image for {term}').replace('{term}', item.term),
     onChange: upload
   }), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap justify-center gap-2"
+    className: "flex flex-wrap justify-start gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     ref: openerRef,
     type: "button",
@@ -884,6 +884,7 @@ function GlossaryImageControls({
     className: "text-xs text-slate-600"
   }, text('glossary.images.unsaved_description', 'Unsaved image description draft')), open && /*#__PURE__*/React.createElement("dialog", {
     ref: dialogRef,
+    "data-glossary-image-dialog": "true",
     tabIndex: -1,
     "aria-modal": "true",
     "aria-labelledby": dialogTitleId,
@@ -986,6 +987,19 @@ function GlossaryImageControls({
       setStatus('');
       setError('');
     },
+    onKeyDown: event => {
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'Escape' && query) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
+        stopSearch();
+        setQuery('');
+        setOfflineResults([]);
+        setStatus('');
+        setError('');
+      }
+    },
     className: "mt-1 min-h-11 w-full min-w-0 rounded border border-slate-400 bg-white px-2 text-sm text-slate-800"
   })), /*#__PURE__*/React.createElement("button", {
     type: "submit",
@@ -1047,6 +1061,19 @@ function GlossaryImageControls({
       setResults([]);
       setStatus('');
       setError('');
+    },
+    onKeyDown: event => {
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'Escape' && query) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
+        stopSearch();
+        setQuery('');
+        setResults([]);
+        setStatus('');
+        setError('');
+      }
     },
     className: "mt-1 min-h-11 w-full min-w-0 rounded border border-slate-400 bg-white px-2 text-sm text-slate-800"
   })), /*#__PURE__*/React.createElement("button", {
@@ -2634,13 +2661,14 @@ function renderFlashcardDictBack(item, t, flashcardDictAudioKey, playDictionaryA
   if (audio) body.push(React.createElement('button', {
     key: 'au',
     type: 'button',
+    'data-dict-audio-btn': 'true',
     onClick: function (e) {
       e.stopPropagation();
       playDictionaryAudio(audio, audioKey);
     },
     onMouseDown: stopCardControlEvent,
     onKeyDown: stopCardControlEvent,
-    className: 'mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-900 bg-blue-50 hover:bg-white border border-blue-200 rounded-full px-2.5 py-1 transition-all motion-reduce:transition-none  focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-600' + (isAudioPlaying ? ' ring-2 ring-white bg-white shadow-lg shadow-blue-950/20' : ''),
+    className: 'mt-2 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-blue-900 bg-blue-50 hover:bg-white border border-blue-200 rounded-full px-3 py-2 transition-all motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-600' + (isAudioPlaying ? ' ring-2 ring-white bg-white shadow-lg shadow-blue-950/20' : ''),
     'aria-label': t('glossary.popups.hear_real') || 'Hear a real recording'
   }, React.createElement(Volume2, {
     size: 12,
@@ -2670,12 +2698,13 @@ function renderFlashcardDictBack(item, t, flashcardDictAudioKey, playDictionaryA
   }))));
   body.push(React.createElement('details', {
     key: 'src',
+    'data-dict-source-fold': 'true',
     className: 'pt-2 mt-2 border-t border-blue-300/40 text-[0.6875rem] leading-snug text-blue-50',
     onClick: stopCardControlEvent,
     onMouseDown: stopCardControlEvent,
     onKeyDown: stopCardControlEvent
   }, React.createElement('summary', {
-    className: 'cursor-pointer font-bold text-blue-50 select-none'
+    className: 'min-h-11 cursor-pointer py-2 font-bold text-blue-50 select-none'
   }, t('common.resource')), React.createElement('p', {
     className: 'mt-1'
   }, dictText(t, 'glossary.verified_dictionary_note', 'Verified dictionary data from {source}, sense-matched against the lesson definition when possible and cached for offline reuse.').split('{source}').join(sourceLabel)), sourceUrl ? React.createElement('a', {
@@ -2701,7 +2730,7 @@ function renderFlashcardDictBack(item, t, flashcardDictAudioKey, playDictionaryA
     onMouseDown: stopCardControlEvent,
     onKeyDown: stopCardControlEvent
   }, React.createElement('summary', {
-    className: 'text-xs font-bold text-white uppercase cursor-pointer select-none tracking-wide'
+    className: 'min-h-11 cursor-pointer py-2 text-xs font-bold text-white uppercase select-none tracking-wide'
   }, senseMatched || !verifiedDef ? dictText(t, 'glossary.verified_dictionary', 'Verified dictionary') : dictText(t, 'glossary.dictionary_unmatched', 'Dictionary meaning (not matched to this lesson)')), React.createElement('div', {
     className: 'mt-2 space-y-1.5'
   }, body));
@@ -2759,12 +2788,26 @@ var XCircle = _lazyIcon('XCircle');
 var GLOSSARY_HOVER_STYLE_ID = 'allo-glossary-hover-styles';
 var GLOSSARY_HOVER_CSS = ['.allo-vghov-row:hover,.allo-vghov-row:focus-within{background-color:#f8fafc !important;}', '.theme-dark .allo-vghov-row:hover,.theme-dark .allo-vghov-row:focus-within{background-color:#334155 !important;}', '.theme-contrast .allo-vghov-row:hover,.theme-contrast .allo-vghov-row:focus-within{background-color:#000000 !important;outline:2px solid #ffff00;outline-offset:-2px;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .allo-vghov-row:hover,[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .allo-vghov-row:focus-within{background-color:var(--allo-rt-surface-hover) !important;}', '[data-glossary-mobile-label]{display:none;}',
 // Keep long source quotes wrapped cleanly inside their column.
-'[data-glossary-context-sentence]{min-width:0;max-width:100%;overflow-wrap:anywhere;}', '[data-glossary-context-sentence] q{white-space:pre-wrap;}', '[data-flashcard-meaning]{min-width:0;overflow-wrap:anywhere;}', '@media print{[data-glossary-word-list] tbody>tr{break-inside:avoid;page-break-inside:avoid;}}',
+'[data-glossary-context-sentence]{min-width:0;max-width:100%;overflow-wrap:anywhere;}', '[data-glossary-context-sentence] q{white-space:pre-wrap;}', '[data-flashcard-meaning]{min-width:0;overflow-wrap:anywhere;}', '@media print{[data-glossary-word-list] tbody>tr{break-inside:avoid;page-break-inside:avoid;}[data-glossary-word-list] thead{display:table-header-group !important;}[data-glossary-word-list] [role="toolbar"],[data-glossary-word-list] [data-glossary-mobile-label]{display:none !important;}}',
 // Screen-only structured dictionary cards. Explicit table roles preserve
 // accessible table semantics and @media print keeps the printable table.
-'@media screen{', '[data-glossary-word-list]{container-type:inline-size;}', '[data-glossary-word-list] table,[data-glossary-word-list] thead,[data-glossary-word-list] tbody{display:block;width:100%;min-width:0;border-collapse:separate;}', '[data-glossary-word-list] thead th:not([data-glossary-selection]){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}', '[data-glossary-word-list] thead th[data-glossary-selection]{display:block;width:100%;padding:10px 16px;margin-bottom:12px;border:1px solid var(--allo-rt-border,#cbd5e1);border-radius:12px;background-color:var(--allo-rt-surface,#f8fafc);}', '[data-glossary-word-list] thead th[data-glossary-selection]>div{flex-direction:row;justify-content:flex-start;gap:10px;}', '[data-glossary-word-list] tbody{display:flex;flex-direction:column;gap:14px;border:0;}', '[data-glossary-word-list] tbody>tr{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;border:1px solid #cbd5e1;border-color:var(--allo-rt-border,#cbd5e1);border-radius:14px;overflow:hidden;background-color:var(--allo-rt-surface-raised,#ffffff);box-shadow:0 1px 3px rgba(15,23,42,0.06);}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr{border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 52%,transparent);}', '.theme-dark [data-glossary-word-list] tbody>tr{background-color:#1e293b;border-color:#475569;box-shadow:0 1px 4px rgba(2,6,23,0.35);}', '.theme-contrast [data-glossary-word-list] tbody>tr{background-color:#000000;border:2px solid #ffff00;box-shadow:none;}', '[data-glossary-word-list] tbody>tr>td{display:block;width:100%;min-width:0;max-width:100%;padding:14px 16px;border:0;overflow-wrap:anywhere;background-color:transparent;}', '[data-glossary-word-list] tbody>tr>td[data-glossary-selection]{padding:10px 16px;background-color:var(--allo-rt-surface,#f8fafc);border-bottom:1px solid #e2e8f0;border-bottom-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 42%,transparent);text-align:start;}', '[data-glossary-word-list] tbody>tr>td[data-glossary-term]{background-color:var(--allo-rt-surface,#f8fafc);border-bottom:1px solid #e2e8f0;border-bottom-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 42%,transparent);}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr>td[data-glossary-term],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr>td[data-glossary-selection]{background-color:color-mix(in srgb,var(--allo-rt-surface-muted,#f1f5f9) 45%,var(--allo-rt-surface-raised,#ffffff));}', '.theme-dark [data-glossary-word-list] tbody>tr>td[data-glossary-term],.theme-dark [data-glossary-word-list] tbody>tr>td[data-glossary-selection]{background-color:#0f172a;border-bottom-color:#334155;}', '.theme-contrast [data-glossary-word-list] tbody>tr>td[data-glossary-term],.theme-contrast [data-glossary-word-list] tbody>tr>td[data-glossary-selection]{background-color:#000000;border-bottom-color:#ffff00;}', '[data-glossary-word-list] tbody>tr>td[data-glossary-translation]{border-top:1px solid #e2e8f0;border-top-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 42%,transparent);}', '.theme-dark [data-glossary-word-list] tbody>tr>td[data-glossary-translation]{border-top-color:#334155;}', '.theme-contrast [data-glossary-word-list] tbody>tr>td[data-glossary-translation]{border-top-color:#ffff00;}', '[data-glossary-word-list] td div{min-width:0;max-width:100%;}', '[data-glossary-word-list] td img{max-width:100%;}', '[data-glossary-word-list] button[data-glossary-image-zoom]{border:0 !important;padding:0 !important;background-color:transparent !important;box-shadow:none !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="highContrast"]) [data-glossary-word-list] [role="toolbar"] button{border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 36%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="highContrast"]) [data-glossary-word-list] [role="toolbar"] button:hover:not(:disabled){border-color:var(--allo-rt-border,#cbd5e1) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="highContrast"]) [data-glossary-word-list] [data-glossary-tier-badge]{border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 46%,transparent) !important;background-color:color-mix(in srgb,var(--allo-rt-surface-muted,#f1f5f9) 55%,var(--allo-rt-surface-raised,#ffffff)) !important;color:var(--allo-rt-fg,#1e293b) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="highContrast"]) [data-glossary-word-list] td img{border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 48%,transparent) !important;}', '[data-glossary-image-lightbox="true"] [role="dialog"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}', '.theme-dark [data-glossary-image-lightbox="true"] [role="dialog"]{background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important;}', '.theme-contrast [data-glossary-image-lightbox="true"] [role="dialog"]{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-image-lightbox="true"] [role="dialog"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}',
+'@media screen{', '[data-glossary-word-list]{container-type:inline-size;}', '[data-glossary-word-list] table,[data-glossary-word-list] thead,[data-glossary-word-list] tbody{display:block;width:100%;min-width:0;border-collapse:separate;}', '[data-glossary-word-list] thead[data-glossary-thead-visible="false"]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}', '[data-glossary-word-list] thead th:not([data-glossary-selection]){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}', '[data-glossary-word-list] thead th[data-glossary-selection]{box-sizing:border-box;display:block;width:100%;padding:10px 16px;margin-bottom:12px;border:1px solid var(--allo-rt-border,#cbd5e1);border-radius:12px;background-color:var(--allo-rt-surface,#f8fafc);}', '[data-glossary-word-list] thead th[data-glossary-selection]>div{flex-direction:row;justify-content:flex-start;gap:10px;}', '[data-glossary-word-list] tbody{display:flex;flex-direction:column;gap:14px;border:0;}', '[data-glossary-word-list] tbody>tr{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;border:1px solid #cbd5e1;border-color:var(--allo-rt-border,#cbd5e1);border-radius:14px;overflow:hidden;background-color:var(--allo-rt-surface-raised,#ffffff);box-shadow:0 1px 3px rgba(15,23,42,0.06);}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr{border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 52%,transparent);}', '.theme-dark [data-glossary-word-list] tbody>tr{background-color:#1e293b;border-color:#475569;box-shadow:0 1px 4px rgba(2,6,23,0.35);}', '.theme-contrast [data-glossary-word-list] tbody>tr{background-color:#000000;border:2px solid #ffff00;box-shadow:none;}', '[data-glossary-word-list] tbody>tr>td{box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;padding:14px 16px;border:0;overflow-wrap:anywhere;background-color:transparent;}', '[data-glossary-word-list] tbody>tr>td[data-glossary-selection]{padding:10px 16px;background-color:var(--allo-rt-surface,#f8fafc);border-bottom:1px solid #e2e8f0;border-bottom-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 42%,transparent);text-align:start;}', '[data-glossary-word-list] tbody>tr>td[data-glossary-term]{background-color:var(--allo-rt-surface,#f8fafc);border-bottom:1px solid #e2e8f0;border-bottom-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 42%,transparent);}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr>td[data-glossary-term],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr>td[data-glossary-selection]{background-color:color-mix(in srgb,var(--allo-rt-surface-muted,#f1f5f9) 45%,var(--allo-rt-surface-raised,#ffffff));}', '.theme-dark [data-glossary-word-list] tbody>tr>td[data-glossary-term],.theme-dark [data-glossary-word-list] tbody>tr>td[data-glossary-selection]{background-color:#0f172a;border-bottom-color:#334155;}', '.theme-contrast [data-glossary-word-list] tbody>tr>td[data-glossary-term],.theme-contrast [data-glossary-word-list] tbody>tr>td[data-glossary-selection]{background-color:#000000;border-bottom-color:#ffff00;}', '[data-glossary-word-list] tbody>tr>td[data-glossary-translation]{border-top:1px solid #e2e8f0;border-top-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 42%,transparent);}', '.theme-dark [data-glossary-word-list] tbody>tr>td[data-glossary-translation]{border-top-color:#334155;}', '.theme-contrast [data-glossary-word-list] tbody>tr>td[data-glossary-translation]{border-top-color:#ffff00;}', '[data-glossary-word-list] td div{min-width:0;max-width:100%;}', '[data-glossary-word-list] td img{max-width:100%;}', '[data-glossary-word-list] button[data-glossary-image-zoom]{border:0 !important;padding:0 !important;background-color:transparent !important;box-shadow:none !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="highContrast"]) [data-glossary-word-list] [role="toolbar"] button{border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 36%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="highContrast"]) [data-glossary-word-list] [role="toolbar"] button:hover:not(:disabled){border-color:var(--allo-rt-border,#cbd5e1) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="highContrast"]) [data-glossary-word-list] [data-glossary-tier-badge]{border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 46%,transparent) !important;background-color:color-mix(in srgb,var(--allo-rt-surface-muted,#f1f5f9) 55%,var(--allo-rt-surface-raised,#ffffff)) !important;color:var(--allo-rt-fg,#1e293b) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="highContrast"]) [data-glossary-word-list] td img{border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 48%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="highContrast"]) [data-glossary-toolbar] :where(section,[role="group"],[data-glossary-search-feedback]){border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 48%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] td details:not([data-glossary-etymology-editor]):not([data-glossary-pronunciation-editor]){background-color:transparent !important;border:0 !important;padding:0 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] td details:not([data-glossary-etymology-editor]):not([data-glossary-pronunciation-editor])[open]{background-color:color-mix(in srgb,var(--allo-rt-surface-muted,#f1f5f9) 42%,var(--allo-rt-surface-raised,#ffffff)) !important;border:1px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 42%,transparent) !important;border-radius:10px;padding:8px 10px !important;}', '[data-glossary-image-lightbox="true"] [role="dialog"],[data-glossary-phonics-popup="true"][role="dialog"],dialog[data-glossary-image-dialog="true"][open]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}', 'dialog[data-glossary-image-dialog="true"][open] button[aria-pressed="true"]{background-color:#4338ca !important;color:#ffffff !important;border-color:#3730a3 !important;}', '.theme-dark [data-glossary-image-lightbox="true"] [role="dialog"],.theme-dark [data-glossary-phonics-popup="true"][role="dialog"],.theme-dark dialog[data-glossary-image-dialog="true"][open]{background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important;}', '.theme-contrast [data-glossary-image-lightbox="true"] [role="dialog"],.theme-contrast [data-glossary-phonics-popup="true"][role="dialog"],.theme-contrast dialog[data-glossary-image-dialog="true"][open]{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-image-lightbox="true"] [role="dialog"],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-phonics-popup="true"][role="dialog"],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) dialog[data-glossary-image-dialog="true"][open]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) dialog[data-glossary-image-dialog="true"][open] :where(h2,label,span){color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) dialog[data-glossary-image-dialog="true"][open] p{color:var(--allo-rt-muted,var(--allo-rt-fg,#475569)) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) dialog[data-glossary-image-dialog="true"][open] [role="alert"]{color:var(--allo-rt-err,#b21f24) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) dialog[data-glossary-image-dialog="true"][open] a{color:var(--allo-rt-link,#1e4ed2) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) dialog[data-glossary-image-dialog="true"][open] :where(input,textarea){background-color:var(--allo-rt-surface,#fff3e8) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) dialog[data-glossary-image-dialog="true"][open] button{background-color:var(--allo-rt-surface,#fff3e8) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 65%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) dialog[data-glossary-image-dialog="true"][open] button:hover:not(:disabled){background-color:var(--allo-rt-surface-hover,#f2cfb4) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) dialog[data-glossary-image-dialog="true"][open] button[aria-pressed="true"]{background-color:var(--allo-rt-fg,#432714) !important;color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme="dark"] dialog[data-glossary-image-dialog="true"][open] button[aria-pressed="true"]{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important;}', '[data-reading-theme="highContrast"] dialog[data-glossary-image-dialog="true"][open] button{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '[data-reading-theme="highContrast"] dialog[data-glossary-image-dialog="true"][open] button:hover:not(:disabled),[data-reading-theme="highContrast"] dialog[data-glossary-image-dialog="true"][open] button[aria-pressed="true"]{background-color:#ffff00 !important;color:#000000 !important;border-color:#ffff00 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) dialog[data-glossary-image-dialog="true"][open] .grid>div{background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 52%,transparent) !important;}', '.theme-dark dialog[data-glossary-image-dialog="true"][open] :where(h2,label,span){color:#f8fafc !important;}', '.theme-dark dialog[data-glossary-image-dialog="true"][open] p{color:#cbd5e1 !important;}', '.theme-dark dialog[data-glossary-image-dialog="true"][open] [role="alert"]{color:#fca5a5 !important;}', '.theme-dark dialog[data-glossary-image-dialog="true"][open] a{color:#93c5fd !important;}', '.theme-dark dialog[data-glossary-image-dialog="true"][open] :where(input,textarea){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important;}', '.theme-dark dialog[data-glossary-image-dialog="true"][open] button{background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important;}', '.theme-dark dialog[data-glossary-image-dialog="true"][open] button:hover:not(:disabled){background-color:#334155 !important;color:#ffffff !important;}', '.theme-dark dialog[data-glossary-image-dialog="true"][open] button[aria-pressed="true"]{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important;}', '.theme-dark dialog[data-glossary-image-dialog="true"][open] .grid>div{background-color:#0f172a !important;border-color:#475569 !important;}', '.theme-contrast dialog[data-glossary-image-dialog="true"][open] :where(h2,p,label,span,a){color:#ffff00 !important;}', '.theme-contrast dialog[data-glossary-image-dialog="true"][open] [role="alert"]{color:#ff8080 !important;}', '.theme-contrast dialog[data-glossary-image-dialog="true"][open] :where(input,textarea,.grid>div){background-color:#000000 !important;color:#ffff00 !important;border-color:#ffff00 !important;}', '.theme-contrast dialog[data-glossary-image-dialog="true"][open] button{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '.theme-contrast dialog[data-glossary-image-dialog="true"][open] button:hover:not(:disabled),.theme-contrast dialog[data-glossary-image-dialog="true"][open] button[aria-pressed="true"]{background-color:#ffff00 !important;color:#000000 !important;}', '.theme-contrast dialog[data-glossary-image-dialog="true"][open] button:hover:not(:disabled) span,.theme-contrast dialog[data-glossary-image-dialog="true"][open] button[aria-pressed="true"] span{color:inherit !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-phonics-popup="true"][role="dialog"] [data-phonics-panel="true"]{background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 52%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-phonics-popup="true"] :where(#glossary-phonics-popup-title,p,div,span){color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-phonics-popup="true"] [data-phonics-label="true"]{color:var(--allo-rt-muted,var(--allo-rt-fg,#475569)) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-phonics-popup="true"] [data-phonics-dot="true"]{color:var(--allo-rt-ok,#126836) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-phonics-popup="true"] [data-phonics-syllable="true"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 65%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-phonics-popup="true"] [data-phonics-stressed="true"]{background-color:color-mix(in srgb,var(--allo-rt-ok,#126836) 14%,var(--allo-rt-surface-raised,#ffffff)) !important;border-color:var(--allo-rt-ok,#126836) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-phonics-popup="true"] :where([data-phonics-close="true"],[data-phonics-retry="true"]){background-color:var(--allo-rt-surface,#fff3e8) !important;border:1px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 65%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-phonics-popup="true"] :where([data-phonics-close="true"],[data-phonics-retry="true"]):hover:not(:disabled){background-color:var(--allo-rt-surface-hover,#f2cfb4) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme="highContrast"] [data-glossary-phonics-popup="true"] :where([data-phonics-close="true"],[data-phonics-retry="true"],[data-phonics-replay="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '[data-reading-theme="highContrast"] [data-glossary-phonics-popup="true"] :where([data-phonics-close="true"],[data-phonics-retry="true"],[data-phonics-replay="true"]):hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '[data-reading-theme="highContrast"] [data-glossary-phonics-popup="true"] [data-phonics-stressed="true"]{background-color:#003300 !important;border-color:#00ff00 !important;color:#00ff00 !important;}', '.theme-dark [data-glossary-phonics-popup="true"] [data-phonics-panel="true"]{background-color:#0f172a !important;border-color:#334155 !important;color:#f1f5f9 !important;}', '.theme-dark [data-glossary-phonics-popup="true"] #glossary-phonics-popup-title{color:#6ee7b7 !important;}', '.theme-dark [data-glossary-phonics-popup="true"] :where(p,div,span){color:#f1f5f9 !important;}', '.theme-dark [data-glossary-phonics-popup="true"] [data-phonics-label="true"]{color:#cbd5e1 !important;}', '.theme-dark [data-glossary-phonics-popup="true"] [data-phonics-dot="true"]{color:#34d399 !important;}', '.theme-dark [data-glossary-phonics-popup="true"] [data-phonics-syllable="true"]{background-color:#1e293b !important;border-color:#64748b !important;color:#f8fafc !important;}', '.theme-dark [data-glossary-phonics-popup="true"] [data-phonics-stressed="true"]{background-color:#064e3b !important;border-color:#34d399 !important;color:#a7f3d0 !important;}', '.theme-dark [data-glossary-phonics-popup="true"] :where([data-phonics-close="true"],[data-phonics-retry="true"]){background-color:#0f172a !important;border:1px solid #64748b !important;color:#f8fafc !important;}', '.theme-dark [data-glossary-phonics-popup="true"] :where([data-phonics-close="true"],[data-phonics-retry="true"]):hover:not(:disabled){background-color:#334155 !important;color:#ffffff !important;}', '.theme-contrast [data-glossary-phonics-popup="true"] [data-phonics-panel="true"]{background-color:#000000 !important;border-color:#ffff00 !important;color:#ffff00 !important;}', '.theme-contrast [data-glossary-phonics-popup="true"] :where(#glossary-phonics-popup-title,p,div,span,[data-phonics-label="true"],[data-phonics-dot="true"]){color:#ffff00 !important;}', '.theme-contrast [data-glossary-phonics-popup="true"] [data-phonics-syllable="true"]{background-color:#000000 !important;border-color:#ffff00 !important;color:#ffff00 !important;}', '.theme-contrast [data-glossary-phonics-popup="true"] [data-phonics-stressed="true"]{background-color:#003300 !important;border-color:#00ff00 !important;color:#00ff00 !important;}', '.theme-contrast [data-glossary-phonics-popup="true"] :where([data-phonics-close="true"],[data-phonics-retry="true"],[data-phonics-replay="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-contrast [data-glossary-phonics-popup="true"] :where([data-phonics-close="true"],[data-phonics-retry="true"],[data-phonics-replay="true"]):hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}',
+// Image Lightbox inner surfaces across Reading Themes, Dark and High-Contrast.
+'[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-image-lightbox="true"] :where(#glossary-image-lightbox-title,p,strong,[data-glossary-lightbox-counter]){color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-image-lightbox="true"] :where([data-glossary-lightbox-lang="true"],[data-glossary-lightbox-example] span){color:var(--allo-rt-link,#1e4ed2) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-image-lightbox="true"] [data-glossary-lightbox-frame="true"]{background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 52%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-image-lightbox="true"] :where([data-glossary-lightbox-example],[data-glossary-lightbox-translation],[data-glossary-lightbox-nav]){border-top-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 45%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-image-lightbox="true"] button{background-color:var(--allo-rt-surface,#fff3e8) !important;border:1px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 60%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-image-lightbox="true"] button:hover:not(:disabled){background-color:var(--allo-rt-surface-hover,#f2cfb4) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme="highContrast"] [data-glossary-image-lightbox="true"] button{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '[data-reading-theme="highContrast"] [data-glossary-image-lightbox="true"] button:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '.theme-dark [data-glossary-image-lightbox="true"] :where(#glossary-image-lightbox-title,p,strong){color:#f8fafc !important;}', '.theme-dark [data-glossary-image-lightbox="true"] [data-glossary-lightbox-counter]{color:#cbd5e1 !important;}', '.theme-dark [data-glossary-image-lightbox="true"] :where([data-glossary-lightbox-lang="true"],[data-glossary-lightbox-example] span){color:#93c5fd !important;}', '.theme-dark [data-glossary-image-lightbox="true"] [data-glossary-lightbox-frame="true"]{background-color:#0f172a !important;border-color:#334155 !important;}', '.theme-dark [data-glossary-image-lightbox="true"] :where([data-glossary-lightbox-example],[data-glossary-lightbox-translation],[data-glossary-lightbox-nav]){border-top-color:#334155 !important;}', '.theme-dark [data-glossary-image-lightbox="true"] button{background-color:#0f172a !important;border:1px solid #64748b !important;color:#f8fafc !important;}', '.theme-dark [data-glossary-image-lightbox="true"] button:hover:not(:disabled){background-color:#334155 !important;color:#ffffff !important;}', '.theme-contrast [data-glossary-image-lightbox="true"] :where(#glossary-image-lightbox-title,p,strong,span,[data-glossary-lightbox-counter],[data-glossary-lightbox-lang="true"]){color:#ffff00 !important;}', '.theme-contrast [data-glossary-image-lightbox="true"] [data-glossary-lightbox-frame="true"]{background-color:#000000 !important;border-color:#ffff00 !important;}', '.theme-contrast [data-glossary-image-lightbox="true"] :where([data-glossary-lightbox-example],[data-glossary-lightbox-translation],[data-glossary-lightbox-nav]){border-top-color:#ffff00 !important;}', '.theme-contrast [data-glossary-image-lightbox="true"] button{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-contrast [data-glossary-image-lightbox="true"] button:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '.theme-contrast [data-glossary-image-lightbox="true"] button:hover:not(:disabled) span{color:inherit !important;}',
+// Main Glossary Toolbar, Disclosure Panels, Add-Language Bar, Dictionary Credit & Study Empty State.
+'[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-toolbar]>section{background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-toolbar] :where(#glossary-export-tools,#glossary-toolbar-tools [role="group"],#glossary-games-tools,#glossary-teacher-tools,#glossary-health-connection-help,[data-glossary-compact-toolbar] [role="group"]),[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where([data-glossary-add-language],[data-glossary-dictionary-credit="true"]){background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 52%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-toolbar] :where(h2,p,label,strong,[data-glossary-result-count],[data-glossary-udl-goal],#glossary-tier-help),[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where([data-glossary-dictionary-credit="true"],[data-glossary-study-empty="true"] p){color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-toolbar] :where(#glossary-presentation-help,#glossary-audio-prep-help,#glossary-audio-prep-status,[data-glossary-game-grid] button span span:last-child){color:var(--allo-rt-muted,var(--allo-rt-fg,#475569)) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-toolbar] [data-glossary-shared-scope-note="true"],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-dictionary-credit="true"] a{color:var(--allo-rt-link,#1e4ed2) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-toolbar] :where(input[type="search"],select),[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-add-language] input{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 65%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-toolbar] [data-help-key="glossary_search"] svg{color:var(--allo-rt-muted,var(--allo-rt-fg,#475569)) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-toolbar] #glossary-teacher-tools label{background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-glossary-toolbar] button:where(:not([data-glossary-skip]):not([data-glossary-audio-review-toggle]):not([data-glossary-audio-btn]):not([data-help-key="glossary_standard_flashcards"]):not([data-help-key="glossary_prepare_audio"])),[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-add-language] button,[data-glossary-study-empty="true"] button){background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 62%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-glossary-toolbar] button:where(:not([data-glossary-skip]):not([data-glossary-audio-review-toggle]):not([data-glossary-audio-btn])):hover:where(:not(:disabled)){background-color:var(--allo-rt-surface-hover,#f2cfb4) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-glossary-toolbar] button:where(:not([data-glossary-audio-review-toggle])):is([aria-pressed="true"],[aria-expanded="true"]){background-color:var(--allo-rt-fg,#432714) !important;color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme="dark"] [data-glossary-toolbar] button:where(:not([data-glossary-audio-review-toggle])):is([aria-pressed="true"],[aria-expanded="true"]){background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important;}', '[data-reading-theme="highContrast"] [data-glossary-toolbar] button:not([data-glossary-skip]):not([data-glossary-audio-review-toggle]):not([data-glossary-audio-btn]),[data-reading-theme="highContrast"] :where([data-glossary-add-language] button,[data-glossary-study-empty="true"] button){background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '[data-reading-theme="highContrast"] [data-glossary-toolbar] button:not([data-glossary-skip]):not([data-glossary-audio-review-toggle]):not([data-glossary-audio-btn]):is([aria-pressed="true"],[aria-expanded="true"],:hover:not(:disabled)){background-color:#ffff00 !important;color:#000000 !important;border-color:#ffff00 !important;}', '[data-reading-theme="highContrast"] [data-glossary-toolbar] button:is([aria-pressed="true"],[aria-expanded="true"],:hover:not(:disabled)) span{color:inherit !important;}', '.theme-dark [data-glossary-toolbar]>section{background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}', '.theme-dark [data-glossary-toolbar] :where(#glossary-export-tools,#glossary-toolbar-tools [role="group"],#glossary-games-tools,#glossary-teacher-tools,#glossary-health-connection-help,[data-glossary-compact-toolbar] [role="group"]),.theme-dark :where([data-glossary-add-language],[data-glossary-dictionary-credit="true"]){background-color:#0f172a !important;border-color:#334155 !important;color:#f1f5f9 !important;}', '.theme-dark [data-glossary-toolbar] :where(h2,p,label,strong,[data-glossary-result-count],[data-glossary-udl-goal],#glossary-tier-help),.theme-dark :where([data-glossary-dictionary-credit="true"],[data-glossary-study-empty="true"] p){color:#f1f5f9 !important;}', '.theme-dark [data-glossary-toolbar] :where(#glossary-presentation-help,#glossary-audio-prep-help,#glossary-audio-prep-status,[data-glossary-game-grid] button span span:last-child){color:#cbd5e1 !important;}', '.theme-dark [data-glossary-toolbar] [data-glossary-shared-scope-note="true"],.theme-dark [data-glossary-dictionary-credit="true"] a{color:#93c5fd !important;}', '.theme-dark [data-glossary-toolbar] :where(input[type="search"],select),.theme-dark [data-glossary-add-language] input{background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important;}', '.theme-dark [data-glossary-toolbar] [data-help-key="glossary_search"] svg{color:#93c5fd !important;}', '.theme-dark [data-glossary-toolbar] #glossary-teacher-tools label{background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}', '.theme-dark [data-glossary-toolbar] [data-glossary-search-feedback]{border-top-color:#334155 !important;}', '.theme-dark [data-glossary-toolbar] button:where(:not([data-glossary-skip]):not([data-glossary-audio-review-toggle]):not([data-glossary-audio-btn]):not([data-help-key="glossary_standard_flashcards"]):not([data-help-key="glossary_prepare_audio"])),.theme-dark :where([data-glossary-add-language] button,[data-glossary-study-empty="true"] button){background-color:#1e293b !important;border-color:#64748b !important;color:#f8fafc !important;}', '.theme-dark [data-glossary-toolbar] button:where(:not([data-glossary-skip]):not([data-glossary-audio-review-toggle]):not([data-glossary-audio-btn])):hover:where(:not(:disabled)){background-color:#334155 !important;color:#ffffff !important;}', '.theme-dark [data-glossary-toolbar] button:where(:not([data-glossary-audio-review-toggle])):is([aria-pressed="true"],[aria-expanded="true"]){background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important;}', '.theme-contrast [data-glossary-toolbar]>section,.theme-contrast [data-glossary-toolbar] :where(#glossary-export-tools,#glossary-toolbar-tools [role="group"],#glossary-games-tools,#glossary-teacher-tools,#glossary-health-connection-help,[data-glossary-compact-toolbar] [role="group"],#glossary-teacher-tools label),.theme-contrast :where([data-glossary-add-language],[data-glossary-dictionary-credit="true"]){background-color:#000000 !important;border-color:#ffff00 !important;color:#ffff00 !important;}', '.theme-contrast [data-glossary-toolbar] :where(h2,p,label,strong,span,a,[data-glossary-result-count],[data-glossary-udl-goal],#glossary-tier-help),.theme-contrast :where([data-glossary-dictionary-credit="true"],[data-glossary-dictionary-credit="true"] a,[data-glossary-study-empty="true"] p){color:#ffff00 !important;}', '.theme-contrast [data-glossary-toolbar] :where(input[type="search"],select),.theme-contrast [data-glossary-add-language] input{background-color:#000000 !important;color:#ffff00 !important;border-color:#ffff00 !important;}', '.theme-contrast [data-glossary-toolbar] [data-glossary-search-feedback]{border-top-color:#ffff00 !important;}', '.theme-contrast [data-glossary-toolbar] button:not([data-glossary-skip]):not([data-glossary-audio-review-toggle]):not([data-glossary-audio-btn]),.theme-contrast :where([data-glossary-add-language] button,[data-glossary-study-empty="true"] button){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-contrast [data-glossary-toolbar] button:not([data-glossary-skip]):not([data-glossary-audio-review-toggle]):not([data-glossary-audio-btn]):is([aria-pressed="true"],[aria-expanded="true"],:hover:not(:disabled)){background-color:#ffff00 !important;color:#000000 !important;border-color:#ffff00 !important;}', '.theme-contrast [data-glossary-toolbar] button:is([aria-pressed="true"],[aria-expanded="true"],:hover:not(:disabled)) span{color:inherit !important;}',
 // Interactive Flashcards: harmonize surfaces, text, speech buttons, quiz options and action bar across Reading Themes, Dark and High-Contrast.
-'[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"]{background-color:var(--allo-rt-bg,#fff1e6) !important;color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-header],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-progress-heading],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-kbd-hint]{color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#432714) !important;border:2px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;box-shadow:0 10px 28px rgba(15,23,42,0.08) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-face="back"]{background-color:var(--allo-rt-surface,#fff3e8) !important;color:var(--allo-rt-fg,#432714) !important;border:2px solid var(--allo-rt-border,#a85b2f) !important;border-top:5px solid var(--allo-rt-border,#a85b2f) !important;box-shadow:0 10px 28px rgba(15,23,42,0.08) !important;}', '[data-reading-theme="highContrast"] [data-glossary-flashcard-dialog="true"] [data-flashcard-face="back"]{border-top-color:var(--allo-rt-fg,#ffff00) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-help-key="flashcard_play_sequence"]{background-color:var(--allo-rt-hl,#f97e1f) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-face] :where(h2,h3,p,span,summary,li,q){color:inherit !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-face] a{color:var(--allo-rt-link,#1e4ed2) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] :where([data-flashcard-translation-language],[data-flashcard-source-language],[data-flashcard-definition-language]){color:var(--allo-rt-link,#1e4ed2) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] :where([data-flashcard-panel="true"],[data-dict-fold="true"]){background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 48%,transparent) !important;color:var(--allo-rt-fg,#432714) !important;box-shadow:none !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] button[data-flashcard-speech-btn="true"]{border:0 !important;background-color:transparent !important;box-shadow:none !important;color:inherit !important;padding:0 8px !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] button[data-flashcard-speech-btn="true"]:hover:not(:disabled){background-color:color-mix(in srgb,var(--allo-rt-surface-hover,#f2cfb4) 55%,transparent) !important;color:var(--allo-rt-hover-ink,var(--allo-rt-fg,#432714)) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] button[data-flashcard-quiz-option="true"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#432714) !important;border:2px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] button[data-flashcard-quiz-option="true"][data-flashcard-quiz-state="correct"]{border-color:var(--allo-rt-ok,#126836) !important;background-color:color-mix(in srgb,var(--allo-rt-ok,#126836) 14%,var(--allo-rt-surface-raised,#ffffff)) !important;font-weight:700 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] button[data-flashcard-quiz-option="true"][data-flashcard-quiz-state="wrong"]{border-color:var(--allo-rt-err,#b21f24) !important;background-color:color-mix(in srgb,var(--allo-rt-err,#b21f24) 12%,var(--allo-rt-surface-raised,#ffffff)) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-progress-dots="true"] button{background-color:transparent !important;border:0 !important;box-shadow:none !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-progress-dots="true"] button[aria-current="step"]{outline:2px solid var(--allo-rt-focus,#1d4ed8) !important;outline-offset:-2px;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-dot-status="unrated"]{background-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-dot-status="known"]{background-color:var(--allo-rt-ok,#126836) !important;color:#ffffff !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-dot-status="learning"]{background-color:var(--allo-rt-hl,#f97e1f) !important;color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-action-bar="true"]{background-color:color-mix(in srgb,var(--allo-rt-surface-raised,#ffffff) 96%,transparent) !important;border-top-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 48%,transparent) !important;color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-summary="true"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#432714) !important;border:2px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] #flashcard-edit-drawer{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#432714) !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"],.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-summary="true"]{background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"] :where(h2,h3,p,span){color:#f1f5f9;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"] [data-flashcard-translation-language],.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"] [data-flashcard-source-language]{color:#a5b4fc !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-dot-status="unrated"]{background-color:rgba(241,245,249,0.5) !important;}', '.theme-contrast [data-glossary-flashcard-dialog="true"]{background-color:#000000 !important;color:#ffff00 !important;}', '.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"],.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-face="back"],.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-summary="true"],.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-action-bar="true"]{background-color:#000000 !important;color:#ffff00 !important;border-color:#ffff00 !important;}', '.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-face] :where(h2,h3,p,span,summary,li,q){color:#ffff00 !important;}', '[data-glossary-word-list] tbody>tr[data-glossary-playing="true"]{border-color:#4f46e5;box-shadow:0 0 0 2px rgba(79,70,229,0.28),0 6px 16px rgba(15,23,42,0.08);}', '.theme-dark [data-glossary-word-list] tbody>tr[data-glossary-playing="true"]{border-color:#818cf8;box-shadow:0 0 0 2px rgba(129,140,248,0.4);}', '.theme-contrast [data-glossary-word-list] tbody>tr[data-glossary-playing="true"]{outline:3px solid #ffff00;outline-offset:2px;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr[data-glossary-playing="true"]{border-color:var(--allo-rt-focus,#1d4ed8);box-shadow:0 0 0 2px color-mix(in srgb,var(--allo-rt-focus,#1d4ed8) 38%,transparent);}', '[data-glossary-word-list] td[data-glossary-pane-playing="true"]{background-color:rgba(79,70,229,0.06);}', '.theme-dark [data-glossary-word-list] td[data-glossary-pane-playing="true"]{background-color:rgba(129,140,248,0.12);}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] td[data-glossary-pane-playing="true"]{background-color:color-mix(in srgb,var(--allo-rt-hl,#f97e1f) 14%,transparent);}', '[data-glossary-word-list] tbody>tr[data-glossary-study-mark="got-it"]{border-inline-start:4px solid #059669;}', '[data-glossary-word-list] tbody>tr[data-glossary-study-mark="review"]{border-inline-start:4px solid #d97706;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr[data-glossary-study-mark="got-it"]{border-inline-start:4px solid var(--allo-rt-ok,#126836);}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr[data-glossary-study-mark="review"]{border-inline-start:4px solid var(--allo-rt-hl,#d97706);}', '.theme-contrast [data-glossary-word-list] tbody>tr[data-glossary-study-mark="got-it"]{border-inline-start:4px solid #00ff00;}', '.theme-contrast [data-glossary-word-list] tbody>tr[data-glossary-study-mark="review"]{border-inline-start:4px solid #ffff00;}', '[data-glossary-word-list] td textarea,[data-glossary-word-list] td select{min-width:0;max-width:100%;}', '[data-glossary-word-list] [data-glossary-mobile-label]{display:block;margin-bottom:8px;font-size:max(11px,0.72rem);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;font-style:normal;}', '[data-glossary-word-list] td[data-glossary-definition]>[data-glossary-mobile-label]{color:var(--allo-rt-muted,#64748b);}', '[data-glossary-word-list] td[data-glossary-translation]>[data-glossary-mobile-label]{color:var(--allo-rt-link,#4f46e5);}', '.theme-dark [data-glossary-word-list] td[data-glossary-definition]>[data-glossary-mobile-label]{color:#94a3b8;}', '.theme-dark [data-glossary-word-list] td[data-glossary-translation]>[data-glossary-mobile-label]{color:#a5b4fc;}', '.theme-contrast [data-glossary-word-list] td[data-glossary-definition]>[data-glossary-mobile-label],.theme-contrast [data-glossary-word-list] td[data-glossary-translation]>[data-glossary-mobile-label]{color:#ffff00;}', '[data-glossary-word-list] [data-glossary-selection] [data-glossary-mobile-label]{display:inline;margin-bottom:0;margin-inline-start:8px;text-transform:none;letter-spacing:normal;font-size:0.8125rem;}', '@container (max-width:30rem){', '[data-glossary-word-list] td img{height:auto !important;}', '}', '[data-glossary-word-list][data-glossary-density="compact"] tbody{gap:8px;}', '[data-glossary-word-list][data-glossary-density="compact"] tbody>tr{border-radius:10px;}', '[data-glossary-word-list][data-glossary-density="compact"] tbody>tr>td{padding:10px 14px;}', '[data-glossary-word-list][data-glossary-density="compact"] [data-glossary-mobile-label]{margin-bottom:4px;}', '[data-glossary-word-list][data-glossary-density="compact"] [data-glossary-meaning]{gap:6px;}', '[data-glossary-word-list][data-glossary-density="compact"] [data-glossary-term-text]{font-size:1.0625rem;}', '[data-glossary-word-list][data-glossary-density="compact"] [data-glossary-prose]{font-size:1rem;line-height:1.5;}', '[data-glossary-word-list][data-glossary-density="compact"] tbody>tr[data-glossary-editing="false"] td img{max-width:112px;max-height:112px;}', '@container (min-width:40rem){', '[data-glossary-word-list] tbody>tr>td{padding:16px 20px;}', '[data-glossary-word-list][data-glossary-density="compact"] tbody>tr>td{padding:10px 16px;}', '[data-glossary-word-list] tbody>tr>td[data-glossary-selection]{padding:10px 20px;}',
+'[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"]{background-color:var(--allo-rt-bg,#fff1e6) !important;color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-header],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-progress-heading],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-kbd-hint]{color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#432714) !important;border:2px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;box-shadow:0 10px 28px rgba(15,23,42,0.08) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-face="back"]{background-color:var(--allo-rt-surface,#fff3e8) !important;color:var(--allo-rt-fg,#432714) !important;border:2px solid var(--allo-rt-border,#a85b2f) !important;border-top:5px solid var(--allo-rt-border,#a85b2f) !important;box-shadow:0 10px 28px rgba(15,23,42,0.08) !important;}', '[data-reading-theme="highContrast"] [data-glossary-flashcard-dialog="true"] [data-flashcard-face="back"]{border-top-color:var(--allo-rt-fg,#ffff00) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-help-key="flashcard_play_sequence"]{background-color:var(--allo-rt-hl,#f97e1f) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-face] :where(h2,h3,p,span,summary,li,q){color:inherit !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-face] a{color:var(--allo-rt-link,#1e4ed2) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] :where([data-flashcard-translation-language],[data-flashcard-source-language],[data-flashcard-definition-language]){color:var(--allo-rt-link,#1e4ed2) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] :where([data-flashcard-panel="true"],[data-dict-fold="true"]){background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 48%,transparent) !important;color:var(--allo-rt-fg,#432714) !important;box-shadow:none !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-dict-fold="true"] details{border-top-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 45%,transparent) !important;color:inherit !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-dict-audio-btn="true"]{background-color:var(--allo-rt-surface,#fff3e8) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-dict-audio-btn="true"]:hover:not(:disabled){background-color:var(--allo-rt-surface-hover,#f2cfb4) !important;color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme="highContrast"] [data-glossary-flashcard-dialog="true"] [data-dict-audio-btn="true"]{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '[data-reading-theme="highContrast"] [data-glossary-flashcard-dialog="true"] [data-dict-audio-btn="true"]:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '[data-reading-theme="highContrast"] [data-glossary-flashcard-dialog="true"] [data-dict-audio-btn="true"] span{color:inherit !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] button[data-flashcard-speech-btn="true"]{border:0 !important;background-color:transparent !important;box-shadow:none !important;color:inherit !important;padding:0 8px !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] button[data-flashcard-speech-btn="true"]:hover:not(:disabled){background-color:color-mix(in srgb,var(--allo-rt-surface-hover,#f2cfb4) 55%,transparent) !important;color:var(--allo-rt-hover-ink,var(--allo-rt-fg,#432714)) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] button[data-flashcard-quiz-option="true"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#432714) !important;border:2px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] button[data-flashcard-quiz-option="true"][data-flashcard-quiz-state="correct"]{border-color:var(--allo-rt-ok,#126836) !important;background-color:color-mix(in srgb,var(--allo-rt-ok,#126836) 14%,var(--allo-rt-surface-raised,#ffffff)) !important;font-weight:700 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] button[data-flashcard-quiz-option="true"][data-flashcard-quiz-state="wrong"]{border-color:var(--allo-rt-err,#b21f24) !important;background-color:color-mix(in srgb,var(--allo-rt-err,#b21f24) 12%,var(--allo-rt-surface-raised,#ffffff)) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] button[data-flashcard-quiz-option="true"][data-flashcard-quiz-state="dimmed"]{opacity:0.72 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-progress-dots="true"] button{background-color:transparent !important;border:0 !important;box-shadow:none !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-progress-dots="true"] button[aria-current="step"]{outline:2px solid var(--allo-rt-focus,#1d4ed8) !important;outline-offset:-2px;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-dot-status="unrated"]{background-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-dot-status="known"]{background-color:var(--allo-rt-ok,#126836) !important;color:#ffffff !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-dot-status="learning"]{background-color:var(--allo-rt-hl,#f97e1f) !important;color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-action-bar="true"]{background-color:color-mix(in srgb,var(--allo-rt-surface-raised,#ffffff) 96%,transparent) !important;border-top-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 48%,transparent) !important;color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-summary="true"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#432714) !important;border:2px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-summary-stat]{background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 48%,transparent) !important;color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-summary-stat="known"]{border-top:3px solid var(--allo-rt-ok,#126836) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] [data-flashcard-summary-stat="learning"]{border-top:3px solid var(--allo-rt-hl,#f97e1f) !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-summary-stat]{background-color:#0f172a !important;border-color:#334155 !important;color:#f1f5f9 !important;}', '.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-summary-stat]{background-color:#000000 !important;border-color:#ffff00 !important;color:#ffff00 !important;}',
+// Inline Word Search: preserve crisp found/path/answer cell highlights across Reading Themes, Dark and High-Contrast.
+'[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-view="true"] [data-glossary-word-search="true"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 58%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-search="true"] #word-search-grid{background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-search="true"] [data-ws-state="idle"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 52%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-search="true"] [data-ws-state="path"]{background-color:var(--allo-rt-hl,#f97e1f) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-search="true"] [data-ws-state="found"]{background-color:color-mix(in srgb,var(--allo-rt-ok,#126836) 22%,var(--allo-rt-surface-raised,#ffffff)) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:var(--allo-rt-ok,#126836) !important;font-weight:800 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-search="true"] [data-ws-state="answer"]{background-color:color-mix(in srgb,var(--allo-rt-ok,#126836) 32%,var(--allo-rt-surface-raised,#ffffff)) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:var(--allo-rt-ok,#126836) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-search="true"] [data-ws-word-found="false"]{background-color:var(--allo-rt-surface,#fff3e8) !important;color:var(--allo-rt-fg,#0f172a) !important;border:1px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 45%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-search="true"] [data-ws-word-found="true"]{background-color:color-mix(in srgb,var(--allo-rt-ok,#126836) 18%,var(--allo-rt-surface-raised,#ffffff)) !important;color:var(--allo-rt-ok,#126836) !important;border:1px solid var(--allo-rt-ok,#126836) !important;}', '.theme-dark [data-glossary-word-search="true"]{background-color:#1e293b !important;border-color:#334155 !important;color:#f1f5f9 !important;}', '.theme-dark [data-glossary-word-search="true"] #word-search-grid{background-color:#0f172a !important;border-color:#64748b !important;}', '.theme-dark [data-glossary-word-search="true"] [data-ws-state="idle"]{background-color:#1e293b !important;color:#e2e8f0 !important;border-color:#475569 !important;}', '.theme-dark [data-glossary-word-search="true"] [data-ws-state="path"]{background-color:#facc15 !important;color:#0f172a !important;}', '.theme-dark [data-glossary-word-search="true"] [data-ws-state="found"]{background-color:rgba(16,185,129,0.28) !important;color:#a7f3d0 !important;border-color:#34d399 !important;}', '.theme-dark [data-glossary-word-search="true"] [data-ws-state="answer"]{background-color:rgba(34,197,94,0.34) !important;color:#dcfce7 !important;border-color:#4ade80 !important;}', '.theme-contrast [data-glossary-word-search="true"],.theme-contrast [data-glossary-word-search="true"] #word-search-grid,.theme-contrast [data-glossary-word-search="true"] [data-ws-state="idle"]{background-color:#000000 !important;color:#ffff00 !important;border-color:#ffff00 !important;}', '.theme-contrast [data-glossary-word-search="true"] [data-ws-state="path"]{background-color:#ffff00 !important;color:#000000 !important;}', '.theme-contrast [data-glossary-word-search="true"] [data-ws-state="found"],.theme-contrast [data-glossary-word-search="true"] [data-ws-state="answer"]{background-color:#003300 !important;color:#00ff00 !important;border-color:#00ff00 !important;}',
+// Teacher & Edit panels (Health Check gradient, Add Term, Batch Images, Audio Review): keep legible in Reading Themes, Dark and High-Contrast.
+'[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-view="true"] :where([data-help-key="glossary_health_check"],[data-help-key="glossary_add_term"],[data-glossary-batch-images],#glossary-edit-audio-review){background-image:none !important;background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 58%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review [data-glossary-audio-review-toggle]{background-color:transparent !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review :where(h4,p,summary,strong){color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review #glossary-edit-audio-review-help,[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review [data-glossary-audio-label]{color:var(--allo-rt-muted,var(--allo-rt-fg,#475569)) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review [data-glossary-audio-lang-label],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review [data-glossary-audio-translations="true"]>summary{color:var(--allo-rt-link,#1e4ed2) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review :where([data-glossary-audio-card="true"],[data-glossary-audio-empty="true"],[data-glossary-audio-banner="true"]){background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 52%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review :where([data-glossary-audio-pane],[data-glossary-audio-translations="true"]){background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 48%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review [data-glossary-audio-status]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 58%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review [data-glossary-audio-status][data-glossary-audio-state="ready"]{background-color:color-mix(in srgb,var(--allo-rt-ok,#126836) 10%,var(--allo-rt-surface-raised,#ffffff)) !important;border-color:var(--allo-rt-ok,#126836) !important;color:var(--allo-rt-ok,#126836) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review [data-glossary-audio-status][data-glossary-audio-state="stale"]{background-color:color-mix(in srgb,var(--allo-rt-hl,#f97e1f) 18%,var(--allo-rt-surface-raised,#ffffff)) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review [data-glossary-audio-status][data-glossary-audio-state="error"]{background-color:color-mix(in srgb,var(--allo-rt-err,#b21f24) 10%,var(--allo-rt-surface-raised,#ffffff)) !important;border-color:var(--allo-rt-err,#b21f24) !important;color:var(--allo-rt-err,#b21f24) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review [data-glossary-audio-btn]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 65%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #glossary-edit-audio-review [data-glossary-audio-btn]:hover:not(:disabled){background-color:var(--allo-rt-surface-hover,#f2cfb4) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme="highContrast"] #glossary-edit-audio-review [data-glossary-audio-btn]{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '[data-reading-theme="highContrast"] #glossary-edit-audio-review [data-glossary-audio-btn]:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '.theme-dark [data-glossary-view="true"] :where([data-help-key="glossary_health_check"],[data-help-key="glossary_add_term"],[data-glossary-batch-images],#glossary-edit-audio-review){background-image:none !important;background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-review-toggle]{background-color:transparent !important;color:#f8fafc !important;}', '.theme-dark #glossary-edit-audio-review :where(h4,p,strong){color:#f8fafc !important;}', '.theme-dark #glossary-edit-audio-review #glossary-edit-audio-review-help,.theme-dark #glossary-edit-audio-review [data-glossary-audio-label]{color:#cbd5e1 !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-lang-label],.theme-dark #glossary-edit-audio-review [data-glossary-audio-translations="true"]>summary{color:#93c5fd !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-card="true"],.theme-dark #glossary-edit-audio-review [data-glossary-audio-empty="true"]{background-color:#0f172a !important;border-color:#334155 !important;color:#f1f5f9 !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-banner="true"]{background-color:#1e3a8a !important;border-color:#60a5fa !important;color:#eff6ff !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-pane],.theme-dark #glossary-edit-audio-review [data-glossary-audio-translations="true"]{background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-pane="translation"]{background-color:#0f172a !important;border-color:#3b82f6 !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-status]{background-color:#334155 !important;border-color:#64748b !important;color:#f8fafc !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-status][data-glossary-audio-state="ready"]{background-color:#064e3b !important;border-color:#34d399 !important;color:#a7f3d0 !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-status][data-glossary-audio-state="stale"]{background-color:#451a03 !important;border-color:#f59e0b !important;color:#fde68a !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-status][data-glossary-audio-state="error"]{background-color:#7f1d1d !important;border-color:#f87171 !important;color:#fecaca !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-btn]{background-color:#0f172a !important;border-color:#64748b !important;color:#f8fafc !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-btn="review"]{border-color:#818cf8 !important;color:#c7d2fe !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-btn="generate"]{border-color:#34d399 !important;color:#a7f3d0 !important;}', '.theme-dark #glossary-edit-audio-review [data-glossary-audio-btn]:hover:not(:disabled){background-color:#334155 !important;color:#ffffff !important;}', '.theme-contrast [data-glossary-view="true"] :where([data-help-key="glossary_health_check"],[data-help-key="glossary_add_term"],[data-glossary-batch-images],#glossary-edit-audio-review){background-image:none !important;background-color:#000000 !important;border-color:#ffff00 !important;color:#ffff00 !important;}', '.theme-contrast #glossary-edit-audio-review [data-glossary-audio-review-toggle]{background-color:transparent !important;color:#ffff00 !important;}', '.theme-contrast #glossary-edit-audio-review :where(h4,p,summary,strong,[data-glossary-audio-label],[data-glossary-audio-lang-label]){color:#ffff00 !important;}', '.theme-contrast #glossary-edit-audio-review :where([data-glossary-audio-card="true"],[data-glossary-audio-empty="true"],[data-glossary-audio-banner="true"],[data-glossary-audio-pane],[data-glossary-audio-translations="true"]){background-color:#000000 !important;border-color:#ffff00 !important;color:#ffff00 !important;}', '.theme-contrast #glossary-edit-audio-review [data-glossary-audio-status]{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-contrast #glossary-edit-audio-review [data-glossary-audio-status][data-glossary-audio-state="ready"]{background-color:#003300 !important;border-color:#00ff00 !important;color:#00ff00 !important;}', '.theme-contrast #glossary-edit-audio-review [data-glossary-audio-status][data-glossary-audio-state="error"]{background-color:#000000 !important;border-color:#ff6666 !important;color:#ff8080 !important;}', '.theme-contrast #glossary-edit-audio-review [data-glossary-audio-btn]{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-contrast #glossary-edit-audio-review [data-glossary-audio-btn]:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}',
+// Health Check, Add Term, Batch Images, and Self-Test bar inner surfaces across Reading Themes, Dark and High-Contrast.
+'[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] [data-hc-toggle="true"],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] [data-hc-btn="dismiss"]{background-color:transparent !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] :where(#glossary-health-check-title,#glossary-suggestion-status,p,span){color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] [data-hc-label="true"]{color:var(--allo-rt-muted,var(--allo-rt-fg,#475569)) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] #glossary-health-check-details{border-top-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 45%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] [data-hc-card="true"]{background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 50%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] [data-hc-concept="true"]{color:var(--allo-rt-link,#1e4ed2) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] [data-hc-badge="true"],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] [data-hc-grade="warn"]{background-color:color-mix(in srgb,var(--allo-rt-hl,#f97e1f) 18%,var(--allo-rt-surface-raised,#ffffff)) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] [data-hc-grade="ok"]{background-color:color-mix(in srgb,var(--allo-rt-ok,#126836) 10%,var(--allo-rt-surface-raised,#ffffff)) !important;border:1px solid var(--allo-rt-ok,#126836) !important;color:var(--allo-rt-ok,#126836) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] [data-hc-tier]{background-color:var(--allo-rt-surface,#fff3e8) !important;border:1px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] :where([data-hc-btn="reanalyze"],[data-hc-btn="add"]){background-color:var(--allo-rt-surface,#fff3e8) !important;border:1px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 65%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_health_check"] [data-hc-btn]:hover:not(:disabled){background-color:var(--allo-rt-surface-hover,#f2cfb4) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme="highContrast"] [data-help-key="glossary_health_check"] :where([data-hc-btn="reanalyze"],[data-hc-btn="add"],[data-hc-btn="dismiss"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '[data-reading-theme="highContrast"] [data-help-key="glossary_health_check"] [data-hc-btn]:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_add_term"] [data-add-term-icon="true"],[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_add_term"] [data-add-term-style-box="true"]{background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_add_term"] :where(label,p){color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_add_term"] :where(select,input){background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 65%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_add_term"] input::placeholder{color:var(--allo-rt-muted,var(--allo-rt-fg,#475569)) !important;opacity:1;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="glossary_add_term"] [data-add-term-btn="secondary"]{background-color:var(--allo-rt-surface,#fff3e8) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}', '[data-reading-theme="highContrast"] [data-help-key="glossary_add_term"] [data-add-term-btn="primary"]{background-color:#ffff00 !important;color:#000000 !important;border:2px solid #ffff00 !important;}', '[data-reading-theme="highContrast"] [data-help-key="glossary_add_term"] [data-add-term-btn="secondary"]{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-batch-images] :where(p,label,legend,div,[data-glossary-batch-status]){color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-batch-images] fieldset,[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-batch-images] [data-glossary-batch-confirm]{background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 58%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-batch-images] input[type="text"]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-batch-images] button{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 65%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-batch-images] button:hover:not(:disabled){background-color:var(--allo-rt-surface-hover,#f2cfb4) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme="highContrast"] [data-glossary-batch-images] button{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '[data-reading-theme="highContrast"] [data-glossary-batch-images] button:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where([data-glossary-study-bar],#glossary-selection-scope,#glossary-reorder-help){background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-study-bar] span{color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-study-bar] button{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 65%,transparent) !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-study-bar] button[aria-pressed="true"]{background-color:var(--allo-rt-fg,#432714) !important;color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme="dark"] [data-glossary-study-bar] button[aria-pressed="true"]{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important;}', '[data-reading-theme="highContrast"] [data-glossary-study-bar] button{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '[data-reading-theme="highContrast"] [data-glossary-study-bar] button[aria-pressed="true"],[data-reading-theme="highContrast"] [data-glossary-study-bar] button:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-study-complete="true"]{background-color:color-mix(in srgb,var(--allo-rt-ok,#126836) 14%,var(--allo-rt-surface-raised,#ffffff)) !important;border-color:var(--allo-rt-ok,#126836) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '.theme-dark [data-help-key="glossary_health_check"] [data-hc-toggle="true"],.theme-dark [data-help-key="glossary_health_check"] [data-hc-btn="dismiss"]{background-color:transparent !important;color:#f8fafc !important;}', '.theme-dark [data-help-key="glossary_health_check"] :where(#glossary-health-check-title,#glossary-suggestion-status,p,span){color:#f1f5f9 !important;}', '.theme-dark [data-help-key="glossary_health_check"] [data-hc-label="true"]{color:#cbd5e1 !important;}', '.theme-dark [data-help-key="glossary_health_check"] #glossary-health-check-details{border-top-color:#475569 !important;}', '.theme-dark [data-help-key="glossary_health_check"] [data-hc-card="true"]{background-color:#0f172a !important;border-color:#334155 !important;color:#f1f5f9 !important;}', '.theme-dark [data-help-key="glossary_health_check"] [data-hc-concept="true"]{color:#93c5fd !important;}', '.theme-dark [data-help-key="glossary_health_check"] [data-hc-badge="true"],.theme-dark [data-help-key="glossary_health_check"] [data-hc-grade="warn"]{background-color:#451a03 !important;border:1px solid #f59e0b !important;color:#fde68a !important;}', '.theme-dark [data-help-key="glossary_health_check"] [data-hc-grade="ok"]{background-color:#064e3b !important;border:1px solid #34d399 !important;color:#a7f3d0 !important;}', '.theme-dark [data-help-key="glossary_health_check"] [data-hc-tier="2"]{background-color:#1e3a8a !important;color:#dbeafe !important;}', '.theme-dark [data-help-key="glossary_health_check"] [data-hc-tier="3"]{background-color:#3b0764 !important;color:#e9d5ff !important;}', '.theme-dark [data-help-key="glossary_health_check"] :where([data-hc-btn="reanalyze"],[data-hc-btn="add"]){background-color:#0f172a !important;border:1px solid #64748b !important;color:#f8fafc !important;}', '.theme-dark [data-help-key="glossary_health_check"] [data-hc-btn]:hover:not(:disabled){background-color:#334155 !important;color:#ffffff !important;}', '.theme-dark [data-help-key="glossary_add_term"] [data-add-term-icon="true"],.theme-dark [data-help-key="glossary_add_term"] [data-add-term-style-box="true"]{background-color:#0f172a !important;border-color:#475569 !important;color:#c7d2fe !important;}', '.theme-dark [data-help-key="glossary_add_term"] :where(label,p){color:#e2e8f0 !important;}', '.theme-dark [data-help-key="glossary_add_term"] :where(select,input){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important;}', '.theme-dark [data-help-key="glossary_add_term"] input::placeholder{color:#cbd5e1 !important;opacity:1;}', '.theme-dark [data-help-key="glossary_add_term"] [data-add-term-btn="secondary"]{background-color:#0f172a !important;color:#c7d2fe !important;border-color:#818cf8 !important;}', '.theme-dark [data-glossary-batch-images] :where(p,label,legend,div,[data-glossary-batch-status]){color:#f1f5f9 !important;}', '.theme-dark [data-glossary-batch-images] fieldset{background-color:#0f172a !important;border-color:#475569 !important;}', '.theme-dark [data-glossary-batch-images] [data-glossary-batch-confirm]{background-color:#451a03 !important;border-color:#f59e0b !important;color:#fde68a !important;}', '.theme-dark [data-glossary-batch-images] [data-glossary-batch-confirm] p{color:#fde68a !important;}', '.theme-dark [data-glossary-batch-images] input[type="text"]{background-color:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important;}', '.theme-dark [data-glossary-batch-images] button{background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important;}', '.theme-dark [data-glossary-batch-images] button:hover:not(:disabled){background-color:#334155 !important;color:#ffffff !important;}', '.theme-dark :where([data-glossary-study-bar],#glossary-selection-scope,#glossary-reorder-help){background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}', '.theme-dark [data-glossary-study-bar] span{color:#f8fafc !important;}', '.theme-dark [data-glossary-study-bar] button{background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important;}', '.theme-dark [data-glossary-study-bar] button[aria-pressed="true"]{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important;}', '.theme-dark [data-glossary-study-complete="true"]{background-color:#064e3b !important;border-color:#34d399 !important;color:#ecfdf5 !important;}', '.theme-contrast [data-help-key="glossary_health_check"] [data-hc-toggle="true"],.theme-contrast [data-help-key="glossary_health_check"] [data-hc-btn="dismiss"]{background-color:transparent !important;color:#ffff00 !important;}', '.theme-contrast [data-help-key="glossary_health_check"] :where(#glossary-health-check-title,#glossary-suggestion-status,p,span,[data-hc-label="true"],[data-hc-concept="true"]){color:#ffff00 !important;}', '.theme-contrast [data-help-key="glossary_health_check"] #glossary-health-check-details{border-top-color:#ffff00 !important;}', '.theme-contrast [data-help-key="glossary_health_check"] :where([data-hc-card="true"],[data-hc-badge="true"],[data-hc-grade="warn"],[data-hc-tier]){background-color:#000000 !important;border:1px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-contrast [data-help-key="glossary_health_check"] [data-hc-grade="ok"]{background-color:#003300 !important;border:1px solid #00ff00 !important;color:#00ff00 !important;}', '.theme-contrast [data-help-key="glossary_health_check"] :where([data-hc-btn="reanalyze"],[data-hc-btn="add"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-contrast [data-help-key="glossary_health_check"] [data-hc-btn]:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '.theme-contrast [data-help-key="glossary_add_term"] :where([data-add-term-icon="true"],[data-add-term-style-box="true"],select,input){background-color:#000000 !important;color:#ffff00 !important;border-color:#ffff00 !important;}', '.theme-contrast [data-help-key="glossary_add_term"] :where(label,p){color:#ffff00 !important;}', '.theme-contrast [data-help-key="glossary_add_term"] input::placeholder{color:#ffff00 !important;opacity:0.85;}', '.theme-contrast [data-help-key="glossary_add_term"] [data-add-term-btn="primary"]{background-color:#ffff00 !important;color:#000000 !important;border:2px solid #ffff00 !important;}', '.theme-contrast [data-help-key="glossary_add_term"] [data-add-term-btn="secondary"]{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '.theme-contrast [data-glossary-batch-images] :where(p,label,legend,div,[data-glossary-batch-status]){color:#ffff00 !important;}', '.theme-contrast [data-glossary-batch-images] :where(fieldset,[data-glossary-batch-confirm],input[type="text"]){background-color:#000000 !important;color:#ffff00 !important;border-color:#ffff00 !important;}', '.theme-contrast [data-glossary-batch-images] button{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '.theme-contrast [data-glossary-batch-images] button:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '.theme-contrast :where([data-glossary-study-bar],[data-glossary-study-complete="true"],#glossary-selection-scope,#glossary-reorder-help){background-color:#000000 !important;border-color:#ffff00 !important;color:#ffff00 !important;}', '.theme-contrast [data-glossary-study-bar] span{color:#ffff00 !important;}', '.theme-contrast [data-glossary-study-bar] button{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '.theme-contrast [data-glossary-study-bar] button[aria-pressed="true"],.theme-contrast [data-glossary-study-bar] button:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-flashcard-dialog="true"] #flashcard-edit-drawer{background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#432714) !important;border-inline-start:1px solid color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;}',
+// Live Glossary Edit Mode, Pronunciation & Etymology Editors, Flashcard Edit Drawer, Undo Toast & Empty State across Reading Themes, Dark and High-Contrast.
+'[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where(#glossary-selection-scope,#glossary-reorder-help,#glossary-table-layout-hint,[data-glossary-word-list] thead th[data-glossary-selection]){background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-glossary-word-list] thead th[data-glossary-selection] span{color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer) :where(input:not([type="checkbox"]):not([type="radio"]),textarea,select){background-color:var(--allo-rt-surface-raised,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 65%,transparent) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer) :where(input,textarea)::placeholder{color:var(--allo-rt-muted,var(--allo-rt-fg,#475569)) !important;opacity:1;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer) :where(label,summary,#flashcard-edit-title,[data-glossary-image-edit-note="true"],[data-glossary-image-controls="true"]>p),[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-glossary-empty-state="true"] span{color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer) :where([data-glossary-pronunciation-editor],[data-glossary-etymology-editor],[data-glossary-root-row]){background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-pronunciation-editor],[data-glossary-etymology-editor]) :where(span,label){color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-glossary-pronunciation-editor] [data-glossary-custom-badge="true"]{background-color:color-mix(in srgb,var(--allo-rt-ok,#126836) 14%,var(--allo-rt-surface-raised,#ffffff)) !important;border:1px solid var(--allo-rt-ok,#126836) !important;color:var(--allo-rt-ok,#126836) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer) :where([data-glossary-stress-btn]:where(:not([aria-pressed="true"])),[data-glossary-reset-pronunciation],[data-glossary-add-root],[data-glossary-image-controls="true"]>div button,[data-drawer-open-glossary="true"]){background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 65%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer) :where([data-glossary-stress-btn][aria-pressed="true"]){background-color:var(--allo-rt-ok,#126836) !important;border-color:var(--allo-rt-ok,#126836) !important;color:#ffffff !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-delete-term="true"],[data-help-key="glossary_remove_words"],[data-glossary-remove-root]){background-color:color-mix(in srgb,var(--allo-rt-err,#b21f24) 10%,var(--allo-rt-surface-raised,#ffffff)) !important;border:1px solid var(--allo-rt-err,#b21f24) !important;color:var(--allo-rt-err,#b21f24) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-image-edit-apply="true"],[data-drawer-done="true"],[data-glossary-undo-action],[data-glossary-empty-state="true"] button){background-color:var(--allo-rt-fg,#432714) !important;border:1px solid var(--allo-rt-fg,#432714) !important;color:var(--allo-rt-surface-raised,#ffffff) !important;}', '[data-reading-theme="dark"] :is([data-glossary-image-edit-apply="true"],[data-drawer-done="true"],[data-glossary-undo-action],[data-glossary-empty-state="true"] button){background-color:#4338ca !important;border-color:#818cf8 !important;color:#ffffff !important;}', '[data-reading-theme="dark"] [data-glossary-stress-btn][aria-pressed="true"]{background-color:#047857 !important;border-color:#34d399 !important;color:#ffffff !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-generate-example],[data-glossary-generate-etymology="true"],[data-glossary-retry-translation],[data-drawer-kicker="true"]){background-color:transparent !important;color:var(--allo-rt-link,#1e4ed2) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-move],[data-drawer-close="true"],[data-glossary-undo-dismiss="true"]){background-color:transparent !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-glossary-translation-status]>span{background-color:color-mix(in srgb,var(--allo-rt-hl,#f97e1f) 18%,var(--allo-rt-surface-raised,#ffffff)) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-translation-status]>p,[data-glossary-image-controls="true"]>[role="alert"]){color:var(--allo-rt-err,#b21f24) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-glossary-undo]{background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-glossary-undo]>p{color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme="highContrast"] :is(#flashcard-edit-drawer,[data-glossary-undo]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '[data-reading-theme="highContrast"] :is([data-glossary-stress-btn]:where(:not([aria-pressed="true"])),[data-glossary-reset-pronunciation],[data-glossary-add-root],[data-glossary-image-controls="true"]>div button,[data-drawer-open-glossary="true"],[data-drawer-close="true"],[data-glossary-move],[data-glossary-retry-translation],[data-glossary-undo-dismiss="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '[data-reading-theme="highContrast"] :is([data-glossary-stress-btn][aria-pressed="true"],[data-glossary-image-edit-apply="true"],[data-drawer-done="true"],[data-glossary-undo-action],[data-glossary-empty-state="true"] button){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}', '[data-reading-theme="highContrast"] :is([data-glossary-delete-term="true"],[data-help-key="glossary_remove_words"],[data-glossary-remove-root]){background-color:#000000 !important;border:2px solid #ff8080 !important;color:#ff8080 !important;}', '[data-reading-theme="highContrast"] [data-glossary-pronunciation-editor] [data-glossary-custom-badge="true"]{background-color:#003300 !important;border-color:#00ff00 !important;color:#00ff00 !important;}', '.theme-dark :where(#glossary-selection-scope,#glossary-table-layout-hint,[data-glossary-word-list] thead th[data-glossary-selection]){background-color:#0f172a !important;border-color:#334155 !important;color:#e2e8f0 !important;}', '.theme-dark [data-glossary-word-list] thead th[data-glossary-selection] span{color:#cbd5e1 !important;}', '.theme-dark #glossary-reorder-help{background-color:#451a03 !important;border-color:#f59e0b !important;color:#fde68a !important;}', '.theme-dark :where(#flashcard-edit-drawer,[data-glossary-undo]){background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}', '.theme-dark #flashcard-edit-drawer :where(#flashcard-edit-title,label,span,p),.theme-dark [data-glossary-undo]>p,.theme-dark [data-glossary-empty-state="true"] span{color:#f1f5f9 !important;}', '.theme-dark #flashcard-edit-drawer [data-drawer-kicker="true"]{color:#93c5fd !important;}', '.theme-dark :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer) :where(input:not([type="checkbox"]):not([type="radio"]),textarea,select){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important;}', '.theme-dark :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer) :where(input,textarea)::placeholder{color:#94a3b8 !important;opacity:1;}', '.theme-dark :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer) :where(label,summary,[data-glossary-image-edit-note="true"],[data-glossary-image-controls="true"]>p){color:#cbd5e1 !important;}', '.theme-dark :where([data-glossary-pronunciation-editor],[data-glossary-etymology-editor]){background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}', '.theme-dark #flashcard-edit-drawer [data-glossary-pronunciation-editor]{background-color:#0f172a !important;border-color:#334155 !important;}', '.theme-dark [data-glossary-etymology-editor] [data-glossary-root-row]{background-color:#0f172a !important;border-color:#475569 !important;}', '.theme-dark :where([data-glossary-pronunciation-editor],[data-glossary-etymology-editor]) :where(summary,span,label){color:#e2e8f0 !important;}', '.theme-dark [data-glossary-pronunciation-editor] [data-glossary-custom-badge="true"]{background-color:#064e3b !important;border:1px solid #34d399 !important;color:#a7f3d0 !important;}', '.theme-dark :where([data-glossary-stress-btn]:where(:not([aria-pressed="true"])),[data-glossary-reset-pronunciation],[data-glossary-add-root],[data-glossary-image-controls="true"]>div button,[data-drawer-open-glossary="true"]){background-color:#0f172a !important;border:1px solid #64748b !important;color:#f8fafc !important;}', '.theme-dark :where([data-glossary-stress-btn]:where(:not([aria-pressed="true"])),[data-glossary-reset-pronunciation],[data-glossary-add-root],[data-glossary-image-controls="true"]>div button,[data-drawer-open-glossary="true"]):hover:not(:disabled){background-color:#334155 !important;color:#ffffff !important;}', '.theme-dark [data-glossary-stress-btn][aria-pressed="true"]{background-color:#047857 !important;border-color:#34d399 !important;color:#ffffff !important;}', '.theme-dark :where([data-glossary-delete-term="true"],[data-help-key="glossary_remove_words"],[data-glossary-remove-root]){background-color:#450a0a !important;border:1px solid #f87171 !important;color:#fecaca !important;}', '.theme-dark :where([data-glossary-delete-term="true"],[data-help-key="glossary_remove_words"],[data-glossary-remove-root]):hover:not(:disabled){background-color:#7f1d1d !important;color:#ffffff !important;}', '.theme-dark [data-glossary-image-edit-apply="true"]{background-color:#facc15 !important;border:1px solid #fde047 !important;color:#0f172a !important;}', '.theme-dark :where([data-drawer-done="true"],[data-glossary-undo-action],[data-glossary-empty-state="true"] button){background-color:#4338ca !important;border:1px solid #818cf8 !important;color:#ffffff !important;}', '.theme-dark :where([data-glossary-generate-example],[data-glossary-generate-etymology="true"],[data-glossary-retry-translation]){background-color:transparent !important;color:#93c5fd !important;}', '.theme-dark :where([data-glossary-move],[data-drawer-close="true"],[data-glossary-undo-dismiss="true"]){background-color:transparent !important;color:#e2e8f0 !important;}', '.theme-dark :where([data-glossary-move],[data-glossary-retry-translation],[data-drawer-close="true"],[data-glossary-undo-dismiss="true"]):hover:not(:disabled){background-color:#334155 !important;color:#ffffff !important;}', '.theme-dark [data-glossary-translation-status]>span{background-color:#451a03 !important;border-color:#f59e0b !important;color:#fde68a !important;}', '.theme-dark :where([data-glossary-translation-status]>p,[data-glossary-image-controls="true"]>[role="alert"]){color:#fca5a5 !important;}', '.theme-contrast :where(#glossary-table-layout-hint,[data-glossary-word-list] thead th[data-glossary-selection],#flashcard-edit-drawer,[data-glossary-undo],[data-glossary-pronunciation-editor],[data-glossary-etymology-editor],[data-glossary-etymology-editor] [data-glossary-root-row]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-contrast :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer,[data-glossary-undo]) :where(h3,label,summary,span,p,[data-drawer-kicker="true"],[data-glossary-image-edit-note="true"]),.theme-contrast [data-glossary-word-list] thead th[data-glossary-selection] span,.theme-contrast [data-glossary-empty-state="true"] span{color:#ffff00 !important;}', '.theme-contrast :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer) :where(input:not([type="checkbox"]):not([type="radio"]),textarea,select){background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '.theme-contrast :where([data-glossary-word-list] tr[data-glossary-editing="true"],#flashcard-edit-drawer) :where(input,textarea)::placeholder{color:#ffff00 !important;opacity:0.85;}', '.theme-contrast :where([data-glossary-stress-btn]:where(:not([aria-pressed="true"])),[data-glossary-reset-pronunciation],[data-glossary-add-root],[data-glossary-image-controls="true"]>div button,[data-drawer-open-glossary="true"],[data-drawer-close="true"],[data-glossary-undo-dismiss="true"],[data-glossary-move],[data-glossary-retry-translation]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-contrast :where([data-glossary-generate-example],[data-glossary-generate-etymology="true"]){background-color:transparent !important;color:#00ffff !important;}', '.theme-contrast :where([data-glossary-stress-btn][aria-pressed="true"],[data-glossary-image-edit-apply="true"],[data-drawer-done="true"],[data-glossary-undo-action],[data-glossary-empty-state="true"] button){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}', '.theme-contrast :where([data-glossary-delete-term="true"],[data-help-key="glossary_remove_words"],[data-glossary-remove-root]){background-color:#000000 !important;border:2px solid #ff8080 !important;color:#ff8080 !important;}', '.theme-contrast [data-glossary-pronunciation-editor] [data-glossary-custom-badge="true"]{background-color:#003300 !important;border:1px solid #00ff00 !important;color:#00ff00 !important;}', '.theme-contrast [data-glossary-translation-status]>span{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-contrast :where([data-glossary-translation-status]>p,[data-glossary-image-controls="true"]>[role="alert"]){color:#ff8080 !important;}',
+// Dictionary Sense Picker, Add-Definition, Remove-Language Pill, Self-Test Row Controls & Read-Mode Etymology Chips across Reading Themes, Dark and High-Contrast.
+'[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-add-definition],[data-glossary-check-meaning],[data-glossary-reveal-term],[data-glossary-reveal-translation],[data-glossary-mark-got-it]:where(:not([aria-pressed="true"])),[data-glossary-mark-review]:where(:not([aria-pressed="true"])),[data-glossary-hide-term],[data-glossary-root-chip="true"],[data-glossary-language-pill="true"]){background-color:var(--allo-rt-surface,#fff3e8) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 60%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-root-chip="true"] span,[data-glossary-language-pill="true"] span,[data-glossary-etymology-read="true"] p,[data-glossary-related-words="true"],[data-glossary-related-words="true"] span,[data-glossary-sense-choices] p,[data-glossary-sense-choice] span){color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-glossary-etymology-read="true"] summary{color:var(--allo-rt-link,#1e4ed2) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-glossary-etymology-read="true"]>div{border-inline-start-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 55%,transparent) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-sense-choices],[data-glossary-sense-choice]){background-color:var(--allo-rt-surface-raised,#ffffff) !important;border-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 60%,transparent) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-sense-choice],[data-glossary-root-chip="true"]):hover:not(:disabled){background-color:var(--allo-rt-surface-hover,#f2cfb4) !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-mark-got-it][aria-pressed="true"]){background-color:var(--allo-rt-ok,#126836) !important;border-color:var(--allo-rt-ok,#126836) !important;color:#ffffff !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-mark-review][aria-pressed="true"]){background-color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-fg,#432714) !important;color:var(--allo-rt-surface-raised,#ffffff) !important;}', '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) :where([data-glossary-remove-language],[data-glossary-etymology-speak="true"]){background-color:transparent !important;color:var(--allo-rt-fg,#0f172a) !important;}', '[data-reading-theme="dark"] [data-glossary-mark-got-it][aria-pressed="true"]{background-color:#047857 !important;border-color:#34d399 !important;color:#ffffff !important;}', '[data-reading-theme="dark"] [data-glossary-mark-review][aria-pressed="true"]{background-color:#b45309 !important;border-color:#fbbf24 !important;color:#ffffff !important;}', '[data-reading-theme="highContrast"] :is([data-glossary-add-definition],[data-glossary-check-meaning],[data-glossary-sense-choices],[data-glossary-sense-choice],[data-glossary-reveal-term],[data-glossary-reveal-translation],[data-glossary-mark-got-it]:where(:not([aria-pressed="true"])),[data-glossary-mark-review]:where(:not([aria-pressed="true"])),[data-glossary-hide-term],[data-glossary-root-chip="true"],[data-glossary-language-pill="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '[data-reading-theme="highContrast"] :is([data-glossary-mark-got-it][aria-pressed="true"],[data-glossary-mark-review][aria-pressed="true"]){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}', '[data-reading-theme="highContrast"] :is([data-glossary-remove-language],[data-glossary-etymology-speak="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '[data-reading-theme="highContrast"] [data-glossary-etymology-read="true"] summary{color:#00ffff !important;}', '.theme-dark :is([data-glossary-add-definition],[data-glossary-reveal-term],[data-glossary-reveal-translation],[data-glossary-hide-term],[data-glossary-language-pill="true"]){background-color:#1e293b !important;border-color:#64748b !important;color:#f8fafc !important;}', '.theme-dark [data-glossary-check-meaning]{background-color:#451a03 !important;border-color:#f59e0b !important;color:#fde68a !important;}', '.theme-dark [data-glossary-sense-choices]{background-color:#0f172a !important;border-color:#64748b !important;color:#f1f5f9 !important;}', '.theme-dark [data-glossary-sense-choices] p{color:#cbd5e1 !important;}', '.theme-dark [data-glossary-sense-choice]{background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}', '.theme-dark [data-glossary-sense-choice] span{color:#93c5fd !important;}', '.theme-dark [data-glossary-sense-choice]:hover:not(:disabled){background-color:#334155 !important;border-color:#818cf8 !important;color:#ffffff !important;}', '.theme-dark [data-glossary-mark-got-it]:where(:not([aria-pressed="true"])){background-color:#064e3b !important;border-color:#34d399 !important;color:#a7f3d0 !important;}', '.theme-dark [data-glossary-mark-got-it][aria-pressed="true"]{background-color:#047857 !important;border-color:#6ee7b7 !important;color:#ffffff !important;}', '.theme-dark [data-glossary-mark-review]:where(:not([aria-pressed="true"])){background-color:#451a03 !important;border-color:#f59e0b !important;color:#fde68a !important;}', '.theme-dark [data-glossary-mark-review][aria-pressed="true"]{background-color:#b45309 !important;border-color:#fcd34d !important;color:#ffffff !important;}', '.theme-dark [data-glossary-etymology-read="true"] summary{color:#93c5fd !important;}', '.theme-dark [data-glossary-etymology-read="true"]>div{border-inline-start-color:#475569 !important;}', '.theme-dark [data-glossary-etymology-read="true"] p,.theme-dark [data-glossary-related-words="true"]{color:#e2e8f0 !important;}', '.theme-dark [data-glossary-related-words="true"] span{color:#cbd5e1 !important;}', '.theme-dark [data-glossary-root-chip="true"]{background-color:#1e293b !important;border-color:#64748b !important;color:#f8fafc !important;}', '.theme-dark [data-glossary-root-chip="true"] span{color:#cbd5e1 !important;}', '.theme-dark [data-glossary-root-chip="true"] span:first-child{color:#f8fafc !important;}', '.theme-dark :is([data-glossary-remove-language],[data-glossary-etymology-speak="true"]){background-color:transparent !important;color:#e2e8f0 !important;}', '.theme-dark [data-glossary-language-pill="true"]>span{color:#f8fafc !important;}', '.theme-contrast :is([data-glossary-add-definition],[data-glossary-check-meaning],[data-glossary-sense-choices],[data-glossary-sense-choice],[data-glossary-reveal-term],[data-glossary-reveal-translation],[data-glossary-mark-got-it]:where(:not([aria-pressed="true"])),[data-glossary-mark-review]:where(:not([aria-pressed="true"])),[data-glossary-hide-term],[data-glossary-root-chip="true"],[data-glossary-language-pill="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-contrast :is([data-glossary-sense-choices] p,[data-glossary-sense-choice] span,[data-glossary-etymology-read="true"] p,[data-glossary-root-chip="true"] span,[data-glossary-related-words="true"],[data-glossary-related-words="true"] span,[data-glossary-language-pill="true"]>span){color:#ffff00 !important;}', '.theme-contrast [data-glossary-etymology-read="true"] summary{color:#00ffff !important;}', '.theme-contrast [data-glossary-etymology-read="true"]>div{border-inline-start-color:#ffff00 !important;}', '.theme-contrast :is([data-glossary-mark-got-it][aria-pressed="true"],[data-glossary-mark-review][aria-pressed="true"]){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}', '.theme-contrast :is([data-glossary-remove-language],[data-glossary-etymology-speak="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"],.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-summary="true"]{background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-face="back"]{background-color:#1e293b !important;color:#f8fafc !important;border-color:#60a5fa !important;border-top:5px solid #60a5fa !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] :where([data-flashcard-panel="true"],[data-dict-fold="true"]){background-color:#0f172a !important;border-color:#475569 !important;color:#f1f5f9 !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-dict-fold="true"] details{border-top-color:#334155 !important;color:#e2e8f0 !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-dict-fold="true"] a{color:#93c5fd !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-dict-audio-btn="true"]{background-color:#1e293b !important;color:#bfdbfe !important;border-color:#60a5fa !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-dict-audio-btn="true"]:hover:not(:disabled){background-color:#334155 !important;color:#ffffff !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"] :where(h2,h3,p,span){color:#f1f5f9;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"] [data-flashcard-translation-language],.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"] [data-flashcard-source-language]{color:#a5b4fc !important;}', '.theme-dark [data-glossary-flashcard-dialog="true"] [data-flashcard-dot-status="unrated"]{background-color:rgba(241,245,249,0.5) !important;}', '.theme-contrast [data-glossary-flashcard-dialog="true"]{background-color:#000000 !important;color:#ffff00 !important;}', '.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"],.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-face="back"],.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-summary="true"],.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-action-bar="true"],.theme-contrast [data-glossary-flashcard-dialog="true"] :where([data-flashcard-panel="true"],[data-dict-fold="true"]){background-color:#000000 !important;color:#ffff00 !important;border-color:#ffff00 !important;}', '.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-face] :where(h2,h3,p,span,summary,li,q,a){color:#ffff00 !important;}', '.theme-contrast [data-glossary-flashcard-dialog="true"] [data-dict-fold="true"] details{border-top-color:#ffff00 !important;}', '.theme-contrast [data-glossary-flashcard-dialog="true"] [data-dict-audio-btn="true"]{background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}', '.theme-contrast [data-glossary-flashcard-dialog="true"] [data-dict-audio-btn="true"] span{color:inherit !important;}', '.theme-contrast [data-glossary-flashcard-dialog="true"] [data-dict-audio-btn="true"]:hover:not(:disabled){background-color:#ffff00 !important;color:#000000 !important;}', '[data-glossary-word-list] tbody>tr[data-glossary-playing="true"]{border-color:#4f46e5;box-shadow:0 0 0 2px rgba(79,70,229,0.28),0 6px 16px rgba(15,23,42,0.08);}', '.theme-dark [data-glossary-word-list] tbody>tr[data-glossary-playing="true"]{border-color:#818cf8;box-shadow:0 0 0 2px rgba(129,140,248,0.4);}', '.theme-contrast [data-glossary-word-list] tbody>tr[data-glossary-playing="true"]{outline:3px solid #ffff00;outline-offset:2px;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr[data-glossary-playing="true"]{border-color:var(--allo-rt-focus,#1d4ed8);box-shadow:0 0 0 2px color-mix(in srgb,var(--allo-rt-focus,#1d4ed8) 38%,transparent);}', '[data-glossary-word-list] td[data-glossary-pane-playing="true"]{background-color:rgba(79,70,229,0.06);}', '.theme-dark [data-glossary-word-list] td[data-glossary-pane-playing="true"]{background-color:rgba(129,140,248,0.12);}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] td[data-glossary-pane-playing="true"]{background-color:color-mix(in srgb,var(--allo-rt-hl,#f97e1f) 14%,transparent);}', '[data-glossary-word-list] tbody>tr[data-glossary-study-mark="got-it"]{border-inline-start:4px solid #059669;}', '[data-glossary-word-list] tbody>tr[data-glossary-study-mark="review"]{border-inline-start:4px solid #d97706;}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr[data-glossary-study-mark="got-it"]{border-inline-start:4px solid var(--allo-rt-ok,#126836);}', '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-glossary-word-list] tbody>tr[data-glossary-study-mark="review"]{border-inline-start:4px solid var(--allo-rt-hl,#d97706);}', '.theme-contrast [data-glossary-word-list] tbody>tr[data-glossary-study-mark="got-it"]{border-inline-start:4px solid #00ff00;}', '.theme-contrast [data-glossary-word-list] tbody>tr[data-glossary-study-mark="review"]{border-inline-start:4px solid #ffff00;}', '[data-glossary-word-list] td textarea,[data-glossary-word-list] td select{min-width:0;max-width:100%;}', '[data-glossary-word-list] [data-glossary-mobile-label]{display:block;margin-bottom:8px;font-size:max(11px,0.72rem);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;font-style:normal;}', '[data-glossary-word-list] td[data-glossary-definition]>[data-glossary-mobile-label]{color:var(--allo-rt-muted,#64748b);}', '[data-glossary-word-list] td[data-glossary-translation]>[data-glossary-mobile-label]{color:var(--allo-rt-link,#4f46e5);}', '.theme-dark [data-glossary-word-list] td[data-glossary-definition]>[data-glossary-mobile-label]{color:#94a3b8;}', '.theme-dark [data-glossary-word-list] td[data-glossary-translation]>[data-glossary-mobile-label]{color:#a5b4fc;}', '.theme-contrast [data-glossary-word-list] td[data-glossary-definition]>[data-glossary-mobile-label],.theme-contrast [data-glossary-word-list] td[data-glossary-translation]>[data-glossary-mobile-label]{color:#ffff00;}', '[data-glossary-word-list] [data-glossary-selection] [data-glossary-mobile-label]{display:inline;margin-bottom:0;margin-inline-start:8px;text-transform:none;letter-spacing:normal;font-size:0.8125rem;}', '@container (max-width:30rem){', '[data-glossary-word-list] td img{height:auto !important;}', '}', '[data-glossary-word-list][data-glossary-density="compact"] tbody{gap:8px;}', '[data-glossary-word-list][data-glossary-density="compact"] tbody>tr{border-radius:10px;}', '[data-glossary-word-list][data-glossary-density="compact"] tbody>tr>td{padding:10px 14px;}', '[data-glossary-word-list][data-glossary-density="compact"] [data-glossary-mobile-label]{margin-bottom:4px;}', '[data-glossary-word-list][data-glossary-density="compact"] [data-glossary-meaning]{gap:6px;}', '[data-glossary-word-list][data-glossary-density="compact"] [data-glossary-term-text]{font-size:1.0625rem;}', '[data-glossary-word-list][data-glossary-density="compact"] [data-glossary-prose]{font-size:1rem;line-height:1.5;}', '[data-glossary-word-list][data-glossary-density="compact"] tbody>tr[data-glossary-editing="false"] td img{max-width:112px;max-height:112px;}', '@container (min-width:40rem){', '[data-glossary-word-list] tbody>tr>td{padding:16px 20px;}', '[data-glossary-word-list][data-glossary-density="compact"] tbody>tr>td{padding:10px 16px;}', '[data-glossary-word-list] tbody>tr>td[data-glossary-selection]{padding:10px 20px;}',
 // No-image cards & medium-width bilingual cards: full-width header strip + side-by-side panes.
 '[data-glossary-word-list] tbody>tr[data-glossary-entry-key][data-glossary-lang-count="1"],[data-glossary-word-list] tbody>tr[data-glossary-entry-key][data-glossary-lang-count="multi"]{grid-template-columns:repeat(2,minmax(0,1fr));}', '[data-glossary-word-list] tbody>tr[data-glossary-entry-key]>td[data-glossary-selection]{grid-column:1 / -1;}', '[data-glossary-word-list] tbody>tr[data-glossary-entry-key][data-glossary-has-image="false"]>td[data-glossary-term],[data-glossary-word-list] tbody>tr[data-glossary-entry-key][data-glossary-lang-count="1"]>td[data-glossary-term],[data-glossary-word-list] tbody>tr[data-glossary-entry-key][data-glossary-lang-count="multi"]>td[data-glossary-term]{grid-column:1 / -1;}', '[data-glossary-word-list] tbody>tr[data-glossary-entry-key][data-glossary-has-image="true"][data-glossary-editing="false"][data-glossary-lang-count="1"] [data-glossary-term-layout],[data-glossary-word-list] tbody>tr[data-glossary-entry-key][data-glossary-has-image="true"][data-glossary-editing="false"][data-glossary-lang-count="multi"] [data-glossary-term-layout]{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;}', '[data-glossary-word-list] tbody>tr[data-glossary-entry-key][data-glossary-lang-count="1"]>td[data-glossary-definition]+td[data-glossary-translation],[data-glossary-word-list] tbody>tr[data-glossary-entry-key][data-glossary-lang-count="multi"]>td[data-glossary-definition]+td[data-glossary-translation]{border-top:0;border-inline-start:1px solid #e2e8f0;border-inline-start-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 42%,transparent);}', '[data-glossary-word-list] tbody>tr[data-glossary-entry-key][data-glossary-lang-count="multi"]>td[data-glossary-translation][data-glossary-trans-col="right"]{border-inline-start:1px solid #e2e8f0;border-inline-start-color:color-mix(in srgb,var(--allo-rt-border,#cbd5e1) 42%,transparent);}', '.theme-dark [data-glossary-word-list] tbody>tr[data-glossary-entry-key]>td[data-glossary-translation][data-glossary-trans-col="right"]{border-inline-start-color:#334155;}', '.theme-contrast [data-glossary-word-list] tbody>tr[data-glossary-entry-key]>td[data-glossary-translation][data-glossary-trans-col="right"]{border-inline-start-color:#ffff00;}',
 // Monolingual card WITH image: crisp left visual rail + full-width definition right pane.
@@ -3105,7 +3148,7 @@ function buildGlossaryVocabWorksheetHtml(title, entries, language) {
     return '<figure class="pic-card"><div class="pic-num">' + (i + 1) + '.</div><img src="' + glossaryWsEscapeHtml(e.imgUri) + '" alt="' + glossaryWsEscapeHtml(e.alt || 'Vocabulary picture ' + (i + 1)) + '" /><div class="write-line"></div></figure>';
   }).join('') + '</div></section>' : '';
   var keySection = '<section class="answer-key" data-vocab-answer-key="true">' + '<h1>' + glossaryWsEscapeHtml(safeTitle) + ' &#8212; Teacher Answer Key</h1>' + (key1Lines.length ? '<h2>Part 1 &#8212; Match the Word to Its Meaning</h2><ol><li>' + key1Lines.join('</li><li>') + '</li></ol>' : '') + (key2Lines.length ? '<h2>Part 2 &#8212; Fill in the Blank</h2><ol><li>' + key2Lines.join('</li><li>') + '</li></ol>' : '') + (key3Lines.length ? '<h2>Part 3 &#8212; Name the Picture</h2><ol><li>' + key3Lines.join('</li><li>') + '</li></ol>' : '') + '</section>';
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src \'self\' data:; script-src \'none\'">' + '<meta name="viewport" content="width=device-width,initial-scale=1">' + '<title>' + glossaryWsEscapeHtml(safeTitle) + ' — Vocabulary Worksheet</title>' + '<style>' + '@page{margin:0.6in;}*{box-sizing:border-box;}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;line-height:1.45;}' + 'main{max-width:8.2in;margin:0 auto;overflow-wrap:anywhere;}header{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;}' + 'h1{font-size:20px;margin:0 0 8px;}h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #333;padding-bottom:3px;}' + '.meta{display:flex;gap:24px;font-size:13px;}.meta span{flex:1;border-bottom:1px solid #111;padding-bottom:2px;}' + '.bank{border:1.5px solid #111;padding:10px 12px;margin:12px 0;font-size:13px;}.chip{display:inline-block;border:1px solid #333;padding:2px 8px;margin:2px 4px 2px 0;font-weight:600;}' + '.dir{margin:0 0 10px;font-size:13px;font-style:italic;}.sec{margin-bottom:18px;}' + '.match-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;}.col{margin:0;padding-left:20px;}.defs{list-style:none;padding-left:0;}.def-letter{font-weight:700;margin-right:4px;}' + '.col li,.list li{margin-bottom:8px;font-size:13.5px;}.blank-letter{display:inline-block;width:28px;border-bottom:1.5px solid #111;margin-right:6px;}' + '.blank-word{display:inline-block;width:130px;border-bottom:1.5px solid #111;margin:0 4px;}.write-line{border-bottom:1.5px solid #111;height:24px;margin-top:4px;}' + '.pic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}.pic-card{margin:0;border:1px solid #333;padding:10px;text-align:center;break-inside:avoid;}' + '.pic-num{text-align:left;font-weight:700;font-size:12px;}.pic-card img{max-width:100%;max-height:110px;object-fit:contain;filter:grayscale(100%);}' + '.answer-key{page-break-before:always;break-before:page;border-top:2px dashed #111;padding-top:16px;margin-top:28px;}' + '@media print{body{padding:0;}.answer-key{border-top:none;margin-top:0;padding-top:0;}}' + '</style></head><body><main>' + '<header><h1>' + glossaryWsEscapeHtml(safeTitle) + '</h1>' + '<div class="meta"><span>Name:</span><span>Date:</span></div></header>' + wordBankHtml + part1Html + clozeHtml + picHtml + keySection + '</main></body></html>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src \'self\' data:; script-src \'none\'"><meta name="referrer" content="no-referrer">' + '<meta name="viewport" content="width=device-width,initial-scale=1">' + '<title>' + glossaryWsEscapeHtml(safeTitle) + ' — Vocabulary Worksheet</title>' + '<style>' + '@page{margin:0.6in;}*{box-sizing:border-box;}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;line-height:1.45;}' + 'main{max-width:8.2in;margin:0 auto;overflow-wrap:anywhere;}header{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;}' + 'h1{font-size:20px;margin:0 0 8px;}h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #333;padding-bottom:3px;break-after:avoid;page-break-after:avoid;}' + '.meta{display:flex;gap:24px;font-size:13px;}.meta span{flex:1;border-bottom:1px solid #111;padding-bottom:2px;}' + '.bank{border:1.5px solid #111;padding:10px 12px;margin:12px 0;font-size:13px;}.chip{display:inline-block;border:1px solid #333;padding:2px 8px;margin:2px 4px 2px 0;font-weight:600;}' + '.dir{margin:0 0 10px;font-size:13px;font-style:italic;}.sec{margin-bottom:18px;}' + '.match-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;}.col{margin:0;padding-left:20px;}.defs{list-style:none;padding-left:0;}.def-letter{font-weight:700;margin-right:4px;}' + '.col li,.list li{margin-bottom:8px;font-size:13.5px;break-inside:avoid;page-break-inside:avoid;}.blank-letter{display:inline-block;width:28px;border-bottom:1.5px solid #111;margin-right:6px;}' + '.blank-word{display:inline-block;width:130px;border-bottom:1.5px solid #111;margin:0 4px;}.write-line{border-bottom:1.5px solid #111;height:24px;margin-top:4px;}' + '.pic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}.pic-card{margin:0;border:1px solid #333;padding:10px;text-align:center;break-inside:avoid;}' + '.pic-num{text-align:left;font-weight:700;font-size:12px;}.pic-card img{max-width:100%;max-height:110px;object-fit:contain;filter:grayscale(100%);}' + '.answer-key{page-break-before:always;break-before:page;border-top:2px dashed #111;padding-top:16px;margin-top:28px;}' + '@media (max-width:600px){.match-grid,.pic-grid{grid-template-columns:1fr;}}' + '@media print{body{padding:0;}.answer-key{border-top:none;margin-top:0;padding-top:0;}}' + '</style></head><body><main>' + '<header><h1>' + glossaryWsEscapeHtml(safeTitle) + '</h1>' + '<div class="meta"><span>Name:</span><span>Date:</span></div></header>' + wordBankHtml + part1Html + clozeHtml + picHtml + keySection + '</main></body></html>';
 }
 function glossaryAuditTerms(items) {
   var list = Array.isArray(items) ? items.filter(function (e) {
@@ -3169,12 +3212,25 @@ function glossaryBuildStudySheetHtml(opts) {
     if (e.example) extra.push('<em>Example:</em> ' + esc(e.example));
     if (e.translations.length) {
       extra.push(e.translations.map(function (tr) {
-        return '<strong>' + esc(tr.language) + ':</strong> ' + esc(tr.text);
-      }).join('<br>'));
+        var tText = String(tr.text || '');
+        var formatted = esc(tText);
+        if (!/^https?:\/\//i.test(tText.trim())) {
+          var colonIdx = tText.search(/[:：]/);
+          if (colonIdx > 0 && colonIdx <= 80) {
+            var head = tText.slice(0, colonIdx).trim();
+            if (head && !/^https?$/i.test(head)) {
+              formatted = '<strong>' + esc(tText.slice(0, colonIdx + 1)) + '</strong>' + esc(tText.slice(colonIdx + 1));
+            }
+          }
+        }
+        var rtl = glossaryLanguageInfo(tr.language).dir === 'rtl';
+        var line = '<strong>' + esc(tr.language) + ':</strong> ' + formatted;
+        return rtl ? '<div dir="rtl" style="text-align:right">' + line + '</div>' : '<div>' + line + '</div>';
+      }).join(''));
     }
     return '<tr><td><strong>' + esc(e.term) + '</strong>' + (e.tier ? '<div class="tier">' + esc(e.tier) + '</div>' : '') + '</td>' + '<td>' + esc(e.definition || '—') + '</td>' + '<td>' + (extra.length ? extra.join('<br>') : '—') + '</td></tr>';
   }).join('') + '</tbody></table>' : '<p class="muted">No vocabulary terms available.</p>';
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">' + '<title>' + esc(title) + '</title>' + '<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #0284c7;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:#0c4a6e}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f0f9ff;color:#075985}.tier{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#e0f2fe;color:#0369a1;margin-top:3px}.quiz-list{padding-left:20px;margin:0}.quiz-list li{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:12px;page-break-inside:avoid}.term{font-size:15px;font-weight:800;color:#0c4a6e;margin-bottom:8px}.line{border-bottom:1.5px solid #64748b;min-height:28px;margin-top:8px;font-size:11.5px;color:#64748b}.muted{color:#64748b;font-style:italic}footer{margin-top:16px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style>' + '</head><body>' + '<header><h1>' + esc(title) + '</h1><div class="meta">' + '<span><strong>Mode:</strong> ' + (selfCheck ? 'Spoiler-Free Self-Quiz' : 'Full Vocabulary Study Sheet') + '</span>' + '<span><strong>Terms:</strong> ' + audit.termCount + '</span>' + (audit.languages.length && !selfCheck ? '<span><strong>Languages:</strong> ' + esc(audit.languages.join(', ')) + '</span>' : '') + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div></header>' + '<main>' + bodyHtml + '</main>' + '<footer>Generated by AlloFlow Vocabulary Studio &bull; Offline-safe CSP HTML Export</footer>' + '</body></html>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">' + '<title>' + esc(title) + '</title>' + '<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #0284c7;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:#0c4a6e}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f0f9ff;color:#075985}.tier{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#e0f2fe;color:#0369a1;margin-top:3px}.quiz-list{padding-left:20px;margin:0}.quiz-list li{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:12px;page-break-inside:avoid}.term{font-size:15px;font-weight:800;color:#0c4a6e;margin-bottom:8px}.line{border-bottom:1.5px solid #64748b;min-height:28px;margin-top:8px;font-size:11.5px;color:#64748b}.muted{color:#64748b;font-style:italic}footer{margin-top:16px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style>' + '</head><body>' + '<header><h1>' + esc(title) + '</h1><div class="meta">' + '<span><strong>Mode:</strong> ' + (selfCheck ? 'Spoiler-Free Self-Quiz' : 'Full Vocabulary Study Sheet') + '</span>' + '<span><strong>Terms:</strong> ' + audit.termCount + '</span>' + (audit.languages.length && !selfCheck ? '<span><strong>Languages:</strong> ' + esc(audit.languages.join(', ')) + '</span>' : '') + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div></header>' + '<main>' + bodyHtml + '</main>' + '<footer>Generated by AlloFlow Vocabulary Studio &bull; Offline-safe CSP HTML Export</footer>' + '</body></html>';
 }
 
 // Fill the Gap (no AI): each word goes back into a sentence from the glossary's
@@ -4029,6 +4085,7 @@ function GlossaryView(props) {
   var setFlashcardReviewState = flashcardReviewStateState[1];
   var [flashcardSummary, setFlashcardSummary] = React.useState(false);
   var [flashcardRoundKeys, setFlashcardRoundKeys] = React.useState(null);
+  var [flashcardShuffledKeys, setFlashcardShuffledKeys] = React.useState(null);
   var flashcardSummaryRef = React.useRef(null);
   var flashcardNavigationRef = React.useRef(0);
   var flashcardEditDrawerState = React.useState(false);
@@ -4067,6 +4124,56 @@ function GlossaryView(props) {
   var worksheetLanguage = worksheetChoice?.resourceKey === activityResourceKey && worksheetLanguages.includes(worksheetChoice.language) ? worksheetChoice.language : worksheetLanguages[0];
   var [vocabPacketNotice, setVocabPacketNotice] = React.useState('');
   var [vocabWorksheetNotice, setVocabWorksheetNotice] = React.useState('');
+  var [glossaryCopyNotice, setGlossaryCopyNotice] = React.useState('');
+  var formatGlossaryPlainText = function (items, langs) {
+    var list = Array.isArray(items) ? items : [];
+    var activeLangs = Array.isArray(langs) ? langs : [];
+    return list.filter(function (item) {
+      return item && (item.term || item.def);
+    }).map(function (item) {
+      var lines = [];
+      var head = String(item.term || '').trim();
+      var body = String(item.def || '').trim();
+      lines.push(head && body ? head + ' — ' + body : head || body);
+      var ex = typeof item.example === 'string' ? item.example.trim() : '';
+      if (ex) lines.push('  ' + glossaryText('glossary.example_sentence_label', 'Example sentence:') + ' ' + ex);
+      activeLangs.forEach(function (lang) {
+        var tr = glossaryTranslationText(item.translations && item.translations[lang]);
+        if (tr) lines.push('  ' + glossaryLanguageLabel(lang) + ': ' + tr);
+      });
+      return lines.join('\n');
+    }).join('\n\n');
+  };
+  var handleCopyGlossaryWordList = async function () {
+    var words = Array.isArray(filteredGlossaryData) && filteredGlossaryData.length ? filteredGlossaryData : activityWords;
+    var text = formatGlossaryPlainText(words, displayLanguages);
+    if (!text) return;
+    var copied = false;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied && typeof document !== 'undefined' && document.body) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {}
+    }
+    var msg = copied ? glossaryText('glossary.copied_word_list', 'Copied {count} words to clipboard.', {
+      count: words.length
+    }) : glossaryText('glossary.copy_word_list_failed', 'Could not copy to clipboard.');
+    setGlossaryCopyNotice(msg);
+    if (typeof addToast === 'function') addToast(msg, copied ? 'success' : 'error');
+  };
   var sendGlossaryToVocabPacket = async function () {
     if (!isTeacherMode || !activityWords.length) return;
     setVocabPacketNotice('');
@@ -4679,8 +4786,9 @@ function GlossaryView(props) {
       })
     }, glossaryText('glossary.undo', 'Undo')), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-glossary-undo-dismiss": "true",
       onClick: dismissGlossaryUndo,
-      className: buttonClass + ' min-w-11 text-slate-600 hover:bg-slate-100',
+      className: buttonClass + ' min-w-11 bg-transparent text-slate-600 hover:bg-slate-100',
       "aria-label": glossaryText('glossary.undo_dismiss', 'Dismiss undo')
     }, /*#__PURE__*/React.createElement(X, {
       size: 18,
@@ -5048,6 +5156,7 @@ function GlossaryView(props) {
     }, /*#__PURE__*/React.createElement("summary", {
       className: "cursor-pointer select-none text-xs font-bold text-slate-700 hover:text-indigo-800"
     }, glossaryText('glossary.pronunciation_and_syllables', 'Pronunciation & syllables'), hasCustom && /*#__PURE__*/React.createElement("span", {
+      "data-glossary-custom-badge": "true",
       className: "ms-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-900"
     }, glossaryText('glossary.custom_badge', 'Edited'))), /*#__PURE__*/React.createElement("div", {
       className: "mt-2 space-y-2"
@@ -5418,6 +5527,7 @@ function GlossaryView(props) {
     });
     return /*#__PURE__*/React.createElement("span", {
       key: lang,
+      "data-glossary-language-pill": "true",
       className: "inline-flex min-h-11 items-center gap-1 rounded-full border border-indigo-200 bg-white ps-3 text-xs font-bold text-indigo-800"
     }, /*#__PURE__*/React.createElement("span", glossaryLanguageAttrs(lang), glossaryLanguageLabel(lang)), /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -5425,7 +5535,7 @@ function GlossaryView(props) {
       "aria-label": label,
       title: label,
       onClick: () => removeGlossaryLanguage(lang),
-      className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-slate-600 hover:bg-red-50 hover:text-red-800 focus-visible:ring-2 focus-visible:ring-indigo-600"
+      className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-transparent text-slate-600 hover:bg-red-50 hover:text-red-800 focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, /*#__PURE__*/React.createElement(X, {
       size: 14,
       "aria-hidden": "true"
@@ -5563,9 +5673,53 @@ function GlossaryView(props) {
   var learningCount = reviewKeys.filter(function (key) {
     return flashcardReviewState[key] === 'learning';
   }).length;
-  var flashcardRoundIndices = reviewKeys.map((key, index) => index).filter(index => !flashcardRoundKeys || flashcardRoundKeys.includes(reviewKeys[index]));
+  var activeRoundKeyList = flashcardRoundKeys || reviewKeys;
+  var orderedRoundKeys = Array.isArray(flashcardShuffledKeys) ? flashcardShuffledKeys.filter(function (k) {
+    return activeRoundKeyList.includes(k);
+  }).concat(activeRoundKeyList.filter(function (k) {
+    return !flashcardShuffledKeys.includes(k);
+  })) : activeRoundKeyList;
+  var flashcardRoundIndices = orderedRoundKeys.map(function (k) {
+    return reviewKeys.indexOf(k);
+  }).filter(function (index) {
+    return index >= 0;
+  });
   var flashcardRoundPosition = flashcardRoundIndices.indexOf(flashcardIndex);
   var flashcardRoundLast = flashcardRoundPosition >= flashcardRoundIndices.length - 1;
+  function shuffleFlashcardKeyList(keys) {
+    var copy = Array.isArray(keys) ? keys.slice() : [];
+    for (var i = copy.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    if (copy.length > 1 && copy.every(function (k, idx) {
+      return k === keys[idx];
+    })) {
+      copy.push(copy.shift());
+    }
+    return copy;
+  }
+  function toggleFlashcardShuffle() {
+    flashcardNavigationRef.current += 1;
+    clearTimeout(flashcardMoveTimerRef.current);
+    stopGlossarySavedAudio(true);
+    setQuizSelectedOption(null);
+    setFlashcardFeedback(null);
+    setIsFlashcardFlipped(false);
+    var baseKeys = flashcardRoundKeys || reviewKeys;
+    if (flashcardShuffledKeys) {
+      setFlashcardShuffledKeys(null);
+      var unshuffledIdx = reviewKeys.indexOf(baseKeys[0]);
+      if (unshuffledIdx >= 0 && typeof setFlashcardIndex === 'function') setFlashcardIndex(unshuffledIdx);
+    } else {
+      var nextOrder = shuffleFlashcardKeyList(baseKeys);
+      setFlashcardShuffledKeys(nextOrder);
+      var shuffledIdx = reviewKeys.indexOf(nextOrder[0]);
+      if (shuffledIdx >= 0 && typeof setFlashcardIndex === 'function') setFlashcardIndex(shuffledIdx);
+    }
+  }
   function flashcardText(key, fallback) {
     var value = t(key);
     return value && value !== key ? value : fallback;
@@ -5713,6 +5867,7 @@ function GlossaryView(props) {
   React.useEffect(function () {
     setFlashcardSummary(false);
     setFlashcardRoundKeys(null);
+    setFlashcardShuffledKeys(null);
     setFlashcardReviewState({});
     flashcardNavigationRef.current += 1;
     clearTimeout(flashcardMoveTimerRef.current);
@@ -5838,37 +5993,67 @@ function GlossaryView(props) {
     if (keys && !keys.length) return;
     flashcardNavigationRef.current += 1;
     clearTimeout(flashcardMoveTimerRef.current);
+    var nextShuffled = flashcardShuffledKeys ? shuffleFlashcardKeyList(keys || reviewKeys) : null;
     setFlashcardRoundKeys(keys);
+    setFlashcardShuffledKeys(nextShuffled);
     setFlashcardSummary(false);
     setFlashcardReviewState(prev => onlyPractice ? Object.fromEntries(Object.entries(prev).filter(([key]) => !keys.includes(key))) : {});
     setFlashcardScore(0);
     setFlashcardFeedback(null);
     setQuizSelectedOption(null);
     setIsFlashcardFlipped(false);
-    setFlashcardIndex(keys ? reviewKeys.indexOf(keys[0]) : 0);
+    var firstKey = nextShuffled ? nextShuffled[0] : keys ? keys[0] : null;
+    setFlashcardIndex(firstKey != null ? Math.max(0, reviewKeys.indexOf(firstKey)) : 0);
     flashcardCloseRef.current?.focus();
   }
   function renderFlashcardSummary() {
     var remaining = reviewKeys.length - knownCount;
+    var masteryPct = reviewKeys.length > 0 ? Math.round(knownCount / reviewKeys.length * 100) : 0;
+    var allMastered = reviewKeys.length > 0 && remaining === 0;
     var buttonClass = 'min-h-11 rounded-xl border border-slate-400 px-4 py-3 font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2';
     return /*#__PURE__*/React.createElement("section", {
       "data-flashcard-summary": "true",
       className: "w-full max-w-2xl rounded-3xl bg-white p-6 sm:p-10 text-slate-900 shadow-xl"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center justify-between gap-2"
     }, /*#__PURE__*/React.createElement("h2", {
       ref: flashcardSummaryRef,
       tabIndex: -1,
       className: "text-2xl font-black rounded focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-4"
-    }, flashcardText('flashcards.round_complete', 'Study round complete')), /*#__PURE__*/React.createElement("p", {
+    }, flashcardText('flashcards.round_complete', 'Study round complete')), allMastered && /*#__PURE__*/React.createElement("span", {
+      "data-flashcard-summary-mastered": "true",
+      className: "inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900"
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🎉"), glossaryText('flashcards.all_mastered_badge', '100% mastered'))), /*#__PURE__*/React.createElement("p", {
       className: "mt-3"
-    }, flashcardText('flashcards.summary_help', 'Choose what to practice next. Cards you skipped are counted as not rated.')), /*#__PURE__*/React.createElement("dl", {
+    }, flashcardText('flashcards.summary_help', 'Choose what to practice next. Cards you skipped are counted as not rated.')), reviewKeys.length > 0 && /*#__PURE__*/React.createElement("div", {
+      "data-flashcard-summary-progress": "true",
+      className: "mt-5 flex items-center gap-3"
+    }, /*#__PURE__*/React.createElement("div", {
+      role: "progressbar",
+      "aria-label": glossaryText('flashcards.summary_progress_aria', 'Flashcard round mastery'),
+      "aria-valuenow": knownCount,
+      "aria-valuemin": 0,
+      "aria-valuemax": reviewKeys.length,
+      className: "h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "h-full rounded-full bg-emerald-600 transition-all duration-300 motion-reduce:transition-none",
+      style: {
+        width: masteryPct + '%'
+      }
+    })), /*#__PURE__*/React.createElement("span", {
+      className: "shrink-0 text-sm font-bold tabular-nums"
+    }, masteryPct, "%")), /*#__PURE__*/React.createElement("dl", {
       className: "my-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center"
-    }, [[flashcardText('flashcards.known_count', 'Known'), knownCount], [flashcardText('flashcards.practice_count', 'Needs practice'), learningCount], [flashcardText('flashcards.unrated_count', 'Not rated'), reviewKeys.length - knownCount - learningCount]].map(([label, count]) => /*#__PURE__*/React.createElement("div", {
+    }, [['known', flashcardText('flashcards.known_count', 'Known'), knownCount], ['learning', flashcardText('flashcards.practice_count', 'Needs practice'), learningCount], ['unrated', flashcardText('flashcards.unrated_count', 'Not rated'), reviewKeys.length - knownCount - learningCount]].map(([statKey, label, count]) => /*#__PURE__*/React.createElement("div", {
       key: label,
-      className: "rounded-xl bg-slate-100 p-3"
+      "data-flashcard-summary-stat": statKey,
+      className: "rounded-xl bg-slate-100 p-3 border border-slate-200/80"
     }, /*#__PURE__*/React.createElement("dt", {
       className: "text-sm"
     }, label), /*#__PURE__*/React.createElement("dd", {
-      className: "text-2xl font-bold"
+      className: "text-2xl font-bold tabular-nums"
     }, count)))), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap gap-3"
     }, remaining > 0 && /*#__PURE__*/React.createElement("button", {
@@ -5976,6 +6161,23 @@ function GlossaryView(props) {
     if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'A' && tag !== 'SUMMARY') {
       e.preventDefault();
       setIsFlashcardFlipped(!isFlashcardFlipped);
+      return;
+    }
+    if ((e.key === 'p' || e.key === 'P') && typeof handleCardAudioSequence === 'function') {
+      e.preventDefault();
+      handleCardAudioSequence();
+      return;
+    }
+    if (isFlashcardQuizMode && isFlashcardFlipped && !quizSelectedOption && /^[1-4]$/.test(e.key)) {
+      var optIdx = Number(e.key) - 1;
+      if (optIdx >= 0 && optIdx < effectiveFlashcardOptions.length) {
+        e.preventDefault();
+        handleReviewedQuizOption(e, effectiveFlashcardOptions[optIdx]);
+      }
+      return;
+    }
+    if (!isFlashcardQuizMode && (e.key === '1' || e.key === '2')) {
+      markFlashcardConfidence(e.key === '1' ? 'known' : 'learning', e);
     }
   }
   function handleProgressDotClick(idx, e) {
@@ -5984,14 +6186,11 @@ function GlossaryView(props) {
     moveToFlashcardIndex(idx);
   }
   function renderFlashcardProgressDots() {
-    if (!flashcardDeck.length) return null;
+    if (!flashcardRoundIndices.length) return null;
     // One Tab stop for the dots (it was one per card: 50 cards, 50 Tabs); the
     // arrow keys, Home and End move between them. The current card's dot holds
     // the stop, or the first dot shown when the current card is not in the round.
-    var inRound = function (item, idx) {
-      return !flashcardRoundKeys || flashcardRoundKeys.includes(getFlashcardReviewKey(item, idx));
-    };
-    var tabStopIdx = flashcardDeck[flashcardIndex] && inRound(flashcardDeck[flashcardIndex], flashcardIndex) ? flashcardIndex : flashcardDeck.findIndex(inRound);
+    var tabStopIdx = flashcardRoundIndices.includes(flashcardIndex) ? flashcardIndex : flashcardRoundIndices[0];
     var onDotsKeyDown = function (e) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       var step = {
@@ -6018,9 +6217,9 @@ function GlossaryView(props) {
       className: "mt-1.5 flex items-center gap-1.5 overflow-x-auto pb-1 pr-1",
       "aria-label": t('common.progress'),
       onKeyDown: onDotsKeyDown
-    }, flashcardDeck.map(function (item, idx) {
+    }, flashcardRoundIndices.map(function (idx, pos) {
+      var item = flashcardDeck[idx];
       var key = getFlashcardReviewKey(item, idx);
-      if (flashcardRoundKeys && !flashcardRoundKeys.includes(key)) return null;
       var status = flashcardReviewState[key];
       var isCurrent = idx === flashcardIndex;
       var statusLabel = status === 'known' ? flashcardKnownLabel : status === 'learning' ? flashcardLearningLabel : t('common.progress');
@@ -6034,8 +6233,8 @@ function GlossaryView(props) {
         },
         className: `h-9 w-9 rounded-full shrink-0 flex items-center justify-center transition-all motion-reduce:transition-none  focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${isCurrent ? 'bg-white/15 ring-2 ring-white shadow-lg' : 'hover:bg-white/15'}`,
         "aria-current": isCurrent ? 'step' : undefined,
-        "aria-label": `${glossaryProgressLabel} ${idx + 1}: ${item?.term || flashcardTermLabel}, ${statusLabel}`,
-        title: `${item?.term || `${flashcardTermLabel} ${idx + 1}`} - ${statusLabel}`
+        "aria-label": `${glossaryProgressLabel} ${pos + 1}: ${item?.term || flashcardTermLabel}, ${statusLabel}`,
+        title: `${item?.term || `${flashcardTermLabel} ${pos + 1}`} - ${statusLabel}`
       }, /*#__PURE__*/React.createElement("span", {
         "data-flashcard-dot-status": status || 'unrated',
         className: `h-4 w-4 rounded-full flex items-center justify-center ${fillClass}`
@@ -6062,6 +6261,7 @@ function GlossaryView(props) {
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       "aria-pressed": currentFlashcardConfidence === 'known',
+      "aria-keyshortcuts": !isFlashcardQuizMode ? '1' : undefined,
       onClick: e => markFlashcardConfidence('known', e),
       className: `min-h-[44px] inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold border transition-all motion-reduce:transition-none ${focusClass} ${currentFlashcardConfidence === 'known' ? 'bg-emerald-300 text-emerald-950 border-emerald-100 shadow-lg' : 'bg-white/10 text-emerald-100 border-emerald-400/40 hover:bg-emerald-500/20'}`
     }, /*#__PURE__*/React.createElement(CheckCircle2, {
@@ -6070,6 +6270,7 @@ function GlossaryView(props) {
     }), " ", flashcardKnownLabel), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "aria-pressed": currentFlashcardConfidence === 'learning',
+      "aria-keyshortcuts": !isFlashcardQuizMode ? '2' : undefined,
       onClick: e => markFlashcardConfidence('learning', e),
       className: `min-h-[44px] inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold border transition-all motion-reduce:transition-none ${focusClass} ${currentFlashcardConfidence === 'learning' ? 'bg-amber-400 text-slate-900 border-amber-200 shadow-lg' : 'bg-white/10 text-amber-100 border-amber-400/40 hover:bg-amber-500/20'}`
     }, /*#__PURE__*/React.createElement(RefreshCw, {
@@ -6139,7 +6340,7 @@ function GlossaryView(props) {
     }))), /*#__PURE__*/React.createElement("p", {
       "data-flashcard-kbd-hint": "true",
       className: "hidden sm:block text-center text-xs text-white/60"
-    }, glossaryText('flashcards.keyboard_hint', '← / → Navigate · Space Flip · Esc Close'))));
+    }, isFlashcardQuizMode ? glossaryText('flashcards.keyboard_hint_quiz', '← / → Navigate · 1–4 Answer · P Audio · Esc Close') : glossaryText('flashcards.keyboard_hint_study', '← / → Navigate · Space Flip · P Audio · 1 Known · 2 Practice · Esc Close'))));
   }
   function renderFlashcardEditDrawer() {
     if (!isTeacherMode || !isFlashcardEditDrawerOpen || !currentFlashcardItem) return null;
@@ -6167,14 +6368,16 @@ function GlossaryView(props) {
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex items-start justify-between gap-3 mb-5"
     }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+      "data-drawer-kicker": "true",
       className: "text-xs font-black uppercase tracking-widest text-blue-700"
     }, t('common.edit')), /*#__PURE__*/React.createElement("h3", {
       id: "flashcard-edit-title",
       className: "text-xl font-black text-slate-900"
     }, t('common.edit'), " ", flashcardTermLabel.toLowerCase())), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-drawer-close": "true",
       onClick: handleCloseFlashcardEditDrawer,
-      className: `min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${drawerButtonFocus}`,
+      className: `min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${drawerButtonFocus}`,
       "aria-label": t('common.close')
     }, /*#__PURE__*/React.createElement(X, {
       size: 20,
@@ -6267,6 +6470,7 @@ function GlossaryView(props) {
       className: "mt-6 flex flex-col sm:flex-row gap-2"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-drawer-done": "true",
       onClick: handleCloseFlashcardEditDrawer,
       className: `min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-blue-700 text-white px-4 py-2.5 text-sm font-bold hover:bg-blue-800 ${drawerButtonFocus}`
     }, /*#__PURE__*/React.createElement(CheckCircle2, {
@@ -6274,6 +6478,7 @@ function GlossaryView(props) {
       "aria-hidden": "true"
     }), " ", t('common.done')), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-drawer-open-glossary": "true",
       onClick: handleOpenCurrentFlashcardInGlossary,
       className: `min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-slate-100 text-slate-800 px-4 py-2.5 text-sm font-bold hover:bg-slate-200 ${drawerButtonFocus}`
     }, /*#__PURE__*/React.createElement(Search, {
@@ -6487,6 +6692,25 @@ function GlossaryView(props) {
     if (!glossaryLightboxOpen) return;
     if (glossaryImageLightboxCloseRef.current) glossaryImageLightboxCloseRef.current.focus();else if (glossaryImageLightboxRef.current) glossaryImageLightboxRef.current.focus();
   }, [glossaryLightboxOpen]);
+  React.useEffect(function () {
+    if (activeView && activeView !== 'glossary') return undefined;
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    function onGlossaryKeyDown(e) {
+      if (!e || e.defaultPrevented || e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (isInteractiveFlashcards || glossaryLightboxOpen || phonicsData) return;
+      var tEl = e.target;
+      var tag = tEl && tEl.tagName ? String(tEl.tagName).toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tEl && tEl.isContentEditable) return;
+      if (glossarySearchInputRef.current && typeof glossarySearchInputRef.current.focus === 'function') {
+        e.preventDefault();
+        glossarySearchInputRef.current.focus();
+      }
+    }
+    window.addEventListener('keydown', onGlossaryKeyDown);
+    return function () {
+      window.removeEventListener('keydown', onGlossaryKeyDown);
+    };
+  }, [activeView, isInteractiveFlashcards, glossaryLightboxOpen, !!phonicsData]);
   var [glossaryStudyMarks, setGlossaryStudyMarks] = React.useState(function () {
     try {
       var saved = typeof window !== 'undefined' && window.localStorage ? JSON.parse(window.localStorage.getItem(glossaryStudyStorageKey) || '{}') : {};
@@ -6941,6 +7165,7 @@ function GlossaryView(props) {
       field: fieldLabel,
       term: item?.term || ''
     }) : actionLabel + ': ' + fieldLabel + ' ' + (item?.term || '');
+    var statusState = isBusy ? 'busy' : isReady ? 'ready' : needsRebuild ? 'stale' : status === 'corrupt' || status === 'unavailable' ? 'error' : 'missing';
     var statusClass = isReady ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : needsRebuild ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-slate-300 bg-slate-50 text-slate-700';
     var actionClass = 'min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:cursor-not-allowed disabled:opacity-50';
     return /*#__PURE__*/React.createElement("div", {
@@ -6949,6 +7174,7 @@ function GlossaryView(props) {
       className: "mt-1 flex flex-wrap items-center justify-center gap-1.5"
     }, /*#__PURE__*/React.createElement("span", {
       "data-glossary-audio-status": true,
+      "data-glossary-audio-state": statusState,
       className: 'inline-flex min-h-7 items-center gap-1 rounded-full border px-2 py-1 text-xs font-bold ' + statusClass
     }, isBusy ? /*#__PURE__*/React.createElement(RefreshCw, {
       size: 10,
@@ -6962,6 +7188,7 @@ function GlossaryView(props) {
       "aria-hidden": "true"
     }) : null, statusLabel), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-glossary-audio-btn": "review",
       onClick: () => handleGlossarySpeak(item, field, spokenText, contentId, language),
       disabled: !isThisPlaying && (!isReady || anyAudioEditBusy || glossaryAudioPrep.busy || isGeneratingAudio),
       "aria-label": (isThisPlaying ? audioStopLabel : audioReviewLabel) + ': ' + fieldLabel + ' ' + (item?.term || ''),
@@ -6975,6 +7202,7 @@ function GlossaryView(props) {
       "aria-hidden": "true"
     }), /*#__PURE__*/React.createElement("span", null, isThisPlaying ? audioStopLabel : audioReviewLabel)), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-glossary-audio-btn": "generate",
       onClick: () => isBusy ? cancelGlossaryClipAudio(item, field, language) : handleRegenerateGlossaryAudio(item, field, spokenText, contentId, language),
       disabled: !isBusy && (!String(spokenText == null ? '' : spokenText).trim() || anyAudioEditBusy || glossaryAudioPrep.busy || isGeneratingAudio),
       "aria-busy": isBusy,
@@ -7113,7 +7341,7 @@ function GlossaryView(props) {
       "aria-controls": "glossary-edit-audio-review-content",
       "aria-describedby": "glossary-edit-audio-review-help",
       onClick: () => setIsGlossaryAudioReviewOpen(open => !open),
-      className: "flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-start text-sm font-black text-violet-950 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+      className: "flex min-h-11 w-full items-center justify-between gap-3 rounded-lg bg-transparent text-start text-sm font-black text-violet-950 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
     }, /*#__PURE__*/React.createElement("span", null, glossaryText('glossary.audio_review_title', 'Review and prepare audio')), /*#__PURE__*/React.createElement(ChevronDown, {
       size: 16,
       "aria-hidden": "true",
@@ -7124,9 +7352,11 @@ function GlossaryView(props) {
     }, glossaryText('glossary.audio_review_help', 'Listen, record, or regenerate audio for individual words. Use More tools → Prepare audio to batch-prepare all words.')), /*#__PURE__*/React.createElement("p", {
       role: "status",
       "aria-live": "polite",
+      "data-glossary-audio-banner": glossaryAudioEditState.message ? 'true' : undefined,
       className: glossaryAudioEditState.message ? 'mt-3 rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-800' : 'sr-only'
     }, glossaryAudioEditState.message), glossaryAudioEditState.busyKey && /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-glossary-audio-btn": "cancel",
       onClick: e => {
         cancelGlossaryClipAudio();
         e.currentTarget.closest('#glossary-edit-audio-review')?.querySelector('[data-glossary-audio-review-toggle]')?.focus();
@@ -7144,6 +7374,7 @@ function GlossaryView(props) {
       shown: reviewWords.length,
       total: generatedContent.data.length
     })), reviewWords.length === 0 && /*#__PURE__*/React.createElement("p", {
+      "data-glossary-audio-empty": "true",
       className: "rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"
     }, glossaryText('glossary.audio_review_no_matches', 'No words match the current search and filters. Clear or adjust them to review audio.')), /*#__PURE__*/React.createElement("div", {
       className: "max-h-[34rem] space-y-2 overflow-y-auto pr-1 custom-scrollbar"
@@ -7152,26 +7383,32 @@ function GlossaryView(props) {
       var idx = item._originalIdx;
       return /*#__PURE__*/React.createElement("article", {
         key: 'audio-review-' + getGlossaryEntryKey(item, idx),
+        "data-glossary-audio-card": "true",
         className: "rounded-xl border border-slate-200 bg-slate-50/70 p-3"
       }, /*#__PURE__*/React.createElement("h4", {
         className: "mb-2 text-sm font-black text-slate-900"
       }, item.term || t('common.untitled')), /*#__PURE__*/React.createElement("div", {
         className: "grid gap-2 lg:grid-cols-2"
       }, /*#__PURE__*/React.createElement("div", {
+        "data-glossary-audio-pane": "field",
         className: "rounded-lg border border-slate-200 bg-white p-2"
       }, /*#__PURE__*/React.createElement("p", {
+        "data-glossary-audio-label": "true",
         className: "text-xs font-black uppercase tracking-wide text-slate-600"
       }, flashcardTermLabel), /*#__PURE__*/React.createElement("p", {
         dir: "auto",
         className: "mt-1 break-words text-sm font-bold text-slate-900"
       }, item.term || t('common.untitled')), renderGlossaryEditAudioTools(item, 'term', item.term, `audio-review-term-${idx}`, glossaryFieldLanguage(generatedContent, item, 'term'))), /*#__PURE__*/React.createElement("div", {
+        "data-glossary-audio-pane": "field",
         className: "rounded-lg border border-slate-200 bg-white p-2"
       }, /*#__PURE__*/React.createElement("p", {
+        "data-glossary-audio-label": "true",
         className: "text-xs font-black uppercase tracking-wide text-slate-600"
       }, flashcardDefinitionLabel), /*#__PURE__*/React.createElement("p", {
         dir: "auto",
         className: "mt-1 break-words text-sm text-slate-800"
       }, item.def || t('common.untitled')), renderGlossaryEditAudioTools(item, 'definition', item.def, `audio-review-definition-${idx}`, glossaryFieldLanguage(generatedContent, item, 'definition')))), glossaryLanguages.length > 0 && /*#__PURE__*/React.createElement("details", {
+        "data-glossary-audio-translations": "true",
         className: "mt-2 rounded-lg border border-slate-200 bg-white p-2"
       }, /*#__PURE__*/React.createElement("summary", {
         className: "min-h-11 cursor-pointer py-2 text-xs font-bold text-indigo-800"
@@ -7181,13 +7418,15 @@ function GlossaryView(props) {
         var translation = glossaryTranslationText(item.translations?.[lang]) || '';
         return /*#__PURE__*/React.createElement("div", {
           key: lang,
+          "data-glossary-audio-pane": "translation",
           className: "rounded-lg border border-indigo-100 bg-indigo-50/40 p-2"
         }, /*#__PURE__*/React.createElement("p", {
+          "data-glossary-audio-lang-label": "true",
           className: "text-xs font-black uppercase tracking-wide text-indigo-700"
         }, glossaryLanguageLabel(lang)), /*#__PURE__*/React.createElement("p", {
           dir: isRtlLang(lang) ? 'rtl' : 'ltr',
           className: "mt-1 break-words text-sm text-slate-800"
-        }, translation || t('common.untitled')), renderGlossaryEditAudioTools(item, 'translation', translation, `audio-review-translation-${idx}-${lang}`, lang));
+        }, translation ? renderGlossaryFormattedTranslation(translation, lang) : t('common.untitled')), renderGlossaryEditAudioTools(item, 'translation', translation, `audio-review-translation-${idx}-${lang}`, lang));
       }))));
     })))));
   }
@@ -7250,6 +7489,15 @@ function GlossaryView(props) {
       placeholder: t('glossary.search_placeholder'),
       value: glossarySearchTerm,
       onChange: e => setGlossarySearchTerm(e.target.value),
+      onKeyDown: e => {
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Escape' && glossarySearchTerm) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
+          clearGlossarySearch();
+        }
+      },
       className: "min-h-11 w-full rounded-lg border border-blue-400 bg-white py-2 ps-10 pe-11 text-sm focus:ring-2 focus:ring-indigo-500"
     }), glossarySearchTerm && /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -7531,7 +7779,17 @@ function GlossaryView(props) {
       disabled: !canDownloadGlossaryStudy,
       onClick: () => downloadGlossaryStudyHtml(true),
       className: toolButton + ' bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50 disabled:opacity-50 disabled:cursor-not-allowed'
-    }, "🧪 Self-Quiz HTML"))), /*#__PURE__*/React.createElement("div", {
+    }, "🧪 Self-Quiz HTML"), activityWords.length > 0 && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-glossary-copy-list": "true",
+      onClick: handleCopyGlossaryWordList,
+      className: toolButton + ' bg-white text-slate-800 border-slate-300 hover:bg-slate-50'
+    }, "📋 ", glossaryText('glossary.copy_word_list', 'Copy word list'))), glossaryCopyNotice && /*#__PURE__*/React.createElement("p", {
+      "data-glossary-copy-status": "true",
+      role: "status",
+      "aria-live": "polite",
+      className: "mt-2 text-xs font-semibold text-emerald-800"
+    }, glossaryCopyNotice)), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap items-start gap-2"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -8042,7 +8300,18 @@ function GlossaryView(props) {
   }) : /*#__PURE__*/React.createElement(Brain, {
     size: 16,
     "aria-hidden": "true"
-  }), isFlashcardQuizMode ? glossaryText('flashcards.quiz_mode_on', 'Self-quiz: On') : glossaryText('flashcards.quiz_mode_off', 'Self-quiz: Off')))), /*#__PURE__*/React.createElement("div", {
+  }), isFlashcardQuizMode ? glossaryText('flashcards.quiz_mode_on', 'Self-quiz: On') : glossaryText('flashcards.quiz_mode_off', 'Self-quiz: Off')), flashcardRoundIndices.length > 1 && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-flashcard-shuffle": "true",
+    "aria-pressed": !!flashcardShuffledKeys,
+    onClick: toggleFlashcardShuffle,
+    className: `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold transition-colors shadow-lg border focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${flashcardShuffledKeys ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}`,
+    title: glossaryText('flashcards.tooltip_shuffle', 'Shuffle card order'),
+    "aria-label": flashcardShuffledKeys ? glossaryText('flashcards.unshuffle', 'Restore card order') : glossaryText('flashcards.shuffle', 'Shuffle cards')
+  }, /*#__PURE__*/React.createElement(Shuffle, {
+    size: 16,
+    "aria-hidden": "true"
+  }), flashcardShuffledKeys ? glossaryText('flashcards.shuffled', 'Shuffled') : glossaryText('flashcards.shuffle_short', 'Shuffle')))), /*#__PURE__*/React.createElement("div", {
     id: "flashcard-live-status",
     className: "sr-only",
     "aria-live": "polite",
@@ -8070,7 +8339,7 @@ function GlossaryView(props) {
     className: "rounded-full bg-yellow-400 text-slate-900 px-2 py-0.5 animate-pulse motion-reduce:animate-none"
   }, audioReviewLabel)), isFlashcardQuizMode && /*#__PURE__*/React.createElement("div", {
     className: "bg-yellow-500 text-indigo-900 px-3 py-0.5 rounded-full text-sm font-black shadow-sm animate-in zoom-in motion-reduce:animate-none"
-  }, t('flashcards.score_label'), " ", flashcardScore), /*#__PURE__*/React.createElement("div", {
+  }, t('flashcards.score_label'), " ", flashcardScore ?? 0), /*#__PURE__*/React.createElement("div", {
     className: "sm:hidden flex gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -8088,6 +8357,16 @@ function GlossaryView(props) {
     onClick: handleToggleFlashcardQuizMode,
     className: `min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border transition-colors  focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${isFlashcardQuizMode ? 'bg-yellow-500 border-yellow-400 text-indigo-900' : 'bg-slate-800 border-slate-700 text-slate-300'}`
   }, /*#__PURE__*/React.createElement(Brain, {
+    size: 16,
+    "aria-hidden": "true"
+  })), flashcardRoundIndices.length > 1 && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-flashcard-shuffle-mobile": "true",
+    "aria-pressed": !!flashcardShuffledKeys,
+    "aria-label": flashcardShuffledKeys ? glossaryText('flashcards.unshuffle', 'Restore card order') : glossaryText('flashcards.shuffle', 'Shuffle cards'),
+    onClick: toggleFlashcardShuffle,
+    className: `min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border transition-colors focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${flashcardShuffledKeys ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}`
+  }, /*#__PURE__*/React.createElement(Shuffle, {
     size: 16,
     "aria-hidden": "true"
   })))), renderFlashcardProgressDots()), /*#__PURE__*/React.createElement("div", {
@@ -8270,7 +8549,7 @@ function GlossaryView(props) {
           className: "shrink-0"
         });
       } else {
-        btnClass = "opacity-30 bg-white/5";
+        btnClass = "opacity-60 bg-white/5";
       }
     }
     return /*#__PURE__*/React.createElement("button", {
@@ -8278,6 +8557,7 @@ function GlossaryView(props) {
       type: "button",
       "data-flashcard-quiz-option": "true",
       "data-flashcard-quiz-state": quizSelectedOption ? isCorrectAnswer ? 'correct' : isSelected ? 'wrong' : 'dimmed' : undefined,
+      "aria-keyshortcuts": idx < 4 ? String(idx + 1) : undefined,
       onClick: e => handleReviewedQuizOption(e, opt),
       disabled: !!quizSelectedOption,
       className: `p-3 rounded-xl text-xs sm:text-sm font-medium transition-all text-left shadow-sm flex items-center gap-3 ${btnClass}`
@@ -8520,6 +8800,7 @@ function GlossaryView(props) {
     className: "min-h-11 p-3 font-bold",
     onClick: () => setFillGapOpen(false)
   }, glossaryText('common.close', 'Close')))), gameMode === 'wordsearch' && gameData && /*#__PURE__*/React.createElement("div", {
+    "data-glossary-word-search": "true",
     className: "mb-6 bg-white p-4 sm:p-6 rounded-xl border-2 border-teal-200 shadow-md animate-in motion-reduce:animate-none fade-in slide-in-from-top-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-slate-100 pb-2"
@@ -8607,11 +8888,14 @@ function GlossaryView(props) {
     var inPath = wordSearchPath.includes(key);
     var foundCell = isWordSearchFoundCell(key);
     var isAnswer = gameData.solutions && gameData.solutions.includes(key);
-    var highlightClass = showWordSearchAnswers && isAnswer ? 'bg-green-200 text-green-900 font-extrabold' : foundCell ? 'bg-emerald-100 text-emerald-900' : inPath ? 'bg-yellow-200 text-black' : 'bg-white text-slate-700 hover:bg-slate-50';
+    var wsState = showWordSearchAnswers && isAnswer ? 'answer' : foundCell ? 'found' : inPath ? 'path' : 'idle';
+    var highlightClass = wsState === 'answer' ? 'bg-green-200 text-green-900 font-extrabold' : wsState === 'found' ? 'bg-emerald-100 text-emerald-900' : wsState === 'path' ? 'bg-yellow-200 text-black' : 'bg-white text-slate-700 hover:bg-slate-50';
     return /*#__PURE__*/React.createElement("div", {
       key: c,
       id: 'word-search-cell-' + r + '-' + c,
       role: "gridcell",
+      "data-ws-state": wsState,
+      "data-ws-active": active ? 'true' : undefined,
       "aria-rowindex": r + 1,
       "aria-colindex": c + 1,
       "aria-selected": active,
@@ -8625,22 +8909,48 @@ function GlossaryView(props) {
       className: 'w-8 h-8 sm:w-9 sm:h-9 border border-slate-400 flex items-center justify-center font-mono text-sm sm:text-base font-bold cursor-pointer select-none transition-colors grid-cell ' + (active ? 'ring-2 ring-inset ring-teal-600 z-10 ' : '') + highlightClass
     }, char);
   }))))), /*#__PURE__*/React.createElement("div", {
-    className: "mt-4 text-sm font-bold text-teal-800",
+    className: "mt-4 w-full max-w-md space-y-2 no-print"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center justify-between gap-2 text-sm font-bold text-teal-800",
     role: "status"
-  }, glossaryText('glossary.word_search_found_count', 'Found {found} of {total}', {
+  }, /*#__PURE__*/React.createElement("span", null, glossaryText('glossary.word_search_found_count', 'Found {found} of {total}', {
     found: wordSearchFoundWords.size,
     total: gameData.words.length
-  })), /*#__PURE__*/React.createElement("div", {
+  })), gameData.words.length > 0 && /*#__PURE__*/React.createElement("span", {
+    className: "text-xs tabular-nums opacity-80"
+  }, Math.round(wordSearchFoundWords.size / gameData.words.length * 100), "%")), gameData.words.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-ws-progress": "true",
+    role: "progressbar",
+    "aria-label": glossaryText('glossary.word_search_progress_aria', 'Word search progress'),
+    "aria-valuenow": wordSearchFoundWords.size,
+    "aria-valuemin": 0,
+    "aria-valuemax": gameData.words.length,
+    className: "h-2 w-full overflow-hidden rounded-full bg-slate-200"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "h-full rounded-full bg-emerald-600 transition-all duration-300 motion-reduce:transition-none",
+    style: {
+      width: Math.round(wordSearchFoundWords.size / gameData.words.length * 100) + '%'
+    }
+  })), gameData.words.length > 0 && wordSearchFoundWords.size >= gameData.words.length && /*#__PURE__*/React.createElement("div", {
+    "data-ws-complete": "true",
+    role: "status",
+    className: "rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-center text-sm font-bold text-emerald-900"
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "🎉 "), glossaryText('glossary.word_search_complete_banner', 'All {total} words found!', {
+    total: gameData.words.length
+  }))), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 w-full max-w-md"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-sm font-bold text-slate-600 uppercase tracking-wider mb-2 text-center"
   }, t('glossary.word_search_find')), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap justify-center gap-x-6 gap-y-2 word-list"
+    className: "flex flex-wrap justify-center gap-x-3 gap-y-2 word-list"
   }, gameData.words.map((word, i) => {
     var isFound = wordSearchFoundWords.has(word) || foundWords && typeof foundWords.has === 'function' && foundWords.has(word);
     return /*#__PURE__*/React.createElement("span", {
       key: i,
-      className: 'text-sm font-medium px-2 py-1 rounded transition-all flex items-center gap-1 print:bg-transparent print:p-0 ' + (isFound ? 'bg-green-100 text-green-800 line-through opacity-70 decoration-green-600' : 'text-slate-700 bg-slate-100')
+      "data-ws-word-found": isFound ? 'true' : 'false',
+      className: 'text-sm font-medium px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 print:bg-transparent print:p-0 ' + (isFound ? 'bg-green-100 text-green-800 line-through opacity-80 decoration-green-600' : 'text-slate-700 bg-slate-100')
     }, isFound && /*#__PURE__*/React.createElement(CheckCircle2, {
       size: 12,
       className: "inline",
@@ -8650,10 +8960,12 @@ function GlossaryView(props) {
     "data-help-key": "glossary_add_term",
     className: "flex flex-col sm:flex-row gap-2 mb-4 bg-white p-3 rounded-lg border border-slate-400 shadow-sm sm:items-center animate-in motion-reduce:animate-none fade-in slide-in-from-top-2"
   }, /*#__PURE__*/React.createElement("div", {
+    "data-add-term-icon": "true",
     className: "hidden sm:block shrink-0 bg-indigo-100 p-2 rounded-full text-indigo-600"
   }, /*#__PURE__*/React.createElement(Plus, {
     size: 16
   })), /*#__PURE__*/React.createElement("div", {
+    "data-add-term-style-box": "true",
     className: "w-full sm:w-1/3 min-w-0 rounded-lg border border-indigo-200 bg-indigo-50/60 p-2"
   }, /*#__PURE__*/React.createElement("label", {
     className: "block text-xs font-bold text-indigo-900 mb-1"
@@ -8694,6 +9006,7 @@ function GlossaryView(props) {
     disabled: isAddingTerm
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-add-term-btn": "primary",
     onClick: handleAddGlossaryTerm,
     disabled: !newGlossaryTerm.trim() || isAddingTerm || !!glossaryTextDoor?.disabled,
     title: glossaryTextDoor?.title || undefined,
@@ -8708,6 +9021,7 @@ function GlossaryView(props) {
     className: "text-amber-200 fill-current"
   }), isAddingTerm ? t('glossary.defining') : t('glossary.add_term')), typeof handleAddGlossaryTermAsTyped === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-add-term-btn": "secondary",
     "data-help-key": "glossary_add_term_as_typed",
     onClick: () => {
       if (handleAddGlossaryTermAsTyped(newGlossaryTerm)) setNewGlossaryTerm('');
@@ -8731,10 +9045,11 @@ function GlossaryView(props) {
     className: "w-full flex flex-wrap items-center gap-2 px-2 py-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-hc-toggle": "true",
     onClick: handleToggleShowHealthCheckPanel,
     "aria-expanded": showHealthCheckPanel,
     "aria-controls": "glossary-health-check-details",
-    className: "min-h-11 min-w-0 flex flex-1 items-center justify-between gap-2 rounded-md px-2 text-left hover:bg-amber-100/50 transition-colors  focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2"
+    className: "min-h-11 min-w-0 flex flex-1 items-center justify-between gap-2 rounded-md bg-transparent px-2 text-left hover:bg-amber-100/50 transition-colors  focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement("span", {
     className: "flex min-w-0 flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("span", {
@@ -8748,6 +9063,7 @@ function GlossaryView(props) {
     className: "animate-spin motion-reduce:animate-none text-amber-600",
     "aria-hidden": "true"
   }), glossaryHealthCheck && !glossaryHealthCheck.error && !isRunningHealthCheck && /*#__PURE__*/React.createElement("span", {
+    "data-hc-badge": "true",
     className: "text-xs text-amber-700 bg-amber-200/60 px-2 py-0.5 rounded-full font-medium"
   }, glossaryHealthCheck.overallScore ? `${glossaryHealthCheck.overallScore}/5` : '', " — ", glossaryHealthCheck.definitionGradeLevel || glossaryText('glossary_health.analyzed', 'Analyzed'))), /*#__PURE__*/React.createElement(ChevronDown, {
     size: 16,
@@ -8757,6 +9073,7 @@ function GlossaryView(props) {
     className: "flex items-center gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-hc-btn": "reanalyze",
     "aria-busy": isRunningHealthCheck,
     onClick: () => {
       if (generatedContent?.type === 'glossary' && Array.isArray(generatedContent?.data)) {
@@ -8771,12 +9088,13 @@ function GlossaryView(props) {
     "aria-hidden": "true"
   }), " ", glossaryText('glossary_health.reanalyze', 'Re-analyze')), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-hc-btn": "dismiss",
     "aria-label": t('common.dismiss_analysis'),
     onClick: () => {
       setGlossaryHealthCheck(null);
       setShowHealthCheckPanel(false);
     },
-    className: "min-h-11 min-w-11 text-amber-700 hover:text-amber-900 rounded-full hover:bg-amber-200/50 transition-colors inline-flex items-center justify-center  focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2",
+    className: "min-h-11 min-w-11 bg-transparent text-amber-700 hover:text-amber-900 rounded-full hover:bg-amber-200/50 transition-colors inline-flex items-center justify-center  focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2",
     title: t('common.dismiss_analysis')
   }, /*#__PURE__*/React.createElement(X, {
     size: 16,
@@ -8797,26 +9115,31 @@ function GlossaryView(props) {
   }, glossaryHealthCheck.summary), glossaryHealthCheck.definitionGradeLevel && /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-3"
   }, /*#__PURE__*/React.createElement("span", {
+    "data-hc-label": "true",
     className: "text-xs font-bold text-slate-600 uppercase w-28 shrink-0"
   }, t('glossary_health.grade_level')), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2 flex-grow"
   }, /*#__PURE__*/React.createElement("span", {
+    "data-hc-grade": glossaryHealthCheck.gradeAppropriate ? 'ok' : 'warn',
     className: `text-sm font-bold px-2.5 py-0.5 rounded-full ${glossaryHealthCheck.gradeAppropriate ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`
   }, glossaryHealthCheck.definitionGradeLevel), glossaryHealthCheck.gradeAppropriate ? /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-emerald-600"
   }, glossaryText('glossary_health.appropriate', '✓ Appropriate')) : /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-amber-600"
   }, glossaryText('glossary_health.may_need_adjustment', '⚠ May need adjustment')))), glossaryHealthCheck.tierAudit && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    "data-hc-label": "true",
     className: "text-xs font-bold text-slate-600 uppercase"
   }, t('glossary_health.vocabulary_tiers')), /*#__PURE__*/React.createElement("div", {
     className: "mt-1 flex flex-wrap gap-1.5"
   }, (Array.isArray(glossaryHealthCheck.tierAudit.tier2) ? glossaryHealthCheck.tierAudit.tier2 : []).map((t, i) => /*#__PURE__*/React.createElement("span", {
     key: `t2-${i}`,
+    "data-hc-tier": "2",
     className: "text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium"
   }, glossaryText('glossary_health.tier2_term', 'Tier 2: {term}', {
     term: t
   }))), (Array.isArray(glossaryHealthCheck.tierAudit.tier3) ? glossaryHealthCheck.tierAudit.tier3 : []).map((t, i) => /*#__PURE__*/React.createElement("span", {
     key: `t3-${i}`,
+    "data-hc-tier": "3",
     className: "text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-medium"
   }, glossaryText('glossary_health.tier3_term', 'Tier 3: {term}', {
     term: t
@@ -8830,11 +9153,13 @@ function GlossaryView(props) {
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-600 italic"
   }, "💡 ", glossaryHealthCheck.tierAudit.notes))), Array.isArray(glossaryHealthCheck.coverageGaps) && glossaryHealthCheck.coverageGaps.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    "data-hc-label": "true",
     className: "text-xs font-bold text-slate-600 uppercase"
   }, t('glossary_health.suggested_terms')), /*#__PURE__*/React.createElement("div", {
     className: "mt-1 space-y-1"
   }, glossaryHealthCheck.coverageGaps.map((gap, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
+    "data-hc-card": "true",
     className: "flex flex-wrap items-center gap-2 bg-white/60 rounded-md px-2.5 py-1.5 border border-amber-100"
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-sm font-semibold text-slate-800"
@@ -8842,6 +9167,7 @@ function GlossaryView(props) {
     className: "min-w-0 text-xs text-slate-600 flex-grow"
   }, gap.reason), isTeacherMode && /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-hc-btn": "add",
     onClick: () => handleAddGlossarySuggestion(gap),
     disabled: glossaryPendingSuggestions.includes(glossarySuggestionKey(gap.term)) || !!glossaryTextDoor?.disabled,
     "aria-busy": glossaryPendingSuggestions.includes(glossarySuggestionKey(gap.term)),
@@ -8861,15 +9187,18 @@ function GlossaryView(props) {
     size: 14,
     "aria-hidden": "true"
   }), " ", glossaryText('common.add', 'Add'))))))), Array.isArray(glossaryHealthCheck.conceptConnections) && glossaryHealthCheck.conceptConnections.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    "data-hc-label": "true",
     className: "text-xs font-bold text-slate-600 uppercase"
   }, t('glossary_health.concept_web')), /*#__PURE__*/React.createElement("div", {
     className: "mt-1 space-y-1.5"
   }, glossaryHealthCheck.conceptConnections.map((cc, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
+    "data-hc-card": "true",
     className: "bg-white/60 rounded-md px-2.5 py-1.5 border border-amber-100"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1.5"
   }, /*#__PURE__*/React.createElement("span", {
+    "data-hc-concept": "true",
     className: "text-sm font-bold text-indigo-700"
   }, "🔗 ", cc.concept), /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-slate-600"
@@ -8948,7 +9277,26 @@ function GlossaryView(props) {
   }, glossaryText('glossary.study_mastered_count', '{done} of {total} mastered', {
     done: glossaryStudyGotItCount,
     total: filteredGlossaryData.length
-  })))), isEditingGlossary && /*#__PURE__*/React.createElement("p", {
+  }))), filteredGlossaryData.length > 0 && glossaryStudyGotItCount === filteredGlossaryData.length && /*#__PURE__*/React.createElement("div", {
+    "data-glossary-study-complete": "true",
+    role: "status",
+    className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-950"
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "🎉 "), glossaryText('glossary.study_all_mastered', 'All {total} words mastered!', {
+    total: filteredGlossaryData.length
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2"
+  }, typeof launchInteractiveFlashcards === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-glossary-study-launch-flashcards": "true",
+    onClick: () => launchInteractiveFlashcards('standard'),
+    className: "min-h-11 rounded-lg border border-emerald-700 bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-600"
+  }, glossaryText('glossary.study_try_flashcards', 'Practice in Flashcards')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: resetGlossaryStudyMarks,
+    className: "min-h-11 rounded-lg border border-emerald-400 bg-white px-3 py-1.5 text-xs font-bold text-emerald-900 hover:bg-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-600"
+  }, glossaryText('glossary.study_practice_again', 'Practice again'))))), isEditingGlossary && /*#__PURE__*/React.createElement("p", {
     id: "glossary-selection-scope",
     className: "rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 print:hidden"
   }, glossaryText('glossary.selection_scope', 'Selection applies to all {total} words, including words hidden by filters.', {
@@ -8973,6 +9321,7 @@ function GlossaryView(props) {
     className: "w-full text-start text-base"
   }, /*#__PURE__*/React.createElement("thead", {
     role: "rowgroup",
+    "data-glossary-thead-visible": isEditingGlossary ? 'true' : 'false',
     className: "bg-slate-100 text-slate-600 font-semibold"
   }, /*#__PURE__*/React.createElement("tr", {
     role: "row"
@@ -9180,6 +9529,7 @@ function GlossaryView(props) {
       className: "w-full bg-white border border-blue-300 rounded px-2 py-1  focus:ring-2 focus:ring-blue-200 resize-y text-sm font-bold text-start"
     })), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-glossary-delete-term": "true",
       "aria-label": glossaryText('glossary.delete_term_aria', 'Delete term: {term}', {
         term: item.term
       }),
@@ -9301,10 +9651,12 @@ function GlossaryView(props) {
         [entryKey]: e.target.value
       })),
       placeholder: t('glossary.custom_edit_placeholder'),
+      "data-glossary-image-edit-input": "true",
       className: "min-h-11 min-w-0 w-full flex-1 text-xs border border-yellow-400 rounded px-2 py-1 focus:ring-2 focus:ring-yellow-500",
       onKeyDown: e => handleGlossaryInputEnter(e, () => handleRefineGlossaryImage(idx), !String(glossaryRefinementInputs[entryKey] || glossaryRefinementInputs[idx] || '').trim() || isGeneratingTermImage[entryKey] || isGeneratingTermImage[idx] || !!glossaryEditDoor?.disabled)
     }), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-glossary-image-edit-apply": "true",
       "aria-label": glossaryText('glossary.apply_image_edit_aria', 'Apply image edit for {term}', {
         term: item.term
       }),
@@ -9321,6 +9673,7 @@ function GlossaryView(props) {
     }) : /*#__PURE__*/React.createElement(Send, {
       size: 10
     }))), /*#__PURE__*/React.createElement("span", {
+      "data-glossary-image-edit-note": "true",
       className: "text-xs text-slate-600 italic mt-0.5 block"
     }, glossaryText('glossary.image_editing_active', 'Image editing active')))) : null, /*#__PURE__*/React.createElement(GlossaryImageControls, {
       key: String(generatedContent?.id) + ":" + entryKey,
@@ -9372,7 +9725,7 @@ function GlossaryView(props) {
       onClick: () => handleGenerateTermExampleSentence(idx, item.term),
       disabled: !!(isGeneratingExampleSentence[entryKey] || isGeneratingExampleSentence[idx]) || !!glossaryTextDoor?.disabled,
       "aria-busy": !!(isGeneratingExampleSentence[entryKey] || isGeneratingExampleSentence[idx]),
-      className: "text-xs font-bold text-indigo-700 hover:text-indigo-900 disabled:opacity-50 inline-flex items-center gap-1",
+      className: "bg-transparent text-xs font-bold text-indigo-700 hover:text-indigo-900 disabled:opacity-50 inline-flex items-center gap-1",
       title: glossaryTextDoor?.title || glossaryText('glossary.actions.generate_example', 'Generate example sentence')
     }, isGeneratingExampleSentence[entryKey] || isGeneratingExampleSentence[idx] ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(RefreshCw, {
       size: 10,
@@ -9571,10 +9924,11 @@ function GlossaryView(props) {
         className: "text-xs font-bold text-slate-600"
       }, glossaryText('glossary.etymology_prose_label', 'Word origin')), typeof handleGenerateTermEtymology === 'function' && /*#__PURE__*/React.createElement("button", {
         type: "button",
+        "data-glossary-generate-etymology": "true",
         onClick: () => handleGenerateTermEtymology(idx, item.term),
         disabled: isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx] || !!glossaryTextDoor?.disabled,
         "aria-busy": !!(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]),
-        className: "text-xs font-bold text-indigo-700 hover:text-indigo-900 disabled:opacity-50 inline-flex items-center gap-1"
+        className: "bg-transparent text-xs font-bold text-indigo-700 hover:text-indigo-900 disabled:opacity-50 inline-flex items-center gap-1"
       }, isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx] ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(RefreshCw, {
         size: 10,
         className: "animate-spin motion-reduce:animate-none"
@@ -9651,7 +10005,8 @@ function GlossaryView(props) {
         onChange: e => updateRoot(ri, 'related', e.target.value),
         className: "w-full rounded border border-slate-300 px-1.5 py-1 text-xs text-slate-700"
       })))))));
-    })() : glossaryWordOrigin(item, glossaryFieldLanguage(generatedContent, item, 'definition')).text ? /*#__PURE__*/React.createElement("details", {
+    })() : !isEntryHiddenInStudy && glossaryWordOrigin(item, glossaryFieldLanguage(generatedContent, item, 'definition')).text ? /*#__PURE__*/React.createElement("details", {
+      "data-glossary-etymology-read": "true",
       className: "mt-2 text-xs w-full",
       "data-help-key": "glossary_etymology_info"
     }, /*#__PURE__*/React.createElement("summary", {
@@ -9671,9 +10026,10 @@ function GlossaryView(props) {
         className: "text-slate-700 leading-relaxed italic flex-1"
       }), bt(etymologyProse)), /*#__PURE__*/React.createElement("button", {
         type: "button",
+        "data-glossary-etymology-speak": "true",
         onClick: () => handleUncachedGlossarySpeak(etymologyProse, `etym-${idx}`, displayLang),
         disabled: isGeneratingAudio && playingContentId !== `etym-${idx}`,
-        className: `min-h-11 min-w-11 inline-flex items-center justify-center rounded-full transition-colors flex-shrink-0 ${playingContentId === `etym-${idx}` ? 'text-red-700 bg-red-50' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50'}`,
+        className: `min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-transparent transition-colors flex-shrink-0 ${playingContentId === `etym-${idx}` ? 'text-red-700 bg-red-50' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50'}`,
         "aria-label": (t('glossary.etymology_label') || 'Word roots') + ': ' + item.term
       }, playingContentId === `etym-${idx}` && isGeneratingAudio ? /*#__PURE__*/React.createElement(RefreshCw, {
         size: 12,
@@ -9694,6 +10050,7 @@ function GlossaryView(props) {
           return /*#__PURE__*/React.createElement("button", {
             key: ri,
             type: "button",
+            "data-glossary-root-chip": "true",
             onClick: () => handleUncachedGlossarySpeak(glossaryRootText(r.root, r.meaning, related, '. '), `root-${idx}-${ri}`),
             title: [r.lang || '', related.length > 0 ? glossaryText('glossary.root_related_short', 'Related: {words}', {
               words: related.join(', ')
@@ -9721,6 +10078,7 @@ function GlossaryView(props) {
           });
           if (allRelated.length === 0) return null;
           return /*#__PURE__*/React.createElement("div", {
+            "data-glossary-related-words": "true",
             className: "text-xs text-slate-600 leading-snug pl-1"
           }, /*#__PURE__*/React.createElement("span", {
             className: "font-semibold text-slate-700"
@@ -9832,6 +10190,7 @@ function GlossaryView(props) {
       }, "👁"), /*#__PURE__*/React.createElement("span", null, glossaryText('glossary.reveal_translation', 'Reveal {lang}', {
         lang: glossaryLanguageLabel(lang)
       }))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+        dir: glossaryLanguageInfo(lang).dir === 'rtl' ? 'rtl' : 'ltr',
         className: "flex w-full items-start justify-between gap-2"
       }, /*#__PURE__*/React.createElement("div", _extends({
         "data-glossary-prose": true,
@@ -10253,11 +10612,12 @@ function GlossaryView(props) {
         }
         if (hasOwnProse) {
           return /*#__PURE__*/React.createElement("details", {
+            "data-glossary-etymology-read": "true",
             className: "mt-1 text-xs w-full",
             dir: isRtlLang(lang) ? 'rtl' : 'ltr'
           }, /*#__PURE__*/React.createElement("summary", {
             className: "cursor-pointer text-indigo-700 font-medium hover:text-indigo-900 select-none text-start"
-          }, "📜 ", rootsLabel), /*#__PURE__*/React.createElement("div", {
+          }, rootsLabel), /*#__PURE__*/React.createElement("div", {
             className: "mt-1 pl-3 border-l-2 border-indigo-200 space-y-2"
           }, /*#__PURE__*/React.createElement("div", {
             className: "flex items-start gap-1"
@@ -10265,9 +10625,10 @@ function GlossaryView(props) {
             className: "text-slate-700 leading-relaxed italic flex-1 not-italic"
           }, etyLangProse), /*#__PURE__*/React.createElement("button", {
             type: "button",
+            "data-glossary-etymology-speak": "true",
             onClick: () => handleUncachedGlossarySpeak(etyLangProse, `etym-${idx}-${lang}`, lang),
             disabled: isGeneratingAudio && playingContentId !== `etym-${idx}-${lang}`,
-            className: `min-h-11 min-w-11 inline-flex items-center justify-center rounded-full transition-colors flex-shrink-0 ${playingContentId === `etym-${idx}-${lang}` ? 'text-red-700 bg-red-50' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50'}`,
+            className: `min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-transparent transition-colors flex-shrink-0 ${playingContentId === `etym-${idx}-${lang}` ? 'text-red-700 bg-red-50' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50'}`,
             "aria-label": rootsLabel
           }, playingContentId === `etym-${idx}-${lang}` && isGeneratingAudio ? /*#__PURE__*/React.createElement(RefreshCw, {
             size: 12,
@@ -10289,6 +10650,7 @@ function GlossaryView(props) {
             return /*#__PURE__*/React.createElement("button", {
               key: ri,
               type: "button",
+              "data-glossary-root-chip": "true",
               onClick: () => handleUncachedGlossarySpeak(`${r.root}${_meaningLoc ? ', ' + _meaningLoc : ''}${relatedL.length > 0 ? '. ' + relatedLabel + ' ' + relatedL.join(', ') : ''}`, `root-${idx}-${lang}-${ri}`, lang),
               title: `${_langLoc || ''}${relatedL.length > 0 ? (_langLoc ? ' · ' : '') + relatedLabel + ' ' + relatedL.join(', ') : ''}`.trim(),
               className: "inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200 px-2 py-0.5 hover:bg-indigo-100 hover:border-indigo-300 transition-colors text-indigo-900",
@@ -10314,6 +10676,7 @@ function GlossaryView(props) {
             });
             if (allRelL.length === 0) return null;
             return /*#__PURE__*/React.createElement("div", {
+              "data-glossary-related-words": "true",
               className: "text-xs text-slate-600 leading-snug pl-1"
             }, /*#__PURE__*/React.createElement("span", {
               className: "font-semibold text-slate-700"
@@ -10328,11 +10691,12 @@ function GlossaryView(props) {
         }
         if (validRootsL.length > 0) {
           return /*#__PURE__*/React.createElement("details", {
+            "data-glossary-etymology-read": "true",
             className: "mt-1 text-xs w-full",
             dir: isRtlLang(lang) ? 'rtl' : 'ltr'
           }, /*#__PURE__*/React.createElement("summary", {
             className: "cursor-pointer text-indigo-700 font-medium hover:text-indigo-900 select-none text-start"
-          }, "📜 ", rootsLabel), /*#__PURE__*/React.createElement("div", {
+          }, rootsLabel), /*#__PURE__*/React.createElement("div", {
             className: "mt-1 pl-3 border-l-2 border-indigo-200 space-y-2",
             dir: "ltr"
           }, /*#__PURE__*/React.createElement("div", {
@@ -10345,6 +10709,7 @@ function GlossaryView(props) {
             return /*#__PURE__*/React.createElement("button", {
               key: ri,
               type: "button",
+              "data-glossary-root-chip": "true",
               onClick: () => handleUncachedGlossarySpeak(`${r.root}${_meaningLoc ? ', ' + _meaningLoc : ''}${relatedL.length > 0 ? '. ' + relatedLabel + ' ' + relatedL.join(', ') : ''}`, `root-${idx}-${lang}-${ri}`, lang),
               title: `${_langLoc || ''}${relatedL.length > 0 ? (_langLoc ? ' · ' : '') + relatedLabel + ' ' + relatedL.join(', ') : ''}`.trim(),
               className: "inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200 px-2 py-0.5 hover:bg-indigo-100 hover:border-indigo-300 transition-colors text-indigo-900",
@@ -10400,6 +10765,7 @@ function GlossaryView(props) {
     colSpan: 2 + displayLanguages.length + (isEditingGlossary ? 1 : 0),
     className: "p-10 text-center text-slate-600"
   }, /*#__PURE__*/React.createElement("div", {
+    "data-glossary-empty-state": "true",
     className: "flex flex-col items-center gap-3"
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-4xl allo-empty-float select-none",
@@ -10413,10 +10779,11 @@ function GlossaryView(props) {
     colSpan: 2 + displayLanguages.length + (isEditingGlossary ? 1 : 0),
     className: "p-8 text-center text-slate-700"
   }, /*#__PURE__*/React.createElement("div", {
+    "data-glossary-study-empty": "true",
     className: "flex flex-col items-center gap-2"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm font-medium"
-  }, glossaryText('glossary.study_filter_empty', 'No words in this self-test group yet.')), /*#__PURE__*/React.createElement("button", {
+  }, glossaryStudyFilter === 'review' && glossaryStudyGotItCount === filteredGlossaryData.length ? glossaryText('glossary.study_review_all_mastered', '🎉 Every word is mastered — none need review!') : glossaryStudyFilter === 'review' ? glossaryText('glossary.study_review_empty', 'No words marked for review yet. Reveal a word and select Review again to focus on it here.') : glossaryStudyFilter === 'got-it' ? glossaryText('glossary.study_got_it_empty', 'No words marked Got it yet. Reveal a word and select Got it as you master each term.') : glossaryText('glossary.study_filter_empty', 'No words in this self-test group yet.')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setGlossaryStudyFilter('all'),
     className: "min-h-11 rounded-lg border border-indigo-300 bg-white px-4 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600"
@@ -10444,6 +10811,8 @@ function GlossaryView(props) {
       });
     };
     var zoomTermAudioId = 'term-' + zoomIdx;
+    var zoomDefAudioId = 'def-' + zoomIdx;
+    var zoomExampleText = typeof zoomItem.example === 'string' ? zoomItem.example.trim() : '';
     return /*#__PURE__*/React.createElement("div", {
       "data-glossary-image-lightbox": "true",
       className: "fixed inset-0 z-[250] flex items-center justify-center bg-slate-900/80 p-4 sm:p-6 backdrop-blur-sm print:hidden",
@@ -10511,6 +10880,7 @@ function GlossaryView(props) {
     })), /*#__PURE__*/React.createElement("button", {
       ref: glossaryImageLightboxCloseRef,
       type: "button",
+      "data-glossary-lightbox-close": "true",
       onClick: closeGlossaryImageLightbox,
       "aria-label": t('common.close'),
       className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
@@ -10518,6 +10888,7 @@ function GlossaryView(props) {
       size: 18,
       "aria-hidden": "true"
     })))), /*#__PURE__*/React.createElement("div", {
+      "data-glossary-lightbox-frame": "true",
       className: "flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-3"
     }, /*#__PURE__*/React.createElement("img", {
       src: zoomItem.image,
@@ -10525,11 +10896,37 @@ function GlossaryView(props) {
       className: "max-h-[55vh] max-w-full w-auto h-auto rounded-lg object-contain bg-white"
     })), !zoomHiddenInStudy && /*#__PURE__*/React.createElement("div", {
       className: "space-y-3"
-    }, zoomItem.def && /*#__PURE__*/React.createElement("p", _extends({
+    }, zoomItem.def && /*#__PURE__*/React.createElement("div", {
+      className: "flex items-start justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("p", _extends({
       "data-glossary-lightbox-definition": true
     }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, zoomItem, 'definition')), {
-      className: "text-base sm:text-lg leading-relaxed text-slate-800 whitespace-pre-wrap text-start"
-    }), bt(zoomItem.def)), displayLanguages.filter(l => glossaryTranslationText(zoomItem.translations?.[l])).map(lang => {
+      className: "min-w-0 flex-1 text-base sm:text-lg leading-relaxed text-slate-800 whitespace-pre-wrap text-start"
+    }), bt(zoomItem.def)), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-glossary-lightbox-speak-def": true,
+      onClick: () => handleGlossarySpeak(zoomItem, 'definition', zoomItem.def, zoomDefAudioId, glossaryFieldLanguage(generatedContent, zoomItem, 'definition')),
+      disabled: isGeneratingAudio && playingContentId !== zoomDefAudioId,
+      "aria-label": glossaryAudioActionLabel(zoomDefAudioId, 'definition', zoomItem.term),
+      title: glossaryAudioActionLabel(zoomDefAudioId, 'definition', zoomItem.term),
+      className: `min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-full transition-colors ${playingContentId === zoomDefAudioId ? 'bg-red-50 text-red-700' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'}`
+    }, playingContentId === zoomDefAudioId && isGeneratingAudio ? /*#__PURE__*/React.createElement(RefreshCw, {
+      size: 14,
+      className: "animate-spin motion-reduce:animate-none",
+      "aria-hidden": "true"
+    }) : playingContentId === zoomDefAudioId ? /*#__PURE__*/React.createElement(StopCircle, {
+      size: 14,
+      "aria-hidden": "true"
+    }) : /*#__PURE__*/React.createElement(Volume2, {
+      size: 14,
+      "aria-hidden": "true"
+    }))), zoomExampleText && /*#__PURE__*/React.createElement("p", _extends({
+      "data-glossary-lightbox-example": true
+    }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, zoomItem, 'definition')), {
+      className: "border-t border-slate-200 pt-2 text-sm sm:text-base leading-relaxed text-slate-700 text-start"
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "font-semibold text-indigo-800 me-1"
+    }, glossaryText('glossary.example_sentence_label', 'Example sentence:')), bt(zoomExampleText)), displayLanguages.filter(l => glossaryTranslationText(zoomItem.translations?.[l])).map(lang => {
       var tText = glossaryTranslationText(zoomItem.translations?.[lang]);
       var tAudioId = 'trans-' + zoomIdx + '-' + lang;
       return /*#__PURE__*/React.createElement("div", {
@@ -10539,6 +10936,7 @@ function GlossaryView(props) {
       }, /*#__PURE__*/React.createElement("div", {
         className: "min-w-0 flex-1 space-y-0.5 text-start"
       }, /*#__PURE__*/React.createElement("span", {
+        "data-glossary-lightbox-lang": "true",
         className: "block text-[0.6875rem] font-bold uppercase tracking-wider text-indigo-700"
       }, glossaryLanguageLabel(lang)), /*#__PURE__*/React.createElement("p", _extends({}, glossaryLanguageAttrs(lang), {
         className: "text-base leading-relaxed text-slate-800 whitespace-pre-wrap text-start"
@@ -10605,6 +11003,7 @@ function GlossaryView(props) {
       onClick: closePhonics
     }), /*#__PURE__*/React.createElement("div", {
       ref: phonicsDialogRef,
+      "data-glossary-phonics-popup": "true",
       role: "dialog",
       "aria-modal": "true",
       "aria-labelledby": "glossary-phonics-popup-title",
@@ -10620,6 +11019,7 @@ function GlossaryView(props) {
     }, phonicsData.word), /*#__PURE__*/React.createElement("button", {
       ref: phonicsCloseRef,
       type: "button",
+      "data-phonics-close": "true",
       onClick: closePhonics,
       className: "min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center text-slate-600 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full p-1",
       "aria-label": t('common.close')
@@ -10637,15 +11037,18 @@ function GlossaryView(props) {
     }, t('glossary.popups.analyzing'))) : mergedPhonics ? /*#__PURE__*/React.createElement("div", {
       className: "space-y-4"
     }, mergedPhonics.phoneticSpelling && /*#__PURE__*/React.createElement("div", {
+      "data-phonics-panel": "true",
       className: "flex items-center justify-between gap-2 bg-emerald-50 p-3 rounded-lg border border-emerald-100"
     }, /*#__PURE__*/React.createElement("div", {
       className: "min-w-0"
     }, /*#__PURE__*/React.createElement("div", {
+      "data-phonics-label": "true",
       className: "text-xs font-bold text-emerald-700 uppercase tracking-wider mb-1"
     }, t('glossary.phonetic_spelling')), /*#__PURE__*/React.createElement("div", {
       className: "text-lg font-serif italic text-slate-800 break-words"
     }, "/", mergedPhonics.phoneticSpelling.replace(/^\/+|\/+$/g, ''), "/")), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-phonics-replay": "true",
       "aria-label": t('glossary.popups.replay') || t('common.volume'),
       onClick: function () {
         if (phonicsData.audioUrl && !(typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted))) {
@@ -10662,14 +11065,18 @@ function GlossaryView(props) {
     }))), renderPhonicsDictRow(phonicsData, t, playGlossaryDictionaryAudio), /*#__PURE__*/React.createElement("div", {
       className: "grid grid-cols-1 sm:grid-cols-2 gap-2"
     }, mergedPhonics.ipa && /*#__PURE__*/React.createElement("div", {
+      "data-phonics-panel": "true",
       className: "bg-slate-50 p-2.5 rounded border border-slate-100"
     }, /*#__PURE__*/React.createElement("div", {
+      "data-phonics-label": "true",
       className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-1"
     }, t('glossary.popups.ipa')), /*#__PURE__*/React.createElement("div", {
       className: "font-mono text-sm text-slate-700 break-words"
     }, mergedPhonics.ipa)), (mergedPhonics.syllables || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+      "data-phonics-panel": "true",
       className: "bg-slate-50 p-2.5 rounded border border-slate-100"
     }, /*#__PURE__*/React.createElement("div", {
+      "data-phonics-label": "true",
       className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-1"
     }, t('glossary.popups.syllables')), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap items-center gap-0.5"
@@ -10678,9 +11085,11 @@ function GlossaryView(props) {
       return /*#__PURE__*/React.createElement(React.Fragment, {
         key: i
       }, i > 0 && /*#__PURE__*/React.createElement("span", {
+        "data-phonics-dot": "true",
         className: "text-emerald-600 font-bold px-0.5",
         "aria-hidden": "true"
       }, "•"), /*#__PURE__*/React.createElement("span", {
+        "data-phonics-syllable": "true",
         "data-phonics-stressed": isStressed ? 'true' : undefined,
         className: isStressed ? 'bg-emerald-100 px-1.5 rounded border-2 border-emerald-600 text-sm font-black text-emerald-950 shadow-sm' : 'bg-white px-1.5 rounded border border-slate-400 text-sm font-bold text-slate-700 shadow-sm'
       }, glossaryAiText(syl)));
@@ -10698,9 +11107,11 @@ function GlossaryView(props) {
         role: "status",
         className: "text-center text-slate-700 text-xs font-bold"
       }, aiOff ? glossaryText('glossary.popups.ai_disabled', 'AI pronunciation help is turned off for this class.') : phonicsData.aiErrorReason === 'timeout' ? glossaryText('glossary.popups.timeout', 'The pronunciation check took too long.') : t('glossary.popups.failed')), Array.isArray(phonicsData.localSyllables) && phonicsData.localSyllables.length > 0 && /*#__PURE__*/React.createElement("div", {
+        "data-phonics-panel": "true",
         className: "bg-slate-50 p-2.5 rounded border border-slate-100",
         "data-phonics-local-syllables": "1"
       }, /*#__PURE__*/React.createElement("div", {
+        "data-phonics-label": "true",
         className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-1"
       }, t('glossary.popups.syllables')), /*#__PURE__*/React.createElement("div", {
         className: "flex flex-wrap items-center gap-0.5"
@@ -10708,9 +11119,11 @@ function GlossaryView(props) {
         return /*#__PURE__*/React.createElement(React.Fragment, {
           key: i
         }, i > 0 && /*#__PURE__*/React.createElement("span", {
+          "data-phonics-dot": "true",
           className: "text-emerald-600 font-bold px-0.5",
           "aria-hidden": "true"
         }, "•"), /*#__PURE__*/React.createElement("span", {
+          "data-phonics-syllable": "true",
           className: "bg-white px-1.5 rounded border border-slate-400 text-sm font-bold text-slate-700 shadow-sm"
         }, glossaryAiText(syl)));
       }))), renderPhonicsDictRow(phonicsData, t, playGlossaryDictionaryAudio), canRetry && /*#__PURE__*/React.createElement("button", {

@@ -3,7 +3,7 @@ import * as engine from './connected_escape_room_engine.js';
 export function restorePending(room, attemptId, raw) {
   if (typeof raw !== 'string' || raw.length > 1500) return null;
   try {
-    const request = JSON.parse(raw);
+    const request = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return engine.validRequest(request, attemptId) && room?.nodes?.some(node => node.id === request.nodeId) ? request : null;
   } catch (_) { return null; }
 }

@@ -16,7 +16,7 @@ const reporter = readFileSync('error_reporter_module.js', 'utf8');
 const linesSrc = sliceBetween(reporter, '  function mailboxCallLines(ring, flight, now) {', '\n  }\n', { file: 'error_reporter_module.js', includeEnd: true });
 
 function load(network) {
-  return new Function('_alloMailboxCallNow', limiterSrc + '\nreturn { call: _alloMailboxCall, max: ALLO_MB_MAX_IN_FLIGHT };')(network);
+  return new Function('_alloMailboxCallNow', '_alloMbBridgeState', limiterSrc + '\nreturn { call: _alloMailboxCall, max: ALLO_MB_MAX_IN_FLIGHT };')(network, null);
 }
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 

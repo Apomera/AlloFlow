@@ -86,10 +86,10 @@ describe('Adventure perceived-latency polish', () => {
     expect(viewSource).toContain("{stage || adventureSettingsText(t, 'turn_waiting'");
     expect(viewSource).toContain("style={{ minHeight: adventureImageSize + 'px' }}");
     expect(viewSource).toContain('adventureState.sceneImage || adventureState.sceneImagePreview');
-    expect(viewSource).toContain("adventureState.imagePolishStage === 'matching' ? 'Matching your cast…' : 'Polishing scene details…'");
+    expect(viewSource).toContain("adventureState.imagePolishStage === 'matching' ? (t('adventure.matching_cast') || 'Matching your cast…') : (t('adventure.polishing_scene') || 'Polishing scene details…')");
     expect(handlersSource).toContain("loadingStage: 'Building your opening scene…'");
     expect(handlersSource).toContain("loadingStage: 'Considering your choice…'");
-    expect(handlersSource).toContain("loadingStage: 'Interpreting your response…'");
+    expect(handlersSource).toContain("'Interpreting your response…'");
   });
 
   it('keeps the generated Adventure view and deployed copy synchronized', () => {

@@ -28154,7 +28154,7 @@ if (typeof window !== 'undefined') {
           callGemini(prompt, true).then(function(r) {
             try {
               var clean = (r || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim().replace(/^[^{]*/, '').replace(/[^}]*$/, '');
-              var parsed = JSON.parse(clean);
+              var parsed = JSON.parse(clean, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
               if (!parsed || !parsed.scene || !parsed.opener) throw new Error('shape');
               upd({
                 cpRpHistory: [{ speaker: 'ai', text: String(parsed.opener).trim().replace(/^"|"$/g, ''), scene: String(parsed.scene).trim() }],

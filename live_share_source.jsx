@@ -17,12 +17,23 @@ const LIVE_SHARE_TURN_STORAGE_KEY = 'alloflow_live_share_turn_config';
 const LIVE_SHARE_DEFAULT_MATCHMAKER_URL = 'wss://alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev/ws';
 const LIVE_SHARE_DEFAULT_STUN = 'stun:stun.cloudflare.com:3478';
 const LIVE_SHARE_DEFAULT_CHUNK_CHARS = 60000;
+const LIVE_SHARE_MAX_DECODED_BYTES = 50 * 1024 * 1024;
+const LIVE_SHARE_MAX_PACK_CHUNKS = 2048;
+const LIVE_SHARE_MAX_INFLIGHT_PACKS = 64;
 const LIVE_SHARE_FANOUT_CONCURRENCY = 6;
 const LIVE_SHARE_SESSION_RESUME_KEY = 'alloflow_live_share_active_room';
 const LIVE_SHARE_STUDENT_SESSION_KEY = 'alloflow_live_share_student_join';
 const LIVE_SHARE_IMG_MIN_BYTES = 350000; // Leave SVGs & crisp images <= 350 KB 100% lossless untouched
 const LIVE_SHARE_IMG_MAX_DIM = 1440;     // Crisp retina-friendly ceiling so visual quality stays high
 const LIVE_SHARE_IMG_QUALITY = 0.86;     // Visually indistinguishable WebP/JPEG quality
+
+function _lsSafeJsonReviver(k, v) {
+  return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+}
+
+function _lsSafeJsonParse(rawText) {
+  return JSON.parse(rawText, _lsSafeJsonReviver);
+}
 
 function _lsSaveStudentJoinMemory(code, info) {
   try {
@@ -39,7 +50,7 @@ function _lsLoadStudentJoinMemory(code) {
     const key = `${LIVE_SHARE_STUDENT_SESSION_KEY}:${String(code).toUpperCase()}`;
     const raw = sessionStorage.getItem(key);
     if (!raw) return null;
-    const parsed = JSON.parse(raw);
+    const parsed = _lsSafeJsonParse(raw);
     if (!parsed || !parsed.codename) return null;
     if (parsed.at && Date.now() - parsed.at > 6 * 3600_000) {
       sessionStorage.removeItem(key);
@@ -64,7 +75,7 @@ function getSavedLiveShareRoomState() {
     if (typeof sessionStorage === 'undefined') return null;
     const raw = sessionStorage.getItem(LIVE_SHARE_SESSION_RESUME_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw);
+    const parsed = _lsSafeJsonParse(raw);
     if (!parsed || !parsed.code || !parsed.secret || !parsed.matchmakerUrl) return null;
     if (parsed.expiresAt && Date.now() > parsed.expiresAt) {
       sessionStorage.removeItem(LIVE_SHARE_SESSION_RESUME_KEY);
@@ -395,21 +406,55 @@ async function _lsDefaultEncodePack(item) {
   return json;
 }
 
-async function _lsDefaultDecodePack(encoded) {
+async function _lsDefaultDecodePack(encoded, maxBytes = LIVE_SHARE_MAX_DECODED_BYTES) {
+  const byteLimit = Number.isFinite(maxBytes) && maxBytes > 0 ? maxBytes : LIVE_SHARE_MAX_DECODED_BYTES;
   if (typeof encoded === 'string' && encoded.startsWith('LSZ1:') && typeof DecompressionStream !== 'undefined' && typeof atob === 'function') {
     const bytes = _lsBase64ToBytes(encoded.slice(5));
     const ds = new DecompressionStream('deflate-raw');
     const writer = ds.writable.getWriter();
-    writer.write(bytes);
-    writer.close();
-    const text = await new Response(ds.readable).text();
-    return JSON.parse(text);
+    writer.write(bytes).catch(() => {});
+    writer.close().catch(() => {});
+    const reader = ds.readable.getReader();
+    const chunks = [];
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value) {
+          totalBytes += value.byteLength;
+          if (totalBytes > byteLimit) {
+            try { await reader.cancel('Pack exceeds maximum decoded size'); } catch (_) {}
+            throw new Error('Live Share pack exceeds maximum decoded size');
+          }
+          chunks.push(value);
+        }
+      }
+    } finally {
+      try { reader.releaseLock(); } catch (_) {}
+    }
+    const merged = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const text = new TextDecoder().decode(merged);
+    return _lsSafeJsonParse(text);
   }
   if (typeof window !== 'undefined' && typeof window._alloDecodeAlloPack === 'function') {
     const decoded = await window._alloDecodeAlloPack(encoded);
-    return typeof decoded === 'string' ? JSON.parse(decoded) : decoded;
+    if (typeof decoded === 'string') {
+      if (decoded.length > byteLimit) throw new Error('Live Share pack exceeds maximum decoded size');
+      return _lsSafeJsonParse(decoded);
+    }
+    return decoded;
   }
-  return typeof encoded === 'string' ? JSON.parse(encoded) : encoded;
+  if (typeof encoded === 'string') {
+    if (encoded.length > byteLimit) throw new Error('Live Share pack exceeds maximum decoded size');
+    return _lsSafeJsonParse(encoded);
+  }
+  return encoded;
 }
 
 function _lsDefaultSplitChunks(str, maxChars = LIVE_SHARE_DEFAULT_CHUNK_CHARS) {
@@ -470,8 +515,8 @@ function _lsCsvCell(val) {
   let str = val === null || val === undefined
     ? ''
     : (typeof val === 'object' ? JSON.stringify(val) : String(val));
-  // Neutralize spreadsheet formula injection when opened in Excel / Google Sheets.
-  if (/^[=+\-@\t\r]/.test(str)) str = "'" + str;
+  // Neutralize spreadsheet formula injection (including leading whitespace, pipe, and control chars) when opened in Excel / Google Sheets.
+  if (typeof val !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(str)) str = "'" + str;
   if (/[",\r\n]/.test(str)) str = '"' + str.replace(/"/g, '""') + '"';
   return str;
 }
@@ -1328,7 +1373,7 @@ function createLiveShareTeacherHub(options = {}) {
     socket.onmessage = async (ev) => {
       if (socket !== ws) return;
       let msg;
-      try { msg = JSON.parse(String(ev.data || '')); } catch (_) { return; }
+      try { msg = _lsSafeJsonParse(String(ev.data || '')); } catch (_) { return; }
       if (!msg || typeof msg !== 'object') return;
 
       if (msg.type === 'welcome' && msg.role === 'teacher') {
@@ -1816,15 +1861,26 @@ function createLiveShareStudentClient(options = {}) {
     }
 
     if (msg.kind === 'res' && msg.rid && typeof msg.part === 'number' && typeof msg.of === 'number') {
-      let bucket = reassembly.get(msg.rid);
-      if (!bucket) {
-        bucket = { of: msg.of, chunks: new Array(msg.of), count: 0 };
-        reassembly.set(msg.rid, bucket);
+      const partNum = Math.floor(msg.part);
+      const totalParts = Math.floor(msg.of);
+      if (!Number.isFinite(msg.part) || !Number.isFinite(msg.of) || partNum !== msg.part || totalParts !== msg.of || totalParts < 1 || totalParts > LIVE_SHARE_MAX_PACK_CHUNKS || partNum < 1 || partNum > totalParts) {
+        return;
       }
-      if (!bucket.chunks[msg.part - 1]) bucket.count += 1;
-      bucket.chunks[msg.part - 1] = String(msg.data || '');
+      const ridKey = String(msg.rid).slice(0, 128);
+      let bucket = reassembly.get(ridKey);
+      if (!bucket) {
+        if (reassembly.size >= LIVE_SHARE_MAX_INFLIGHT_PACKS) {
+          const oldestKey = reassembly.keys().next().value;
+          if (oldestKey !== undefined) reassembly.delete(oldestKey);
+        }
+        bucket = { of: totalParts, chunks: new Array(totalParts), count: 0 };
+        reassembly.set(ridKey, bucket);
+      }
+      if (partNum > bucket.of) return;
+      if (bucket.chunks[partNum - 1] === undefined) bucket.count += 1;
+      bucket.chunks[partNum - 1] = String(msg.data || '');
       if (bucket.count === bucket.of) {
-        reassembly.delete(msg.rid);
+        reassembly.delete(ridKey);
         try {
           const item = await decodePack(bucket.chunks.join(''));
           onResource(item, { open: msg.open !== false, quiet: msg.quiet === true });
@@ -1944,7 +2000,7 @@ function createLiveShareStudentClient(options = {}) {
     localWs.onmessage = async (ev) => {
       if (localWs !== ws) return;
       let msg;
-      try { msg = JSON.parse(String(ev.data || '')); } catch (_) { return; }
+      try { msg = _lsSafeJsonParse(String(ev.data || '')); } catch (_) { return; }
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'offer' && msg.sdp) {
         try {
@@ -2166,7 +2222,7 @@ const LIVE_SHARE_PULSE_STARTERS = [
 function _lsReadRecentPulses() {
   try {
     if (typeof localStorage === 'undefined') return [];
-    const raw = JSON.parse(localStorage.getItem(LIVE_SHARE_RECENT_PULSES_KEY) || '[]');
+    const raw = _lsSafeJsonParse(localStorage.getItem(LIVE_SHARE_RECENT_PULSES_KEY) || '[]');
     return Array.isArray(raw) ? raw.filter(x => typeof x === 'string' && x.trim()).slice(0, 3) : [];
   } catch (_) {
     return [];
@@ -2297,6 +2353,8 @@ function LiveSharePanel(props) {
   React.useEffect(() => {
     if (minimized) return undefined;
     const onKey = (ev) => {
+      if (ev.defaultPrevented) return;
+      if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key !== 'Escape') return;
       if (projectorOpen) {
         closeProjector();
@@ -2496,7 +2554,7 @@ function LiveSharePanel(props) {
     if (!hubRef.current) return;
     const rows = hubRef.current.getResponses();
     _downloadBlob(
-      formatLiveShareResponsesCsv(rows),
+      '\uFEFF' + formatLiveShareResponsesCsv(rows),
       'text/csv;charset=utf-8',
       `alloflow-live-share-${hubState?.code || 'class'}.csv`
     );
@@ -2525,13 +2583,42 @@ function LiveSharePanel(props) {
     }
   };
 
+  const _lsCopyText = async (value) => {
+    const str = String(value == null ? '' : value);
+    if (!str) return false;
+    try {
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        return !!(await window.alloCopyText(str));
+      }
+    } catch (_) {}
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(str);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      if (typeof document !== 'undefined' && document.body) {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = !!(typeof document.execCommand === 'function' && document.execCommand('copy'));
+        document.body.removeChild(ta);
+        return ok;
+      }
+    } catch (_) {}
+    return false;
+  };
+
   const copyJoinUrl = async () => {
     if (!joinUrl) return;
-    try {
-      await navigator.clipboard.writeText(joinUrl);
+    if (await _lsCopyText(joinUrl)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (_) {}
+    }
   };
 
   const copyClassInvite = async () => {
@@ -2541,11 +2628,10 @@ function LiveSharePanel(props) {
       `Link: ${joinUrl}`,
       `Room Code: ${hubState.code}${hubState.pin ? ` · PIN: ${hubState.pin}` : ''}`
     ].join('\n');
-    try {
-      await navigator.clipboard.writeText(invite);
+    if (await _lsCopyText(invite)) {
       setInviteCopied(true);
       setTimeout(() => setInviteCopied(false), 2000);
-    } catch (_) {}
+    }
   };
 
   const transportBadge = (peer) => {
@@ -2582,7 +2668,7 @@ function LiveSharePanel(props) {
           className="allo-live-share-dialog fixed bottom-20 right-4 z-[10040] flex flex-wrap items-center gap-2 rounded-2xl border-2 border-emerald-500 bg-white px-3.5 py-2.5 shadow-2xl no-print"
         >
           <span className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-800">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
             <span>{tx('live_share.room_label', 'Room')} {hubState.code}</span>
           </span>
           <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-950">
@@ -2875,11 +2961,10 @@ function LiveSharePanel(props) {
                         type="button"
                         data-live-share-copy-selftest
                         onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(formatLiveShareSelfTestReport(selfTestState.result, matchmakerInput));
+                          if (await _lsCopyText(formatLiveShareSelfTestReport(selfTestState.result, matchmakerInput))) {
                             setSelfTestCopied(true);
                             setTimeout(() => setSelfTestCopied(false), 2000);
-                          } catch (_) {}
+                          }
                         }}
                         className="allo-live-share-soft-btn shrink-0 min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
@@ -2901,6 +2986,7 @@ function LiveSharePanel(props) {
                   <textarea
                     rows={2}
                     data-live-share-turn-input
+                    aria-label={tx('live_share.turn_config_label', 'District relay (TURN) JSON ICE server config')}
                     value={turnInput}
                     onChange={(e) => setTurnInput(e.target.value)}
                     placeholder='{"urls":"turns:turn.school.org:443","username":"...","credential":"..."}'
@@ -3267,10 +3353,12 @@ function LiveSharePanel(props) {
                     <input
                       type="text"
                       data-live-share-pulse-input
+                      aria-label={tx('live_share.pulse_question_label', 'Check-in question')}
                       maxLength={140}
                       value={pulseQuestionInput}
                       onChange={(e) => setPulseQuestionInput(e.target.value)}
                       onKeyDown={(e) => {
+                        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
                         if (e.key === 'Enter' && !e.shiftKey && verifiedCount > 0) {
                           e.preventDefault();
                           handleLaunchPulse('status');
@@ -3370,15 +3458,35 @@ function LiveSharePanel(props) {
                   </div>
                 </div>
                 {hubState.peers.length >= 6 && (
-                  <input
-                    type="search"
-                    data-live-share-roster-filter
-                    value={rosterFilter}
-                    onChange={(e) => setRosterFilter(e.target.value)}
-                    placeholder={tx('live_share.filter_students', 'Filter students by codename or name…')}
-                    aria-label={tx('live_share.filter_students', 'Filter students')}
-                    className="allo-live-share-input w-full min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900"
-                  />
+                  <div className="relative flex items-center gap-2">
+                    <input
+                      type="search"
+                      data-live-share-roster-filter
+                      value={rosterFilter}
+                      onChange={(e) => setRosterFilter(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                        if (e.key === 'Escape' && rosterFilter) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
+                          setRosterFilter('');
+                        }
+                      }}
+                      placeholder={tx('live_share.filter_students', 'Filter students by codename or name…')}
+                      aria-label={tx('live_share.filter_students', 'Filter students')}
+                      className="allo-live-share-input w-full min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900"
+                    />
+                    {rosterFilter && (
+                      <button
+                        type="button"
+                        data-live-share-roster-filter-clear
+                        onClick={(e) => { const prev = e.currentTarget.previousElementSibling; setRosterFilter(''); try { prev && typeof prev.focus === 'function' && prev.focus(); } catch (_) {} }}
+                        aria-label={tx('common.clear', 'Clear filter')}
+                        className="allo-live-share-soft-btn min-h-11 min-w-11 shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                      >{tx('common.clear', 'Clear')}</button>
+                    )}
+                  </div>
                 )}
                 {hubState.peers.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-slate-300 p-3 text-center text-xs text-slate-500">
@@ -3718,7 +3826,7 @@ function LiveShareStudentJoin(props) {
         <div data-live-share-student-bar className="sticky top-0 z-30 shadow-sm no-print">
           <div className={`flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-xs ${isReconnecting ? 'allo-live-share-student-strip-warn border-amber-300 bg-amber-50 text-amber-950' : 'allo-live-share-student-strip border-emerald-200 bg-emerald-50 text-emerald-950'}`}>
             <div className="flex flex-wrap items-center gap-2 font-bold">
-              <span className={`inline-block h-2.5 w-2.5 rounded-full ${isReconnecting ? 'bg-amber-500 animate-pulse' : 'bg-emerald-600'}`} aria-hidden="true" />
+              <span className={`inline-block h-2.5 w-2.5 rounded-full ${isReconnecting ? 'bg-amber-500 animate-pulse motion-reduce:animate-none' : 'bg-emerald-600'}`} aria-hidden="true" />
               <span>{tx('live_share.student_bar_prefix', 'Live Share · Room')} {clientState.code}</span>
               <span className="allo-live-share-student-chip rounded-full bg-white px-2 py-0.5 text-[11px] font-black text-emerald-900 border border-emerald-200">
                 {clientState.codename}
@@ -3787,7 +3895,7 @@ function LiveShareStudentJoin(props) {
                         className={`inline-flex min-h-8 max-w-[170px] items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${isActive ? 'border-indigo-600 bg-indigo-700 text-white' : isUnread ? 'border-emerald-500 bg-emerald-100 text-emerald-950 hover:bg-emerald-200' : 'allo-live-share-student-chip border-emerald-300 bg-white text-emerald-950 hover:bg-emerald-100'}`}
                       >
                         {isUnread && (
-                          <span data-live-share-student-unread={rec.id} className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-600 animate-pulse" aria-label={tx('live_share.new_badge', 'New')} />
+                          <span data-live-share-student-unread={rec.id} className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-600 animate-pulse motion-reduce:animate-none" aria-label={tx('live_share.new_badge', 'New')} />
                         )}
                         <span className="truncate">{rec.title}</span>
                       </button>
@@ -4085,5 +4193,6 @@ const LiveShareView = {
   runLiveShareSelfTest,
   formatLiveShareSelfTestReport,
   optimizePackMediaForP2P,
-  getSavedLiveShareRoomState
+  getSavedLiveShareRoomState,
+  decodeLiveSharePack: _lsDefaultDecodePack
 };

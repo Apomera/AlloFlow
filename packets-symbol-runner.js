@@ -52,6 +52,9 @@
   var downloadBundleBtn = $('download-bundle');
   var stationModeCheck = $('f-station-mode');
   var bilingualHost = $('bilingual-langs');
+  var glossaryBlock = $('sr-glossary-block');
+  var glossaryInput = $('f-glossary');
+  var loadStarterGlossBtn = $('sr-load-starter-glossary');
   var wsFontSelect = $('f-ws-font');
   var wsPageSizeSelect = $('f-ws-page-size');
   var openPeBtn = $('sr-open-present-export');
@@ -143,6 +146,42 @@
     { code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc' },
   ];
   var selectedHomeLangs = [];
+  var bilingualGlossary = {};
+
+  var STARTER_GLOSSARIES = {
+    letters: {
+      Letter: { es: 'Letra', ar: '\u062d\u0631\u0641' },
+      Sound: { es: 'Sonido', ar: '\u0635\u0648\u062a' },
+      Lowercase: { es: 'Min\u00fascula', ar: '\u062d\u0631\u0641 \u0635\u063a\u064a\u0631' },
+      Uppercase: { es: 'May\u00fascula', ar: '\u062d\u0631\u0641 \u0643\u0628\u064a\u0631' },
+      Vowel: { es: 'Vocal', ar: '\u062d\u0631\u0641 \u0639\u0644\u0629' },
+      Consonant: { es: 'Consonante', ar: '\u062d\u0631\u0641 \u0633\u0627\u0643\u0646' },
+    },
+    words: {
+      Word: { es: 'Palabra', ar: '\u0643\u0644\u0645\u0629' },
+      Syllable: { es: 'S\u00edlaba', ar: '\u0645\u0642\u0637\u0639 \u0644\u0641\u0638\u064a' },
+      Prefix: { es: 'Prefijo', ar: '\u0628\u0627\u062f\u0626\u0629' },
+      Suffix: { es: 'Sufijo', ar: '\u0644\u0627\u062d\u0642\u0629' },
+      'Sight word': { es: 'Palabra de uso frecuente', ar: '\u0643\u0644\u0645\u0629 \u0634\u0627\u0626\u0639\u0629' },
+      Read: { es: 'Leer', ar: '\u0627\u0642\u0631\u0623' },
+    },
+    math: {
+      Number: { es: 'N\u00famero', ar: '\u0631\u0642\u0645' },
+      Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639' },
+      Double: { es: 'Doble', ar: '\u0636\u0639\u0641' },
+      Product: { es: 'Producto', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628' },
+      Pattern: { es: 'Patr\u00f3n', ar: '\u0646\u0645\u0637' },
+      'Make 10': { es: 'Formar 10', ar: '\u062a\u0643\u0648\u064a\u0646 10' },
+    },
+    focus: {
+      Focus: { es: 'Enfoque', ar: '\u062a\u0631\u0643\u064a\u0632' },
+      Switch: { es: 'Cambiar', ar: '\u062a\u0628\u062f\u064a\u0644' },
+      Middle: { es: 'Centro', ar: '\u0627\u0644\u0648\u0633\u0637' },
+      Count: { es: 'Contar', ar: '\u0639\u062f\u0651' },
+      Bigger: { es: 'Mayor', ar: '\u0623\u0643\u0628\u0631' },
+      Color: { es: 'Color', ar: '\u0644\u0648\u0646' },
+    },
+  };
 
   function cleanHomeLanguages(list) {
     var out = [];
@@ -151,6 +190,78 @@
       if (SUPPORTED_HOME_LANGS.indexOf(code) >= 0 && out.indexOf(code) < 0) out.push(code);
     });
     return out;
+  }
+
+  function cleanGlossaryObj(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function (term) {
+      if (term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+      var t = String(term || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      var entry = raw[term];
+      if (!t || !entry || typeof entry !== 'object') return;
+      var map = {};
+      Object.keys(entry).forEach(function (lc) {
+        var code = String(lc || '').trim().toLowerCase();
+        var val = String(entry[lc] || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+        if (SUPPORTED_HOME_LANGS.indexOf(code) >= 0 && val) map[code] = val;
+      });
+      if (Object.keys(map).length) out[t] = map;
+    });
+    return out;
+  }
+
+  function parseGlossaryText(text) {
+    var out = {};
+    String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach(function (line) {
+      var trimmed = line.trim();
+      if (!trimmed) return;
+      var parts = trimmed.split('|').map(function (p) { return p.trim(); }).filter(Boolean);
+      if (parts.length < 2) return;
+      var term = parts[0].replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+      var map = out[term] || {};
+      parts.slice(1).forEach(function (seg) {
+        var idx = seg.indexOf(':');
+        if (idx <= 0) return;
+        var code = seg.slice(0, idx).trim().toLowerCase();
+        var val = seg.slice(idx + 1).replace(/\s+/g, ' ').trim().slice(0, 120);
+        if (SUPPORTED_HOME_LANGS.indexOf(code) >= 0 && val) map[code] = val;
+      });
+      if (Object.keys(map).length) out[term] = map;
+    });
+    return out;
+  }
+
+  function formatGlossaryText(gloss) {
+    var clean = cleanGlossaryObj(gloss);
+    return Object.keys(clean).map(function (term) {
+      var map = clean[term];
+      var pairs = Object.keys(map).map(function (c) { return c + ':' + map[c]; });
+      return term + ' | ' + pairs.join(' | ');
+    }).join('\n');
+  }
+
+  function activeGlossaryObj() {
+    if (packetModeValue() === 'check') return {};
+    return cleanGlossaryObj(glossaryInput ? parseGlossaryText(glossaryInput.value) : bilingualGlossary);
+  }
+
+  function starterGlossaryForMode(modeId) {
+    var m = String(modeId || '').toLowerCase();
+    if (/^(digits_|math_|subitize_)/.test(m)) return STARTER_GLOSSARIES.math;
+    if (/^(sight_words|multisyllable|morpheme)/.test(m)) return STARTER_GLOSSARIES.words;
+    if (/^(ras_|flanker_|quantity_stroop|number_size_stroop|color_word_stroop)/.test(m)) return STARTER_GLOSSARIES.focus;
+    return STARTER_GLOSSARIES.letters;
+  }
+
+  function syncGlossaryUi() {
+    var isCheck = packetModeValue() === 'check';
+    if (glossaryBlock) glossaryBlock.hidden = isCheck;
+    if (glossaryInput) {
+      var formatted = formatGlossaryText(bilingualGlossary);
+      if (glossaryInput.value !== formatted) glossaryInput.value = formatted;
+    }
   }
 
   function syncStationBilingualUi() {
@@ -585,6 +696,7 @@
     if (practiceBox) practiceBox.hidden = isCheck;
     var picsPanel = doc.querySelector('.sr-pics-panel');
     if (picsPanel) picsPanel.hidden = isCheck;
+    if (glossaryBlock) glossaryBlock.hidden = isCheck;
     markChoices();
     syncMissingAudioLink();
   }
@@ -1216,6 +1328,7 @@
         wsPageSize: wsPageSizeSelect ? normalizePageSize(wsPageSizeSelect.value) : 'letter',
         stationMode: !!(stationModeCheck && stationModeCheck.checked),
         homeLanguages: cleanHomeLanguages(selectedHomeLangs),
+        bilingualGlossary: cleanGlossaryObj(bilingualGlossary),
       }));
     } catch (_) {}
   }
@@ -1427,6 +1540,7 @@
       title: titleInput && titleInput.value.trim() ? titleInput.value.trim() : undefined,
       stationMode: !!(stationModeCheck && stationModeCheck.checked),
       homeLanguages: selectedHomeLangs.length ? selectedHomeLangs.slice() : undefined,
+      bilingualGlossary: pMode !== 'check' && Object.keys(activeGlossaryObj()).length ? activeGlossaryObj() : undefined,
       stationBilingual: root.AlloPacketStationBilingual || undefined,
     });
   }
@@ -1662,7 +1776,12 @@
             'Summary: ' + lineEl.textContent,
           ];
           if (symList) lines.push('Symbols (' + pool.length + '): ' + symList);
-          lines.push('Home languages: ' + langTxt + ' \u00b7 Station Mode: ' + (stationModeCheck && stationModeCheck.checked ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
+          var isSrCheck = packetModeValue() === 'check';
+          lines.push(isSrCheck
+            ? 'Check integrity: hints, worked examples, and bilingual glossary omitted in Check mode.'
+            : 'Practice scaffolds: optional worked-example toggle included in Practice mode.');
+          var gTerms = isSrCheck ? 0 : Object.keys(activeGlossaryObj()).length;
+          lines.push('Home languages: ' + langTxt + (gTerms ? (' \u00b7 Glossary: ' + gTerms + (gTerms === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Station Mode: ' + (stationModeCheck && stationModeCheck.checked ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
           lines.push('Runs offline in any browser with no internet connection.');
           return lines.join('\n');
         },
@@ -1692,6 +1811,7 @@
       titleInput ? titleInput.value.trim() : '',
       stationModeCheck ? !!stationModeCheck.checked : false,
       selectedHomeLangs.join(','),
+      formatGlossaryText(activeGlossaryObj()),
       Object.keys(pictures).sort().join(','),
       Object.keys(myWordAudio).sort().join(','),
     ].join('\x1f');
@@ -1901,7 +2021,7 @@
     return '#000000';
   }
 
-  function applySrPrintStyling(rawHtml, overrides) {
+  function applySrPrintStyling(rawHtml, overrides, sheetKind) {
     if (!rawHtml) return '';
     var opts = getPrintOpts(overrides);
     var pageRule = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
@@ -1914,10 +2034,54 @@
         .replace(/#[0-9a-fA-F]{3,8}\b/g, monochromeStyleHex);
       return '<style>\n' + pageRule + '\n'
         + 'body{font-family:' + opts.font.css + ';color:#000000;background:#ffffff;' + extraSpacing + '}\n'
+        + '.paper-glossary{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}\n'
+        + '.paper-glossary-head{margin:0 0 4px;font-weight:700;font-size:0.92em}\n'
+        + '.paper-glossary-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:0.9em}\n'
+        + '.paper-glossary-item{margin:0;break-inside:avoid}\n'
+        + '.paper-examples{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}\n'
+        + '.paper-examples-head{margin:0 0 4px;font-weight:700;font-size:0.92em}\n'
+        + '.paper-examples-list{margin:0;padding-left:18px;font-size:0.9em;line-height:1.45}\n'
+        + '.paper-examples-item{margin:0 0 4px;break-inside:avoid}\n'
         + mono.trim() + '\n</style>';
     });
     out = out.replace(/<body>/i, '<body data-font="' + opts.fontId + '" data-page-size="' + opts.pageSize + '">');
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var isCheckPrint = o.mode === 'check' || o.mode === 'probe' || packetModeValue() === 'check';
+    var srGloss = !isCheckPrint ? cleanGlossaryObj(o.bilingualGlossary || activeGlossaryObj()) : {};
+    var injectBlocks = [];
+    if (Object.keys(srGloss).length && root.AlloPacketHandoff && typeof root.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var glossHtml = root.AlloPacketHandoff.renderPaperGlossaryHtml(srGloss, {
+        homeLanguages: cleanHomeLanguages(o.homeLanguages || selectedHomeLangs),
+      });
+      if (glossHtml) injectBlocks.push(glossHtml);
+    }
+    if (!isCheckPrint && root.AlloPacketHandoff && typeof root.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+      var exHtml = root.AlloPacketHandoff.renderPaperWorkedExamplesHtml(srWorkedExamplesForSheet(sheetKind), { mode: 'practice' });
+      if (exHtml) injectBlocks.push(exHtml);
+    }
+    if (injectBlocks.length) {
+      out = out.replace(/<\/h1>/i, '</h1>\n' + injectBlocks.join('\n'));
+    }
     return out;
+  }
+
+  function srWorkedExamplesForSheet(sheetKind) {
+    if (sheetKind === 'cards') {
+      return [
+        { label: 'Flashcard Rapid-Check Routine', text: 'Parallel example: Fold along the center line, look at the front symbol, say its name aloud within 2 seconds, then flip to check the back.' },
+        { label: 'Two-Pile Mastery Sort', text: 'Parallel example: Place fast, accurate cards in a "Know It" pile and repeat the "Practice Again" pile twice before shuffling.' }
+      ];
+    }
+    if (sheetKind === 'ccc') {
+      return [
+        { label: 'Cover, Copy, Compare Steps', text: 'Parallel example: Look closely at the model symbol, fold the left strip to cover it, write the symbol from memory, then unfold to compare every stroke.' },
+        { label: 'Fix & Repeat', text: 'Parallel example: If a letter or digit faces the wrong way, cross it out once calmly and rewrite it correctly on the second line while saying its name.' }
+      ];
+    }
+    return [
+      { label: 'Left-to-Right Row Tracking', text: 'Parallel example: Point under each box as you sweep left to right across Row 1 ("m -> s -> a -> t"), then drop smoothly to Row 2 without skipping a box.' },
+      { label: 'Steady Self-Paced Naming', text: 'Parallel example: Say each symbol cleanly aloud. If you pause on a tricky look-alike (such as b vs. d), take a calm beat, check the shape, name it, and keep moving.' }
+    ];
   }
 
   function buildPrintableRanHtml(overrides) {
@@ -1931,7 +2095,7 @@
       pictures: pictures,
       title: titleText,
     });
-    return applySrPrintStyling(raw, overrides);
+    return applySrPrintStyling(raw, overrides, 'ran');
   }
 
   function buildPrintableCardsHtml(overrides) {
@@ -1945,7 +2109,7 @@
       pictures: pictures,
       title: titleText,
     });
-    return applySrPrintStyling(raw, overrides);
+    return applySrPrintStyling(raw, overrides, 'cards');
   }
 
   function buildPrintableCccHtml(overrides) {
@@ -1959,7 +2123,7 @@
       pictures: pictures,
       title: titleText,
     });
-    return applySrPrintStyling(raw, overrides);
+    return applySrPrintStyling(raw, overrides, 'ccc');
   }
 
   function exportRanGrid(overrides) {
@@ -2069,13 +2233,20 @@
         })
       : null;
     var ranItems = sch && typeof sch.peekQueue === 'function' ? sch.peekQueue().slice(0, 40) : [];
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var isCheckDocx = o.mode === 'check' || o.mode === 'probe' || packetModeValue() === 'check';
+    var srDocxGloss = !isCheckDocx ? cleanGlossaryObj(o.bilingualGlossary || activeGlossaryObj()) : {};
     return {
       title: titleText,
       mode: resolvedMode,
+      packetMode: isCheckDocx ? 'check' : 'practice',
       modeLabel: customVal ? 'My own list' : modeName(modeId),
       directions: (modeObj && modeObj.description) ? ('Name across each row from left to right as accurately and smoothly as you can. Rule: ' + modeObj.description) : undefined,
       items: pool,
       ranItems: ranItems,
+      homeLanguages: cleanHomeLanguages(o.homeLanguages || selectedHomeLangs),
+      bilingualGlossary: Object.keys(srDocxGloss).length ? srDocxGloss : undefined,
+      workedExamples: isCheckDocx ? undefined : srWorkedExamplesForSheet('ran').concat([srWorkedExamplesForSheet('ccc')[0]]),
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
       answerKeyOn: true,
@@ -2331,8 +2502,10 @@
     }
     if (stationModeCheck) stationModeCheck.checked = !!back.stationMode;
     selectedHomeLangs = cleanHomeLanguages(back.homeLanguages);
+    bilingualGlossary = nextPacketMode === 'check' ? {} : cleanGlossaryObj(back.bilingualGlossary);
     syncStationBilingualUi();
-    if ((back.stationMode || selectedHomeLangs.length) && $('station-bilingual-fold')) {
+    syncGlossaryUi();
+    if ((back.stationMode || selectedHomeLangs.length || Object.keys(bilingualGlossary).length) && $('station-bilingual-fold')) {
       $('station-bilingual-fold').open = true;
     }
     var reopenedPool = currentPool();
@@ -2416,6 +2589,17 @@
     }
     var paceSummary = typeof draft.paceSummary === 'string' ? draft.paceSummary.replace(/\s+/g, ' ').trim().slice(0, 200) : '';
     var focusSummary = typeof draft.focusSummary === 'string' ? draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240) : '';
+    if (Array.isArray(draft.homeLanguages) && draft.homeLanguages.length) {
+      selectedHomeLangs = cleanHomeLanguages(draft.homeLanguages);
+      syncStationBilingualUi();
+    }
+    if (draft.bilingualGlossary && typeof draft.bilingualGlossary === 'object') {
+      bilingualGlossary = cleanGlossaryObj(draft.bilingualGlossary);
+      syncGlossaryUi();
+      if (Object.keys(bilingualGlossary).length && $('station-bilingual-fold')) {
+        $('station-bilingual-fold').open = true;
+      }
+    }
 
     syncPacketModeUi();
     drawModeLine();
@@ -2691,6 +2875,25 @@
         savePreferences();
       });
     }
+    if (glossaryInput) {
+      glossaryInput.addEventListener('input', function () {
+        bilingualGlossary = parseGlossaryText(glossaryInput.value);
+        savePreferences();
+        choicesChanged();
+      });
+    }
+    if (loadStarterGlossBtn) {
+      loadStarterGlossBtn.addEventListener('click', function () {
+        var curMode = modeSelect ? modeSelect.value : 'confusable_letters';
+        bilingualGlossary = cleanGlossaryObj(starterGlossaryForMode(curMode));
+        if (!selectedHomeLangs.length) selectedHomeLangs = ['es', 'ar'];
+        syncStationBilingualUi();
+        syncGlossaryUi();
+        savePreferences();
+        choicesChanged();
+        say('Loaded ' + Object.keys(bilingualGlossary).length + ' starter glossary terms.');
+      });
+    }
     if (openPeBtn) openPeBtn.addEventListener('click', openInPresentExport);
     function readReopenFile(file) {
       if (!file) return;
@@ -2773,7 +2976,9 @@
           if (wsPageSizeSelect) wsPageSizeSelect.value = 'letter';
           if (stationModeCheck) stationModeCheck.checked = false;
           selectedHomeLangs = [];
+          bilingualGlossary = {};
           syncStationBilingualUi();
+          syncGlossaryUi();
           pictures = Object.create(null);
           titleEdited = false;
           syncPacketModeUi();
@@ -2879,6 +3084,10 @@
       if (saved && Array.isArray(saved.homeLanguages)) {
         selectedHomeLangs = cleanHomeLanguages(saved.homeLanguages);
       }
+      if (saved && saved.bilingualGlossary && typeof saved.bilingualGlossary === 'object') {
+        bilingualGlossary = cleanGlossaryObj(saved.bilingualGlossary);
+      }
+      syncGlossaryUi();
     } catch (_) {}
   }
 

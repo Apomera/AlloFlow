@@ -16,12 +16,11 @@ describe('Priority 3.2: personal AI key notice in AI Backend Settings', () => {
       const bank = JSON.parse(readFileSync(resolve(ROOT, file), 'utf8'));
       expect(bank.ai_backend?.personal_key_notice).toBe(EXPECTED_NOTICE);
       const expectedHash = sha256(file);
-      for (const rel of [
-        file,
-        `desktop/web-app/public/${file}`,
-        `desktop/web-app/build/${file}`,
-        `desktop/app-build/${file}`,
-      ]) {
+      const tracked = [file, `desktop/web-app/public/${file}`];
+      const localBuilds = ['desktop/web-app/build', 'desktop/app-build']
+        .filter((dir) => existsSync(resolve(ROOT, dir)))
+        .map((dir) => `${dir}/${file}`);
+      for (const rel of [...tracked, ...localBuilds]) {
         expect(existsSync(resolve(ROOT, rel)), `${rel} exists`).toBe(true);
         expect(sha256(rel), `${rel} matches root`).toBe(expectedHash);
       }

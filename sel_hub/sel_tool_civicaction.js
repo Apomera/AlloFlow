@@ -1005,7 +1005,7 @@ window.SelHub = window.SelHub || {
           try {
             var cleaned = resp.trim();
             if (cleaned.indexOf('```') !== -1) { cleaned = cleaned.split('```')[1] || cleaned; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); }
-            var plan = JSON.parse(cleaned);
+            var plan = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             updMulti({ actionPlan: plan, aiLoading: false });
             addToast('Your action plan is ready!', 'success');
             ctx.awardXP(10);

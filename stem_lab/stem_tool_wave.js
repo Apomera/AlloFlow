@@ -1018,7 +1018,7 @@ window.StemLab = window.StemLab || {
       if (typeof window !== 'undefined' && window.localStorage) {
         var raw = window.localStorage.getItem('wave.state.v1');
         if (raw) {
-          var parsed = JSON.parse(raw);
+          var parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           if (parsed && typeof parsed === 'object' && parsed.waveMastery && typeof parsed.waveMastery === 'object') {
             WAVE_MASTERY_IDS.forEach(function(id) {
               if (parsed.waveMastery[id] === true) merged[id] = true;

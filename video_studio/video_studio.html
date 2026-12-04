@@ -10602,7 +10602,7 @@ function buildContactSheet(t, count, shouldCancel) {
     try {
       var raw = localStorage.getItem(SCENE_STORE);
       if (!raw) { sceneDraftReady = true; return; }
-      var data = JSON.parse(raw) || {};
+      var data = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {};
       sceneItems = (Array.isArray(data.items) ? data.items : []).slice(0, 80).map(sanitizeSceneItem).filter(function (item) { return item.type === 'card' || item.takeId; });
       if ($('sceneDefaultTransition')) $('sceneDefaultTransition').value = sanitizeSceneTransition(data.defaultTransition);
       if ($('sceneAudioMode')) $('sceneAudioMode').value = sanitizeSceneAudioMode(data.audioMode);
@@ -11812,7 +11812,7 @@ function buildContactSheet(t, count, shouldCancel) {
     var history = captionHistories.get(take), target = history.index + direction;
     if (target < 0 || target >= history.states.length) return;
     history.index = target;
-    take.captions = JSON.parse(history.states[target]);
+    take.captions = JSON.parse(history.states[target], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     transcriptSelection = {}; wordRippleSelection = {};
     saveDraft(take); renderCues();
     setStatus($('captionHistoryStatus'), (direction < 0 ? 'Undid' : 'Redid') + ' a caption change for “' + take.name + '”. ' + take.captions.length + ' captions now. History is available while Studio stays open.', 'ok');
@@ -13203,13 +13203,13 @@ function buildContactSheet(t, count, shouldCancel) {
   }
   function readDemoTemplates() {
     var rows = [];
-    try { rows = JSON.parse(localStorage.getItem(DEMO_TEMPLATE_KEY) || '[]'); } catch (_) {}
+    try { rows = JSON.parse(localStorage.getItem(DEMO_TEMPLATE_KEY) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
     demoTemplates = (Array.isArray(rows) ? rows : []).map(cleanDemoTemplate).filter(Boolean).slice(0, 24);
     return demoTemplates;
   }
   function readDeletedDemoTemplate() {
     var row = null;
-    try { row = JSON.parse(localStorage.getItem(DEMO_TEMPLATE_TRASH_KEY) || 'null'); } catch (_) {}
+    try { row = JSON.parse(localStorage.getItem(DEMO_TEMPLATE_TRASH_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
     deletedDemoTemplate = cleanDeletedDemoTemplate(row);
     if (!deletedDemoTemplate) {
       try { localStorage.removeItem(DEMO_TEMPLATE_TRASH_KEY); } catch (_) {}
@@ -13660,7 +13660,7 @@ function buildContactSheet(t, count, shouldCancel) {
   }
   function restoreDemoContinuation() {
     var data = null;
-    try { data = JSON.parse(sessionStorage.getItem(DEMO_CONTINUATION_KEY) || 'null'); } catch (_) {}
+    try { data = JSON.parse(sessionStorage.getItem(DEMO_CONTINUATION_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
     if (!data || data.version !== 1 || !Array.isArray(data.steps)) return false;
     if (!isFinite(Number(data.savedAt)) || Date.now() - Number(data.savedAt) > DEMO_CONTINUATION_MAX_AGE) { clearDemoContinuation(); return false; }
     var steps = data.steps.slice(0, 16).map(cleanDemoDraftStep).filter(function (step) { return step.commandId; });
@@ -13679,7 +13679,7 @@ function buildContactSheet(t, count, shouldCancel) {
   }
   function restoreDemoDraft() {
     var data = null;
-    try { data = JSON.parse(sessionStorage.getItem(DEMO_DRAFT_KEY) || 'null'); } catch (_) {}
+    try { data = JSON.parse(sessionStorage.getItem(DEMO_DRAFT_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
     if (!data || data.version !== 1 || !Array.isArray(data.steps)) return false;
     if (!isFinite(Number(data.savedAt)) || Date.now() - Number(data.savedAt) > DEMO_DRAFT_MAX_AGE) { clearDemoDraft(false); return false; }
     var steps = data.steps.slice(0, 16).map(cleanDemoDraftStep).filter(function (step) { return step.commandId; });

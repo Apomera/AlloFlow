@@ -32,7 +32,7 @@ function probeHttpTransport(entry, env, manifestVersion) {
       const req = http.request({ host: '127.0.0.1', port, path: '/mcp', method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(auth ? { Authorization: 'Bearer ' + auth } : {}) } }, (r) => {
         let text = '';
         r.on('data', (chunk) => { text += chunk; });
-        r.on('end', () => res({ status: r.statusCode, body: text && /json/.test(String(r.headers['content-type'])) ? JSON.parse(text) : null }));
+        r.on('end', () => res({ status: r.statusCode, body: text && /json/.test(String(r.headers['content-type'])) ? JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null }));
       });
       req.on('error', rej);
       req.end(data);
@@ -115,7 +115,7 @@ function assertSourceParity(manifest) {
   return { version: sourceManifest.version, tools: sourceNames };
 }
 
-function assertRuntimeManifest(extraction, expected = JSON.parse(fs.readFileSync(path.join(__dirname, 'runtime', 'package.json'), 'utf8'))) {
+function assertRuntimeManifest(extraction, expected = JSON.parse(fs.readFileSync(path.join(__dirname, 'runtime', 'package.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) {
   const file = path.join(fs.realpathSync(extraction), 'package.json');
   try {
     const stat = fs.lstatSync(file);
@@ -123,7 +123,7 @@ function assertRuntimeManifest(extraction, expected = JSON.parse(fs.readFileSync
   } catch (error) {
     throw new Error('Artifact runtime manifest is missing or unsafe: ' + error.message);
   }
-  const actual = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const actual = JSON.parse(fs.readFileSync(file, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   if (!actual || typeof actual !== 'object' || Array.isArray(actual)) throw new Error('Artifact runtime manifest must be an object');
   for (const field of ['dependencies', 'overrides', 'engines']) {
     if (JSON.stringify(canonicalJson(actual[field])) !== JSON.stringify(canonicalJson(expected[field]))) {
@@ -260,7 +260,7 @@ function rpcClient(proc, defaultTimeoutMs = DEFAULT_RPC_TIMEOUT_MS) {
       buffer = buffer.slice(newline + 1);
       if (!line) continue;
       let message;
-      try { message = JSON.parse(line); } catch (_) { continue; }
+      try { message = JSON.parse(line, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { continue; }
       const reply = pending.get(message.id);
       if (reply) { pending.delete(message.id); reply(message); }
     }
@@ -287,7 +287,7 @@ async function verifyArtifact(bundlePath = DEFAULT_BUNDLE, options = {}) {
   let proc;
   try {
     extractArchive(bundle, extraction);
-    const manifest = JSON.parse(fs.readFileSync(path.join(extraction, 'manifest.json'), 'utf8'));
+    const manifest = JSON.parse(fs.readFileSync(path.join(extraction, 'manifest.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (manifest.manifest_version !== '0.4') throw new Error('Unexpected manifest version: ' + manifest.manifest_version);
     const manifestNames = validatedToolNames(manifest.tools, 'Artifact manifest');
     if (options.assertSourceParity !== false) {

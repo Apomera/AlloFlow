@@ -1198,6 +1198,9 @@
       '.ex-comp ol{margin:0;padding-left:18px}',
       '.ex-comp li{margin:2px 0}',
       '.ex-a{font-weight:700;margin-left:6px}',
+      'a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #000;outline-offset:2px}',
+      '@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}',
+      '@media(forced-colors:active){.cbm-badge,.cbm-dir,.ran-practice,.stim-cell,.ex-cue,.ex-table th,.ex-table td,.ex-legend,.ex-box,.ex-score,.ex-comp{border-color:CanvasText}}',
     ].join('\n');
 
     var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'

@@ -2526,7 +2526,7 @@
       ],
       "title": "CompTIA Network+ (N10-009) Independent Foundation Pilot",
       "shortTitle": "CompTIA Network+ N10-009",
-      "description": "An independently authored, 100% text-accessible 220-question CompTIA Network+ (N10-009) foundation pilot spanning all 5 official domains (20/20 topics; 74 Node-verified VLSM, supernetting, IPv6/EUI-64, fiber dB budget, Wi-Fi EIRP, TCP BDP, routing AD, and STP routines), paired with a 5-chapter native learning library and 4 unscored Network+ PBQ & CLI Troubleshooting workshops.",
+      "description": "An independently authored, 100% text-accessible 320-question CompTIA Network+ (N10-009) foundation pilot spanning all 5 official domains (20/20 topics; 118 Node-verified VLSM, supernetting, IPv6/EUI-64, fiber dB budget, Wi-Fi EIRP, TCP BDP, routing AD, and STP routines), paired with a 5-chapter native learning library and 4 unscored Network+ PBQ & CLI Troubleshooting workshops.",
       "disclaimer": "Independent, unofficial CompTIA Network+ (N10-009) preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by CompTIA. CompTIA and Network+ are registered trademarks of CompTIA, Inc. Zero copyrighted exam items or CertMaster passages are reproduced, and practice results never predict official 100-900 scaled scores or certification pass outcomes.",
       "credentialOwner": "CompTIA (Independent Unofficial Practice)",
       "status": "preview",
@@ -2534,7 +2534,7 @@
       "blueprintLabel": "CompTIA Network+ (N10-009) Public Exam Objectives",
       "blueprintEffective": "Public N10-009 exam objectives reviewed 2026-12-01.",
       "officialBlueprintUrl": "https://www.comptia.org/certifications/network",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2544,12 +2544,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/comptia_network_plus_foundation_pilot.json",
-      "sha256": "80de5de631a714a09c4c265e9f3066d9bfa0aeeb6c768b185a65f90db620665b",
+      "sha256": "46901802f1b4e4e0373f1cfc05328ba3726cd5a58752cb2e94cbe6e64f63bd8c",
       "learningLibraryUrl": "./test_prep/comptia_network_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_network_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "bae8b113298c4b1719e865d2fa5f9bed7cd25bc14812650a6a4860d9c1f3cb03",
-      "nativeQaSha256": "91122b94c8d632d8c23cddfb8ab1dab45799a5e9547e5a19a02a7c4c821c1caf"
+      "learningLibrarySha256": "42ac8494789bf0849cd28ebf4ffe3fc1e0adeced8e535619797cf3848f627fad",
+      "nativeQaSha256": "cd5a45b465511e0711f339c66929b93c7cdf447cb9e67429b69757be2bb48566"
     },
     {
       "id": "pmi-project-management-foundation-pilot",
@@ -2568,7 +2568,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://www.pmi.org/certifications/project-management-pmp",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2576,12 +2576,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/pmi_project_management_foundation_pilot.json",
-      "sha256": "753d966ff8677e89ccde56e4d21da593d1539201ce154609a0f1d5fc900a0f7b",
+      "sha256": "b49c1129e429def2bb7f575923a6b16bb9d457836dc2a9dac1dbc7066fd02033",
       "learningLibraryUrl": "./test_prep/pmi_project_management_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/pmi_project_management_foundation_pilot_qa.json",
-      "learningLibrarySha256": "6654cdba43034de5157b6967e4eb8b521fc90b218524690bde10e5d61386163f",
-      "nativeQaSha256": "831391839230577d40dd4a9dcb1990cace6d02ca2ad97ddc40fce17b24a89225"
+      "learningLibrarySha256": "16617534064558ed52324256f1c5c7a2bae7887d5f3c12677e9325b6dd409d49",
+      "nativeQaSha256": "ed9dfd50623628c88f56eb28a6727c510b3fe5e3cfc0c7f2793a4d5522307788"
     },
     {
       "id": "azure-fundamentals-foundation-pilot",
@@ -2600,7 +2600,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 4,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2608,12 +2608,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/azure_fundamentals_foundation_pilot.json",
-      "sha256": "551126403ce9c347ff4004c938589e8b620919a866660f06944ad6dfdd6c9c8a",
+      "sha256": "062c97e8e0f9a4f7fe2ee9f5b1486e0fed999fce4479bce53545fd6b8ead1a01",
       "learningLibraryUrl": "./test_prep/azure_fundamentals_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/azure_fundamentals_foundation_pilot_qa.json",
-      "learningLibrarySha256": "6d8b30dacdc3f005f54345cc54947ee6a0db349acc9c40165059c7e79f323fda",
-      "nativeQaSha256": "045a365a4883a953f42998bfdb9a2194095e12904db5abfdc5f1d0e229b547a4"
+      "learningLibrarySha256": "55cda0a0f336419798149ca75b0908d23a5993184e1d5ff6a418c40a6aa89376",
+      "nativeQaSha256": "22a62357cdfd1b0bfa402101b1ad1b07e17c25c4b41793a39be1068dadef1492"
     },
     {
       "id": "nclex-rn-foundation-pilot",
@@ -2666,7 +2666,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://www.atitesting.com/teas/teas-exam",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 4,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2674,12 +2674,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/teas_7_foundation_pilot.json",
-      "sha256": "201999aeab1dc7538bf87b5d804efd16edd3e6950228ea74250f17bea35731ca",
+      "sha256": "fe1b495503637720ab50f60b2cc3703213f4d79aeccd89b916c9ad30d737dcc9",
       "learningLibraryUrl": "./test_prep/teas_7_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/teas_7_foundation_pilot_qa.json",
-      "learningLibrarySha256": "b709e8091809a6e5cf4993a1aa6ace23a7bf6725307b84919155134733915ac6",
-      "nativeQaSha256": "0c5f4ce00389503c20b43f24d1a5bc22f2e63383ecd63241373ae7f520a77c9f"
+      "learningLibrarySha256": "00b0926724305b8cf7a2afd8f738f03574eefe6fc734c5895fc2a3015ae08bd6",
+      "nativeQaSha256": "3e33e7b55e25df600905075696bd70aba6a12512ad16a5bda21febbe7a7ab76f"
     },
     {
       "id": "nremt-emt-foundation-pilot",
@@ -2698,7 +2698,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://www.nremt.org/EMT/Certification",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2706,12 +2706,632 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/nremt_emt_foundation_pilot.json",
-      "sha256": "808bece551cf5a5e24d5a3a846da5ac10f49118f6bd0ffb228bec4b510b35188",
+      "sha256": "7459fbb8453b3f5319485f61ae3a39f0c10a3952206e2cb5e526cbf2266a7831",
       "learningLibraryUrl": "./test_prep/nremt_emt_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nremt_emt_foundation_pilot_qa.json",
-      "learningLibrarySha256": "03a962561327cd118e28d09a00cff8419bce63b47aa5fd016b6d2ee9e5244200",
-      "nativeQaSha256": "4e39425602fa37c948cd3c616432b6be7e8c4a09dfabeca122a5f51035ce7211"
+      "learningLibrarySha256": "f39256eba28f2de8f61910e43e445d5636500c0ffd0c1e46ee898dd4d0cf4458",
+      "nativeQaSha256": "3486bd86893eb60a80639239509153335ae2416eb2c36a3c8d9bb65841a7862d"
+    },
+    {
+      "id": "nclex-pn-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NCLEX-PN (Practical Nurse — NGN) Independent Foundation Pilot",
+      "shortTitle": "NCLEX-PN NGN",
+      "description": "An independently authored, 100% text-accessible 300-question NCLEX-PN (Practical Nurse — NGN) foundation pilot spanning all 4 official NCSBN NCLEX-PN Client Needs categories (20/20 topics; 100 Node-verified oral/liquid/mg-per-kg dosage, IM/SubQ limits, insulin profile, net I&O, gravity IV gtt/min, temperature/BMI, lab-threshold, and LPN-vs-RN scope routines), paired with a 5-chapter native learning library and 4 unscored NGN Clinical Judgment & Scope Workshops.",
+      "disclaimer": "Independent, unofficial NCLEX-PN (Practical Nurse — NGN) preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by NCSBN. NCLEX and NCLEX-PN are registered trademarks of the National Council of State Boards of Nursing, Inc. Zero copyrighted exam items or official NGN case studies are reproduced, and practice results never constitute medical advice or predict official licensure outcomes.",
+      "credentialOwner": "NCSBN (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NCSBN NCLEX-PN Next Generation (NGN) Public Test Plan",
+      "blueprintEffective": "Public NCLEX-PN NGN Test Plan reviewed 2026-12-03.",
+      "officialBlueprintUrl": "https://www.nclex.com/test-plans.page",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/nclex_pn_foundation_pilot.json",
+      "sha256": "99605539730eb5bf2a0fec5ee51f4f4a24667204dffb58ba8da454c7dd50e322",
+      "learningLibraryUrl": "./test_prep/nclex_pn_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nclex_pn_foundation_pilot_qa.json",
+      "learningLibrarySha256": "8db2d39e2c360c6106225f40dde32b14fe2ed2ffe3d037e4ed8998742baa05ad",
+      "nativeQaSha256": "017c0dfb5ab259f00a8353ca1c2d47af953c868163c01641689e9a4f1ee2f710"
+    },
+    {
+      "id": "ptcb-ptce-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "PTCB PTCE (Pharmacy Technician Certification) Independent Pilot",
+      "shortTitle": "PTCB PTCE (CPhT)",
+      "description": "",
+      "disclaimer": "Unofficial independent PTCB Pharmacy Technician Certification Exam (PTCE) practice pack created natively for educational preparation. PTCB, PTCE, and CPhT are registered trademarks of the Pharmacy Technician Certification Board, Inc., which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive and do not replace state pharmacy board regulations or pharmacist supervision.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.ptcb.org/guidebook/ptce-content-outline",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ptcb_ptce_foundation_pilot.json",
+      "sha256": "c0745b2b7750eec1812624ec47948fe9f0ee8633e9de9f8b5945204717d089e6",
+      "learningLibraryUrl": "./test_prep/ptcb_ptce_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ptcb_ptce_foundation_pilot_qa.json",
+      "learningLibrarySha256": "1d3f3efc6caf676a56d20267e94e38b027652b94bd8c9de78b110ac3134dc396",
+      "nativeQaSha256": "f847bc795ac575e204d615da69d94b28bb52ae915fb7963ed7bdb5d0eaa0a300"
+    },
+    {
+      "id": "nha-ccma-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NHA CCMA (Certified Clinical Medical Assistant) Independent Pilot",
+      "shortTitle": "NHA CCMA",
+      "description": "",
+      "disclaimer": "Unofficial independent NHA Certified Clinical Medical Assistant (CCMA) practice pack created natively for educational preparation. NHA and CCMA are registered trademarks of the National Healthcareer Association / Ascend Learning, which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive and do not replace licensed provider supervision or state scope-of-practice laws.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)",
+      "itemCount": 300,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/nha_ccma_foundation_pilot.json",
+      "sha256": "5ed2dfde07bb9b8cdb1fd4f945a6074b8f13890dfbd68ebb1ac227c79371af6a",
+      "learningLibraryUrl": "./test_prep/nha_ccma_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nha_ccma_foundation_pilot_qa.json",
+      "learningLibrarySha256": "191020248d255d95a4fab1f8f44e4aa52630a3d48ea1b4f5ad550655bccf5a5c",
+      "nativeQaSha256": "a38b6f1769b508b9cee648b3c74c0a03e925fed4b1c2b7835ecd2d115d74e6b9"
+    },
+    {
+      "id": "cisco-ccna-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "Cisco CCNA (200-301 v1.1) Independent Foundation Pilot",
+      "shortTitle": "Cisco CCNA",
+      "description": "An independently authored, 100% text-accessible 300-question Cisco CCNA (200-301 v1.1) foundation pilot spanning all 6 official domains (24/24 topics; 119 Node-verified VLSM, IPv6 EUI-64, Rapid PVST+, EtherChannel, OSPF cost, longest-prefix/AD, HSRP MAC, wildcard-mask, QoS DSCP, and JSON/REST routines), paired with a 6-chapter native learning library and 4 unscored Cisco IOS CLI & Topology Workshops.",
+      "disclaimer": "Independent, unofficial Cisco CCNA (200-301 v1.1) preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or sponsored by Cisco Systems, Inc. Cisco and CCNA are registered trademarks of Cisco Systems, Inc. Zero copyrighted exam items or official lab simulations are reproduced, and practice results never predict official scaled certification outcomes.",
+      "credentialOwner": "Cisco Systems, Inc. (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Cisco CCNA 200-301 v1.1 Public Exam Topics Blueprint",
+      "blueprintEffective": "Public Cisco CCNA 200-301 v1.1 Exam Topics reviewed 2026-12-03.",
+      "officialBlueprintUrl": "https://learningnetwork.cisco.com/s/ccna-exam-topics",
+      "itemCount": 300,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/cisco_ccna_foundation_pilot.json",
+      "sha256": "987338696e0397b9a830313182871ccef7bd8986ba538e7b8278cff72ef4cae0",
+      "learningLibraryUrl": "./test_prep/cisco_ccna_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/cisco_ccna_foundation_pilot_qa.json",
+      "learningLibrarySha256": "48155555a493159aea22e4beb773f89076c7fe821dae7c0f17300334ae566a0d",
+      "nativeQaSha256": "a16c94d7c2a9d9486cdb36799c833d317b4c8413374955b38fae67d98e7cea25"
+    },
+    {
+      "id": "finra-sie-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "FINRA SIE (Securities Industry Essentials) Independent Pilot",
+      "shortTitle": "FINRA SIE",
+      "description": "",
+      "disclaimer": "Unofficial independent FINRA Securities Industry Essentials (SIE) practice pack created natively for educational preparation. FINRA and SIE are registered trademarks of the Financial Industry Regulatory Authority, Inc., which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive and do not constitute investment, legal, or tax advice.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/finra_sie_foundation_pilot.json",
+      "sha256": "70690fd21c4662ff2617e25dbf9b117a8b96cad0206e15486d3bc23a5b5d30a9",
+      "learningLibraryUrl": "./test_prep/finra_sie_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/finra_sie_foundation_pilot_qa.json",
+      "learningLibrarySha256": "0f3dd056066bb252dc6eadde68aaada9d656360389f698fcb14bbb9a9e0cbdb6",
+      "nativeQaSha256": "c0666a0c8105f27624edf986ddcbbaaeb40237ee8da2fafdab017e3aa1da8488"
+    },
+    {
+      "id": "osha-30-safety-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "OSHA 30 / Industrial Safety & Trades Foundations Independent Pilot",
+      "shortTitle": "OSHA 30 Safety",
+      "description": "",
+      "disclaimer": "Unofficial independent OSHA 30 Construction (29 CFR 1926) and General Industry (29 CFR 1910) safety study pack created natively for educational preparation. OSHA is an agency of the U.S. Department of Labor, which is not affiliated with, sponsoring, or endorsing this resource; completing this practice pack does NOT confer an official OSHA 10-Hour or 30-Hour DOL Outreach completion card and does not replace authorized trainer instruction or site-specific safety supervision.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.osha.gov/training/outreach",
+      "itemCount": 300,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/osha_30_safety_foundation_pilot.json",
+      "sha256": "3bb7aba5fa87226695811d7ee54f484bc4e814f2c33e5259c36031edcf481444",
+      "learningLibraryUrl": "./test_prep/osha_30_safety_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/osha_30_safety_foundation_pilot_qa.json",
+      "learningLibrarySha256": "a86eb3ffd4e1573c405cadfd160e304a0d6190825463f744808ae87c085826a7",
+      "nativeQaSha256": "26e229f6734e79faaf7f52ad2edab52662b6c5e6dd458b6d728711b27e81d27b"
+    },
+    {
+      "id": "ged-complete-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "GED Complete (RLA, Math, Science & Social Studies) Independent Foundation Pilot",
+      "shortTitle": "GED Complete",
+      "description": "An independently authored, 100% text-accessible 300-question GED Complete foundation pilot covering all 4 official GED subject tests (RLA 80, Mathematical Reasoning 85, Science 70, Social Studies 65; 20/20 topics; 146 Node-verified Math, Science & Economics routines), paired with a 4-chapter native learning library and 4 unscored GED Extended-Response & Strategy Workshops.",
+      "disclaimer": "Independent, unofficial GED preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or approved by GED Testing Service LLC or the American Council on Education (ACE). GED is a registered trademark of the American Council on Education, used under license by GED Testing Service LLC. Zero copyrighted GED test items are reproduced, and practice results never predict official 100–200 scaled scores (145 Passing / 165 College Ready / 175 College Ready + Credit).",
+      "credentialOwner": "GED Testing Service / ACE (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "GED Four-Subject High School Equivalency Public Assessment Domains",
+      "blueprintEffective": "Public GED subject domains reviewed 2026-12-03.",
+      "officialBlueprintUrl": "https://www.ged.com/educators-admins/teaching/classroom_materials/study_guides/",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/ged_complete_foundation_pilot.json",
+      "sha256": "de810f6b925b075e40f2137733ba9affa01f16e48f42981e4d979673948dc426",
+      "learningLibraryUrl": "./test_prep/ged_complete_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ged_complete_foundation_pilot_qa.json",
+      "learningLibrarySha256": "54ebb5ad9167176811b3d30bb305499c1b88684a19d50a80d4aafbe9f7111fd8",
+      "nativeQaSha256": "c46ccee26a1956fe936bb53a0d2f80d3ce7f4894564a4e0e309a53dc70d784c4"
+    },
+    {
+      "id": "asvab-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ASVAB Armed Services Vocational Aptitude Battery Independent Pilot",
+      "shortTitle": "ASVAB AFQT & Tech",
+      "description": "",
+      "disclaimer": "Unofficial independent Armed Services Vocational Aptitude Battery (ASVAB) practice pack created natively for educational preparation. ASVAB and AFQT are administered by the U.S. Department of Defense (DoD), which is not affiliated with, sponsoring, or endorsing this resource; practice scores are not official DoD AFQT percentiles or military branch enlistment qualifications.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.officialasvab.com/applicants/subtests/",
+      "itemCount": 300,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/asvab_foundation_pilot.json",
+      "sha256": "2308b371299499be5509e9edc565074852f43d0bbb979b39067e243799e4533c",
+      "learningLibraryUrl": "./test_prep/asvab_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/asvab_foundation_pilot_qa.json",
+      "learningLibrarySha256": "d9c309610b847e04c5ab610d3baf2d6f27ab297a9ffef69c653a4a5d8dd3d8e1",
+      "nativeQaSha256": "2dd00e9e4c7ecf7e764a2b63fa9eacf7a82af44cccce40a6cbc74f643c136aec"
+    },
+    {
+      "id": "clep-foundations-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "CLEP College Composition & Mathematics Foundations Independent Pilot",
+      "shortTitle": "CLEP Comp & Math",
+      "description": "",
+      "disclaimer": "Unofficial independent CLEP College Composition and College Mathematics practice pack created natively for educational preparation. CLEP and College-Level Examination Program are registered trademarks of the College Board, which is not affiliated with, sponsoring, or endorsing this resource; practice scores do not represent official College Board scaled scores (20-80) or college credit awards.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://clep.collegeboard.org/clep-exams/college-composition",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/clep_foundations_foundation_pilot.json",
+      "sha256": "bbbad4bef59ff8577426cdf9dee8769261b88c186c2d484b5a03bea5e909e407",
+      "learningLibraryUrl": "./test_prep/clep_foundations_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/clep_foundations_foundation_pilot_qa.json",
+      "learningLibrarySha256": "cae674f63eaccc65154c82ae59993d3cb0e85b88f62953b0edc1e1582a2e0a17",
+      "nativeQaSha256": "4b65dadab4d6ae72fae591f0bdcce046496b91008faf0ed4a4f1d3470cb89340"
+    },
+    {
+      "id": "aws-saa-c03-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "AWS Certified Solutions Architect – Associate (SAA-C03) Independent Foundation Pilot",
+      "shortTitle": "AWS SAA-C03",
+      "description": "An independently authored, 100% text-accessible 300-question AWS Solutions Architect – Associate (SAA-C03) foundation pilot weighted across all 4 official domains (Secure 90, Resilient 78, High-Performing 72, Cost-Optimized 60; 20/20 topics; 156 Node-verified AWS architecture & FinOps routines), paired with a 4-chapter native learning library and 4 unscored SAA-C03 Architecture Workshops.",
+      "disclaimer": "Independent, unofficial AWS SAA-C03 preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or sponsored by Amazon Web Services, Inc. (AWS) or Amazon.com, Inc. AWS and Amazon Web Services are trademarks of Amazon.com, Inc. or its affiliates. Zero copyrighted AWS exam questions are reproduced, and practice results never predict official 100–1000 AWS scaled scores (720 passing target).",
+      "credentialOwner": "Amazon Web Services, Inc. (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AWS Certified Solutions Architect – Associate (SAA-C03) Public Exam Domains",
+      "blueprintEffective": "Public AWS SAA-C03 domains reviewed 2026-12-03.",
+      "officialBlueprintUrl": "https://aws.amazon.com/certification/certified-solutions-architect-associate/",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/aws_saa_c03_foundation_pilot.json",
+      "sha256": "a9a88f10d67d257047123bd220ce40042898644e8b26c407e18156664f9f178b",
+      "learningLibraryUrl": "./test_prep/aws_saa_c03_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/aws_saa_c03_foundation_pilot_qa.json",
+      "learningLibrarySha256": "4fa7d1e50f3ac24d619201dfe719a520864267961901e00b43022a0f8d4c7f32",
+      "nativeQaSha256": "9d26961c3a314e2ae12400b03a096cf4c04fbaee0c8c332402db45811f71237b"
+    },
+    {
+      "id": "gcp-cdl-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "Google Cloud Digital Leader Independent Pilot",
+      "shortTitle": "Google Cloud CDL",
+      "description": "",
+      "disclaimer": "Unofficial independent Google Cloud Digital Leader practice pack created natively for educational preparation. Google Cloud and Google Cloud Digital Leader are trademarks of Google LLC; this resource is not affiliated with or endorsed by Google LLC, and practice results do not represent official certification exam scores.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://cloud.google.com/learn/certification/cloud-digital-leader",
+      "itemCount": 300,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/gcp_cdl_foundation_pilot.json",
+      "sha256": "8013fa496354b43bd7ac3d7a25da64606b7756a5b7a30ae2013ba9696a6b1121",
+      "learningLibraryUrl": "./test_prep/gcp_cdl_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/gcp_cdl_foundation_pilot_qa.json",
+      "learningLibrarySha256": "d300af05a87ca5482dab965a6bdd0edec14f70460562e617c67dca13e35a75d5",
+      "nativeQaSha256": "940201efdc08be5ad7b87ea66828ffb66a76553787d525c36765e8b0d74cd701"
+    },
+    {
+      "id": "shrm-cp-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "SHRM-CP / Human Resources Foundations Independent Pilot",
+      "shortTitle": "SHRM-CP HR",
+      "description": "",
+      "disclaimer": "Unofficial independent SHRM-CP and Human Resources Foundations practice pack created natively for educational preparation. SHRM and SHRM-CP are registered trademarks of the Society for Human Resource Management (SHRM); this resource is not affiliated with or endorsed by the Society for Human Resource Management (SHRM), and practice scores are not official certification exam results.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.shrm.org/credentials/certification/shrm-cp",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/shrm_cp_foundation_pilot.json",
+      "sha256": "6519c4d3a8e0e3e96ed68bc108a5b3847e1662d5eb220fb6f21aaec5e154d454",
+      "learningLibraryUrl": "./test_prep/shrm_cp_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/shrm_cp_foundation_pilot_qa.json",
+      "learningLibrarySha256": "549a744dc39d40622e8320f0ec7381cbbd74d2ce0c2b848fb27450f5d43b54e3",
+      "nativeQaSha256": "72c02cb77d1ca96b2dd36f9e1876b5a33f5f178bcdfde63c29ee314278ef5869"
+    },
+    {
+      "id": "hesi-a2-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "HESI A2 Nursing Entrance Exam Independent Foundation Pilot",
+      "shortTitle": "HESI A2",
+      "description": "An independently authored, 100% text-accessible 300-question HESI Admission Assessment (A2) nursing entrance foundation pilot spanning all 5 core academic domains (Mathematics 60, Reading Comprehension 60, Vocabulary & Grammar 60, Anatomy & Physiology 60, Biology & Chemistry Foundations 60; 20/20 topics), paired with a 5-chapter native learning library and 4 unscored nursing-entrance workshops.",
+      "disclaimer": "Independent, unofficial HESI Admission Assessment (A2) preparation material created natively for educational readiness. HESI and Evolve are registered trademarks of Elsevier Inc.; this resource is not affiliated with or endorsed by Elsevier / Evolve, zero proprietary or secure exam questions are reproduced, and practice results do not predict official nursing-school admission scores.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://evolve.elsevier.com/education/hesi/hesi-admission-assessment-exam/",
+      "itemCount": 300,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/hesi_a2_foundation_pilot.json",
+      "sha256": "785ea6f87bba748928ab274bf356b01bf2a2ece912413f7c0c97a331fba56fc6",
+      "learningLibraryUrl": "./test_prep/hesi_a2_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/hesi_a2_foundation_pilot_qa.json",
+      "learningLibrarySha256": "06b00748f7cea7d2fd9af5159c4c4b1175bf9de9f5c0945031f10a6a6c6ad897",
+      "nativeQaSha256": "4e439874ea8fd550eb2999f1ef4bc23def0089a00890009934432f16a41dcddd"
+    },
+    {
+      "id": "nha-cpt-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NHA Certified Phlebotomy Technician (CPT) Independent Pilot",
+      "shortTitle": "NHA CPT",
+      "description": "",
+      "disclaimer": "Unofficial independent NHA Certified Phlebotomy Technician (CPT) practice pack created natively for educational preparation. NHA and CPT are trademarks of the National Healthcareer Association (NHA); this resource is not affiliated with or endorsed by the National Healthcareer Association (NHA), and practice scores are not official certification exam results.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.nhanow.com/certification/nha-certifications",
+      "itemCount": 300,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/nha_cpt_foundation_pilot.json",
+      "sha256": "f4fd0db32d00bdba474344f5581120ff49e030c81013c081e7bb8a33ca3a774c",
+      "learningLibraryUrl": "./test_prep/nha_cpt_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nha_cpt_foundation_pilot_qa.json",
+      "learningLibrarySha256": "08beaf598da4985b39f36717ded3c16513bc814bf5eac78f698b676dc66937c4",
+      "nativeQaSha256": "de7f5a7e6ff63792e94e02dcc57b24d904af5d1ed8a5f46f234d65712d0d87ca"
+    },
+    {
+      "id": "aapc-cpc-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "AAPC CPC Medical Coding Foundations Independent Pilot",
+      "shortTitle": "AAPC CPC",
+      "description": "",
+      "disclaimer": "Unofficial independent AAPC CPC Medical Coding Foundations practice pack created natively for educational preparation using public coding guidelines without reproducing proprietary AMA CPT code tables verbatim. AAPC, CPC, and CPT are trademarks of their respective owners; this resource is not affiliated with or endorsed by AAPC, AMA, or CMS, and practice scores are not official certification exam results.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.aapc.com/certifications/cpc",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/aapc_cpc_foundation_pilot.json",
+      "sha256": "593a644893e3e109e0b615508cbc678c0bea3aa73bb23c774e04788a2e2bb23b",
+      "learningLibraryUrl": "./test_prep/aapc_cpc_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/aapc_cpc_foundation_pilot_qa.json",
+      "learningLibrarySha256": "55199f6ac20da067754bfc468497cf884d4ca369cb944024ad46e25d5bbe3030",
+      "nativeQaSha256": "d262a6e8b1ae0e7450a274e8664a0e5f1738e41e2926cedbba373f3fea458385"
+    },
+    {
+      "id": "comptia-cysa-plus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CompTIA CySA+ (CS0-003) Cybersecurity Analyst Independent Foundation Pilot",
+      "shortTitle": "CompTIA CySA+",
+      "description": "An independently authored, 100% text-accessible 300-question CompTIA CySA+ (CS0-003) foundation pilot weighted across all 4 official domains (Security Operations 99, Vulnerability Management 90, Incident Response & Management 60, Reporting & Communication 51; 20/20 topics; 132 Node-verified SOC/DFIR routines), paired with a 4-chapter native learning library and 4 unscored CySA+ SOC/IR Workshops.",
+      "disclaimer": "Independent, unofficial CompTIA CySA+ (CS0-003) preparation material for internal foundation-pilot development only. This resource is not affiliated with or endorsed by CompTIA, Inc. CompTIA and CySA+ are registered trademarks of CompTIA, Inc. Zero copyrighted CompTIA exam questions were used or reproduced, and practice results never predict official 100–900 scaled scores (750 passing score).",
+      "credentialOwner": "CompTIA, Inc. (Independent Unofficial Practice — Not Affiliated or Endorsed)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CompTIA CySA+ (CS0-003) Public Exam Domains",
+      "blueprintEffective": "Public CompTIA CySA+ (CS0-003) domains reviewed 2026-12-03.",
+      "officialBlueprintUrl": "https://www.comptia.org/certifications/cybersecurity-analyst",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/comptia_cysa_plus_foundation_pilot.json",
+      "sha256": "485785e892965d24c909d6350a880c51b4e3002180e1cb4c4cefc3592e8f9fcd",
+      "learningLibraryUrl": "./test_prep/comptia_cysa_plus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/comptia_cysa_plus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "b5c59af490458dafc7fa7ddbb8d39cbe8fb794b827417bc58b96ab0c7ed13ec2",
+      "nativeQaSha256": "490361a6a827a8ab13568094e77d45d610b78bb8ad92c5097ad5576344f562b0"
+    },
+    {
+      "id": "cpa-core-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CPA Core Foundations (FAR, AUD & REG) Independent Licensure Pilot",
+      "shortTitle": "CPA Core",
+      "description": "An independently authored, 100% text-accessible 300-question Uniform CPA Examination Core (FAR, AUD & REG) foundation pilot balanced across 4 core domains (75 FAR I, 75 FAR II, 75 AUD, 75 REG; 20/20 topics; 242 Node-verified accounting, audit & tax routines), paired with a 4-chapter native learning library and 4 unscored CPA Task-Based Simulation (TBS) Workshops.",
+      "disclaimer": "Independent, unofficial Uniform CPA Examination Core Foundations (FAR, AUD & REG) preparation material for internal foundation-pilot development only. This resource is not affiliated with or endorsed by AICPA or NASBA (the American Institute of Certified Public Accountants or the National Association of State Boards of Accountancy). CPA is a designation administered by U.S. State Boards of Accountancy. Zero copyrighted AICPA exam questions were used or reproduced, and practice results never predict official 0–99 CPA Exam scaled scores (75 passing score).",
+      "credentialOwner": "AICPA & NASBA / State Boards of Accountancy (Independent Unofficial Practice — Not Affiliated or Endorsed)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Uniform CPA Examination Core Sections (FAR, AUD & REG) Public Domains",
+      "blueprintEffective": "Public CPA Evolution Core (FAR, AUD & REG) domains reviewed 2026-12-03.",
+      "officialBlueprintUrl": "https://www.aicpa-cima.com/resources/landing/cpa-exam",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/cpa_core_foundation_pilot.json",
+      "sha256": "9ea7a934633cea7ebb64ff99edaaa6c068c9dbd6febff3dff086057284618ba4",
+      "learningLibraryUrl": "./test_prep/cpa_core_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/cpa_core_foundation_pilot_qa.json",
+      "learningLibrarySha256": "0353a6bd8090bd134ce3f8093d27bd5e53f9102c0eefe50347ce22d5ecb65207",
+      "nativeQaSha256": "10f213ef2c101d5ddf49b5952cbd57cbd9608d2ab4c42e985c4f142142f4a6c9"
+    },
+    {
+      "id": "real-estate-salesperson-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "National Real Estate Salesperson Foundations Independent Pilot",
+      "shortTitle": "Real Estate Salesperson",
+      "description": "",
+      "disclaimer": "Unofficial independent National Real Estate Salesperson Foundations practice pack created natively for educational preparation on universal U.S. national real estate law, federal lending/fair-housing statutes, and transaction math. This resource is not affiliated with or endorsed by PSI, Pearson VUE, ARELLO, or NAR, and practice results are not official licensing exam scores or state-specific legal advice.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.hud.gov/program_offices/fair_housing_equal_opp/fair_housing_act_overview",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/real_estate_salesperson_foundation_pilot.json",
+      "sha256": "30f61c75d222e172bda715ff9bbd856cc5aafad12f473fb276baa5ee8ff60bc1",
+      "learningLibraryUrl": "./test_prep/real_estate_salesperson_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/real_estate_salesperson_foundation_pilot_qa.json",
+      "learningLibrarySha256": "891f229f7eea321308ee4a68c772faa9c938e6290ba8f678ce155ba2bd6f147f",
+      "nativeQaSha256": "d718690fde33553c5f282ed0c2cf5cc04bd10b2a4733cee84d69645cfd234a49"
+    },
+    {
+      "id": "comptia-data-plus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CompTIA Data+ (DA0-001) Data Analytics Foundations Independent Pilot",
+      "shortTitle": "CompTIA Data+",
+      "description": "",
+      "disclaimer": "Unofficial independent CompTIA Data+ (DA0-001 / Data Analytics Foundations) practice pack created natively for educational preparation. CompTIA and Data+ are trademarks of CompTIA, Inc.; this resource is not affiliated with or endorsed by CompTIA, Inc., and practice scores are not official certification exam results.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.comptia.org/certifications/data",
+      "itemCount": 300,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/comptia_data_plus_foundation_pilot.json",
+      "sha256": "14846b6e9e69cd4a51fddfcc48f7d344c41352b1417233854f6fecbd053695c0",
+      "learningLibraryUrl": "./test_prep/comptia_data_plus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/comptia_data_plus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "b29d279701ab7621e4bcc29fc242dc667dbe72564356450c1e45d9aab6d61d63",
+      "nativeQaSha256": "b5e24aca42ef18ad88250885fa5dd08241079279522ff62b5ce6dcdd51ae7b45"
     }
   ]
 }

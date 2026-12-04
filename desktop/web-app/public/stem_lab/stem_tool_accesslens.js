@@ -326,7 +326,7 @@
     var a = s.indexOf('{'), b = s.lastIndexOf('}');
     if (a === -1 || b === -1 || b <= a) return fallback;
     var obj;
-    try { obj = JSON.parse(s.slice(a, b + 1)); } catch (e) { return fallback; }
+    try { obj = JSON.parse(s.slice(a, b + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return fallback; }
     if (!obj || typeof obj !== 'object') return fallback;
     var description = obj.description == null ? '' : String(obj.description).trim();
     var photo = obj.photo && typeof obj.photo === 'object' ? obj.photo : {};
@@ -353,7 +353,7 @@
     var a = s.indexOf('{'), b = s.lastIndexOf('}');
     if (a === -1 || b === -1 || b <= a) return null;
     var obj;
-    try { obj = JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+    try { obj = JSON.parse(s.slice(a, b + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; }
     if (!obj || !obj.guess || !Array.isArray(obj.questions) || !Array.isArray(obj.observations)) return null;
     obj.questions = obj.questions.slice(0, 4).map(String);
     obj.observations = obj.observations.slice(0, 4).map(String);

@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "packId": "cpa-core-foundation-pilot",
+  "libraryId": "cpa-core-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedAt": "2026-12-03",
+  "preMirrorMode": false,
+  "metrics": {
+    "itemCount": 300,
+    "domainCounts": {
+      "cpa-d1-far-reporting": 75,
+      "cpa-d2-far-equity-gov": 75,
+      "cpa-d3-aud": 75,
+      "cpa-d4-reg": 75
+    },
+    "topicCoverageCount": 20,
+    "minItemsPerTopic": 15,
+    "skillCounts": {
+      "cpa-skill-gaap-measurement": 75,
+      "cpa-skill-equity-cashflow-gov": 75,
+      "cpa-skill-audit-risk-controls": 45,
+      "cpa-skill-sampling-reporting": 30,
+      "cpa-skill-tax-basis-law": 75
+    },
+    "answerDistribution": [
+      75,
+      75,
+      75,
+      75
+    ],
+    "verifiedCpaRoutines": 242,
+    "verifiedRoutinesPassed": 242,
+    "chapterCount": 4,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "knowledgeCheckAnswerDistribution": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "knowledgeCheckTiedOrLongerCount": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "nearDuplicatePromptPairs": 0,
+    "crossPackOverlaps": 0,
+    "scannedPeerPacks": [
+      "ap_macroeconomics_foundation_pilot.json",
+      "ap_microeconomics_foundation_pilot.json",
+      "finra_sie_foundation_pilot.json",
+      "pmi_project_management_foundation_pilot.json",
+      "real_estate_salesperson_foundation_pilot.json",
+      "shrm_cp_foundation_pilot.json"
+    ],
+    "blueprintCoreStatus": "pass"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "cpa-core-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "Uniform CPA Examination Core Sections (FAR, AUD & REG) Public Domains",
+    "itemCount": 300,
+    "units": {
+      "declaredCount": 4,
+      "representedCount": 4,
+      "missing": [],
+      "itemsPerUnit": {
+        "cpa-d1-far-reporting": 75,
+        "cpa-d2-far-equity-gov": 75,
+        "cpa-d3-aud": 75,
+        "cpa-d4-reg": 75
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 20,
+      "representedCount": 20,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 20,
+      "minItemsPerDeclaredTopic": 15,
+      "medianItemsPerDeclaredTopic": 15,
+      "itemsPerTopic": {
+        "CPA1.1": 15,
+        "CPA1.2": 15,
+        "CPA1.3": 15,
+        "CPA1.4": 15,
+        "CPA1.5": 15,
+        "CPA2.1": 15,
+        "CPA2.2": 15,
+        "CPA2.3": 15,
+        "CPA2.4": 15,
+        "CPA2.5": 15,
+        "CPA3.1": 15,
+        "CPA3.2": 15,
+        "CPA3.3": 15,
+        "CPA3.4": 15,
+        "CPA3.5": 15,
+        "CPA4.1": 15,
+        "CPA4.2": 15,
+        "CPA4.3": 15,
+        "CPA4.4": 15,
+        "CPA4.5": 15
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 300,
+      "counts": {
+        "0": 75,
+        "1": 75,
+        "2": 75,
+        "3": 75
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 300,
+      "keyCycleSharePercent": 20.1,
+      "keyLongestSharePercent": 0,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 900,
+      "distinctDistractorRationaleCount": 900,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 4,
+      "sections": 20,
+      "knowledgeChecks": 20,
+      "flashcards": 20,
+      "memoryAids": 4,
+      "diagrams": 4,
+      "diagramPlacements": 4,
+      "glossaryTerms": 30,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 20,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 4,
+      "sourceCatalog": 8
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 4,
+      "sectionCount": 20,
+      "sectionsPerChapter": 5
+    },
+    "crossReferences": {
+      "checked": 1915,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, batchSize 5, workforce-vocational category, and internal-preview boundaries are consistent.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "blueprint-and-domain-coverage",
+      "description": "All 4 CPA Core domains (75/75/75/75 = 300 items), all 20 topics (15/topic), 60 five-item banks, and all 5 skills are covered.",
+      "passedChecks": 31,
+      "failedChecks": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [75,75,75,75] / [5,5,5,5] A-D balance, and choice-length parity.",
+      "passedChecks": 1223,
+      "failedChecks": 0
+    },
+    {
+      "id": "quantitative-verification",
+      "description": "At least 140 accounting, audit & tax routines (ASC 606/842, depreciation, bonds, EPS, cash flows, ratios, DR=AR/(IR*CR), MUS/attribute sampling, MACRS, Sec. 1031/1245, entity basis, penalties) pass in Node with 0 failures.",
+      "passedChecks": 2,
+      "failedChecks": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; KC rationale >= 90 chars; flashcard back >= 80 chars.",
+      "passedChecks": 320,
+      "failedChecks": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and CPA Core skill.",
+      "passedChecks": 300,
+      "failedChecks": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers match declared summary counts (4 ch, 20 sec, 20 KCs, 20 flashcards, 4 aids, 4 diagrams, 4 quickRef, 30 glossary, 6 playbooks, 4 CPA TBS workshops, 20 routes, 10 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms).",
+      "passedChecks": 3,
+      "failedChecks": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, KCs (0 warnings, 0.0% tied-or-longer), and 4 CPA TBS workshops satisfy all uniqueness and depth invariants.",
+      "passedChecks": 51,
+      "failedChecks": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (AICPA, NASBA, FASB, GASB, PCAOB, SEC, IRS, Treasury Circular 230) and native-original provenance markers are complete.",
+      "passedChecks": 300,
+      "failedChecks": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Explicit non-affiliated AICPA / NASBA disclaimer and zero copyrighted exam content flags remain intact.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent subject-expert review remains pending and release-blocking.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ?/U+FFFD mojibake, zero broken punctuation, zero doubled words, and zero glued-word defects across pack and library.",
+      "passedChecks": 4,
+      "failedChecks": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero internal or cross-pack (FINRA SIE, SHRM-CP, PMI PMP, AP Macro, AP Micro, Real Estate Salesperson) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.",
+      "passedChecks": 2,
+      "failedChecks": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "passedChecks": 2,
+      "failedChecks": 0
+    }
+  ],
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "sha256": "9ea7a934633cea7ebb64ff99edaaa6c068c9dbd6febff3dff086057284618ba4",
+      "blocking": false
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "sha256": "0353a6bd8090bd134ce3f8093d27bd5e53f9102c0eefe50347ce22d5ecb65207",
+      "blocking": false
+    }
+  ],
+  "structuralFindings": []
+}

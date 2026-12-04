@@ -986,7 +986,7 @@ let piperLoadPromise = null;
         try {
             if (!langCode || !_piperSupportsNonEn(langCode)) return false;
             let stored = {};
-            try { stored = JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}') || {}; } catch (_) {}
+            try { stored = JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {}; } catch (_) {}
             const config = getAiUserConfig() || {};
             const code = String(langCode).toLowerCase().split(/[-_]/)[0];
             const selected = (stored.piperOutputLanguages ?? config.piperOutputLanguages)?.[code];

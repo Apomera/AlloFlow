@@ -104,7 +104,7 @@ const handleSignal = (sig) => {
 process.once('SIGINT', handleSignal);
 process.once('SIGTERM', handleSignal);
 
-const config = JSON.parse(fs.readFileSync(BASE_CONFIG, 'utf8'));
+const config = JSON.parse(fs.readFileSync(BASE_CONFIG, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 config.appId = spec.appId;
 config.productName = spec.productName;
 config.extraMetadata = { ...(config.extraMetadata || {}), alloEdition: edition, name: spec.packageName };

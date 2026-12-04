@@ -33,7 +33,7 @@ const EXPECTED_POLICY = Object.freeze({
 });
 
 function readLifecyclePolicy(policyPath = DEFAULT_POLICY_PATH) {
-  return JSON.parse(fs.readFileSync(policyPath, "utf8"));
+  return JSON.parse(fs.readFileSync(policyPath, "utf8"), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 }
 
 function validateLifecyclePolicy(policy) {
@@ -188,7 +188,7 @@ async function readRemoteLifecyclePolicy(config, bucket, options = {}) {
   }
   let payload;
   try {
-    payload = JSON.parse(text);
+    payload = JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch {
     throw new Error("r2_lifecycle_readback_invalid");
   }

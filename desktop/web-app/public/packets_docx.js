@@ -835,14 +835,52 @@
     });
   }
 
+  function isCheckModeDocx(model, opts) {
+    var m = model && typeof model === 'object' ? model : {};
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var vals = [
+      m.mode,
+      m.packetMode,
+      m.helpPlan && m.helpPlan.mode,
+      o.mode,
+      o.packetMode,
+      o.helpPlan && o.helpPlan.mode
+    ];
+    for (var i = 0; i < vals.length; i++) {
+      var s = String(vals[i] || '').trim().toLowerCase();
+      if (s === 'probe' || s === 'check') return true;
+    }
+    return false;
+  }
+
   function buildBilingualGlossaryBoxXml(model, opts, d, contentW) {
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
+    if (isCheckModeDocx(m, o)) return '';
     var raw = (o.bilingualGlossary && typeof o.bilingualGlossary === 'object' && !Array.isArray(o.bilingualGlossary))
       ? o.bilingualGlossary
       : ((m.bilingualGlossary && typeof m.bilingualGlossary === 'object' && !Array.isArray(m.bilingualGlossary)) ? m.bilingualGlossary : null);
     if (!raw) return '';
-    var prefLang = resolveBilingualLang(m, o);
+    var explicitLang = (o && typeof o.bilingualLang === 'string' && o.bilingualLang.trim()) ? resolveBilingualLang({}, o) : '';
+    var modelLangs = [];
+    var addModelLang = function (c) {
+      var lc = String(c || '').trim().toLowerCase().split(/[-_]/)[0];
+      if (lc && modelLangs.indexOf(lc) < 0) modelLangs.push(lc);
+    };
+    if (Array.isArray(o.homeLanguages)) o.homeLanguages.forEach(addModelLang);
+    if (Array.isArray(m.homeLanguages)) m.homeLanguages.forEach(addModelLang);
+    var prefLangs = [];
+    if (modelLangs.length > 1 && (!explicitLang || modelLangs.indexOf(explicitLang) >= 0)) {
+      if (explicitLang) prefLangs.push(explicitLang);
+      modelLangs.forEach(function (lc) { if (prefLangs.indexOf(lc) < 0) prefLangs.push(lc); });
+    } else if (explicitLang) {
+      prefLangs.push(explicitLang);
+    } else if (modelLangs.length) {
+      prefLangs = modelLangs.slice();
+    } else {
+      var singlePref = resolveBilingualLang(m, o);
+      if (singlePref) prefLangs.push(singlePref);
+    }
     var entries = [];
     Object.keys(raw).slice(0, 24).forEach(function (rawTerm) {
       if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
@@ -853,7 +891,10 @@
         return c !== '__proto__' && c !== 'constructor' && c !== 'prototype' && typeof map[c] === 'string' && map[c].trim();
       });
       if (!codes.length) return;
-      var useCodes = prefLang && codes.indexOf(prefLang) >= 0 ? [prefLang] : codes.slice(0, 3);
+      var matchedCodes = prefLangs.length
+        ? prefLangs.filter(function (lc) { return codes.indexOf(lc) >= 0; }).slice(0, 3)
+        : [];
+      var useCodes = matchedCodes.length ? matchedCodes : codes.slice(0, 3);
       entries.push({
         term: term,
         pairs: useCodes.map(function (c) {
@@ -1827,6 +1868,29 @@
 
     var body = [];
     body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
+    var wsGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    if (wsGlossXml) body.push(wsGlossXml);
+    var rawWsEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples))
+      ? (o.workedExamples || m.workedExamples) : [];
+    var wsExamples = rawWsEx.map(function (ex) {
+      if (typeof ex === 'string') return { label: 'Example', text: ex.replace(/\s+/g, ' ').trim() };
+      if (!ex || typeof ex !== 'object') return null;
+      var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return null;
+      return { label: String(ex.label || 'Example').replace(/\s+/g, ' ').trim(), text: txt };
+    }).filter(Boolean).slice(0, 3);
+    if (wsExamples.length) {
+      var wsExParas = [
+        pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
+      ];
+      wsExamples.forEach(function (ex) {
+        wsExParas.push(pXml([
+          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+          rXml(ex.text, { sz: d.smallHp, color: '222222' })
+        ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+      });
+      body.push(shadedBoxXml(wsExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
+    }
 
     var keySections = [];
     var readAloudSections = [];
@@ -2439,6 +2503,30 @@
       ));
     }
 
+    var vocGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    if (vocGlossXml) body.push(vocGlossXml);
+    var isVocProbe = m.mode === 'probe' || m.mode === 'check' || o.mode === 'probe' || o.mode === 'check';
+    var rawVocEx = !isVocProbe && Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
+    var vocExamples = rawVocEx.map(function (ex) {
+      if (typeof ex === 'string') return { label: 'Example', text: ex.replace(/\s+/g, ' ').trim() };
+      if (!ex || typeof ex !== 'object') return null;
+      var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return null;
+      return { label: String(ex.label || 'Example').replace(/\s+/g, ' ').trim(), text: txt };
+    }).filter(Boolean).slice(0, 3);
+    if (vocExamples.length) {
+      var vocExParas = [
+        pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
+      ];
+      vocExamples.forEach(function (ex) {
+        vocExParas.push(pXml([
+          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+          rXml(ex.text, { sz: d.smallHp, color: '222222' })
+        ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+      });
+      body.push(shadedBoxXml(vocExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
+    }
+
     var keySections = [];
     var renderedAny = false;
 
@@ -2673,6 +2761,29 @@
 
     var body = [];
     body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, isRtl));
+    var raGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    if (raGlossXml) body.push(raGlossXml);
+    var rawRaEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples))
+      ? (o.workedExamples || m.workedExamples) : [];
+    var raExamples = rawRaEx.map(function (ex) {
+      if (typeof ex === 'string') return { label: 'Reading Strategy', text: ex.replace(/\s+/g, ' ').trim() };
+      if (!ex || typeof ex !== 'object') return null;
+      var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return null;
+      return { label: String(ex.label || 'Reading Strategy').replace(/\s+/g, ' ').trim(), text: txt };
+    }).filter(Boolean).slice(0, 3);
+    if (raExamples.length) {
+      var raExParas = [
+        pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
+      ];
+      raExamples.forEach(function (ex) {
+        raExParas.push(pXml([
+          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+          rXml(ex.text, { sz: d.smallHp, color: '222222' })
+        ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+      });
+      body.push(shadedBoxXml(raExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
+    }
 
     var keySections = [];
     var rtlAlign = isRtl ? 'right' : 'left';
@@ -3366,8 +3477,30 @@
       }));
     }
 
-    var mathGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
-    if (mathGlossXml) body.push(mathGlossXml); else {
+    var isProbeMath = timeSec > 0 || isCheckModeDocx(m, o);
+    var mathGlossXml = isProbeMath ? '' : buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    if (mathGlossXml) body.push(mathGlossXml);
+    var rawMathExamples = !isProbeMath && Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
+    var mathExamples = rawMathExamples.map(function (ex) {
+      if (typeof ex === 'string') return { label: 'Strategy', text: ex.replace(/\s+/g, ' ').trim() };
+      if (!ex || typeof ex !== 'object') return null;
+      var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return null;
+      return { label: String(ex.label || 'Strategy').replace(/\s+/g, ' ').trim(), text: txt };
+    }).filter(Boolean).slice(0, 4);
+    if (mathExamples.length) {
+      var exParas = [
+        pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
+      ];
+      mathExamples.forEach(function (ex) {
+        exParas.push(pXml([
+          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+          rXml(ex.text, { sz: d.smallHp, color: '222222' })
+        ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+      });
+      body.push(shadedBoxXml(exParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
+    }
+    if (!mathGlossXml && !mathExamples.length) {
       body.push(pXml('', { before: 40, after: 40 }));
     }
 
@@ -3754,9 +3887,29 @@
       }));
     }
 
-    if (m.mode !== 'probe' && o.mode !== 'probe') {
+    if (!isCheckModeDocx(m, o)) {
       var mazeGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
       if (mazeGlossXml) body.push(mazeGlossXml);
+      var rawMzEx = Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
+      var mzExamples = rawMzEx.map(function (ex) {
+        if (typeof ex === 'string') return { label: 'Strategy', text: ex.replace(/\s+/g, ' ').trim() };
+        if (!ex || typeof ex !== 'object') return null;
+        var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+        if (!txt) return null;
+        return { label: String(ex.label || 'Strategy').replace(/\s+/g, ' ').trim(), text: txt };
+      }).filter(Boolean).slice(0, 3);
+      if (mzExamples.length) {
+        var mzExParas = [
+          pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
+        ];
+        mzExamples.forEach(function (ex) {
+          mzExParas.push(pXml([
+            rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+            rXml(ex.text, { sz: d.smallHp, color: '222222' })
+          ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+        });
+        body.push(shadedBoxXml(mzExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
+      }
     }
 
     // Optional Warm-up practice box
@@ -4290,6 +4443,22 @@
     var choiceGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (choiceGlossXml) body.push(choiceGlossXml);
 
+    if (!isCheckModeDocx(m, o) && Array.isArray(m.workedExamples) && m.workedExamples.length) {
+      var exParas = [pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 10, after: 40 })];
+      m.workedExamples.slice(0, 3).forEach(function (ex) {
+        if (!ex) return;
+        var lbl = typeof ex === 'object' ? String(ex.label || '').trim() : '';
+        var txt = typeof ex === 'object' ? String(ex.text || ex.workedExample || '').trim() : String(ex).trim();
+        if (!txt) return;
+        var runs = lbl ? [rXml(lbl + ': ', { bold: true, sz: d.smallHp, color: '000000' }), rXml(txt, { sz: d.smallHp, color: '000000' })] : [rXml(txt, { sz: d.smallHp, color: '000000' })];
+        exParas.push(pXml(runs, { before: 20, after: 35 }));
+      });
+      if (exParas.length > 1) {
+        body.push(shadedBoxXml(exParas, contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 70, padH: 110, cantSplit: true }));
+        body.push(pXml('', { before: 30, after: 40 }));
+      }
+    }
+
     if (m.prompt && activity !== 'tiered_writing') {
       body.push(pXml([rXml(String(m.prompt).trim(), { bold: true, sz: d.bodyHp, color: '000000' })], {
         before: 30,
@@ -4476,6 +4645,8 @@
       aboutText: 'Muestra pr\u00e1ctica reciente en clase y comprobaciones breves. Es una foto del momento para guiar el apoyo, no una calificaci\u00f3n ni una etiqueta.',
       celebrateLabel: 'C\u00f3mo celebrar el esfuerzo en casa: ',
       celebrateText: 'Elogie el intento, la paciencia y cada paso constante hacia adelante.',
+      supportsLabel: 'Apoyos de estudio que ayudaron en la pr\u00e1ctica: ',
+      workedExampleNote: 'Us\u00f3 ejemplos resueltos paso a paso durante la pr\u00e1ctica (solo en pr\u00e1ctica, no en comprobaciones).',
       ideasLabel: 'Dos ideas sencillas de 5 minutos sin pantalla en casa:',
       ideas: [
         'Leer o conversar juntos durante 5 minutos: turnarse para leer en voz alta o comentar qu\u00e9 pas\u00f3 en la historia.',
@@ -4488,6 +4659,8 @@
       aboutText: 'Il pr\u00e9sente les exercices r\u00e9cents en classe et de courtes v\u00e9rifications. C\u2019est un aper\u00e7u pour guider le soutien, pas une note ni une \u00e9tiquette.',
       celebrateLabel: 'Comment encourager les efforts \u00e0 la maison : ',
       celebrateText: 'F\u00e9licitez la pers\u00e9v\u00e9rance, les essais et chaque petit progr\u00e8s r\u00e9gulier.',
+      supportsLabel: 'Outils d\u2019aide utilis\u00e9s pendant la pratique : ',
+      workedExampleNote: 'A consult\u00e9 des exemples r\u00e9solus \u00e9tape par \u00e9tape pendant la pratique (pratique uniquement, pas dans les v\u00e9rifications).',
       ideasLabel: 'Deux id\u00e9es simples de 5 minutes sans \u00e9cran \u00e0 la maison :',
       ideas: [
         'Lire ou discuter ensemble pendant 5 minutes : lire \u00e0 tour de r\u00f4le \u00e0 voix haute ou parler de ce qui s\u2019est pass\u00e9.',
@@ -4500,6 +4673,8 @@
       aboutText: '\u672c\u6458\u8981\u8bb0\u5f55\u4e86\u5b69\u5b50\u8fd1\u671f\u7684\u8bfe\u5802\u7ec3\u4e60\u548c\u7b80\u77ed\u6d4b\u9a8c\uff0c\u53ea\u662f\u7528\u4e8e\u6307\u5bfc\u5b66\u4e60\u652f\u6301\u7684\u9636\u6bb5\u6027\u53c2\u8003\uff0c\u4e0d\u662f\u6210\u7ee9\u5355\u6216\u6807\u7b7e\u3002',
       celebrateLabel: '\u5728\u5bb6\u5982\u4f55\u9f13\u52b1\u5b69\u5b50\u7684\u52aa\u529b\uff1a',
       celebrateText: '\u591a\u80af\u5b9a\u5b69\u5b50\u613f\u610f\u5c1d\u8bd5\u3001\u8ba4\u771f\u575a\u6301\u4ee5\u53ca\u7a33\u6b65\u524d\u8fdb\u7684\u6bcf\u4e00\u70b9\u8fdb\u6b65\u3002',
+      supportsLabel: '\u7ec3\u4e60\u4e2d\u4f7f\u7528\u7684\u5b66\u4e60\u652f\u6301\u5de5\u5177\uff1a',
+      workedExampleNote: '\u7ec3\u4e60\u65f6\u67e5\u770b\u4e86\u5206\u6b65\u793a\u8303\u4f8b\u9898\uff08\u4ec5\u9650\u7ec3\u4e60\uff0c\u6d4b\u9a8c\u4e2d\u4e0d\u63d0\u4f9b\uff09\u3002',
       ideasLabel: '\u4e24\u4e2a\u7b80\u5355\u3001\u65e0\u5c4f\u5e55\u76845\u5206\u949f\u5bb6\u5ead\u7ec3\u4e60\u5efa\u8bae\uff1a',
       ideas: [
         '\u4e00\u8d77\u9605\u8bfb\u6216\u4ea4\u6d415\u5206\u949f\uff1a\u8f6e\u6d41\u5927\u58f0\u6717\u8bfb\uff0c\u804a\u4e00\u804a\u56fe\u753b\u5185\u5bb9\uff0c\u6216\u8005\u8bf4\u8bf4\u6545\u4e8b\u91cc\u53d1\u751f\u4e86\u4ec0\u4e48\u3002',
@@ -4513,6 +4688,8 @@
       aboutText: '\u064a\u0639\u0631\u0636 \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u062e\u0635 \u0627\u0644\u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0627\u0644\u0635\u0641\u064a\u0629 \u0627\u0644\u0623\u062e\u064a\u0631\u0629 \u0648\u0627\u0644\u0641\u062d\u0648\u0635\u0627\u062a \u0627\u0644\u0633\u0631\u064a\u0639\u0629. \u0648\u0647\u0648 \u0644\u0642\u0637\u0629 \u0644\u0644\u0645\u0633\u0627\u0639\u062f\u0629 \u0641\u064a \u062a\u0648\u062c\u064a\u0647 \u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u062a\u0639\u0644\u064a\u0645\u064a\u060c \u0648\u0644\u064a\u0633 \u062f\u0631\u062c\u0629 \u0623\u0648 \u062a\u0635\u0646\u064a\u0641\u064b\u0627 \u0644\u0644\u0637\u0627\u0644\u0628.',
       celebrateLabel: '\u0643\u064a\u0641 \u062a\u0634\u062c\u0639\u0648\u0646 \u0627\u0644\u062c\u0647\u062f \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644: ',
       celebrateText: '\u0627\u0645\u062f\u062d\u0648\u0627 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0648\u0627\u0644\u0627\u062c\u062a\u0647\u0627\u062f \u0648\u0627\u0644\u062e\u0637\u0648\u0627\u062a \u0627\u0644\u062b\u0627\u0628\u062a\u0629 \u0644\u0644\u0623\u0645\u0627\u0645 \u0641\u064a \u0643\u0644 \u0645\u0631\u0629.',
+      supportsLabel: '\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645\u0629 \u0641\u064a \u0627\u0644\u062a\u062f\u0631\u064a\u0628: ',
+      workedExampleNote: '\u0627\u0633\u062a\u062e\u062f\u0645 \u0623\u0645\u062b\u0644\u0629 \u0645\u062d\u0644\u0648\u0644\u0629 \u062e\u0637\u0648\u0629 \u0628\u062e\u0637\u0648\u0629 \u0623\u062b\u0646\u0627\u0621 \u0627\u0644\u062a\u062f\u0631\u064a\u0628 (\u0644\u0644\u062a\u062f\u0631\u064a\u0628 \u0641\u0642\u0637\u060c \u0648\u0644\u064a\u0633 \u0641\u064a \u0627\u0644\u0641\u062d\u0648\u0635\u0627\u062a).',
       ideasLabel: '\u0641\u0643\u0631\u062a\u0627\u0646 \u0628\u0633\u064a\u0637\u062a\u0627\u0646 \u0644\u0645\u062f\u0629 5 \u062f\u0642\u0627\u0626\u0642 \u0628\u062f\u0648\u0646 \u0634\u0627\u0634\u0627\u062a \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644:',
       ideas: [
         '\u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0623\u0648 \u0627\u0644\u062a\u062d\u062f\u062b \u0645\u0639\u064b\u0627 \u0644\u0645\u062f\u0629 5 \u062f\u0642\u0627\u0626\u0642: \u062a\u0628\u0627\u062f\u0644\u0648\u0627 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0628\u0635\u0648\u062a \u0645\u0633\u0645\u0648\u0639 \u0623\u0648 \u062a\u062d\u062f\u062b\u0648\u0627 \u0639\u0645\u0627 \u062d\u062f\u062b \u0641\u064a \u0627\u0644\u0642\u0635\u0629.',
@@ -4525,6 +4702,8 @@
       aboutText: 'B\u1ea3n n\u00e0y ghi l\u1ea1i c\u00e1c b\u00e0i luy\u1ec7n t\u1eadp g\u1ea7n \u0111\u00e2y tr\u00ean l\u1edbp v\u00e0 c\u00e1c b\u00e0i ki\u1ec3m tra ng\u1eafn. \u0110\u00e2y l\u00e0 g\u00f3c nh\u00ecn h\u1ed7 tr\u1ee3 vi\u1ec7c h\u1ecdc, kh\u00f4ng ph\u1ea3i \u0111i\u1ec3m s\u1ed1 hay s\u1ef1 \u0111\u00e1nh gi\u00e1 g\u1eafn nh\u00e3n.',
       celebrateLabel: 'C\u00e1ch kh\u00edch l\u1ec7 n\u1ed7 l\u1ef1c t\u1ea1i nh\u00e0: ',
       celebrateText: 'H\u00e3y khen ng\u1ee3i s\u1ef1 c\u1ed1 g\u1eafng, ki\u00ean tr\u00ec v\u00e0 t\u1eebng b\u01b0\u1edbc ti\u1ebfn v\u1eefng v\u00e0ng c\u1ee7a em.',
+      supportsLabel: 'C\u00e1c c\u00f4ng c\u1ee5 h\u1ed7 tr\u1ee3 h\u1ecdc t\u1eadp \u0111\u00e3 d\u00f9ng khi luy\u1ec7n t\u1eadp: ',
+      workedExampleNote: '\u0110\u00e3 xem v\u00ed d\u1ee5 h\u01b0\u1edbng d\u1eabn t\u1eebng b\u01b0\u1edbc khi luy\u1ec7n t\u1eadp (ch\u1ec9 c\u00f3 trong b\u00e0i luy\u1ec7n t\u1eadp, kh\u00f4ng c\u00f3 trong b\u00e0i ki\u1ec3m tra).',
       ideasLabel: 'Hai g\u1ee3i \u00fd \u0111\u01a1n gi\u1ea3n 5 ph\u00fat kh\u00f4ng d\u00f9ng m\u00e0n h\u00ecnh t\u1ea1i nh\u00e0:',
       ideas: [
         '\u0110\u1ecdc s\u00e1ch ho\u1eb7c tr\u00f2 chuy\u1ec7n c\u00f9ng nhau 5 ph\u00fat: thay phi\u00ean \u0111\u1ecdc to ho\u1eb7c k\u1ec3 l\u1ea1i \u0111i\u1ec1u g\u00ec \u0111\u00e3 x\u1ea3y ra trong c\u00e2u chuy\u1ec7n.',
@@ -4537,6 +4716,8 @@
       aboutText: 'Mostra pr\u00e1ticas recentes em sala de aula e verifica\u00e7\u00f5es r\u00e1pidas. \u00c9 um retrato do momento para orientar o apoio, n\u00e3o uma nota nem um r\u00f3tulo.',
       celebrateLabel: 'Como celebrar o esfor\u00e7o em casa: ',
       celebrateText: 'Elogie a dedica\u00e7\u00e3o, as tentativas e cada passo constante para a frente.',
+      supportsLabel: 'Apoios de estudo usados na pr\u00e1tica: ',
+      workedExampleNote: 'Usou exemplos resolvidos passo a passo durante a pr\u00e1tica (somente na pr\u00e1tica, n\u00e3o nas verifica\u00e7\u00f5es).',
       ideasLabel: 'Duas ideias simples de 5 minutos sem telas em casa:',
       ideas: [
         'Ler ou conversar juntos por 5 minutos: revezem a leitura em voz alta ou comentem o que aconteceu na hist\u00f3ria.',
@@ -4549,6 +4730,8 @@
       aboutText: 'Waxay muujinaysaa tababarkii u dambeeyay ee fasalka iyo hubin gaaban. Waa sawir xilliyeed lagu hago taageerada, ma aha darajo ama calaamadayn.',
       celebrateLabel: 'Sida loogu dhiirrigeliyo dadaalka guriga: ',
       celebrateText: 'Ammaan isku dayga, dulqaadka, iyo tallaabo kasta oo joogto ah oo horay loo qaado.',
+      supportsLabel: 'Qalabka taageerada ee la adeegsaday intii lagu jiray tababarka: ',
+      workedExampleNote: 'Waxa la adeegsaday tusaalooyin tallaabo-tallaabo ah intii lagu jiray tababarka (tababarka oo keliya, ma aha hubinta).',
       ideasLabel: 'Laba fikradood oo fudud oo 5 daqiiqo ah oo aan shaashad lahayn guriga:',
       ideas: [
         'Wada akhriya ama sheekaysta 5 daqiiqo: isku beddela akhrinta codka dheer ama ka hadla wixii ku dhacay sheekada.',
@@ -4561,6 +4744,8 @@
       aboutText: 'Li montre pratik resan nan klas la ak ti verifikasyon kout. Se yon ap\u00e8si pou gide sip\u00f2 a, se pa yon n\u00f2t ni yon etik\u00e8t.',
       celebrateLabel: 'Kijan pou ankouraje ef\u00f2 lakay ou: ',
       celebrateText: 'Felisite es\u00e8 yo, pasyans la, ak chak ti pa ki f\u00e8t pi devan.',
+      supportsLabel: 'Zouti sip\u00f2 ki te itilize pandan pratik la: ',
+      workedExampleNote: 'Te gade egzanp ki rezoud etap pa etap pandan pratik la (nan pratik s\u00e8lman, pa nan verifikasyon yo).',
       ideasLabel: 'De lide senp 5 minit san ekran lakay ou:',
       ideas: [
         'Li oswa pale ansanm pandan 5 minit: pran tou pou li awotvwa oswa pale sou sa ki pase nan istwa a.',
@@ -4573,6 +4758,8 @@
       aboutText: 'Unaonyesha mazoezi ya hivi karibuni darasani na ukaguzi mfupi. Ni picha ya kusaidia mwongozo wa kujifunza, si alama wala lebo.',
       celebrateLabel: 'Jinsi ya kusherehekea juhudi nyumbani: ',
       celebrateText: 'Pongeza majaribio, uvumilivu, na kila hatua thabiti ya kusonga mbele.',
+      supportsLabel: 'Vifaa vya msaada vilivyotumika wakati wa mazoezi: ',
+      workedExampleNote: 'Alitumia mifano iliyofafanuliwa hatua kwa hatua wakati wa mazoezi (mazoezi pekee, si kwenye ukaguzi).',
       ideasLabel: 'Mawazo mawili rahisi ya dakika 5 bila skrini nyumbani:',
       ideas: [
         'Someni au zungumzeni pamoja kwa dakika 5: badilishaneni kusoma kwa sauti au zungumzieni kilichotokea kwenye hadithi.',
@@ -4586,6 +4773,8 @@
       aboutText: '\u062a\u0645\u0631\u06cc\u0646\u200c\u0647\u0627\u06cc \u0627\u062e\u06cc\u0631 \u06a9\u0644\u0627\u0633 \u0648 \u0628\u0631\u0631\u0633\u06cc\u200c\u0647\u0627\u06cc \u06a9\u0648\u062a\u0627\u0647 \u0631\u0627 \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f. \u0627\u06cc\u0646 \u06cc\u06a9 \u0646\u0645\u0627\u06cc \u0644\u062d\u0638\u0647\u200c\u0627\u06cc \u0628\u0631\u0627\u06cc \u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0627\u0633\u062a\u060c \u0646\u0647 \u0646\u0645\u0631\u0647 \u06cc\u0627 \u0628\u0631\u0686\u0633\u0628.',
       celebrateLabel: '\u0686\u06af\u0648\u0646\u0647 \u062a\u0644\u0627\u0634 \u0631\u0627 \u062f\u0631 \u062e\u0627\u0646\u0647 \u062a\u0634\u0648\u06cc\u0642 \u06a9\u0646\u06cc\u062f: ',
       celebrateText: '\u062a\u0644\u0627\u0634\u060c \u0635\u0628\u0631 \u0648 \u0647\u0631 \u06af\u0627\u0645 \u067e\u06cc\u0648\u0633\u062a\u0647 \u0628\u0647 \u062c\u0644\u0648 \u0631\u0627 \u062a\u062d\u0633\u06cc\u0646 \u06a9\u0646\u06cc\u062f.',
+      supportsLabel: '\u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06cc \u06a9\u0645\u06a9\u06cc \u0627\u0633\u062a\u0641\u0627\u062f\u0647\u200c\u0634\u062f\u0647 \u062f\u0631 \u062a\u0645\u0631\u06cc\u0646: ',
+      workedExampleNote: '\u0627\u0632 \u0646\u0645\u0648\u0646\u0647\u200c\u0647\u0627\u06cc \u062d\u0644\u200c\u0634\u062f\u0647 \u06af\u0627\u0645\u200c\u0628\u0647\u200c\u06af\u0627\u0645 \u062f\u0631 \u062a\u0645\u0631\u06cc\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0634\u062f (\u0641\u0642\u0637 \u062f\u0631 \u062a\u0645\u0631\u06cc\u0646\u060c \u0646\u0647 \u062f\u0631 \u0628\u0631\u0631\u0633\u06cc\u200c\u0647\u0627).',
       ideasLabel: '\u062f\u0648 \u0627\u06cc\u062f\u0647 \u0633\u0627\u062f\u0647 \u06f5 \u062f\u0642\u06cc\u0642\u0647\u200c\u0627\u06cc \u0628\u062f\u0648\u0646 \u0635\u0641\u062d\u0647\u200c\u0646\u0645\u0627\u06cc\u0634 \u062f\u0631 \u062e\u0627\u0646\u0647:',
       ideas: [
         '\u06f5 \u062f\u0642\u06cc\u0642\u0647 \u0628\u0627 \u0647\u0645 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u06cc\u0627 \u06af\u0641\u062a\u200c\u0648\u06af\u0648 \u06a9\u0646\u06cc\u062f: \u0628\u0647 \u0646\u0648\u0628\u062a \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u06cc\u0627 \u062f\u0631\u0628\u0627\u0631\u0647 \u0627\u062a\u0641\u0627\u0642\u200c\u0647\u0627\u06cc \u062f\u0627\u0633\u062a\u0627\u0646 \u0635\u062d\u0628\u062a \u06a9\u0646\u06cc\u062f.',
@@ -4602,7 +4791,56 @@
     return Object.prototype.hasOwnProperty.call(FAMILY_SUMMARY_COPY, code) ? code : '';
   }
 
-  function buildFamilySummaryCalloutXml(langCode, d, contentW) {
+  function collectFamilyStudySupports(model, rows, studentFocus) {
+    var seen = Object.create(null);
+    var labels = [];
+    var hasWorkedExample = false;
+    function pushItem(raw) {
+      if (!raw) return;
+      var txt = (typeof raw === 'string' ? raw : (formatFocusEntry(raw) || choiceText(raw))).trim();
+      if (!txt) return;
+      if (/worked\s*example/i.test(txt)) hasWorkedExample = true;
+      var k = txt.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      labels.push(txt);
+    }
+    function consume(src) {
+      if (!src) return;
+      if (Array.isArray(src)) { src.forEach(pushItem); return; }
+      if (typeof src === 'string') {
+        src.split(/[,;]/).forEach(pushItem);
+        return;
+      }
+      pushItem(src);
+    }
+    if (model && typeof model === 'object') {
+      consume(model.familySupports);
+      consume(model.supports);
+      if (Number(model.workedExamplesUsed) > 0) hasWorkedExample = true;
+      if (model.groupUdl && typeof model.groupUdl === 'object') {
+        if (Number(model.groupUdl.workedExampleUses) > 0) hasWorkedExample = true;
+        if (Array.isArray(model.groupUdl.supportRows)) {
+          model.groupUdl.supportRows.forEach(function (r) { if (r && r.label) pushItem(r.label); });
+        }
+        if (Array.isArray(model.groupUdl.toolRows)) {
+          model.groupUdl.toolRows.forEach(function (r) { if (r && r.label) pushItem(r.label); });
+        }
+      }
+    }
+    (Array.isArray(studentFocus) ? studentFocus : []).forEach(function (sf) {
+      if (sf && typeof sf === 'object') consume(sf.supports);
+    });
+    (Array.isArray(rows) ? rows : []).forEach(function (r) {
+      if (r && typeof r === 'object') consume(r.supports);
+    });
+    return {
+      labels: labels.slice(0, 6),
+      hasWorkedExample: hasWorkedExample
+    };
+  }
+
+  function buildFamilySummaryCalloutXml(langCode, d, contentW, studySupports) {
     if (!langCode || !Object.prototype.hasOwnProperty.call(FAMILY_SUMMARY_COPY, langCode)) return '';
     var copy = FAMILY_SUMMARY_COPY[langCode];
     var rtl = isRtlLang(langCode);
@@ -4627,6 +4865,22 @@
       rXml(copy.celebrateLabel, { bold: true, sz: d.smallHp, color: '000000', rtl: rtl }),
       rXml(copy.celebrateText, { sz: d.smallHp, color: '222222', rtl: rtl })
     ], { before: 10, after: 35, bidi: rtl, align: align, keepLines: true }));
+
+    var supLabels = studySupports && Array.isArray(studySupports.labels) ? studySupports.labels.filter(Boolean) : [];
+    var hasWorkedEx = !!(studySupports && studySupports.hasWorkedExample);
+    if ((supLabels.length || hasWorkedEx) && copy.supportsLabel) {
+      var supRuns = [
+        rXml(copy.supportsLabel, { bold: true, sz: d.smallHp, color: '000000', rtl: rtl })
+      ];
+      if (hasWorkedEx && copy.workedExampleNote) {
+        supRuns.push(rXml(copy.workedExampleNote, { sz: d.smallHp, color: '222222', rtl: rtl }));
+      }
+      if (supLabels.length) {
+        var joiner = (hasWorkedEx && copy.workedExampleNote) ? '  \u00b7  ' : '';
+        supRuns.push(rXml(joiner + supLabels.join(', '), { sz: d.smallHp, color: '222222', rtl: false }));
+      }
+      paras.push(pXml(supRuns, { before: 10, after: 35, bidi: rtl, align: align, keepLines: true }));
+    }
 
     paras.push(pXml([
       rXml(copy.ideasLabel, { bold: true, sz: d.smallHp, color: '000000', rtl: rtl })
@@ -4785,7 +5039,7 @@
 
     // Optional Curated Offline Bilingual Family Conference Summary Callout
     if (familyLang) {
-      body.push(buildFamilySummaryCalloutXml(familyLang, d, contentW));
+      body.push(buildFamilySummaryCalloutXml(familyLang, d, contentW, collectFamilyStudySupports(m, rows, studentFocus)));
     }
 
     // Student Overview Summary Box
@@ -5406,7 +5660,7 @@
 
     // Optional Curated Offline Bilingual Family Conference Summary Callout
     if (familyLang) {
-      body.push(buildFamilySummaryCalloutXml(familyLang, d, contentW));
+      body.push(buildFamilySummaryCalloutXml(familyLang, d, contentW, collectFamilyStudySupports(m, rows, studentFocus)));
     }
 
     // Class Overview Summary Box
@@ -5461,6 +5715,69 @@
       padV: d.cellPadV + 20,
       padH: d.cellPadH + 30
     }));
+
+    // Optional Whole-Class UDL Pathways, Scaffolds & Worked Examples Summary
+    var gUdl = m.groupUdl && typeof m.groupUdl === 'object' ? m.groupUdl : null;
+    if (gUdl) {
+      var udlSupports = Array.isArray(gUdl.supportRows) ? gUdl.supportRows : [];
+      var udlTools = Array.isArray(gUdl.toolRows) ? gUdl.toolRows : [];
+      var udlPathways = Array.isArray(gUdl.pathwayRows) ? gUdl.pathwayRows : [];
+      var udlUntimed = Number(gUdl.untimedStudents) || 0;
+      var udlWorkedViews = Number(gUdl.workedExampleUses) || 0;
+      var udlSwitch = Number(gUdl.switchStudents) || 0;
+      if (udlSupports.length || udlTools.length || udlPathways.length || udlUntimed > 0) {
+        var stuWord = function (n) { return n + ' ' + (n === 1 ? 'student' : 'students'); };
+        var udlParas = [
+          pXml([rXml('UDL Pathways, Scaffolds & Worked Examples (Whole Class)', { bold: true, sz: d.headingHp - 2, color: '000000' })], { before: 15, after: 40, keepNext: true })
+        ];
+        if (udlSupports.length || udlTools.length || udlUntimed > 0) {
+          udlParas.push(pXml([rXml('Reading tools, scaffolds and accommodations:', { bold: true, sz: d.smallHp, color: '222222' })], { before: 20, after: 15, keepNext: true }));
+          udlSupports.forEach(function (r) {
+            if (!r || !r.label) return;
+            var isWorked = r.label === 'Worked examples';
+            var suffix = (isWorked && udlWorkedViews > 0) ? (' (' + udlWorkedViews + ' ' + (udlWorkedViews === 1 ? 'view' : 'views') + ')') : '';
+            udlParas.push(pXml([rXml('\u2022  ' + r.label + ': ' + stuWord(Number(r.count) || 0) + suffix, { sz: d.smallHp, color: '222222' })], {
+              before: 10, after: 20, indentLeft: 220, hanging: 160
+            }));
+          });
+          udlTools.slice(0, 8).forEach(function (r) {
+            if (!r || !r.label) return;
+            udlParas.push(pXml([rXml('\u2022  Reading tool (' + r.label + '): ' + stuWord(Number(r.count) || 0), { sz: d.smallHp, color: '222222' })], {
+              before: 10, after: 20, indentLeft: 220, hanging: 160
+            }));
+          });
+          if (udlUntimed > 0) {
+            udlParas.push(pXml([rXml('\u2022  Untimed check accommodation: ' + stuWord(udlUntimed), { sz: d.smallHp, color: '222222' })], {
+              before: 10, after: 20, indentLeft: 220, hanging: 160
+            }));
+          }
+        }
+        if (udlPathways.length) {
+          var pTotal = Number(gUdl.pathwayStudents) || 0;
+          udlParas.push(pXml([rXml('UDL Choice Board pathways' + (pTotal > 0 ? (' (' + stuWord(pTotal) + ')') : '') + ':', { bold: true, sz: d.smallHp, color: '222222' })], { before: 25, after: 15, keepNext: true }));
+          udlPathways.forEach(function (r) {
+            if (!r || !r.label) return;
+            udlParas.push(pXml([rXml('\u2022  ' + r.label + ': ' + stuWord(Number(r.count) || 0), { sz: d.smallHp, color: '222222' })], {
+              before: 10, after: 20, indentLeft: 220, hanging: 160
+            }));
+          });
+          if (udlSwitch > 0) {
+            udlParas.push(pXml([rXml('\u2022  Tried more than one pathway before finishing: ' + stuWord(udlSwitch), { sz: d.smallHp, color: '222222' })], {
+              before: 10, after: 20, indentLeft: 220, hanging: 160
+            }));
+          }
+        }
+        udlParas.push(pXml([rXml('Counts show unique students in this report. Supports are noted for instructional planning, never penalized.', { italic: true, sz: Math.max(16, d.smallHp - 1), color: '444444' })], { before: 25, after: 10 }));
+        body.push(pXml('', { before: 40, after: 20 }));
+        body.push(shadedBoxXml(udlParas, contentW, d, {
+          shade: 'F9FAFB',
+          borderSz: 8,
+          padV: d.cellPadV + 15,
+          padH: d.cellPadH + 25,
+          cantSplit: true
+        }));
+      }
+    }
 
     // Student Results Table
     body.push(sectionHeadXml('Student Results', 'Summary of student sessions, scores, timing, and supports.', d, false));
@@ -5864,6 +6181,33 @@
       padH: 70
     }));
 
+    var aacGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    if (aacGlossXml) {
+      body.push(pXml('', { before: 80, after: 40 }));
+      body.push(aacGlossXml);
+    }
+    var rawAacEx = Array.isArray(o.modelExamples || m.modelExamples) ? (o.modelExamples || m.modelExamples) : [];
+    var aacExamples = rawAacEx.map(function (ex) {
+      if (typeof ex === 'string') return { label: 'Model Example', text: ex.replace(/\s+/g, ' ').trim() };
+      if (!ex || typeof ex !== 'object') return null;
+      var txt = String(ex.text || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return null;
+      return { label: String(ex.label || 'Model Example').replace(/\s+/g, ' ').trim(), text: txt };
+    }).filter(Boolean).slice(0, 3);
+    if (aacExamples.length) {
+      body.push(pXml('', { before: 60, after: 20 }));
+      var aacExParas = [
+        pXml([rXml('How to Use / Model Example', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 30, keepNext: true })
+      ];
+      aacExamples.forEach(function (ex) {
+        aacExParas.push(pXml([
+          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+          rXml(ex.text, { sz: d.smallHp, color: '222222' })
+        ], { before: 12, after: 22, indentLeft: 180, hanging: 180 }));
+      });
+      body.push(shadedBoxXml(aacExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 55, padH: 95, cantSplit: true }));
+    }
+
     body.push(creditsFooterXml(resolveCredits(m, o), d));
     var filename = ensureDocxFilename(o.filename, slug(title, 'aac') + '-aac-board');
     return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
@@ -5947,6 +6291,28 @@
     if (!hasExplicitGlossSection) {
       var genGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
       if (genGlossXml) body.push(genGlossXml);
+    }
+
+    var rawGenEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples))
+      ? (o.workedExamples || m.workedExamples) : [];
+    var genExamples = rawGenEx.map(function (ex) {
+      if (typeof ex === 'string') return { label: 'Example', text: ex.replace(/\s+/g, ' ').trim() };
+      if (!ex || typeof ex !== 'object') return null;
+      var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return null;
+      return { label: String(ex.label || 'Example').replace(/\s+/g, ' ').trim(), text: txt };
+    }).filter(Boolean).slice(0, 3);
+    if (genExamples.length) {
+      var genExParas = [
+        pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
+      ];
+      genExamples.forEach(function (ex) {
+        genExParas.push(pXml([
+          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+          rXml(ex.text, { sz: d.smallHp, color: '222222' })
+        ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+      });
+      body.push(shadedBoxXml(genExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
     }
 
     var autoKeySections = [];
@@ -6558,6 +6924,29 @@
         rXml('Directions: ', { bold: true, sz: d.smallHp }),
         rXml(ruleText, { italic: true, sz: d.smallHp, color: '222222' })
       ], { before: 80, after: 100, keepNext: true }));
+      var srGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+      if (srGlossXml) body.push(srGlossXml);
+      var srIsCheckDocx = o.mode === 'check' || o.mode === 'probe' || m.packetMode === 'check' || m.packetMode === 'probe';
+      var rawSrEx = !srIsCheckDocx && Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
+      var srExamples = rawSrEx.map(function (ex) {
+        if (typeof ex === 'string') return { label: 'Worked example', text: ex.replace(/\s+/g, ' ').trim() };
+        if (!ex || typeof ex !== 'object') return null;
+        var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+        if (!txt) return null;
+        return { label: String(ex.label || 'Worked example').replace(/\s+/g, ' ').trim(), text: txt };
+      }).filter(Boolean).slice(0, 4);
+      if (srExamples.length) {
+        var srExParas = [
+          pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
+        ];
+        srExamples.forEach(function (ex) {
+          srExParas.push(pXml([
+            rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+            rXml(ex.text, { sz: d.smallHp, color: '222222' })
+          ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+        });
+        body.push(shadedBoxXml(srExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
+      }
 
       if (ranItems.length) {
         var ranCols = 8;
@@ -6824,6 +7213,27 @@
 
     var plGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (plGlossXml) body.push(plGlossXml);
+
+    var rawPlEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples)) ? (o.workedExamples || m.workedExamples) : [];
+    var plExamples = rawPlEx.map(function (ex) {
+      if (typeof ex === 'string') return { label: 'Worked example', text: ex.replace(/\s+/g, ' ').trim() };
+      if (!ex || typeof ex !== 'object') return null;
+      var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return null;
+      return { label: String(ex.label || 'Worked example').replace(/\s+/g, ' ').trim(), text: txt };
+    }).filter(Boolean).slice(0, 4);
+    if (plExamples.length) {
+      var plExParas = [
+        pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
+      ];
+      plExamples.forEach(function (ex) {
+        plExParas.push(pXml([
+          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+          rXml(ex.text, { sz: d.smallHp, color: '222222' })
+        ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+      });
+      body.push(shadedBoxXml(plExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
+    }
 
     body.push(sectionHeadXml('Unit Stages & Progress Checklist', 'Check each box as you start, finish, and review feedback for every stage.', d, false));
 
@@ -7365,11 +7775,37 @@
       });
     };
 
+    var isFrayerProbe = m.mode === 'probe' || m.mode === 'check' || o.mode === 'probe' || o.mode === 'check';
+    var rawFrEx = !isFrayerProbe && Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
+    var frExamples = rawFrEx.map(function (ex) {
+      if (typeof ex === 'string') return { label: 'Frayer Model Example', text: ex.replace(/\s+/g, ' ').trim() };
+      if (!ex || typeof ex !== 'object') return null;
+      var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return null;
+      return { label: String(ex.label || 'Frayer Model Example').replace(/\s+/g, ' ').trim(), text: txt };
+    }).filter(Boolean).slice(0, 2);
+    var buildFrayerExBox = function () {
+      if (!frExamples.length) return '';
+      var frParas = [
+        pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 30, keepNext: true })
+      ];
+      frExamples.forEach(function (ex) {
+        frParas.push(pXml([
+          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+          rXml(ex.text, { sz: d.smallHp, color: '222222' })
+        ], { before: 12, after: 22, indentLeft: 180, hanging: 180 }));
+      });
+      return shadedBoxXml(frParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 55, padH: 95, cantSplit: true });
+    };
     if (!pages.length) {
       body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
       if (bilingualLang) {
         body.push(buildBilingualDirectionsBoxXml(bilingualLang, 'frayer', d, contentW));
       }
+      var frGlossEmptyXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+      if (frGlossEmptyXml) body.push(frGlossEmptyXml);
+      var frExEmptyXml = buildFrayerExBox();
+      if (frExEmptyXml) body.push(frExEmptyXml);
       body.push(pXml([rXml('No vocabulary words are available yet.', { italic: true, sz: d.bodyHp })], { before: 140, after: 120 }));
     } else {
       pages.forEach(function (pair, pIdx) {
@@ -7378,6 +7814,10 @@
           if (bilingualLang) {
             body.push(buildBilingualDirectionsBoxXml(bilingualLang, 'frayer', d, contentW));
           }
+          var frGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+          if (frGlossXml) body.push(frGlossXml);
+          var frExXml = buildFrayerExBox();
+          if (frExXml) body.push(frExXml);
         } else {
           body.push(pageBreakXml());
           body.push(pXml([
@@ -7466,6 +7906,29 @@
 
     var body = [];
     body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
+    var wsGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    if (wsGlossXml) body.push(wsGlossXml);
+    var rawWsEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples))
+      ? (o.workedExamples || m.workedExamples) : [];
+    var wsExamples = rawWsEx.map(function (ex) {
+      if (typeof ex === 'string') return { label: 'Example', text: ex.replace(/\s+/g, ' ').trim() };
+      if (!ex || typeof ex !== 'object') return null;
+      var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return null;
+      return { label: String(ex.label || 'Example').replace(/\s+/g, ' ').trim(), text: txt };
+    }).filter(Boolean).slice(0, 3);
+    if (wsExamples.length) {
+      var wsExParas = [
+        pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
+      ];
+      wsExamples.forEach(function (ex) {
+        wsExParas.push(pXml([
+          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+          rXml(ex.text, { sz: d.smallHp, color: '222222' })
+        ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+      });
+      body.push(shadedBoxXml(wsExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
+    }
     if (bilingualLang) {
       body.push(buildBilingualDirectionsBoxXml(bilingualLang, 'cornell', d, contentW));
     }
@@ -7663,6 +8126,29 @@
 
     var body = [];
     body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
+    var wsGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    if (wsGlossXml) body.push(wsGlossXml);
+    var rawWsEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples))
+      ? (o.workedExamples || m.workedExamples) : [];
+    var wsExamples = rawWsEx.map(function (ex) {
+      if (typeof ex === 'string') return { label: 'Example', text: ex.replace(/\s+/g, ' ').trim() };
+      if (!ex || typeof ex !== 'object') return null;
+      var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return null;
+      return { label: String(ex.label || 'Example').replace(/\s+/g, ' ').trim(), text: txt };
+    }).filter(Boolean).slice(0, 3);
+    if (wsExamples.length) {
+      var wsExParas = [
+        pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
+      ];
+      wsExamples.forEach(function (ex) {
+        wsExParas.push(pXml([
+          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
+          rXml(ex.text, { sz: d.smallHp, color: '222222' })
+        ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+      });
+      body.push(shadedBoxXml(wsExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
+    }
     if (bilingualLang) {
       body.push(buildBilingualDirectionsBoxXml(bilingualLang, 'cer', d, contentW));
     }

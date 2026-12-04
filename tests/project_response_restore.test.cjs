@@ -38,7 +38,7 @@ function harness(host, options = {}) {
   const handlerText = read(handlerFile);
   const source = section(
     handlerText,
-    options.compiled === false ? 'const handleLoadProject = (e) => {' : 'const handleLoadProject=e=>{',
+    options.compiled === false ? 'const handleLoadProject = (e, loadOptions) => {' : 'const handleLoadProject=(e,loadOptions)=>{',
     options.compiled === false ? 'const handleStartAdventure =' : 'const handleStartAdventure='
   );
   const resetSource = section(hostText, '  const resetAllMathRuntimeState = React.useCallback(', '  const mathSelfGradeContextKey =');

@@ -378,11 +378,11 @@ describe('a practice file', () => {
     d.dispatchEvent(new dom.window.Event('pointerdown', { bubbles: true }));
     expect(d.querySelector('[data-read-aloud="question"]').hidden).toBe(false);
     expect(d.querySelector('[data-tools-no-voice]').hidden).toBe(true);
-    // Normal rate (0.9) vs Voice speed: Slower (0.78).
+    // Normal rate (0.9) vs unified Voice speed: Slower (0.75x since Wave 47).
     d.querySelector('[data-read-aloud="question"]').click();
     d.querySelector('[data-tool="speed-1"]').click();
     d.querySelector('[data-read-aloud="question"]').click();
-    expect(rates).toEqual([0.9, 0.78]);
+    expect(rates).toEqual([0.9, 0.75]);
   });
 
   it('a file for one student carries the code name in its manifest only, and opens with it filled in', () => {

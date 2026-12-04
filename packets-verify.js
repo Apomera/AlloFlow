@@ -171,7 +171,20 @@
       if (names.length) extra.push('Offline home-language directions: ' + names.join(', ') + '.');
     }
     if (typeof meta.bilingualGlossaryCount === 'number' && meta.bilingualGlossaryCount > 0 && !hasRow(/^Offline bilingual glossary:/i)) {
-      extra.push('Offline bilingual glossary: ' + count(meta.bilingualGlossaryCount, 'term') + ' embedded inside the file.');
+      var glossLangs = Array.isArray(meta.bilingualGlossaryLanguages)
+        ? meta.bilingualGlossaryLanguages.map(function (code) {
+          var key = String(code || '').trim().toLowerCase();
+          return Object.prototype.hasOwnProperty.call(HOME_LANG_NAMES, key) ? HOME_LANG_NAMES[key] : '';
+        }).filter(Boolean)
+        : [];
+      extra.push('Offline bilingual glossary: ' + count(meta.bilingualGlossaryCount, 'term') + ' embedded inside the file.'
+        + (glossLangs.length ? ' Languages: ' + glossLangs.join(', ') + '.' : ''));
+    }
+    if (typeof meta.workedExampleCount === 'number' && meta.workedExampleCount > 0 && !hasRow(/^Practice worked examples:/i)) {
+      extra.push('Practice worked examples: ' + count(meta.workedExampleCount, 'item') + ' with an optional worked example toggle.');
+    } else if (meta.checkIntegrityClean === true) {
+      if (!hasRow(/^Check integrity:/i)) extra.push('Check integrity: hints and worked examples omitted in Check mode.');
+      if (!hasRow(/^Practice-only bilingual glossary:/i)) extra.push('Practice-only bilingual glossary: omitted in Check mode.');
     }
     if (meta.stationMode === true && !hasRow(/^Shared-device station mode:/i)) {
       extra.push('Shared-device station mode: on (up to 15 encrypted QR codes in tab memory only, never saved to browser storage).');

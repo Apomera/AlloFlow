@@ -108,7 +108,7 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
         let c = null, n;
         const a1 = fig && fig.getAttribute('data-allo-source-crop'), a2 = fig && fig.getAttribute('data-crop');
         if (a1) { n = a1.trim().split(/ +/).map(Number); if (n.length === 5 && n.every(Number.isFinite)) c = { page: n[0], x0: n[1], y0: n[2], x1: n[3], y1: n[4] }; }
-        else if (a2) { try { n = JSON.parse(a2); } catch (_) { n = null; } if (n && Number.isFinite(n.page) && Number.isFinite(n.x) && Number.isFinite(n.y) && Number.isFinite(n.w) && Number.isFinite(n.h) && Number.isFinite(n.canvasW) && Number.isFinite(n.canvasH) && n.canvasW > 0 && n.canvasH > 0) c = { page: n.page, x0: n.x / n.canvasW, y0: n.y / n.canvasH, x1: (n.x + n.w) / n.canvasW, y1: (n.y + n.h) / n.canvasH }; }
+        else if (a2) { try { n = JSON.parse(a2, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { n = null; } if (n && Number.isFinite(n.page) && Number.isFinite(n.x) && Number.isFinite(n.y) && Number.isFinite(n.w) && Number.isFinite(n.h) && Number.isFinite(n.canvasW) && Number.isFinite(n.canvasH) && n.canvasW > 0 && n.canvasH > 0) c = { page: n.page, x0: n.x / n.canvasW, y0: n.y / n.canvasH, x1: (n.x + n.w) / n.canvasW, y1: (n.y + n.h) / n.canvasH }; }
         if (c && Number.isInteger(c.page) && c.page >= 1 && Number.isFinite(c.x0) && Number.isFinite(c.y0) && Number.isFinite(c.x1) && Number.isFinite(c.y1) && c.x1 > c.x0 && c.y1 > c.y0) item.crop = c;
       }
       counts[item.kind] = (counts[item.kind] || 0) + 1;

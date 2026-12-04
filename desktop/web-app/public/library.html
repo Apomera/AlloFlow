@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#4f46e5">
@@ -35,6 +36,7 @@
     <link rel="stylesheet" href="promotion-wave3-shell.css">
     <link rel="stylesheet" href="promo-nav-breakpoint.css">
     <link rel="stylesheet" href="allopack-library.css">
+    <script src="lesson_file_envelope_module.js" defer></script>
     <script src="allopack-library.js" defer></script>
     <script src="site.js" defer></script>
     <script src="vendor/lucide-promo-subset.min.js" defer></script>
@@ -254,7 +256,7 @@
         <p style="font-size:1.05rem;color:#475569;max-width:600px;margin:0 auto 24px">Find a topic, explore its pack versions, and share a direct link. Preview the resources before adapting them to your learning goal.</p>
         <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:#fff;border:1px solid #e0e7ff;border-radius:12px;font-size:0.8rem;color:#334155">
             <i data-lucide="info" aria-hidden="true" style="width:14px;height:14px;color:var(--indigo)"></i>
-            <span><strong>Open pack</strong> to preview · <strong>Copy link</strong> to share · <strong>Download JSON</strong> for Gemini Canvas</span>
+            <span><strong>Open pack</strong> to preview · <strong>Copy link</strong> to share · <strong>Download HTML</strong> to save &amp; reopen</span>
         </div>
         <p style="font-size:0.9rem;color:#475569;max-width:680px;margin:20px auto 0"><a href="guide/saving-and-storage.html">How to save and load a project</a></p>
         <p style="font-size:0.9rem;color:#475569;max-width:680px;margin:10px auto 0">Ready-made classroom tools (no account): <a href="packets-present-export.html">Present &amp; export word cards</a> · <a href="packets-symbol-runner.html">Symbol Runner (3D / 2D)</a> · <a href="packets.html">AlloFlow Packets</a></p>
@@ -266,7 +268,7 @@
   <h2 id="pack-directory-title">Explore the AlloPack library</h2>
   <p>64 topics · 64 packs. Open a pack to preview it, then choose <strong>Load in AlloFlow</strong>.</p>
   <p class="pack-review-note">These AI-authored resources need educator review before teaching. Each topic has one current illustrated pack. Sample artwork is an illustration from the pack. Check the content, answer keys, accessibility, and source credits before teaching.</p>
-  <details class="pack-gemini-help"><summary>Using these packs in Gemini Canvas</summary><p>Open the <a href="launch.html">current AlloFlow Canvas</a> and find the pack in its Community Catalog, or download the JSON file here and use <strong>Load Project</strong>. Pack links open the browser app; they do not automatically open a particular pack inside Google's shared Canvas.</p></details>
+  <details class="pack-gemini-help"><summary>Using these packs in Gemini Canvas</summary><p>Open the <a href="launch.html">current AlloFlow Canvas</a> and find the pack in its Community Catalog, or download the clickable HTML lesson file here (double-click to open in AlloFlow, or use <strong>Load Project</strong>). Pack links open the browser app; they do not automatically open a particular pack inside Google's shared Canvas.</p></details>
   <form class="pack-filters" id="pack-filters" role="search" hidden>
    <label>Search topics or activities<input id="pack-search" type="search" placeholder="Water cycle, collaboration, memory aid…"></label>
    <label>Subject<select id="pack-subject"><option value="">All subjects</option><option>English Language Arts</option><option>Math</option><option>SEL / Character</option><option>Science</option><option>Social Studies</option></select></label>

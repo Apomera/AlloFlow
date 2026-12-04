@@ -48,7 +48,7 @@ const _alloAacText = (value, max = 240) => String(value == null ? String() : val
 const _alloAacStudentDeviceVoice = (text, locale) => {
   if (typeof window === 'undefined' || window.__alloStudentAiDisabled !== true) return false;
   try { if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) return false; } catch (_) {}
-  try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off') return false; } catch (_) {}
+  try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') return false; } catch (_) {}
   const synth = window.speechSynthesis;
   const phrase = String(text == null ? '' : text).trim();
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !phrase) return false;
@@ -387,7 +387,7 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
     // envelopes retain their marker so packing cannot turn them into ready prose.
     if (item.type === 'simplified' && item.dataEncoding === 'json-text/v1') {
         try {
-            const decoded = typeof item.data === 'string' ? JSON.parse(item.data) : null;
+            const decoded = typeof item.data === 'string' ? JSON.parse(item.data, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null;
             if (typeof decoded === 'string') item = { ...item, data: decoded, dataEncoding: 'text/v1' };
         } catch (_) { /* retain the invalid explicit envelope through sanitization */ }
     }
@@ -915,7 +915,7 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
         let reading = typeof value.data === 'string' ? value.data : typeof value.text === 'string' ? value.text : null;
         let decoded = false, withholdEncodedReading = false;
         if (value.type === 'simplified' && value.dataEncoding === 'json-text/v1' && reading !== null) {
-            try { const parsed = JSON.parse(reading); if (typeof parsed === 'string') { reading = parsed; decoded = true; } } catch (_) {}
+            try { const parsed = JSON.parse(reading, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); if (typeof parsed === 'string') { reading = parsed; decoded = true; } } catch (_) {}
             withholdEncodedReading = !decoded && /\\n#{1,6}[ \t]+(?:Your Document References|Research Review)/i.test(reading);
             if (withholdEncodedReading) reading = null;
         }
@@ -1424,7 +1424,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
         return;
       }
       if (event.key === 'Escape') {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         if (typeof onDismissRef.current === 'function') onDismissRef.current();

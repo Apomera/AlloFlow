@@ -20,6 +20,8 @@
     '.ls-actions button{min-height:44px}',
     '.ls-hint-box{padding:10px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--soft);font-size:.95rem}',
     '.ls-hint-box[hidden]{display:none}',
+    '.ls-example{padding:10px 14px;border-radius:12px;border:1.5px dashed var(--accent);background:var(--card);font-size:.95rem;line-height:1.45}',
+    '.ls-example[hidden]{display:none}',
     /* Money Register & Budgeting */
     '.lm-receipt{padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);display:flex;flex-wrap:wrap;gap:10px 20px;font-variant-numeric:tabular-nums}',
     '.lm-receipt-cell{display:flex;flex-direction:column;gap:2px}',
@@ -1531,6 +1533,38 @@
     return function (rawItem, ctx) {
       var item = mixChoices(rawItem);
       var handle = origRender(item, ctx) || {};
+      if (ctx && !ctx.check && item && typeof item.workedExample === 'string' && item.workedExample.trim() && ctx.root && typeof ctx.el === 'function') {
+        var exBox = ctx.el('div', { class: 'ls-example', hidden: true, 'data-ls-example': '' }, [
+          ctx.el('strong', { text: 'Worked example: ' }),
+          ctx.el('span', { text: item.workedExample.trim() }),
+        ]);
+        var exBtn = ctx.el('button', {
+          type: 'button',
+          class: 'btn btn-small ls-ex-btn',
+          'data-ls-example-btn': '',
+          'aria-expanded': 'false',
+          text: 'See worked example',
+          on: {
+            click: function () {
+              var open = exBox.hidden;
+              exBox.hidden = !open;
+              exBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+              exBtn.textContent = open ? 'Hide worked example' : 'See worked example';
+              if (open && typeof ctx.support === 'function') ctx.support('workedExample');
+            },
+          },
+        });
+        var actionsBar = ctx.root.querySelector('.ls-actions');
+        if (actionsBar) {
+          actionsBar.appendChild(exBtn);
+          if (actionsBar.parentNode) actionsBar.parentNode.insertBefore(exBox, actionsBar.nextSibling);
+          else ctx.root.appendChild(exBox);
+        } else {
+          var hostWrap = ctx.root.querySelector('.ls-wrap') || ctx.root;
+          hostWrap.appendChild(ctx.el('div', { class: 'ls-actions' }, [exBtn]));
+          hostWrap.appendChild(exBox);
+        }
+      }
       if (!ctx || typeof ctx.readAloud !== 'function') return handle;
       if (activityId === 'life_signs' && ctx.check && ctx.readAloudAccommodation !== true) return handle;
       var L = ctx.L || {};
@@ -1917,6 +1951,7 @@
           prompt: 'The city bus fare is $2.75. Place exact bills and coins on the tray.',
           costCents: 275, targetCents: 275, target: '$2.75',
           hint: 'Use two $1 bills ($2.00) plus three quarters (75 cents).',
+          workedExample: 'Parallel example ($1.60 fare): Place one $1 bill ($1.00), then add 2 quarters ($1.50) and 1 dime ($1.60). Count bills largest to smallest, then coins.',
           explain: 'Two $1 bills plus three quarters equal $2.75 exact bus fare.',
         },
         {
@@ -1924,6 +1959,7 @@
           prompt: 'A customer buys groceries for $6.35 and hands you $10.00. Place the exact change on the tray.',
           costCents: 635, paidCents: 1000, targetCents: 365, target: '$3.65',
           hint: 'Count up from $6.35: +$0.65 gets to $7.00, then +$3.00 gets to $10.00 ($3.65 total).',
+          workedExample: 'Parallel example ($10.00 - $7.25): Count up 75c (3 quarters) to reach $8.00, then add $2.00 (two $1 bills) to reach $10.00 -> $2.75 change.',
           explain: '$10.00 minus $6.35 leaves $3.65 in change ($6.35 + $3.65 = $10.00).',
         },
         {
@@ -1931,6 +1967,7 @@
           prompt: 'Lunch costs $13.40 and you pay with a $20.00 bill. Count the exact change due back.',
           costCents: 1340, paidCents: 2000, targetCents: 660, target: '$6.60',
           hint: 'From $13.40, add 60 cents to reach $14.00, then add $6.00 to reach $20.00.',
+          workedExample: 'Parallel example ($20.00 - $14.70): Count up 30c (3 dimes) to reach $15.00, then add one $5 bill to reach $20.00 -> $5.30 change.',
           explain: '$20.00 minus $13.40 equals $6.60 in change ($13.40 + $6.60 = $20.00).',
         },
         {
@@ -1945,6 +1982,7 @@
             { id: 'steak', name: 'Prepared Meal Tray', cents: 750 },
           ],
           hint: 'Bread ($3.50) + Milk ($3.25) = $6.75, leaving $5.25 for at least one more item.',
+          workedExample: 'Step 1: Add required items first ($3.00 + $2.50 = $5.50). Step 2: Subtract from a $10.00 budget ($4.50 left). Step 3: Pick extra items costing $4.50 or less.',
           explain: 'Checking the running subtotal keeps required groceries (Bread and Milk) and extra items within the $12.00 budget.',
         },
       ],
@@ -1953,6 +1991,7 @@
           id: 'm-st1', word: 'Change $20 - $11.83', task: 'make_change',
           prompt: 'Stretch Challenge: Total is $11.83 and the customer pays $20.00. Count the exact change.',
           costCents: 1183, paidCents: 2000, targetCents: 817, target: '$8.17',
+          workedExample: 'Parallel example ($20.00 - $12.68): Add 2c to $12.70, add 30c to $13.00 (32c), then add $7.00 ($5 + two $1s) -> $7.32 change.',
         },
       ],
     },
@@ -1995,6 +2034,7 @@
           ],
           targetId: 'b', target: 'b',
           hint: 'Compare the City Library column to 9:15 AM. Bus B arrives 10 minutes early without waiting 35 minutes.',
+          workedExample: 'Parallel example (shift at 10:00 AM): Check the destination column first. 9:50 AM is before 10:00 AM (on time), while 10:10 AM is late. Trace left to find the boarding time.',
           explain: 'Bus B leaves Oak Station at 8:35 AM and reaches City Library at 9:05 AM, 10 minutes before your 9:15 AM shift.',
         },
         {
@@ -2014,6 +2054,7 @@
           ],
           targetId: 'b2', target: 'b2',
           hint: '2:20 PM + 10 minutes = 2:30 PM. Look for the first departure at or after 2:30 PM.',
+          workedExample: 'Parallel example (arrive 1:10 PM + 15 min transfer): Ready at 1:25 PM. Skip a 1:20 PM bus (too soon) and pick the first departure at or after 1:25 PM.',
           explain: 'Bus 2 departs at 2:35 PM, giving you 15 minutes to reach Platform 3 without an extra wait.',
         },
         {
@@ -2033,6 +2074,7 @@
           ],
           targetId: 't102', target: 't102',
           hint: '7:45 PM + 10 minutes walking means you reach the platform at 7:55 PM.',
+          workedExample: 'Parallel example (class ends 6:30 PM + 15 min walk): Reach platform at 6:45 PM. Rule out earlier trains, then choose the earliest train at or after 6:45 PM.',
           explain: 'You reach Metro Center at 7:55 PM, so Train 102 at 8:05 PM is the next train you can board.',
         },
         {
@@ -2051,6 +2093,7 @@
           ],
           targetId: '25', target: '25',
           hint: 'Subtract the North Gate time (10:15) from the Farmers Market time (10:40).',
+          workedExample: 'Parallel example (board 9:20 AM, arrive 9:55 AM): Stay on the same row and subtract minutes: 55 - 20 = 35 minutes.',
           explain: 'From 10:15 AM to 10:40 AM is 25 minutes.',
         },
       ],
@@ -2071,6 +2114,7 @@
             { id: 'z', label: 'Bus Z (leaves at 5:45 PM)' },
           ],
           targetId: 'y', target: 'y',
+          workedExample: 'Check two rules on each row: (1) Departure must be AFTER your leave time, and (2) Final-stop arrival must be BEFORE your deadline.',
         },
       ],
     },
@@ -2107,6 +2151,7 @@
           ],
           targetId: 'transfer', target: 'transfer',
           hint: 'Metal and aluminum foil can spark and cause a fire inside a microwave.',
+          workedExample: 'Parallel example (soup in a tin can): Step 1: Spot the hazard (metal can). Step 2: Pour food into a microwave-safe glass or ceramic bowl before heating.',
           explain: 'Moving food to a microwave-ready glass or ceramic dish prevents sparks and fire.',
         },
         {
@@ -2120,6 +2165,7 @@
             { id: 'sanitize', text: 'Wash the board, knife, counter, and your hands with hot soapy water.' },
           ],
           hint: 'Prepare ready-to-eat produce BEFORE raw meat so raw juices never touch the salad.',
+          workedExample: 'Rule of thumb (Clean -> Ready-to-eat -> Raw meat -> Wash up): Start with clean hands, prep fresh produce first, handle raw meat next, and wash tools last.',
           explain: 'Washing hands first, prepping salad before raw chicken, and washing tools afterward prevents cross-contamination.',
         },
         {
@@ -2133,6 +2179,7 @@
           ],
           targetId: 'lid', target: 'lid',
           hint: 'Water makes hot grease splatter and spread flames. Cutting off heat and oxygen smothers the flame.',
+          workedExample: 'Fire triangle check: Never add water to hot oil and never carry a burning pan. Remove heat (burner OFF) and remove air (cover with a metal lid).',
           explain: 'Turning off the burner and sliding a metal lid over the pan cuts off heat and oxygen without splattering oil.',
         },
         {
@@ -2146,6 +2193,7 @@
             { id: 'reheat', text: 'When ready to eat within 3-4 days, reheat thoroughly until steaming.' },
           ],
           hint: 'Food should be cooled in shallow containers, dated, and refrigerated within 2 hours.',
+          workedExample: 'Leftover timeline: Portion into shallow dishes -> Seal and date -> Chill within 2 hours -> Reheat steaming hot later when eating.',
           explain: 'Dividing into shallow containers, dating, and chilling within 2 hours keeps leftovers fresh.',
         },
       ],
@@ -2159,6 +2207,7 @@
             { id: 'cup', label: 'Pour them into unmarked drinking cups for easy pouring.' },
           ],
           targetId: 'separate', target: 'separate',
+          workedExample: 'Chemical safety rule: (1) Keep cleaners in original labeled containers, (2) Store apart from food/drinks, and (3) Never mix two cleaners together.',
           explain: 'Mixing bleach and ammonia releases dangerous toxic gas. Keep chemicals in labeled original bottles.',
         },
       ],
@@ -2199,6 +2248,7 @@
             { id: 'g3', name: 'Knit Wool Cardigan', color: 'Cream', badges: ['Gentle Cycle', 'Lay Flat to Dry', 'No Bleach'], basket: 'delicates' },
           ],
           hint: 'Watch the knit cardigan care tags: even though it is light-colored, Gentle Cycle + Lay Flat to Dry means Delicates.',
+          workedExample: 'Sorting rule: Check care tags FIRST (Gentle / Hand Wash / Lay Flat -> Delicates). Next sort by color: bright/dark dyes -> Darks & Colors; plain whites -> Whites & Lights.',
           explain: 'White cotton goes with Whites & Lights, dark jeans go with Darks, and the wool cardigan belongs in Delicates (Cold).',
         },
         {
@@ -2212,6 +2262,7 @@
           ],
           targetId: 'cold_air', target: 'cold_air',
           hint: 'Hot water and high heat shrink wool sweaters.',
+          workedExample: 'Match every badge on the tag one by one: Temperature (Cold) + Cycle (Gentle) + Bleach (No) + Drying (Air Dry / Lay Flat). Eliminate any choice that breaks a badge.',
           explain: 'Cold gentle wash without bleach plus air drying flat prevents shrinking and damage.',
         },
         {
@@ -2228,6 +2279,7 @@
             { id: 'g6', name: 'Silk Dress Shirt', color: 'Pale Gray', badges: ['Hand Wash', 'Hang to Dry'], basket: 'delicates' },
           ],
           hint: 'Bright red dyes can bleed onto white socks, so keep red with Darks & Colors.',
+          workedExample: 'Parallel example: Lace blouse (Hand Wash) -> Delicates; dark purple jersey (dye can bleed) -> Darks & Colors; white undershirts -> Whites & Lights.',
           explain: 'Red hoodie stays with Darks & Colors so dye does not bleed; white socks go in Whites & Lights; silk goes in Delicates.',
         },
         {
@@ -2241,6 +2293,7 @@
           ],
           targetId: 'warm_med', target: 'warm_med',
           hint: 'Cotton towels wash well in warm water and dry on medium heat with a clean lint trap.',
+          workedExample: 'Parallel example (Warm 40C, Normal, Tumble Dry Low): Look for the exact water temperature, cycle strength, and dryer heat listed on the badges.',
           explain: 'Warm normal wash and medium tumble dry (with a clean lint trap) cleans and dries cotton towels properly.',
         },
       ],
@@ -2255,6 +2308,7 @@
             { id: 'skip', label: 'Only empty the lint filter once a year.' },
           ],
           targetId: 'lint', target: 'lint',
+          workedExample: 'Dryer safety routine: Built-up lint blocks airflow and can overheat. Check and clear the lint screen before every single load.',
         },
       ],
     },
@@ -2292,6 +2346,7 @@
           ],
           targetId: 'leave', target: 'leave',
           hint: 'Green or illuminated EXIT signs mark the fastest path outside during an evacuation.',
+          workedExample: 'Sign color check: Green or lit EXIT signs point to a safe way out. During an alarm, use stairs/exits (not elevators) and keep doors clear.',
           explain: 'Follow EXIT signs calmly to leave the building and never block exit doors.',
         },
         {
@@ -2306,6 +2361,7 @@
           ],
           targetId: 'leave_closed', target: 'leave_closed',
           hint: 'A red DANGER: POISON sign means the liquid can cause serious harm if swallowed or inhaled.',
+          workedExample: 'Red DANGER check: Red warning labels mean serious immediate harm. Never open, sniff, or taste unknown chemicals; leave sealed and ask an adult/supervisor.',
           explain: 'Leave poison containers sealed and ask a supervisor or adult before moving or using them.',
         },
         {
@@ -2320,6 +2376,7 @@
           ],
           targetId: 'slow', target: 'slow',
           hint: 'Yellow CAUTION signs warn you to slow down and watch for slip hazards.',
+          workedExample: 'Yellow CAUTION check: Yellow signs alert you to a nearby hazard (like wet floors or low steps). Slow down, use the dry path, and leave the sign visible for others.',
           explain: 'Slowing down or using the dry path prevents slips and falls while leaving the sign in place for others.',
         },
         {
@@ -2334,6 +2391,7 @@
           ],
           targetId: 'collapse', target: 'collapse',
           hint: 'Call 911 right away for life-threatening medical needs, fires, or immediate danger.',
+          workedExample: '911 test: Ask "Is someone in immediate medical danger, injured, or facing a fire/crime right now?" Yes -> Call 911. Everyday questions or delays -> Non-emergency.',
           explain: 'Unresponsive collapse or fire requires 911 immediately; transit delays or library hours are non-emergencies.',
         },
       ],
@@ -2349,6 +2407,7 @@
             { id: 'staff', label: 'Only delivery trucks may enter from that side.' },
           ],
           targetId: 'ramp', target: 'ramp',
+          workedExample: 'Blue service sign check: Blue signs with the wheelchair symbol and an arrow guide visitors to step-free ramps, elevators, or automatic doors.',
         },
       ],
     },
@@ -2391,6 +2450,7 @@
           ],
           targetId: 'tue', target: 'tue',
           hint: 'Tap the Dental Cleaning row to highlight its day and time on the calendar.',
+          workedExample: 'Step 1: Scan the event titles until you find the exact appointment name. Step 2: Read across that same row for both the Day/Date and the Start-End time.',
           explain: 'Dental Cleaning is scheduled on Tuesday, Oct 13 from 1:00 PM to 2:00 PM at Maple Dental.',
         },
         {
@@ -2411,6 +2471,7 @@
           ],
           targetId: 'slot_230', target: 'slot_230',
           hint: 'Compare end times and start times: Work Shift ends at 10:30 AM while Physical Therapy starts at 10:00 AM. Look for a 1-hour gap after 2:00 PM.',
+          workedExample: 'Conflict rule: If Event B starts BEFORE Event A ends (e.g., 9:00-10:00 and 9:30-10:30), they are double-booked. For an open slot, find a gap longer than the new event.',
           explain: 'Work Shift (9:00-10:30 AM) overlaps Physical Therapy (10:00-11:00 AM), and 2:30 PM - 3:30 PM is open between Lunch and Evening Class.',
         },
         {
@@ -2430,6 +2491,7 @@
           ],
           targetId: 't120', target: 't120',
           hint: 'Add travel time (25 min) + prep buffer (15 min) = 40 minutes. Subtract 40 minutes from 2:00 PM.',
+          workedExample: 'Parallel example (3:00 PM meeting, 20 min bus + 10 min buffer): Total lead time = 30 min. Count backward 30 min from 3:00 PM -> leave by 2:30 PM.',
           explain: '25 minutes travel + 15 minutes prep buffer = 40 minutes total. 2:00 PM minus 40 minutes is 1:20 PM.',
         },
         {
@@ -2450,6 +2512,7 @@
           ],
           targetId: 'lib', target: 'lib',
           hint: 'Count forward from Nov 10: Nov 12 is 2 days away, Nov 15 is 5 days away, and Nov 18 is 8 days away.',
+          workedExample: 'Parallel example (today is May 4): Compare upcoming dates May 6 (+2 days), May 9 (+5 days), May 14 (+10 days). The smallest number of days away arrives first.',
           explain: 'Library Books Due on Nov 12 arrives first (2 days after Nov 10), before the Electric Bill (Nov 15) and Medication Refill (Nov 18).',
         },
       ],
@@ -2470,6 +2533,7 @@
             { id: 's550', label: '5:50 PM' },
           ],
           targetId: 's535', target: 's535',
+          workedExample: 'Parallel example (closes 5:00 PM, 10 min walk + 10 min line): Add both times (20 min), then count backward 20 min from 5:00 PM -> leave by 4:40 PM.',
         },
       ],
     },
@@ -2506,11 +2570,13 @@
     var loc = cleanMetaVal(it.location);
     var hnt = cleanMetaVal(it.hint);
     var exp = cleanMetaVal(it.explain);
+    var wex = cleanMetaVal(it.workedExample);
     if (svc) cols.push('service=' + svc);
     if (scn) cols.push('scenario=' + scn);
     if (loc) cols.push('location=' + loc);
     if (hnt) cols.push('hint=' + hnt);
     if (exp) cols.push('explain=' + exp);
+    if (wex) cols.push('example=' + wex);
     return cols;
   }
 
@@ -2612,12 +2678,13 @@
     var parts = [];
     var meta = {};
     (Array.isArray(rawParts) ? rawParts : []).forEach(function (seg) {
-      var m = /^(hint|explain|scenario|service|serviceNote|location)\s*=\s*(.+)$/i.exec(seg || '');
+      var m = /^(hint|explain|example|workedExample|scenario|service|serviceNote|location)\s*=\s*(.+)$/i.exec(seg || '');
       if (m) {
         var k = m[1].toLowerCase();
         var v = m[2].trim();
         if (!v) return;
         if (k === 'service' || k === 'servicenote') meta.serviceNote = v;
+        else if (k === 'example' || k === 'workedexample') meta.workedExample = v;
         else meta[k] = v;
       } else {
         parts.push(seg);
@@ -2630,6 +2697,7 @@
     if (!obj || !meta) return obj;
     if (meta.hint && !obj.hint) obj.hint = meta.hint;
     if (meta.explain) obj.explain = meta.explain;
+    if (meta.workedExample) obj.workedExample = meta.workedExample;
     if (meta.scenario) obj.scenario = meta.scenario;
     if (meta.serviceNote) obj.serviceNote = meta.serviceNote;
     if (meta.location) obj.location = meta.location;
@@ -3019,7 +3087,7 @@
       if (stretchItems.length) lesson.stretchItems = stretchItems;
     }
     if (homeLanguages.length) lesson.homeLanguages = homeLanguages;
-    if (hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
+    if (lesson.mode !== 'probe' && hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
     if (cfg.stationMode === true) lesson.stationMode = true;
     return lesson;
   }
@@ -3050,10 +3118,11 @@
     var readAloudOn = !isProbe
       ? true
       : (opts.allowReadAloudInCheck === true || (opts.allowReadAloudInCheck !== false && lesson.readAloud !== false && (!isSignsOnly || (lesson.check && lesson.check.readAloudAccommodation === true))));
+    if (isProbe && lesson.bilingualGlossary) delete lesson.bilingualGlossary;
     var rawLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
-    var rawGloss = opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary;
-    var hasGloss = !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
+    var rawGloss = isProbe ? null : (opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary);
+    var hasGloss = !isProbe && !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
 
     var buildOpts = {
       extraAdapters: isProbe ? undefined : ADAPTERS,

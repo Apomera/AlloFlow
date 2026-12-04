@@ -2888,7 +2888,7 @@ window.StemLab = window.StemLab || {
         try {
           var winSt = (typeof window !== 'undefined' && window.__alloflowThrowLab) || null;
           var lsSt = null;
-          try { lsSt = JSON.parse(localStorage.getItem('throwlab.state.v1') || 'null'); } catch (e) {}
+          try { lsSt = JSON.parse(localStorage.getItem('throwlab.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
           var seed = winSt || lsSt || null;
           if (seed && typeof seed === 'object' && seed.pitchLocker && !d.pitchLocker) {
             setLabToolData(function (prev) {

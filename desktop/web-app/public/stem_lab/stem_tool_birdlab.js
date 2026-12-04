@@ -2461,7 +2461,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     ].join('\n'); document.head.appendChild(style);
   })();
 
-  function lsGet(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch(e) { return fallback; } }
+  function lsGet(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : fallback; } catch(e) { return fallback; } }
   function lsSet(key, val)      { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
   var birdLab3DWriteCache = {};
   function birdLab3DPick(field, current) { var c = birdLab3DWriteCache[field]; return c && c.from === current ? c.value : current; }
@@ -36110,7 +36110,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n');
                 if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```'));
               }
-              var parsed = JSON.parse(cleaned);
+              var parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
               setResult(parsed);
               setLoading(false);
               if (parsed.hasBird) {

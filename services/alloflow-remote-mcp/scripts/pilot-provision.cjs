@@ -216,7 +216,7 @@ function parseJsonArray(output, label) {
   let cursor = cleaned.indexOf("[");
   while (cursor >= 0 && cursor < last) {
     try {
-      const parsed = JSON.parse(cleaned.slice(cursor, last + 1));
+      const parsed = JSON.parse(cleaned.slice(cursor, last + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (Array.isArray(parsed)) return parsed;
     } catch {
       // Skip bracketed log/warning prefixes like [WARNING] before the JSON payload

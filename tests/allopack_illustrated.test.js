@@ -61,12 +61,12 @@ describe('illustrated water cycle accessibility and portability',()=>{
   expect(getAlt({image:item.image})).toBe('');
   expect(getAlt({...item,imageAlt:'   '})).toBe('');
  });
- it('renders descriptions in the actual table and both flashcard image tags',()=>{
-  const tags=[...source.matchAll(/<img[\s\S]*?\/>/g)].map(m=>m[0]);
-  expect(tags).toHaveLength(3);
+ it('renders descriptions in the actual table, lightbox, and both flashcard image tags',()=>{
+  const tags=[...source.matchAll(/<img[\s\S]*?\/>/g)].map(m=>m[0]).filter(tag=>tag.includes('getGlossaryImageAlt('));
+  expect(tags.length).toBeGreaterThanOrEqual(3);
   for(const tag of tags){
    const code=babel.transformSync('function Render(){return ('+tag+');}',{plugins:['@babel/plugin-transform-react-jsx'],babelrc:false,configFile:false}).code;
-   const render=new Function('React','item','generatedContent','flashcardIndex','glossaryImageSize',helper+'\n'+code+'\nreturn Render;')(React,glossary[0],{data:glossary},0,150);
+   const render=new Function('React','item','zoomItem','generatedContent','flashcardIndex','glossaryImageSize',helper+'\n'+code+'\nreturn Render;')(React,glossary[0],glossary[0],{data:glossary},0,150);
    const html=ReactDOMServer.renderToStaticMarkup(React.createElement(render));
    expect(html).toContain('alt="'+glossary[0].imageAlt+'"');
    expect(html).not.toContain('role="presentation"');

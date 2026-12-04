@@ -666,6 +666,65 @@ function buildLiveClassDebrief(input, limit = 8) {
   const safeLimit = Math.max(1, Math.min(20, boundedLiveActivityCount(limit, 20) || 8));
   return findings.sort((a, b) => b.priority - a.priority || b.updatedAt - a.updatedAt || a.id.localeCompare(b.id)).slice(0, safeLimit).map(({ priority, updatedAt, ...finding }) => finding);
 }
+function escapeLiveDebriefHtml(value) {
+  return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function sanitizeLiveDebriefExportFindings(findings) {
+  const allowedTones = /* @__PURE__ */ new Set(["review", "support", "ready"]);
+  return (Array.isArray(findings) ? findings : []).filter((item) => item && typeof item === "object").slice(0, 20).map((item) => ({
+    kind: String(item.kind || "").trim().slice(0, 60),
+    tone: allowedTones.has(item.tone) ? item.tone : "support",
+    label: String(item.label || "Status update").trim().slice(0, 120) || "Status update",
+    detail: String(item.detail || "").trim().slice(0, 300),
+    count: Number.isFinite(Number(item.count)) ? Math.max(0, Math.floor(Number(item.count))) : 0,
+    activityKindLabel: liveActivityKindLabel(item.activityKind),
+    phaseLabel: liveActivityPhaseLabel(item.phase)
+  }));
+}
+function buildLiveClassDebriefText(findings, opts = {}) {
+  const safeFindings = sanitizeLiveDebriefExportFindings(findings);
+  const safeOpts = opts && typeof opts === "object" ? opts : {};
+  const unitLabel = String(safeOpts.unitLabel || "").trim().slice(0, 140);
+  const exportedAt = String(safeOpts.exportedAt || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)).trim().slice(0, 40);
+  const lines = ["AlloFlow Live Class Debrief (Status-Only Planning Note)"];
+  if (unitLabel) lines.push("Unit: " + unitLabel);
+  lines.push("Date: " + exportedAt);
+  if (Number.isFinite(Number(safeOpts.stepCount)) && Number(safeOpts.stepCount) > 0) {
+    lines.push("Lesson steps: " + Math.floor(Number(safeOpts.stepCount)));
+  }
+  lines.push("Privacy: Status metadata only \u2014 no student names, UIDs, prompts, answers, scores, or drawings are included.");
+  lines.push("");
+  if (safeFindings.length === 0) {
+    lines.push("No debrief findings recorded yet.");
+  } else {
+    safeFindings.forEach((item, index) => {
+      const meta = [item.activityKindLabel, item.phaseLabel].filter(Boolean).join(" \xB7 ");
+      lines.push(index + 1 + ". [" + item.label + "] " + (meta ? "(" + meta + ") \u2014 " : "") + item.detail);
+    });
+  }
+  return lines.join("\n");
+}
+function buildLiveClassDebriefHtml(findings, opts = {}) {
+  const safeFindings = sanitizeLiveDebriefExportFindings(findings);
+  const safeOpts = opts && typeof opts === "object" ? opts : {};
+  const unitLabel = String(safeOpts.unitLabel || "").trim().slice(0, 140);
+  const exportedAt = String(safeOpts.exportedAt || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)).trim().slice(0, 40);
+  const stepCount = Number.isFinite(Number(safeOpts.stepCount)) && Number(safeOpts.stepCount) > 0 ? Math.floor(Number(safeOpts.stepCount)) : 0;
+  const reviewCount = safeFindings.filter((f) => f.tone === "review").length;
+  const supportCount = safeFindings.filter((f) => f.tone === "support").length;
+  const readyCount = safeFindings.filter((f) => f.tone === "ready").length;
+  const tonePalette = {
+    review: { border: "#f59e0b", bg: "#fffbeb", text: "#92400e", badgeBg: "#fef3c7" },
+    support: { border: "#8b5cf6", bg: "#f5f3ff", text: "#5b21b6", badgeBg: "#ede9fe" },
+    ready: { border: "#22c55e", bg: "#f0fdf4", text: "#166534", badgeBg: "#dcfce7" }
+  };
+  const cardsHtml = safeFindings.length === 0 ? '<p class="empty">No debrief findings recorded for this session yet.</p>' : safeFindings.map((item) => {
+    const p = tonePalette[item.tone] || tonePalette.support;
+    return '<article class="finding" style="border-left:4px solid ' + p.border + ";background:" + p.bg + ';"><div class="finding-head"><span class="badge" style="background:' + p.badgeBg + ";color:" + p.text + ';">' + escapeLiveDebriefHtml(item.label) + '</span><span class="meta">' + escapeLiveDebriefHtml(item.activityKindLabel) + (item.phaseLabel ? " \xB7 " + escapeLiveDebriefHtml(item.phaseLabel) : "") + '</span></div><p class="detail" style="color:' + p.text + ';">' + escapeLiveDebriefHtml(item.detail) + "</p></article>";
+  }).join("");
+  const titleText = unitLabel ? "Live Class Debrief \u2014 " + unitLabel : "Live Class Debrief";
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>` + escapeLiveDebriefHtml(titleText) + "</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;color:#0f172a;background:#f8fafc;max-width:780px;margin:0 auto;padding:24px;}header{background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:16px;}h1{margin:0 0 6px;font-size:1.3rem;color:#1e1b4b;}.sub{margin:0;color:#475569;font-size:0.9rem;}.privacy{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:0.82rem;font-weight:600;}.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}.stat{flex:1 1 140px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;}.stat-num{display:block;font-size:1.25rem;font-weight:800;color:#0f172a;}.stat-lbl{font-size:0.78rem;color:#475569;font-weight:600;}.finding{border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:10px;break-inside:avoid;}.finding-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;}.meta{font-size:0.78rem;font-weight:700;color:#475569;}.detail{margin:0;font-size:0.92rem;}.notes{margin-top:18px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;break-inside:avoid;}.notes h2{margin:0 0 10px;font-size:0.95rem;color:#1e293b;}.note-line{height:28px;border-bottom:1px dashed #cbd5e1;}.empty{color:#475569;font-style:italic;}@media print{body{background:#fff;padding:10px;}header,.stat,.notes{box-shadow:none;}}</style></head><body><header><h1>" + escapeLiveDebriefHtml(titleText) + '</h1><p class="sub">Exported: ' + escapeLiveDebriefHtml(exportedAt) + (stepCount > 0 ? " &nbsp;\xB7&nbsp; Lesson steps: " + escapeLiveDebriefHtml(String(stepCount)) : "") + " &nbsp;\xB7&nbsp; Findings: " + escapeLiveDebriefHtml(String(safeFindings.length)) + '</p><p class="privacy">Privacy-safe planning summary: derived from aggregate participation, moderation, and revision statuses only. No student names, UIDs, prompts, answers, scores, feedback text, or drawings are included.</p></header><main><section class="stats" aria-label="Debrief status counts"><div class="stat"><span class="stat-num">' + escapeLiveDebriefHtml(String(reviewCount)) + '</span><span class="stat-lbl">Awaiting Review</span></div><div class="stat"><span class="stat-num">' + escapeLiveDebriefHtml(String(supportCount)) + '</span><span class="stat-lbl">Follow-Up Opportunities</span></div><div class="stat"><span class="stat-num">' + escapeLiveDebriefHtml(String(readyCount)) + '</span><span class="stat-lbl">Ready to Advance</span></div></section><section aria-label="Debrief findings">' + cardsHtml + '</section><section class="notes" aria-label="Teacher next-lesson planning notes"><h2>Next-Lesson Planning Notes</h2><div class="note-line"></div><div class="note-line"></div><div class="note-line"></div></section></main></body></html>';
+}
 const LIVE_COMPANION_STATUS_LABELS = Object.freeze({
   waiting: "Waiting",
   working: "Working",
@@ -806,7 +865,7 @@ function buildLiveAttentionQueue(input) {
       const viewingResourceAt = boundedLiveActivityCount(entry.viewingResourceAt, Number.MAX_SAFE_INTEGER);
       const statusMatchesAssignment = hasAssignmentNonce && viewingResourceAt === target.assignedAt;
       const deliveryStatus = statusMatchesAssignment ? entry.viewingResourceStatus : null;
-      const assignmentAcknowledged = hasAssignmentNonce ? statusMatchesAssignment && deliveryStatus !== "loading" && deliveryStatus !== "failed" && entry.viewingResourceId === target.resourceId : viewingAt >= target.assignedAt;
+      const assignmentAcknowledged = statusMatchesAssignment ? deliveryStatus !== "loading" && deliveryStatus !== "failed" && entry.viewingResourceId === target.resourceId : viewingAt >= target.assignedAt;
       const assignmentIsLate = now - target.assignedAt >= LIVE_ATTENTION_RESOURCE_GRACE_MS;
       if (deliveryStatus === "failed") {
         addReason("resource_failed", 116);
@@ -1269,6 +1328,72 @@ function LiveLessonRunPanel(props) {
       setDebriefSendStatus("Could not assign that follow-up resource. Please try again.");
     } finally {
       setDebriefSendingId("");
+    }
+  };
+  const canDownloadDebriefHtml = typeof Blob !== "undefined" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function" && typeof document !== "undefined" && Boolean(document.body);
+  const canCopyDebriefText = typeof navigator !== "undefined" && Boolean(navigator.clipboard && typeof navigator.clipboard.writeText === "function");
+  const downloadClassDebriefHtml = () => {
+    if (!canDownloadDebriefHtml || classDebrief.length === 0) return;
+    try {
+      const html = buildLiveClassDebriefHtml(classDebrief, {
+        unitLabel: activeUnitLabel,
+        stepCount: steps.length
+      });
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "alloflow_live_class_debrief_" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + ".html";
+      document.body.appendChild(a);
+      a.click();
+      Promise.resolve().then(() => {
+        try {
+          if (typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(url);
+        } catch (_) {
+        }
+        if (a.parentNode) a.parentNode.removeChild(a);
+      });
+      setDebriefSendStatus(t("live_lesson.debrief_saved_html") || "Saved privacy-safe class debrief HTML.");
+    } catch (_) {
+      setDebriefSendStatus(t("live_lesson.debrief_save_failed") || "Could not save the class debrief HTML.");
+    }
+  };
+  const copyClassDebriefText = async () => {
+    if (!canCopyDebriefText || classDebrief.length === 0) return;
+    try {
+      const text = buildLiveClassDebriefText(classDebrief, {
+        unitLabel: activeUnitLabel,
+        stepCount: steps.length
+      });
+      let copied = false;
+      if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+        copied = !!await window.alloCopyText(text);
+      } else {
+        try {
+          if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (_) {
+        }
+        if (!copied && typeof document !== "undefined" && document.body) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;left:-9999px;top:0";
+          document.body.appendChild(ta);
+          ta.select();
+          copied = !!(typeof document.execCommand === "function" && document.execCommand("copy"));
+          document.body.removeChild(ta);
+        }
+      }
+      if (copied) {
+        setDebriefSendStatus(t("live_lesson.debrief_copied") || "Copied privacy-safe class debrief summary.");
+      } else {
+        setDebriefSendStatus(t("live_lesson.debrief_copy_failed") || "Could not copy the class debrief summary.");
+      }
+    } catch (_) {
+      setDebriefSendStatus(t("live_lesson.debrief_copy_failed") || "Could not copy the class debrief summary.");
     }
   };
   const sendAttentionSelection = async () => {
@@ -1937,6 +2062,27 @@ function LiveLessonRunPanel(props) {
       },
       /* @__PURE__ */ React.createElement("summary", { style: { minHeight: 44, display: "flex", alignItems: "center", color: "#4338ca", cursor: "pointer", fontSize: "0.7rem", fontWeight: 900 } }, t("live_lesson.class_debrief") || "Class debrief", " (", classDebrief.length, ")"),
       /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 0.4rem", color: "#5b21b6", fontSize: "0.58rem", lineHeight: 1.35 } }, t("live_lesson.class_debrief_hint") || "Derived from participation, moderation, and revision statuses. It does not infer correctness or misconceptions."),
+      (canDownloadDebriefHtml || canCopyDebriefText) && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 6 } }, canDownloadDebriefHtml && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-live-debrief-download-html": "true",
+          onClick: downloadClassDebriefHtml,
+          "aria-label": t("live_lesson.save_debrief_html_aria") || "Save privacy-safe class debrief HTML",
+          style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: "#a5b4fc", background: "white", color: "#3730a3", fontSize: "0.58rem" }
+        },
+        t("live_lesson.save_debrief_html") || "\u{1F4C4} Save Debrief HTML"
+      ), canCopyDebriefText && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-live-debrief-copy": "true",
+          onClick: copyClassDebriefText,
+          "aria-label": t("live_lesson.copy_debrief_aria") || "Copy privacy-safe class debrief summary",
+          style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: "#a5b4fc", background: "white", color: "#3730a3", fontSize: "0.58rem" }
+        },
+        t("live_lesson.copy_debrief") || "\u{1F4CB} Copy Debrief"
+      )),
       /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 5 } }, classDebrief.map((finding) => {
         const tone = {
           review: { border: "#fbbf24", background: "#fffbeb", text: "#92400e" },
@@ -2415,6 +2561,8 @@ function LiveLessonRunPanel(props) {
     selectLiveActivityPulse: selectLiveActivityPulse,
     buildLiveActivityTimeline: buildLiveActivityTimeline,
     buildLiveClassDebrief: buildLiveClassDebrief,
+    buildLiveClassDebriefText: buildLiveClassDebriefText,
+    buildLiveClassDebriefHtml: buildLiveClassDebriefHtml,
     buildLiveCompanionModel: buildLiveCompanionModel,
     buildLiveAttentionQueue: buildLiveAttentionQueue,
     buildLiveAttentionCohorts: buildLiveAttentionCohorts,

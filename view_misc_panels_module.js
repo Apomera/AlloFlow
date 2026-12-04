@@ -2196,6 +2196,7 @@ function SourceDuplicateChoice({ info, onChoose, text }) {
     const buttons = () => Array.from(dialog.querySelectorAll("button"));
     buttons()[0].focus();
     const keydown = (event) => {
+      if (event.defaultPrevented) return;
       if (event.key === "Escape") {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
@@ -2459,6 +2460,15 @@ function SourceTranscriptChooser({ snapshot, packet, disabled, sourceText, onApp
   return /* @__PURE__ */ React.createElement("details", { "data-transcript-chooser": true, role: "group", "aria-label": (snapshot.title || _alloS2T("misc_panels.ui.youtube_video", "YouTube video")) + ": " + rangeLabel }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 py-3 cursor-pointer font-medium" }, sourceText("input.research_choose_transcript", "Choose transcript excerpts"), snapshot.videoClip && /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-normal" }, label("input.research_requested_clip", "Requested clip {start} to {end}", { start: sourceReviewVideoTime(snapshot.videoClip.startSeconds), end: sourceReviewVideoTime(snapshot.videoClip.endSeconds) }))), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, !snapshot.videoClip && /* @__PURE__ */ React.createElement("p", { className: "text-xs font-medium" }, sourceText("input.research_whole_video", "Whole video")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-900" }, sourceText("input.research_video_transcript_note", "AI-generated transcript, not verified captions. It may contain transcription errors.")), /* @__PURE__ */ React.createElement("label", { className: "block text-xs" }, sourceText("input.research_transcript_find", "Find in transcript"), /* @__PURE__ */ React.createElement("input", { type: "search", "aria-describedby": resultId, className: "block w-full min-h-11 p-2 border border-indigo-200 rounded text-sm", value: query, maxLength: 200, disabled, onChange: (event) => {
     setQuery(event.target.value);
     setPage(0);
+  }, onKeyDown: (event) => {
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Escape" && query) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === "function") event.nativeEvent.stopPropagation();
+      setQuery("");
+      setPage(0);
+    }
   } })), /* @__PURE__ */ React.createElement("p", { ref: resultStatus, id: resultId, "data-transcript-results": true, tabIndex: -1, role: "status", "aria-atomic": "true", className: "text-xs rounded focus:outline focus:outline-2 focus:outline-indigo-600" }, filtered.length ? label("input.research_transcript_results", "{count} matching excerpts. Page {page} of {pages}.", { count: filtered.length, page: currentPage + 1, pages }) : sourceText("input.research_transcript_no_matches", "No matching excerpts.")), /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs" }, label("input.research_transcript_selection", "{selected} of {capacity} excerpt slots selected", { selected: chosen.length, capacity })), emptiesSource && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-900" }, sourceText("input.research_transcript_keep_one", "Keep at least one excerpt, or remove this source.")), packet?.sourceDecisions?.[sourceKey] === false && /* @__PURE__ */ React.createElement("p", { className: "text-xs" }, sourceText("input.research_transcript_source_excluded", "This source remains excluded from writing.")), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, filtered.slice(currentPage * 8, currentPage * 8 + 8).map((candidate) => {
     const number = candidates.findIndex((item) => item.id === candidate.id) + 1;
     return /* @__PURE__ */ React.createElement("div", { key: candidate.id, "data-transcript-candidate": candidate.id }, /* @__PURE__ */ React.createElement("label", { className: "flex gap-2 items-center min-h-11 text-xs" }, /* @__PURE__ */ React.createElement(
@@ -4038,7 +4048,9 @@ function TourOverlay(props) {
           } catch (_) {
           }
           try {
-            if (JSON.parse(window.localStorage.getItem("alloflow_ai_config") || "{}").ttsProvider === "off") {
+            if (JSON.parse(window.localStorage.getItem("alloflow_ai_config") || "{}", function(k, v) {
+              return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+            }).ttsProvider === "off") {
               setTtsState("idle");
               return;
             }
@@ -4101,14 +4113,35 @@ function TourOverlay(props) {
         }
         const url = blob ? URL.createObjectURL(blob) : directUrl;
         if (url) {
-          if (blob) ttsUrlRef.current = url;
+          const releaseCurrentBlobUrl = () => {
+            if (ttsUrlRef.current) {
+              try {
+                URL.revokeObjectURL(ttsUrlRef.current);
+              } catch (_) {
+              }
+              ttsUrlRef.current = null;
+            }
+          };
+          if (blob) {
+            releaseCurrentBlobUrl();
+            ttsUrlRef.current = url;
+          }
           const audio = new Audio(url);
           ttsAudioRef.current = audio;
           audio.onended = () => {
             if (ttsGenRef.current === gen) stopTourTts();
           };
           audio.onerror = () => {
-            if (ttsGenRef.current === gen) speakBrowser();
+            if (ttsGenRef.current === gen) {
+              try {
+                audio.pause();
+                audio.src = "";
+              } catch (_) {
+              }
+              if (ttsAudioRef.current === audio) ttsAudioRef.current = null;
+              releaseCurrentBlobUrl();
+              speakBrowser();
+            }
           };
           setTtsState("playing");
           startTourReadingHighlight(gen);
@@ -4116,6 +4149,21 @@ function TourOverlay(props) {
           return;
         }
       } catch (_) {
+        try {
+          if (ttsAudioRef.current) {
+            ttsAudioRef.current.pause();
+            ttsAudioRef.current.src = "";
+          }
+        } catch (__) {
+        }
+        ttsAudioRef.current = null;
+        if (ttsUrlRef.current) {
+          try {
+            URL.revokeObjectURL(ttsUrlRef.current);
+          } catch (__) {
+          }
+          ttsUrlRef.current = null;
+        }
         if (ttsGenRef.current !== gen) return;
       }
     }

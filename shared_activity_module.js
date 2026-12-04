@@ -645,7 +645,9 @@ function _alloDescribeAssignmentDelivery(resources, currentResourceId, selectedR
   const readableItems = items.map(item => {
     if (item.type !== 'simplified' || item.dataEncoding !== 'json-text/v1') return item;
     try {
-      const data = typeof item.data === 'string' ? JSON.parse(item.data) : null;
+      const data = typeof item.data === 'string' ? JSON.parse(item.data, function (k, v) {
+        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+      }) : null;
       if (typeof data === 'string') return {
         ...item,
         data,
@@ -985,7 +987,9 @@ function alloNormalizeCredentialStore(raw) {
   let parsed = raw;
   if (typeof parsed === 'string') {
     try {
-      parsed = JSON.parse(parsed);
+      parsed = JSON.parse(parsed, function (k, v) {
+        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+      });
     } catch (_) {
       parsed = null;
     }

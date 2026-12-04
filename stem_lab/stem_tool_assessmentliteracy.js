@@ -8691,7 +8691,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         try {
           var winSt = (typeof window !== 'undefined' && window.__alloflowAssessmentLiteracy) || null;
           var lsSt = null;
-          try { lsSt = JSON.parse(localStorage.getItem('assessmentLiteracy.state.v1') || 'null'); } catch (e) {}
+          try { lsSt = JSON.parse(localStorage.getItem('assessmentLiteracy.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
           var seed = winSt || lsSt || null;
           if (seed && typeof seed === 'object' && seed.junkMastery && !s.junkMastery) {
             // Defer one tick so host setToolData reducer doesn't fight current render.

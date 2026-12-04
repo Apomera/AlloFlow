@@ -488,7 +488,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
     // preventDefault marks this press as consumed so the panel-level Escape
     // handler leaves the conversation open — one press closes one layer.
     const onKey = (ev) => {
-      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === 'Escape') {
         if (ev.isComposing || ev.keyCode === 229) return;
         ev.preventDefault();
@@ -624,6 +624,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
       });
       (focusable()[0] || overlay).focus();
       const onKey = (ev) => {
+          if (ev.defaultPrevented) return;
           if (!isTopTrap()) return;
           if (ev.key === 'Escape' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
               if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229) return;

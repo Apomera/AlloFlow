@@ -231,7 +231,7 @@ const _pcmChunksToWavBlob = (chunks, totalBytes, sampleRate = 24000) => {
 const _audioStudentDeviceVoice = (text, opts = {}) => {
     if (typeof window === 'undefined' || window.__alloStudentAiDisabled !== true) return false;
     try { if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) return false; } catch (_) {}
-    try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off') return false; } catch (_) {}
+    try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') return false; } catch (_) {}
     const synth = window.speechSynthesis;
     const phrase = String(text == null ? '' : text).trim();
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !phrase) return false;

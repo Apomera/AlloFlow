@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>AlloFlow Device Storage</title>
 <!--
@@ -1533,11 +1534,16 @@
     return;
   }
   document.getElementById('review-ui').hidden = false;
+  function _sbSafeParse(rawText) {
+    return JSON.parse(rawText, function (k, v) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+    });
+  }
   function getBridgeVerifier() {
     try {
       var raw = localStorage.getItem('alloflow_educator_access_code_v1');
       if (!raw) return null;
-      var env = JSON.parse(raw);
+      var env = _sbSafeParse(raw);
       if (env && env.kind === 'pwhash' && env.alg === 'PBKDF2-SHA256'
           && Number.isInteger(env.iter) && env.iter >= 10000 && env.iter <= 2000000
           && typeof env.salt === 'string' && typeof env.hash === 'string') return env;
@@ -1554,7 +1560,7 @@
     try {
       var raw = localStorage.getItem('alloflow_educator_access_backoff_v1');
       if (!raw) return 0;
-      var st = JSON.parse(raw);
+      var st = _sbSafeParse(raw);
       var until = st && Number(st.lockedUntil);
       return Number.isFinite(until) && until > Date.now() ? until - Date.now() : 0;
     } catch (_) { return 0; }
@@ -1562,7 +1568,7 @@
   function recordBridgeBackoffFailure() {
     try {
       var raw = localStorage.getItem('alloflow_educator_access_backoff_v1');
-      var st = raw ? JSON.parse(raw) : {};
+      var st = raw ? _sbSafeParse(raw) : {};
       var fails = (st && Number.isFinite(Number(st.failures)) ? Number(st.failures) : 0) + 1;
       var delayMs = fails < 3 ? 0 : Math.min(300000, 2000 * Math.pow(2, fails - 3));
       localStorage.setItem('alloflow_educator_access_backoff_v1', JSON.stringify({

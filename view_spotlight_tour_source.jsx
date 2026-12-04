@@ -52,7 +52,7 @@ const SPOTLIGHT_TOUR_ANIMATION_CSS = `
 function spotlightStudentDeviceVoice(text, onEnd) {
   if (typeof window === 'undefined') return false;
   try { if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) return false; } catch (e) {}
-  try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off') return false; } catch (e) {}
+  try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') return false; } catch (e) {}
   var synth = window.speechSynthesis;
   var phrase = String(text == null ? '' : text).trim();
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !phrase) return false;

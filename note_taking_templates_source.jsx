@@ -625,7 +625,7 @@ function _useNotesFeedback(props, templateType) { if (props && typeof props.t ==
     try {
       const prompt = _buildNotesFeedbackPrompt(templateType, data, inputText);
       const raw = await callGemini(prompt, true);
-      const parsed = _normalizeNotesFeedback(JSON.parse((window.__alloUtils && window.__alloUtils.cleanJson ? window.__alloUtils.cleanJson(raw) : raw)));
+      const parsed = _normalizeNotesFeedback(JSON.parse((window.__alloUtils && window.__alloUtils.cleanJson ? window.__alloUtils.cleanJson(raw) : raw), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
       if (!parsed) throw new Error('Notes feedback did not include usable strengths and next steps');
       if (!requestIsCurrent()) return;
       const grounding = _notesAnalyzeSourceGrounding(templateType, data, inputText);
@@ -2008,10 +2008,10 @@ function _notebookPrintDocument(entries, t) {
   const title = _ntEsc(_noteText(t, 'notebook.print_doc_title', 'My Notebook'));
   const lang = (typeof document !== 'undefined' && String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')) || 'en';
   const dir = typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '';
-  return '<!doctype html><html lang="' + lang + '"' + dir + '><head><meta charset="utf-8"><title>' + title + '</title>'
+  return '<!doctype html><html lang="' + lang + '"' + dir + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>' + title + '</title>'
     + '<style>body{font:14px/1.5 system-ui,sans-serif;color:#111;margin:24px}h1{font-size:22px}h2{font-size:18px;margin:4px 0 8px}h3{font-size:14px;margin:12px 0 4px}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#444}.meta{color:#444}.txt{white-space:pre-wrap;margin:0}.empty{color:#666;margin:0}.guide{color:#444;font-style:italic;margin-bottom:4px;white-space:pre-wrap}.blank{border-bottom:1px solid #111;padding:0 4px;font-weight:600}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:6px;vertical-align:top;text-align:start;white-space:pre-wrap}.entry{border-top:2px solid #333;padding-top:12px;margin-top:20px;break-inside:auto}.entry+.entry{break-before:page}</style>'
     + '</head><body><h1>' + title + '</h1>' + entries.map((e) => _notebookEntryPrintHtml(e, t)).join('')
-    + '<script>window.onload=function(){setTimeout(function(){window.print();},100);};<\/script></body></html>';
+    + '</body></html>';
 }
 
 // Offline-safe, CSP-hardened standalone HTML study packet (zero inline scripts,
@@ -2048,6 +2048,7 @@ function _notebookStudyPacketHtml(entries, opts) {
 
   return '<!DOCTYPE html><html lang="' + lang + '"' + dir + '><head><meta charset="utf-8">'
     + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">'
+    + '<meta name="referrer" content="no-referrer">'
     + '<title>' + title + '</title>'
     + '<style>body{font:14px/1.55 system-ui,-apple-system,sans-serif;color:#0f172a;max-width:840px;margin:0 auto;padding:24px;background:#ffffff}header{border-bottom:3px solid #4f46e5;padding-bottom:10px;margin-bottom:18px}h1{font-size:22px;margin:0 0 4px;color:#1e1b4b}.sub{font-size:12px;color:#475569;margin:0}h2{font-size:17px;margin:4px 0 8px;color:#0f172a}h3{font-size:13px;margin:12px 0 4px;color:#334155}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#4f46e5;font-weight:700}.meta{color:#475569;font-size:12px}.txt{white-space:pre-wrap;margin:0}.empty{color:#64748b;margin:0}.guide{color:#475569;font-style:italic;margin-bottom:4px;white-space:pre-wrap}.blank{border-bottom:1px solid #111;padding:0 4px;font-weight:600}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #cbd5e1;padding:7px;vertical-align:top;text-align:start;white-space:pre-wrap}thead th{background:#f1f5f9}.entry{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:18px;break-inside:avoid}.entry+.entry{break-before:page}.coach{margin-top:10px;padding:8px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px}.coach p{margin:3px 0}.ground{color:#0f766e;font-weight:700}.tnotes{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.tnotes ul{margin:4px 0 0;padding-left:18px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>'
     + '</head><body><header><h1>&#128211; ' + title + '</h1><p class="sub">'
@@ -2315,7 +2316,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
       const prompt = _buildNoteInsightsPrompt(noteEntries);
       const raw = await callGemini(prompt, true);
       if (!notebookMountedRef.current || insightsReqRef.current !== reqId) return;
-      const parsed = _normalizeNoteInsights(JSON.parse((window.__alloUtils && window.__alloUtils.cleanJson ? window.__alloUtils.cleanJson(raw) : raw)));
+      const parsed = _normalizeNoteInsights(JSON.parse((window.__alloUtils && window.__alloUtils.cleanJson ? window.__alloUtils.cleanJson(raw) : raw), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
       if (!parsed) throw new Error('Insights reply had no usable text');
       setInsights(parsed);
     } catch (e) {
@@ -2377,10 +2378,10 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
         return;
       }
       try { popup.opener = null; } catch (_) {}
-      try { popup.opener = null; } catch (_) {}
       popup.document.open();
       popup.document.write(html);
       popup.document.close();
+      setTimeout(() => { try { popup.focus(); popup.print(); } catch (_) {} }, 120);
     } catch (e) {
       console.warn('[Notebook] print failed', e);
       addToast(_noteText(t, 'notebook.print_failed', 'The notebook could not be printed. Try again.'), 'error');

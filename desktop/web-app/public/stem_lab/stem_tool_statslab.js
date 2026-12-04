@@ -3247,7 +3247,7 @@ window.StemLab = window.StemLab || {
           try {
             var winState = (typeof window !== 'undefined' && window.__alloflowStatsLab) || null;
             var lsState = null;
-            try { lsState = JSON.parse(localStorage.getItem('statsLab.state.v1') || 'null'); } catch (e) {}
+            try { lsState = JSON.parse(localStorage.getItem('statsLab.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
             var seed = winState || lsState || null;
             if (seed && typeof seed === 'object') {
               var merge = {};
@@ -3646,7 +3646,7 @@ window.StemLab = window.StemLab || {
           try {
             // Extract JSON from response
             var jsonMatch = String(text || '').match(/\{[\s\S]*\}/);
-            if (jsonMatch) parsed = JSON.parse(jsonMatch[0]);
+            if (jsonMatch) parsed = JSON.parse(jsonMatch[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           } catch (e) {
             parsed = null;
           }

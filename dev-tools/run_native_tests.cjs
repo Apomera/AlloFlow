@@ -20,6 +20,7 @@ const NATIVE_TESTS = Object.freeze([
   'mcp_ace_browser_security.test.cjs',
   'mcp_artifact_source_bytes.test.cjs',
   'mcp_bundle_audit_security.test.cjs',
+  'mcp_universal_launcher.test.cjs',
   'module_load_diagnostics.test.cjs',
   'module_wait_deadline.test.cjs',
   'native_test_discovery.test.cjs',

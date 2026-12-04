@@ -383,7 +383,7 @@ function checkpointEngineDigest(manifestBytes, serverBytes = fs.readFileSync(__f
     : Buffer.from(String(serverBytes || ''), 'utf8');
   let parsed;
   try {
-    parsed = JSON.parse(manifest.toString('utf8'));
+    parsed = JSON.parse(manifest.toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch {
     throw new RunnerError('checkpoint_engine_manifest_invalid', 500);
   }

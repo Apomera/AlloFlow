@@ -3,8 +3,8 @@
 
 // Builder for ATI TEAS 7 (Nursing & Allied Health Admissions) Independent Foundation Pilot Pack
 // (teas-7-foundation-pilot) and its companion Native Learning Library.
-// 220 original text-accessible items (Reading=55, Mathematics=55, Science=70, English=40),
-// exact [55,55,55,55] A-D balance, 44 five-item banks, >= 50 Node-verified math/science routines.
+// 320 original text-accessible items (Reading=80, Mathematics=80, Science=100, English=60),
+// exact [80,80,80,80] A-D balance, 64 five-item banks, >= 135 Node-verified math/science routines.
 // Canonical ap-native outputs: <stem>.json, <stem>_learning_library.json (NO _pack/_items).
 
 const path = require('node:path');
@@ -25,6 +25,7 @@ const { TEAS_CHAPTER_SPECS, buildTeasDiagrams } = require('./teas_7_lessons.cjs'
 const { buildTeasStudyLayers } = require('./teas_7_study_layers.cjs');
 const { TEAS_ITEMS_READ_MATH } = require('./teas_7_items_read_math.cjs');
 const { TEAS_ITEMS_SCI_ENG } = require('./teas_7_items_sci_eng.cjs');
+const { TEAS_ITEMS_WAVE2 } = require('./teas_7_items_wave2.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'teas-7-foundation-pilot';
@@ -222,15 +223,16 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Items ordered cleanly by section (Units 1, 2, 3, 4)
+  // 3. Build 320 Original Items: preserve 100% of original 220 IDs verbatim, then append Wave 2 (+100)
   const rawItems = [
     ...TEAS_ITEMS_READ_MATH.filter((it) => it.unit === 1),
     ...TEAS_ITEMS_READ_MATH.filter((it) => it.unit === 2),
     ...TEAS_ITEMS_SCI_ENG.filter((it) => it.unit === 3),
     ...TEAS_ITEMS_SCI_ENG.filter((it) => it.unit === 4),
+    ...TEAS_ITEMS_WAVE2,
   ];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 ATI TEAS 7 items, got ${rawItems.length}.`);
+  if (rawItems.length !== 320) {
+    throw new Error(`Expected 320 ATI TEAS 7 items, got ${rawItems.length}.`);
   }
 
   let itemMathChecks = 0;
@@ -300,11 +302,11 @@ function main() {
   });
 
   const totalVerifiedRoutines = coreChecks.length + itemMathChecks;
-  if (totalVerifiedRoutines < 50) {
-    throw new Error(`Expected >= 50 verified ATI TEAS 7 math/science routines, got ${totalVerifiedRoutines}.`);
+  if (totalVerifiedRoutines < 135) {
+    throw new Error(`Expected >= 135 verified ATI TEAS 7 math/science routines, got ${totalVerifiedRoutines}.`);
   }
 
-  // 4. Build 44 Five-Item Practice Banks
+  // 4. Build 64 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -342,6 +344,7 @@ function main() {
   const pack = {
     schemaVersion: 1,
     itemSchemaVersion: 2,
+    batchSize: 5,
     id: PACK_ID,
     title: 'ATI TEAS 7 (Nursing & Allied Health Admissions) Independent Pilot',
     shortTitle: 'ATI TEAS 7 Foundations',
@@ -366,7 +369,7 @@ function main() {
     items,
     blueprint: {
       examName: 'ATI TEAS Version 7 (Nursing & Allied Health Admissions)',
-      cedLabel: 'ATI TEAS 7 4-Section Blueprint (Reading=55, Mathematics=55, Science=70, English & Language Usage=40; 20 Topics)',
+      cedLabel: 'ATI TEAS 7 4-Section Blueprint (Reading=80, Mathematics=80, Science=100, English & Language Usage=60; 20 Topics)',
       officialBlueprintUrl: TEAS_EXAM_URL,
       officialCourseUrl: OPENSTAX_AP_URL,
       officialExamUrl: MEDLINEPLUS_ANAT_URL,
@@ -469,7 +472,7 @@ function main() {
   writeGeneratedFile(libraryPath, JSON.stringify(library, null, 2) + '\n');
 
   process.stdout.write(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items (Reading=55, Math=55, Science=70, English=40), ` +
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items (Reading=80, Math=80, Science=100, English=60), ` +
     `${sections.length} banks, ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ` +
     `${totalVerifiedRoutines} verified TEAS 7 math/science routines.\n`
   );

@@ -629,7 +629,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
         try {
           var winState = (typeof window !== 'undefined' && window.__alloflowSwimLab) || null;
           var lsState = null;
-          try { lsState = JSON.parse(localStorage.getItem('swimLab.state.v1') || 'null'); } catch (e) {}
+          try { lsState = JSON.parse(localStorage.getItem('swimLab.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
           var seed = winState || lsState || null;
           if (seed && _isPlainObj(seed)) {
             var merge = {};

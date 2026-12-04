@@ -472,7 +472,7 @@ function VisualSupportScheduleCard(props) {
   React.useEffect(() => {
     if (!armReset) return undefined;
     const onKey = (e) => {
-      if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setArmReset(false); }
     };
     document.addEventListener('keydown', onKey, true);
@@ -782,6 +782,7 @@ function VisualSupportsModal(props) {
     const first = getFocusable()[0];
     (first || dialog).focus();
     const onKeyDown = function (event) {
+      if (event.defaultPrevented) return;
       if (!dialog.isConnected || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || !isTopTrap()) return;
       if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.key === 'Escape') {
@@ -1172,8 +1173,25 @@ function VisualSupportsModal(props) {
               <div className="p-3 border-b border-slate-200 bg-white flex-shrink-0">
                 <label htmlFor="visual-supports-search" className="sr-only">{tr('search_label', 'Search saved visual supports')}</label>
                 <div className="flex items-center gap-2">
-                  <input id="visual-supports-search" data-help-key="visual_supports_search" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={vsTab === 'boards' ? tr('search_boards', 'Search boards or symbols') : tr('search_schedules', 'Search schedules or steps')} className="w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700" />
-                  {searchQuery && <button type="button" onClick={() => setSearchQuery('')} className="min-h-11 px-3 rounded-lg border border-slate-400 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700" aria-label={tr('clear_search', 'Clear visual supports search')}>{tr('clear', 'Clear')}</button>}
+                  <input
+                    id="visual-supports-search"
+                    data-help-key="visual_supports_search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+                      if (event.key === 'Escape' && searchQuery) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
+                        setSearchQuery('');
+                      }
+                    }}
+                    placeholder={vsTab === 'boards' ? tr('search_boards', 'Search boards or symbols') : tr('search_schedules', 'Search schedules or steps')}
+                    className="w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
+                  />
+                  {searchQuery && <button type="button" onClick={() => { setSearchQuery(''); try { document.getElementById('visual-supports-search')?.focus(); } catch (_) {} }} className="min-h-11 px-3 rounded-lg border border-slate-400 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700" aria-label={tr('clear_search', 'Clear visual supports search')}>{tr('clear', 'Clear')}</button>}
                 </div>
                 <p role="status" className="text-xs text-slate-600 mt-1">{vsTab === 'boards' ? tr('boards_shown', '{shown} of {total} boards shown', { shown: visibleBoards.length, total: vsBoards.length }) : tr('schedules_shown', '{shown} of {total} schedules shown', { shown: visibleSchedules.length, total: vsSchedules.length })}</p>
                 <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{statusMessage}</div>

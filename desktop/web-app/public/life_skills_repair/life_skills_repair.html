@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>Life Skills 3D — Home Repair &amp; Systems Lab</title>
 <script src="../immersive_geometry/vendor/aframe.min.js"></script>
 <script>
@@ -440,13 +441,13 @@
   }
   function loadDone() {
     try {
-      var parsed = JSON.parse(window.localStorage.getItem(storageKey) || 'null');
+      var parsed = JSON.parse(window.localStorage.getItem(storageKey) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       return parsed && parsed.done && typeof parsed.done === 'object' ? parsed.done : {};
     } catch (_) { return {}; }
   }
   function loadReflection() {
     try {
-      var parsed = JSON.parse(window.localStorage.getItem(storageKey) || 'null');
+      var parsed = JSON.parse(window.localStorage.getItem(storageKey) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       var reflection = parsed && parsed.reflection;
       var confidenceOptions = ['not-yet', 'getting-there', 'ready'];
       var nextStepOptions = ['replay', 'explain', 'checklist'];

@@ -6101,7 +6101,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
                 var jsonStr = String(rawResp);
                 var match = jsonStr.match(/\[[\s\S]*\]/);
                 if (match) jsonStr = match[0];
-                var parsed = JSON.parse(jsonStr);
+                var parsed = JSON.parse(jsonStr, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 if (Array.isArray(parsed) && parsed.length > 0) {
                   setAiExercises(parsed);
                   // Cache in tool data without mutating existing state object

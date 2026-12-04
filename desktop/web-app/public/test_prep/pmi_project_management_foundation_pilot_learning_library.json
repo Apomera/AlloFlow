@@ -6857,7 +6857,12 @@
         "pmi-d1-007",
         "pmi-d1-008",
         "pmi-d1-009",
-        "pmi-d1-010"
+        "pmi-d1-010",
+        "pmi-d1-221",
+        "pmi-d1-222",
+        "pmi-d1-223",
+        "pmi-d1-224",
+        "pmi-d1-225"
       ],
       "recommendedCheckId": "pmi-ch-01-check-01",
       "references": [
@@ -6884,7 +6889,11 @@
         "pmi-d1-017",
         "pmi-d1-018",
         "pmi-d1-019",
-        "pmi-d1-020"
+        "pmi-d1-020",
+        "pmi-d1-226",
+        "pmi-d1-227",
+        "pmi-d1-228",
+        "pmi-d1-229"
       ],
       "recommendedCheckId": "pmi-ch-01-check-02",
       "references": [
@@ -6911,7 +6920,12 @@
         "pmi-d1-027",
         "pmi-d1-028",
         "pmi-d1-029",
-        "pmi-d1-030"
+        "pmi-d1-030",
+        "pmi-d1-230",
+        "pmi-d1-231",
+        "pmi-d1-232",
+        "pmi-d1-233",
+        "pmi-d1-234"
       ],
       "recommendedCheckId": "pmi-ch-01-check-03",
       "references": [
@@ -6938,7 +6952,11 @@
         "pmi-d1-037",
         "pmi-d1-038",
         "pmi-d1-039",
-        "pmi-d1-040"
+        "pmi-d1-040",
+        "pmi-d1-235",
+        "pmi-d1-236",
+        "pmi-d1-237",
+        "pmi-d1-238"
       ],
       "recommendedCheckId": "pmi-ch-01-check-04",
       "references": [
@@ -6965,7 +6983,11 @@
         "pmi-d2-047",
         "pmi-d2-048",
         "pmi-d2-049",
-        "pmi-d2-050"
+        "pmi-d2-050",
+        "pmi-d2-239",
+        "pmi-d2-240",
+        "pmi-d2-241",
+        "pmi-d2-242"
       ],
       "recommendedCheckId": "pmi-ch-02-check-01",
       "references": [
@@ -6992,7 +7014,12 @@
         "pmi-d2-057",
         "pmi-d2-058",
         "pmi-d2-059",
-        "pmi-d2-060"
+        "pmi-d2-060",
+        "pmi-d2-243",
+        "pmi-d2-244",
+        "pmi-d2-245",
+        "pmi-d2-246",
+        "pmi-d2-247"
       ],
       "recommendedCheckId": "pmi-ch-02-check-02",
       "references": [
@@ -7019,7 +7046,11 @@
         "pmi-d2-067",
         "pmi-d2-068",
         "pmi-d2-069",
-        "pmi-d2-070"
+        "pmi-d2-070",
+        "pmi-d2-248",
+        "pmi-d2-249",
+        "pmi-d2-250",
+        "pmi-d2-251"
       ],
       "recommendedCheckId": "pmi-ch-02-check-03",
       "references": [
@@ -7046,7 +7077,11 @@
         "pmi-d2-077",
         "pmi-d2-078",
         "pmi-d2-079",
-        "pmi-d2-080"
+        "pmi-d2-080",
+        "pmi-d2-252",
+        "pmi-d2-253",
+        "pmi-d2-254",
+        "pmi-d2-255"
       ],
       "recommendedCheckId": "pmi-ch-02-check-04",
       "references": [
@@ -7076,7 +7111,12 @@
         "pmi-d3-090",
         "pmi-d3-091",
         "pmi-d3-092",
-        "pmi-d3-093"
+        "pmi-d3-093",
+        "pmi-d3-256",
+        "pmi-d3-257",
+        "pmi-d3-258",
+        "pmi-d3-259",
+        "pmi-d3-260"
       ],
       "recommendedCheckId": "pmi-ch-03-check-01",
       "references": [
@@ -7105,7 +7145,13 @@
         "pmi-d3-102",
         "pmi-d3-103",
         "pmi-d3-104",
-        "pmi-d3-105"
+        "pmi-d3-105",
+        "pmi-d3-261",
+        "pmi-d3-262",
+        "pmi-d3-263",
+        "pmi-d3-264",
+        "pmi-d3-265",
+        "pmi-d3-266"
       ],
       "recommendedCheckId": "pmi-ch-03-check-02",
       "references": [
@@ -7135,7 +7181,13 @@
         "pmi-d3-115",
         "pmi-d3-116",
         "pmi-d3-117",
-        "pmi-d3-118"
+        "pmi-d3-118",
+        "pmi-d3-267",
+        "pmi-d3-268",
+        "pmi-d3-269",
+        "pmi-d3-270",
+        "pmi-d3-271",
+        "pmi-d3-272"
       ],
       "recommendedCheckId": "pmi-ch-03-check-03",
       "references": [
@@ -7164,7 +7216,13 @@
         "pmi-d3-127",
         "pmi-d3-128",
         "pmi-d3-129",
-        "pmi-d3-130"
+        "pmi-d3-130",
+        "pmi-d3-273",
+        "pmi-d3-274",
+        "pmi-d3-275",
+        "pmi-d3-276",
+        "pmi-d3-277",
+        "pmi-d3-278"
       ],
       "recommendedCheckId": "pmi-ch-03-check-04",
       "references": [
@@ -7195,7 +7253,13 @@
         "pmi-d4-141",
         "pmi-d4-142",
         "pmi-d4-143",
-        "pmi-d4-144"
+        "pmi-d4-144",
+        "pmi-d4-279",
+        "pmi-d4-280",
+        "pmi-d4-281",
+        "pmi-d4-282",
+        "pmi-d4-283",
+        "pmi-d4-284"
       ],
       "recommendedCheckId": "pmi-ch-04-check-01",
       "references": [
@@ -7223,7 +7287,12 @@
         "pmi-d4-153",
         "pmi-d4-154",
         "pmi-d4-155",
-        "pmi-d4-156"
+        "pmi-d4-156",
+        "pmi-d4-285",
+        "pmi-d4-286",
+        "pmi-d4-287",
+        "pmi-d4-288",
+        "pmi-d4-289"
       ],
       "recommendedCheckId": "pmi-ch-04-check-02",
       "references": [
@@ -7251,7 +7320,13 @@
         "pmi-d4-165",
         "pmi-d4-166",
         "pmi-d4-167",
-        "pmi-d4-168"
+        "pmi-d4-168",
+        "pmi-d4-290",
+        "pmi-d4-291",
+        "pmi-d4-292",
+        "pmi-d4-293",
+        "pmi-d4-294",
+        "pmi-d4-295"
       ],
       "recommendedCheckId": "pmi-ch-04-check-03",
       "references": [
@@ -7279,7 +7354,12 @@
         "pmi-d4-177",
         "pmi-d4-178",
         "pmi-d4-179",
-        "pmi-d4-180"
+        "pmi-d4-180",
+        "pmi-d4-296",
+        "pmi-d4-297",
+        "pmi-d4-298",
+        "pmi-d4-299",
+        "pmi-d4-300"
       ],
       "recommendedCheckId": "pmi-ch-04-check-04",
       "references": [
@@ -7305,7 +7385,12 @@
         "pmi-d5-187",
         "pmi-d5-188",
         "pmi-d5-189",
-        "pmi-d5-190"
+        "pmi-d5-190",
+        "pmi-d5-301",
+        "pmi-d5-302",
+        "pmi-d5-303",
+        "pmi-d5-304",
+        "pmi-d5-305"
       ],
       "recommendedCheckId": "pmi-ch-05-check-01",
       "references": [
@@ -7332,7 +7417,12 @@
         "pmi-d5-197",
         "pmi-d5-198",
         "pmi-d5-199",
-        "pmi-d5-200"
+        "pmi-d5-200",
+        "pmi-d5-306",
+        "pmi-d5-307",
+        "pmi-d5-308",
+        "pmi-d5-309",
+        "pmi-d5-310"
       ],
       "recommendedCheckId": "pmi-ch-05-check-02",
       "references": [
@@ -7359,7 +7449,12 @@
         "pmi-d5-207",
         "pmi-d5-208",
         "pmi-d5-209",
-        "pmi-d5-210"
+        "pmi-d5-210",
+        "pmi-d5-311",
+        "pmi-d5-312",
+        "pmi-d5-313",
+        "pmi-d5-314",
+        "pmi-d5-315"
       ],
       "recommendedCheckId": "pmi-ch-05-check-03",
       "references": [
@@ -7386,7 +7481,12 @@
         "pmi-d5-217",
         "pmi-d5-218",
         "pmi-d5-219",
-        "pmi-d5-220"
+        "pmi-d5-220",
+        "pmi-d5-316",
+        "pmi-d5-317",
+        "pmi-d5-318",
+        "pmi-d5-319",
+        "pmi-d5-320"
       ],
       "recommendedCheckId": "pmi-ch-05-check-04",
       "references": [
@@ -7931,7 +8031,25 @@
         "pmi-d1-037",
         "pmi-d1-038",
         "pmi-d1-039",
-        "pmi-d1-040"
+        "pmi-d1-040",
+        "pmi-d1-221",
+        "pmi-d1-222",
+        "pmi-d1-223",
+        "pmi-d1-224",
+        "pmi-d1-225",
+        "pmi-d1-226",
+        "pmi-d1-227",
+        "pmi-d1-228",
+        "pmi-d1-229",
+        "pmi-d1-230",
+        "pmi-d1-231",
+        "pmi-d1-232",
+        "pmi-d1-233",
+        "pmi-d1-234",
+        "pmi-d1-235",
+        "pmi-d1-236",
+        "pmi-d1-237",
+        "pmi-d1-238"
       ]
     },
     {
@@ -7988,7 +8106,24 @@
         "pmi-d2-077",
         "pmi-d2-078",
         "pmi-d2-079",
-        "pmi-d2-080"
+        "pmi-d2-080",
+        "pmi-d2-239",
+        "pmi-d2-240",
+        "pmi-d2-241",
+        "pmi-d2-242",
+        "pmi-d2-243",
+        "pmi-d2-244",
+        "pmi-d2-245",
+        "pmi-d2-246",
+        "pmi-d2-247",
+        "pmi-d2-248",
+        "pmi-d2-249",
+        "pmi-d2-250",
+        "pmi-d2-251",
+        "pmi-d2-252",
+        "pmi-d2-253",
+        "pmi-d2-254",
+        "pmi-d2-255"
       ]
     },
     {
@@ -8055,7 +8190,30 @@
         "pmi-d3-127",
         "pmi-d3-128",
         "pmi-d3-129",
-        "pmi-d3-130"
+        "pmi-d3-130",
+        "pmi-d3-256",
+        "pmi-d3-257",
+        "pmi-d3-258",
+        "pmi-d3-259",
+        "pmi-d3-260",
+        "pmi-d3-261",
+        "pmi-d3-262",
+        "pmi-d3-263",
+        "pmi-d3-264",
+        "pmi-d3-265",
+        "pmi-d3-266",
+        "pmi-d3-267",
+        "pmi-d3-268",
+        "pmi-d3-269",
+        "pmi-d3-270",
+        "pmi-d3-271",
+        "pmi-d3-272",
+        "pmi-d3-273",
+        "pmi-d3-274",
+        "pmi-d3-275",
+        "pmi-d3-276",
+        "pmi-d3-277",
+        "pmi-d3-278"
       ]
     },
     {
@@ -8122,7 +8280,29 @@
         "pmi-d4-177",
         "pmi-d4-178",
         "pmi-d4-179",
-        "pmi-d4-180"
+        "pmi-d4-180",
+        "pmi-d4-279",
+        "pmi-d4-280",
+        "pmi-d4-281",
+        "pmi-d4-282",
+        "pmi-d4-283",
+        "pmi-d4-284",
+        "pmi-d4-285",
+        "pmi-d4-286",
+        "pmi-d4-287",
+        "pmi-d4-288",
+        "pmi-d4-289",
+        "pmi-d4-290",
+        "pmi-d4-291",
+        "pmi-d4-292",
+        "pmi-d4-293",
+        "pmi-d4-294",
+        "pmi-d4-295",
+        "pmi-d4-296",
+        "pmi-d4-297",
+        "pmi-d4-298",
+        "pmi-d4-299",
+        "pmi-d4-300"
       ]
     },
     {
@@ -8179,7 +8359,27 @@
         "pmi-d5-217",
         "pmi-d5-218",
         "pmi-d5-219",
-        "pmi-d5-220"
+        "pmi-d5-220",
+        "pmi-d5-301",
+        "pmi-d5-302",
+        "pmi-d5-303",
+        "pmi-d5-304",
+        "pmi-d5-305",
+        "pmi-d5-306",
+        "pmi-d5-307",
+        "pmi-d5-308",
+        "pmi-d5-309",
+        "pmi-d5-310",
+        "pmi-d5-311",
+        "pmi-d5-312",
+        "pmi-d5-313",
+        "pmi-d5-314",
+        "pmi-d5-315",
+        "pmi-d5-316",
+        "pmi-d5-317",
+        "pmi-d5-318",
+        "pmi-d5-319",
+        "pmi-d5-320"
       ]
     }
   ],
@@ -8305,7 +8505,27 @@
         "pmi-d5-213",
         "pmi-d5-215",
         "pmi-d5-216",
-        "pmi-d5-218"
+        "pmi-d5-218",
+        "pmi-d1-221",
+        "pmi-d1-226",
+        "pmi-d1-230",
+        "pmi-d1-235",
+        "pmi-d2-239",
+        "pmi-d2-243",
+        "pmi-d2-248",
+        "pmi-d2-252",
+        "pmi-d3-256",
+        "pmi-d3-261",
+        "pmi-d3-267",
+        "pmi-d3-273",
+        "pmi-d4-279",
+        "pmi-d4-285",
+        "pmi-d4-290",
+        "pmi-d4-296",
+        "pmi-d5-301",
+        "pmi-d5-306",
+        "pmi-d5-311",
+        "pmi-d5-316"
       ]
     },
     {
@@ -8414,7 +8634,68 @@
         "pmi-d5-214",
         "pmi-d5-217",
         "pmi-d5-219",
-        "pmi-d5-220"
+        "pmi-d5-220",
+        "pmi-d1-222",
+        "pmi-d1-223",
+        "pmi-d1-225",
+        "pmi-d1-227",
+        "pmi-d1-228",
+        "pmi-d1-231",
+        "pmi-d1-232",
+        "pmi-d1-233",
+        "pmi-d1-234",
+        "pmi-d1-236",
+        "pmi-d1-237",
+        "pmi-d1-238",
+        "pmi-d2-240",
+        "pmi-d2-241",
+        "pmi-d2-244",
+        "pmi-d2-245",
+        "pmi-d2-246",
+        "pmi-d2-249",
+        "pmi-d2-250",
+        "pmi-d2-253",
+        "pmi-d2-254",
+        "pmi-d3-257",
+        "pmi-d3-258",
+        "pmi-d3-259",
+        "pmi-d3-262",
+        "pmi-d3-263",
+        "pmi-d3-264",
+        "pmi-d3-265",
+        "pmi-d3-268",
+        "pmi-d3-269",
+        "pmi-d3-270",
+        "pmi-d3-274",
+        "pmi-d3-275",
+        "pmi-d3-276",
+        "pmi-d3-277",
+        "pmi-d4-280",
+        "pmi-d4-281",
+        "pmi-d4-284",
+        "pmi-d4-286",
+        "pmi-d4-287",
+        "pmi-d4-288",
+        "pmi-d4-291",
+        "pmi-d4-292",
+        "pmi-d4-293",
+        "pmi-d4-294",
+        "pmi-d4-297",
+        "pmi-d4-298",
+        "pmi-d4-299",
+        "pmi-d5-302",
+        "pmi-d5-303",
+        "pmi-d5-304",
+        "pmi-d5-307",
+        "pmi-d5-308",
+        "pmi-d5-309",
+        "pmi-d5-310",
+        "pmi-d5-312",
+        "pmi-d5-313",
+        "pmi-d5-314",
+        "pmi-d5-317",
+        "pmi-d5-318",
+        "pmi-d5-319"
       ]
     },
     {
@@ -8422,7 +8703,26 @@
       "title": "Tier 3 — Complex Hybrid Tailoring, Multi-Constraint Recovery & Value Synthesis",
       "difficultyFilter": "advanced",
       "itemIds": [
-        "pmi-d4-135"
+        "pmi-d4-135",
+        "pmi-d1-224",
+        "pmi-d1-229",
+        "pmi-d2-242",
+        "pmi-d2-247",
+        "pmi-d2-251",
+        "pmi-d2-255",
+        "pmi-d3-260",
+        "pmi-d3-266",
+        "pmi-d3-271",
+        "pmi-d3-272",
+        "pmi-d3-278",
+        "pmi-d4-282",
+        "pmi-d4-283",
+        "pmi-d4-289",
+        "pmi-d4-295",
+        "pmi-d4-300",
+        "pmi-d5-305",
+        "pmi-d5-315",
+        "pmi-d5-320"
       ]
     }
   ],

@@ -5568,7 +5568,7 @@
     try {
       var raw = localStorage.getItem(NOTEBOOK_STORAGE_KEY);
       if (!raw) { setStatus(notebookStatus, 'No locally saved notebook was found.', 'warn'); return; }
-      var data = JSON.parse(raw);
+      var data = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!data || data.version !== 1 || !Array.isArray(data.entries)) throw new Error('Unsupported notebook format');
       notebookNameInput.value = String(data.name || 'AlphaFold variant investigation').slice(0, 120);
       notebookEntryState = data.entries.slice(0, 100).map(function (entry) {

@@ -15,7 +15,7 @@ export function prepareBoardFile(raw) {
 }
 export function parseBoardFile(text) {
   if (typeof text !== 'string' || text.length > SUPPORT_MAX_CHARS + MAX_BOARD_FILE_CHARS) throw Error('board-file-size');
-  let raw; try { raw = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (_) { throw Error('board-file-format'); }
+  let raw; try { raw = JSON.parse(text.replace(/^\uFEFF/, ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw Error('board-file-format'); }
   if (!raw.support && text.length > MAX_BOARD_FILE_CHARS) throw Error('board-file-size');
   return prepareBoardFile(raw);
 }

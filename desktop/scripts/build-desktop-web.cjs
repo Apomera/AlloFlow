@@ -89,7 +89,7 @@ function computeBuildInputFingerprint() {
 function readPublishedFingerprint() {
   const marker = path.join(DESKTOP_APP_BUILD, BUILD_INPUT_FINGERPRINT_FILE);
   try {
-    const value = JSON.parse(fs.readFileSync(marker, 'utf8'));
+    const value = JSON.parse(fs.readFileSync(marker, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (
       value &&
       value.schema === BUILD_INPUT_SCHEMA &&

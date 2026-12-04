@@ -97,7 +97,7 @@ function _alloShowRetiredVersionNotice(win, doc, state) {
   text.appendChild(title); text.appendChild(body);
   var link = doc.createElement('a');
   link.href = ALLO_RETIRED_VERSION_GATE.launcherUrl;
-  link.target = '_blank'; link.rel = 'noopener';
+  link.target = '_blank'; link.rel = 'noopener noreferrer';
   link.textContent = 'Open the current AlloFlow';
   link.style.cssText = blocking
     ? 'display:inline-flex;align-items:center;min-height:44px;background:#f8fafc;color:#0f172a;font-weight:700;padding:12px 20px;border-radius:8px;text-decoration:none;touch-action:manipulation;'
@@ -153,7 +153,7 @@ const safeJsonParse = (text) => {
       return null;
     }
     try {
-      return JSON.parse(slice);
+      return JSON.parse(slice, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (_) {
       // Standard JSON.parse failed — try jsonrepair on untouched slice before regex cleanup
     }
@@ -161,7 +161,7 @@ const safeJsonParse = (text) => {
       try {
         const repaired = window.jsonrepair(slice);
         if (repaired && repaired.trim() && repaired.trim() !== '{}') {
-          return JSON.parse(repaired);
+          return JSON.parse(repaired, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         }
       } catch (_) {}
     }
@@ -172,12 +172,12 @@ const safeJsonParse = (text) => {
     if (typeof window !== 'undefined' && window.jsonrepair) {
       try {
         const repaired = window.jsonrepair(cleaned);
-        return JSON.parse(repaired);
+        return JSON.parse(repaired, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       } catch (e) {
         warnLog("safeJsonParse: jsonrepair failed, attempting standard parse...");
       }
     }
-    return JSON.parse(cleaned);
+    return JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch (e) {
     warnLog("safeJsonParse: Parsing failed", e);
     return null;
@@ -691,9 +691,9 @@ const storageDB = {
         if (!decompressed) {
             decompressed = window.LZString.decompress(val);
         }
-        return decompressed ? JSON.parse(decompressed) : JSON.parse(val);
+        return decompressed ? JSON.parse(decompressed, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : JSON.parse(val, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       }
-      return JSON.parse(val);
+      return JSON.parse(val, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (e) {
       warnLog(`storageDB Read Error [${key}]:`, e);
       if (strict) throw e;
@@ -1423,7 +1423,7 @@ const fetchAndCleanUrl = async (url, geminiCaller, toastCallback) => {
             }
             if (typeof localStorage !== 'undefined') {
                 const hostRead = typeof window !== 'undefined' ? window.__alloReadStoredAiConfig : null;
-                const cfg = (typeof hostRead === 'function' ? hostRead() : JSON.parse(localStorage.getItem('alloflow_ai_config') || 'null')) || {};
+                const cfg = (typeof hostRead === 'function' ? hostRead() : JSON.parse(localStorage.getItem('alloflow_ai_config') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) || {};
                 if (String(cfg.backend || 'gemini') !== 'gemini') return '';
                 return String(cfg.apiKey || '');
             }

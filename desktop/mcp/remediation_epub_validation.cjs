@@ -182,7 +182,7 @@ async function validate(filePath,options={}) {
   const env={...process.env};
   for(const key of Object.keys(env)){if(/(?:API_KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE_KEY)/i.test(key)||['NODE_OPTIONS','JAVA_TOOL_OPTIONS','_JAVA_OPTIONS','JDK_JAVA_OPTIONS'].includes(key.toUpperCase()))delete env[key];}
   const signal=o.signal,log=o.onLog||(()=>{});
-  const readJson=p=>{if(fs.statSync(p).size>64*1024*1024)throw Error('Validator report exceeded 64 MB.');return JSON.parse(fs.readFileSync(p,'utf8'));};
+  const readJson=p=>{if(fs.statSync(p).size>64*1024*1024)throw Error('Validator report exceeded 64 MB.');return JSON.parse(fs.readFileSync(p,'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });};
   const save=(role,name,source)=>{if(o.claimPath&&fs.existsSync(source)){const dest=o.claimPath(name);fs.copyFileSync(source,dest);files[role]=dest;}};
   const stage=async(name,fn)=>{try{checks[name]=await fn();}catch(e){if(signal?.aborted||e.code==='ALLOFLOW_VALIDATION_CANCELLED')throw e;checks[name]={status:'unavailable',error:String(e.message||e).slice(0,1000)+(/timed out/.test(String(e.message))?' (budget '+timeoutMs+' ms; raise ALLOFLOW_MCP_EPUB_VALIDATION_TIMEOUT_MS on a slow host)':'')};}log(name+': '+checks[name].status);};
   try{

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#4f46e5">
@@ -461,7 +462,9 @@
       .then(function (text) {
         var data;
         try {
-          data = JSON.parse(text);
+          data = JSON.parse(text, function (k, v) {
+            return (k === "__proto__" || k === "constructor" || k === "prototype") ? undefined : v;
+          });
         } catch (e) {
           throw new Error("Invalid JSON");
         }

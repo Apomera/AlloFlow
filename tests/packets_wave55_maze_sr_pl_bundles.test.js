@@ -151,8 +151,10 @@ describe('Wave 55 Task 1 & 2: Maze Print Font, Bilingual Print Box (RTL Arabic) 
       'arial', 'lexend', 'atkinson', 'opendyslexic', 'andika',
     ]);
 
-    // Step 1 -> pick Form D passage -> Step 2 -> select Spanish + Arabic -> Step 3
-    const formDCard = d.querySelector('[data-passage-id="g4_5_coral_reef_cleaners"]');
+    // Step 1 -> show Grades 4-5 / all passages -> pick Form D passage -> Step 2 -> select Spanish + Arabic -> Step 3
+    const allBandPill = d.querySelector('[data-band-filter="all"]');
+    if (allBandPill) allBandPill.click();
+    const formDCard = d.querySelector('[data-passage-id="g4_5_night_owls"]');
     expect(formDCard).toBeTruthy();
     formDCard.click();
     d.getElementById('next-1').click();

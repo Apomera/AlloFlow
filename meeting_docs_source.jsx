@@ -108,7 +108,7 @@ function meetdocsLoad(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return parsed == null ? fallback : parsed;
   } catch (_) { return fallback; }
 }
@@ -243,7 +243,7 @@ function meetdocsParseAiJson(raw) {
   const end = text.lastIndexOf('}');
   if (start === -1 || end <= start) return null;
   try {
-    const obj = JSON.parse(text.slice(start, end + 1));
+    const obj = JSON.parse(text.slice(start, end + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return (obj && typeof obj === 'object') ? obj : null;
   } catch (_) { return null; }
 }
@@ -347,6 +347,8 @@ function meetdocsMeetingHtml(meeting, template) {
     + '</li>').join('\n');
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
     + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">\n'
+    + '<meta name="referrer" content="no-referrer">\n'
     + '<title>' + esc(meeting.title || 'Meeting record') + ' — ' + esc(meeting.date || '') + '</title>\n'
     + '<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.5}\n'
     + 'h1{font-size:1.35rem;border-bottom:2px solid #0f766e;padding-bottom:.4rem}\nh2{font-size:1.05rem;margin-top:1.3rem}\n'

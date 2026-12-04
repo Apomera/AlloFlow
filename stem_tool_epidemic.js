@@ -1803,7 +1803,7 @@ window.StemLab = window.StemLab || {
         var tierLabel = chalTier === 1 ? 'easy' : chalTier === 2 ? 'medium' : 'hard';
         callGemini('Generate one ' + tierLabel + ' epidemiology question for a ' + gradeBand + ' student. Topic: SIR models, R0, herd immunity, or disease spread. Return JSON: {"q":"question","a":"short answer","h":"hint"}').then(function(res) {
           try {
-            var parsed = JSON.parse(res.replace(/```json?\n?/g, '').replace(/```/g, '').trim());
+            var parsed = JSON.parse(res.replace(/```json?\n?/g, '').replace(/```/g, '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             var aiQs = (d.chalAIQs || []).concat([{ tier: chalTier, q: parsed.q, a: parsed.a, h: parsed.h || 'Think carefully!' }]);
             updMulti({ chalAIQs: aiQs, chalAILoading: false, chalFeedback: '', chalAnswer: '', chalUseAI: aiQs.length - 1 });
           } catch(e) {
@@ -1856,7 +1856,7 @@ window.StemLab = window.StemLab || {
         upd('battleAILoading', true);
         callGemini('Generate one epidemiology battle question for a ' + gradeBand + ' student about disease modeling, R0, herd immunity, or outbreak control. Return JSON: {"q":"question","a":"short answer","h":"hint"}').then(function(res) {
           try {
-            var parsed = JSON.parse(res.replace(/```json?\n?/g, '').replace(/```/g, '').trim());
+            var parsed = JSON.parse(res.replace(/```json?\n?/g, '').replace(/```/g, '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             updMulti({ battleAIQ: { q: parsed.q, a: parsed.a, h: parsed.h || 'Think about epidemic models.' }, battleAILoading: false });
           } catch(e) {
             updMulti({ battleAILoading: false, battleAIQ: null });
@@ -2114,7 +2114,7 @@ window.StemLab = window.StemLab || {
         updMulti({ scenarioLoading: true, scenarioError: null });
         callGemini('Create a realistic fictional epidemic scenario for a ' + gradeBand + ' student. Include: disease name, origin, R0 (1-8), symptoms, transmission mode. Then present 3 response options (A, B, C) with different intervention strategies. For each option, describe the likely outcome. Return JSON: {"name":"disease name","origin":"where","r0":number,"symptoms":"brief","transmission":"how","description":"1-2 sentence scenario setup","options":[{"label":"A","strategy":"description","outcome":"what happens","score":number(0-100)}]}').then(function(res) {
           try {
-            var parsed = JSON.parse(res.replace(/```json?\n?/g, '').replace(/```/g, '').trim());
+            var parsed = JSON.parse(res.replace(/```json?\n?/g, '').replace(/```/g, '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             updMulti({ scenarioData: parsed, scenarioLoading: false, scenarioChoice: null, scenarioResult: null });
           } catch(e) { updMulti({ scenarioLoading: false, scenarioError: 'The scenario response was not usable. Try again or use a guided model tab.' }); }
         }).catch(function() { updMulti({ scenarioLoading: false, scenarioError: 'The scenario service is unavailable. Try a guided model tab while it reconnects.' }); });

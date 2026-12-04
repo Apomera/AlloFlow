@@ -317,7 +317,7 @@ function readSecondaryRecoveryJournal_() {
     return { version: 1, workspaceIndexes: true, configuration: true, auditEntries: [], manualReviewRequired: true, unreadable: false, legacy: true };
   }
   var parsed;
-  try { parsed = JSON.parse(raw); }
+  try { parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
   catch (parseErr) { return { version: 1, workspaceIndexes: true, configuration: true, auditEntries: [], manualReviewRequired: true, unreadable: true }; }
   if (!isPlainObject_(parsed) || Number(parsed.version) !== 1 || !Array.isArray(parsed.auditEntries)) {
     return { version: 1, workspaceIndexes: true, configuration: true, auditEntries: [], manualReviewRequired: true, unreadable: true };
@@ -589,7 +589,7 @@ function readNotificationOperationJournal_() {
   var raw = props.getProperty(EE_NOTIFICATION_OPERATION_JOURNAL_PROPERTY);
   if (!raw) return { version: 1, entries: [], ambiguous: false, unreadable: false };
   try {
-    var parsed = JSON.parse(raw);
+    var parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (!isPlainObject_(parsed) || Number(parsed.version) !== 1 || !Array.isArray(parsed.entries) || parsed.entries.length > EE_NOTIFICATION_OPERATION_MAX_ITEMS) throw new Error('shape');
     var entries = [], seen = Object.create(null);
     for (var i = 0; i < parsed.entries.length; i++) {
@@ -1054,7 +1054,7 @@ function sendPortalNotification(request) {
     assertNotificationReviewAvailable_(actor, teacherId, target);
     assertNotificationOperationGates_();
     var cache = CacheService.getScriptCache(), reviewKey = notificationReviewCacheKey_(token), raw = cache.get(reviewKey), review;
-    try { review = raw ? JSON.parse(raw) : null; } catch (parseErr) { review = null; }
+    try { review = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (parseErr) { review = null; }
     if (!review || review.actorEmail !== actor.email || review.actorRole !== actor.role || review.teacherId !== teacherId || review.target !== target) throw eeError_('review_required', 'The notification review expired, was already used, or belongs to a different scope.');
     if (request.recipient && normalizeEmail_(request.recipient) !== review.recipient) throw eeError_('review_required', 'The notification recipient differs from the reviewed recipient.');
     var latestScopeReceipt = notificationLatestCanonicalScopeReceipt_(teacherId, target);
@@ -1141,7 +1141,7 @@ function getPortalNotificationOutcome(request) {
     }
     var review = null;
     var raw = CacheService.getScriptCache().get(notificationReviewCacheKey_(token));
-    try { review = raw ? JSON.parse(raw) : null; } catch (parseErr) { review = null; }
+    try { review = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (parseErr) { review = null; }
     if (review && (review.actorEmail !== actor.email || review.actorRole !== actor.role || review.teacherId !== teacherId || review.target !== target)) throw eeError_('review_required', 'This notification review belongs to a different actor, educator, or target.');
     return { ok: true, status: 'not_started', recoveryPending: false, reviewUsable: !!review };
   } finally { lock.releaseLock(); }
@@ -1400,7 +1400,7 @@ function requireReleaseReview_(request, actor, teacher, recipient, revision) {
   var raw = cache.get(key);
   if (!raw) throw eeError_('review_required', 'The release review expired or was already used. Review the recipient and disclosure again.');
   var review;
-  try { review = JSON.parse(raw); } catch (parseErr) { review = null; }
+  try { review = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (parseErr) { review = null; }
   var expectedViewers = releasedDocExpectedViewers_(teacher.id, true);
   if (!review || review.actorEmail !== actor.email || review.teacherId !== teacher.id || review.recipient !== recipient || Number(review.revision) !== Number(revision) || review.finalizedAt !== teacher.finalizedAt || review.existingId !== releasedDocId_(teacher.releasedDoc) || review.directoryFingerprint !== directoryFingerprint_() || review.viewerHash !== hashText_(JSON.stringify(expectedViewers))) {
     cache.remove(key);
@@ -1577,7 +1577,7 @@ function readReleaseRecoveryQueue_() {
   var raw = PropertiesService.getScriptProperties().getProperty('EE_RELEASE_RECOVERY_REQUIRED');
   if (!raw) return [];
   var parsed;
-  try { parsed = JSON.parse(raw); } catch (err) { return [{ kind: 'released_summary_acl_recovery', version: 1, at: nowIso_(), stage: 'unreadable' }]; }
+  try { parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (err) { return [{ kind: 'released_summary_acl_recovery', version: 1, at: nowIso_(), stage: 'unreadable' }]; }
   var items = Array.isArray(parsed) ? parsed : [parsed], valid = [], unreadable = false;
   for (var i = 0; i < items.length; i++) {
     if (!isPlainObject_(items[i]) || !safeString_(items[i].stage, 60, '')) { unreadable = true; continue; }
@@ -2117,7 +2117,7 @@ function pendingCommitInspection_() {
   var props=PropertiesService.getScriptProperties(),required=!!props.getProperty('EE_COMMIT_RECOVERY_REQUIRED');
   if(!required)return{pending:false,valid:true,at:'',fingerprint:''};
   try{
-    var raw=DriveApp.getFileById(props.getProperty('EE_PENDING_COMMIT_FILE_ID')).getBlob().getDataAsString('UTF-8'),envelope=JSON.parse(raw||'null');
+    var raw=DriveApp.getFileById(props.getProperty('EE_PENDING_COMMIT_FILE_ID')).getBlob().getDataAsString('UTF-8'),envelope=JSON.parse(raw||'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if(!envelope||!isPlainObject_(envelope))throw new Error('missing envelope');
     var revision=Number(envelope.revision);if(Math.floor(revision)!==revision||revision<0)throw new Error('invalid revision');
     var workspace=sanitizeStoredWorkspace_(envelope.workspace),at='';
@@ -2203,7 +2203,7 @@ function reconcilePortalWorkspaceIntegrity(request) {
   try {
     actor = requireSameAdminLocked_(actor);
     var cache=CacheService.getScriptCache(),key=adminReviewCacheKey_(token),rawReview=cache.get(key),review;
-    try{review=rawReview?JSON.parse(rawReview):null;}catch(reviewParseErr){review=null;}
+    try{review=rawReview?JSON.parse(rawReview, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }):null;}catch(reviewParseErr){review=null;}
     if(!review||review.actorEmail!==actor.email||review.operation!=='workspace_integrity')throw eeError_('review_required','The workspace-integrity review expired or was already used. Review again.');
     var inspection=workspaceIntegrityInspection_();
     if(review.fingerprint!==inspection.fingerprint){cache.remove(key);throw eeError_('review_stale','Workspace integrity changed after review. Run the read-only review again.');}
@@ -2308,7 +2308,7 @@ function oldestRecoveryTimestamp_(items) {
   }
   return oldest;
 }
-function propertyRecoveryTimestamp_(raw){if(!raw)return'';try{var parsed=JSON.parse(raw);return optionalTimestamp_(parsed&&parsed.at)||'';}catch(err){return'';}}
+function propertyRecoveryTimestamp_(raw){if(!raw)return'';try{var parsed=JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });return optionalTimestamp_(parsed&&parsed.at)||'';}catch(err){return'';}}
 function mailQuotaStatus_(){try{if(typeof MailApp!=='undefined'&&typeof MailApp.getRemainingDailyQuota==='function'){var remaining=Number(MailApp.getRemainingDailyQuota());if(isFinite(remaining)&&remaining>=0)return{available:true,remainingDaily:Math.floor(remaining)};}}catch(err){}return{available:false,remainingDaily:null};}
 
 /**
@@ -2394,7 +2394,7 @@ function getPortalSetupHealth() {
   try { effectiveOwner = normalizeEmail_(Session.getEffectiveUser().getEmail()); } catch (ownerErr) {}
   var bootstrapAdmin = normalizeEmail_(props.getProperty('EE_BOOTSTRAP_ADMIN'));
   var lastRollover = null;
-  try { lastRollover = JSON.parse(props.getProperty('EE_LAST_ROLLOVER') || 'null'); } catch (lastRolloverErr) {}
+  try { lastRollover = JSON.parse(props.getProperty('EE_LAST_ROLLOVER') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (lastRolloverErr) {}
   // Recomputed on demand, and defensively: a chain problem must not take the
   // rest of the health report down with it.
   var audit;
@@ -3033,7 +3033,7 @@ function reconcilePortalReleasedEvaluationAccess(request) {
     actor = requireSameAdminLocked_(actor);
     assertNoAnnualRolloverRecovery_();
     var cache = CacheService.getScriptCache(), key = adminReviewCacheKey_(token), raw = cache.get(key), review;
-    try { review = raw ? JSON.parse(raw) : null; } catch (parseErr) { review = null; }
+    try { review = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (parseErr) { review = null; }
     if (!review || review.actorEmail !== actor.email || review.operation !== 'released_access_recovery') throw eeError_('review_required', 'The released-summary access recovery review expired or was already used. Review it again.');
     var requestedTeacherId = safeId_(request.teacherId || '', false);
     if (request.teacherId !== undefined && requestedTeacherId !== safeId_(review.teacherId || '', false)) {
@@ -3188,7 +3188,7 @@ function performPortalDirectoryChange(request) {
     var token = safeId_(request.reviewToken || '', false);
     if (!token) throw eeError_('review_required', 'Review the directory change before applying it.');
     var cache = CacheService.getScriptCache(), key = adminReviewCacheKey_(token), raw = cache.get(key), review;
-    try { review = raw ? JSON.parse(raw) : null; } catch (parseErr) { review = null; }
+    try { review = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (parseErr) { review = null; }
     if (!review || review.actorEmail !== actor.email || review.operation !== 'directory') throw eeError_('review_required', 'The directory review expired or was already used. Review the change again.');
     var workspaceState = readWorkspaceState_({ skipPendingRecovery: true }), workspace = workspaceState.workspace;
     if (releaseRecoveryRequiredForState_(workspaceState)) throw eeError_('release_recovery_required', 'A prior released-summary access operation still needs administrator recovery before another directory change.');
@@ -3273,7 +3273,7 @@ function performPortalCycleSchedule(request) {
     assertNoAnnualRolloverRecovery_();
     assertNoPendingWorkspaceCommit_();
     var token = safeId_(request.reviewToken || '', false), cache = CacheService.getScriptCache(), key = adminReviewCacheKey_(token), raw = token ? cache.get(key) : '', review;
-    try { review = raw ? JSON.parse(raw) : null; } catch (parseErr) { review = null; }
+    try { review = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (parseErr) { review = null; }
     if (!review || review.actorEmail !== actor.email || review.operation !== 'schedule') throw eeError_('review_required', 'The schedule review expired or was already used. Review it again.');
     var state = readWorkspaceState_({ skipPendingRecovery: true });
     if (Number(review.revision) !== Number(state.revision)) { cache.remove(key); throw eeError_('review_stale', 'The workspace changed after review. Reload and review the schedule again.'); }
@@ -3379,7 +3379,7 @@ function performPortalWorkspaceConfiguration(request) {
     assertNoPendingWorkspaceCommit_();
     var token = safeId_(request.reviewToken || '', false);
     var cache = CacheService.getScriptCache(), key = adminReviewCacheKey_(token), raw = token ? cache.get(key) : '', review;
-    try { review = raw ? JSON.parse(raw) : null; } catch (parseErr) { review = null; }
+    try { review = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (parseErr) { review = null; }
     if (!review || review.actorEmail !== actor.email || review.operation !== 'configuration') throw eeError_('review_required', 'The configuration review expired or was already used. Review the settings again.');
     var state = readWorkspaceState_({ skipPendingRecovery: true });
     var current = sanitizeConfig_(state.workspace.config || {});
@@ -3717,7 +3717,7 @@ function readArtifactOperationJournal_() {
   var raw = props.getProperty(EE_ARTIFACT_OPERATION_JOURNAL_PROPERTY);
   if (!raw) return { version: 1, entries: [], ambiguous: false, unreadable: false };
   try {
-    var parsed = JSON.parse(raw);
+    var parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (!isPlainObject_(parsed) || Number(parsed.version) !== 1 || !Array.isArray(parsed.entries) || parsed.entries.length > EE_ARTIFACT_OPERATION_MAX_ITEMS) throw new Error('shape');
     var entries = [], seen = Object.create(null);
     for (var i = 0; i < parsed.entries.length; i++) {
@@ -3825,7 +3825,7 @@ function getPortalArtifactOperationOutcome(request) {
 
     var expectedReviewOperation = kind === 'district_export' ? 'export' : 'restore_rehearsal';
     var raw = CacheService.getScriptCache().get(adminReviewCacheKey_(token)), review = null;
-    try { review = raw ? JSON.parse(raw) : null; } catch (parseErr) { review = null; }
+    try { review = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (parseErr) { review = null; }
     var reviewUsable = !!review && isPlainObject_(review) && review.actorEmail === actor.email && review.operation === expectedReviewOperation;
     return { ok: true, status: 'not_started', reviewUsable: reviewUsable };
   } finally { lock.releaseLock(); }
@@ -4037,7 +4037,7 @@ function performPortalDistrictExport(request) {
     if (!token) throw eeError_('review_required', 'Review the export before confirming it.');
     var existingOperation = artifactOperationJournalEntry_('district_export', token, actor);
     if (existingOperation) return completeArtifactOperation_(existingOperation, actor, undefined, true);
-    try { review = raw ? JSON.parse(raw) : null; } catch (parseErr) { review = null; }
+    try { review = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (parseErr) { review = null; }
     if (!review || review.actorEmail !== actor.email || review.operation !== 'export') throw eeError_('review_required', 'The export review expired or was already used. Review it again.');
     var state = readWorkspaceState_({ skipPendingRecovery: true });
     if (Number(review.revision) !== Number(state.revision)) { cache.remove(key); throw eeError_('review_stale', 'The workspace changed after review. Reload and review the export again.'); }
@@ -4096,7 +4096,7 @@ function verifiedAnnualArchive_(file, expectedFolderId) {
     throw eeError_('archive_verification_failed', 'The annual archive content could not be read and verified.');
   }
   var envelope;
-  try { envelope = JSON.parse(raw); } catch (parseErr) { envelope = null; }
+  try { envelope = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (parseErr) { envelope = null; }
   var verified = !!envelope && envelope.kind === 'alloflow-educator-evaluation-annual-archive' && envelope.workspaceHash === hashText_(JSON.stringify(envelope.workspace));
   return { verified: verified, envelope: verified ? envelope : null, sha256: hashText_(raw) };
 }
@@ -4183,7 +4183,7 @@ function performPortalArchiveRestoreRehearsal(request) {
     if (!token) throw eeError_('review_required', 'Review the restore rehearsal before confirming it.');
     var existingOperation = artifactOperationJournalEntry_('restore_rehearsal', token, actor);
     if (existingOperation) return completeArtifactOperation_(existingOperation, actor, undefined, true);
-    try { review = raw ? JSON.parse(raw) : null; } catch (parseErr) { review = null; }
+    try { review = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (parseErr) { review = null; }
     if (!review || review.actorEmail !== actor.email || review.operation !== 'restore_rehearsal') throw eeError_('review_required', 'The restore rehearsal review expired or was already used. Review it again.');
     var state = readWorkspaceState_({ skipPendingRecovery: true }); if (Number(review.revision) !== Number(state.revision)) { cache.remove(key); throw eeError_('review_stale', 'The live workspace changed after review. Reload and review the rehearsal again.'); }
     var archiveFile = annualArchiveFileById_(review.archiveId), check = verifiedAnnualArchive_(archiveFile); if (!check.verified || check.sha256 !== review.archiveHash) { cache.remove(key); throw eeError_('review_stale', 'The archive changed after review or failed verification.'); }
@@ -4566,7 +4566,7 @@ function requireAnnualRolloverReview_(request, actor, state, retryRecovery) {
   var raw = cache.get(key);
   if (!raw) throw eeError_('review_required', 'The annual rollover review expired or was already used. Review it again.');
   var review;
-  try { review = JSON.parse(raw); } catch (parseErr) { review = null; }
+  try { review = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (parseErr) { review = null; }
   var currentYear = safeString_(state.workspace.config && state.workspace.config.academicYear, 20, '').replace(/[\u2013\u2014]/g, '-');
   var counts = annualRolloverCounts_(state.workspace);
   var retryArchiveId = retryRecovery ? retryRecovery.archiveId : '';
@@ -4604,7 +4604,7 @@ function recordAnnualRolloverRecovery_(payload) {
 
 function parseAnnualRolloverRecovery_(raw) {
   var recovery;
-  try { recovery = JSON.parse(raw); } catch (parseErr) { recovery = null; }
+  try { recovery = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (parseErr) { recovery = null; }
   if (!recovery || !isPlainObject_(recovery)) throw eeError_('manual_recovery_required', 'Rollover recovery metadata is invalid. District IT must inspect the repository before any retry.');
   if (Number(recovery.version) === 2) {
     var storedHash = String(recovery.integrityHash || '');
@@ -4632,7 +4632,7 @@ function readAnnualRolloverCompletion_() {
   var raw = PropertiesService.getScriptProperties().getProperty('EE_LAST_ROLLOVER');
   if (!raw) return null;
   var record;
-  try { record = JSON.parse(raw); } catch (parseErr) { record = null; }
+  try { record = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (parseErr) { record = null; }
   if (!record || !isPlainObject_(record)) throw eeError_('manual_recovery_required', 'The latest annual rollover completion receipt is invalid. District IT must inspect it.');
   if (Number(record.version) === 2) {
     var storedHash = String(record.integrityHash || '');
@@ -5979,7 +5979,7 @@ function isDriveItemPrivate_(item) {
 }
 function repositoryConfigured_() { var p=PropertiesService.getScriptProperties(),state=p.getProperty('EE_SETUP_STATE'); return (state==='ready'||state==='recovery_required')&&!!(p.getProperty('EE_ALLOWED_DOMAIN')&&p.getProperty('EE_SPREADSHEET_ID')&&p.getProperty('EE_WORKSPACE_FILE_ID')&&p.getProperty('EE_PENDING_COMMIT_FILE_ID')); }
 function repositorySpreadsheet_() { var id=PropertiesService.getScriptProperties().getProperty('EE_SPREADSHEET_ID'); if(!id)throw eeError_('not_configured','Repository spreadsheet is not configured.'); return SpreadsheetApp.openById(id); }
-function readWorkspaceState_(options) { var p=PropertiesService.getScriptProperties(); var id=p.getProperty('EE_WORKSPACE_FILE_ID'); if(!id)throw eeError_('not_configured','Workspace file is not configured.'); var wsFile=DriveApp.getFileById(id); if(!isDriveItemPrivate_(wsFile))throw eeError_('storage_not_private','Private evaluation workspace storage could not be verified. Review Drive sharing permissions.'); var raw=wsFile.getBlob().getDataAsString('UTF-8'); if(raw.length>EE_MAX_WORKSPACE_BYTES)throw eeError_('corrupt','Stored workspace exceeds its limit.'); var workspace; try{workspace=sanitizeStoredWorkspace_(JSON.parse(raw));}catch(err){throw eeError_('corrupt','Stored workspace failed validation.');} var sheet=repositorySpreadsheet_().getSheetByName('Workspace'); var revision=0,exists=false; if(sheet&&sheet.getLastRow()>=2){var row=sheet.getRange(2,1,1,6).getValues()[0],parsedRevision=Number(row[1]);if(String(row[0])!=='workspace'||String(row[2])!==id||Math.floor(parsedRevision)!==parsedRevision||parsedRevision<0||sheetLogicalCell_(row[3])!==hashText_(raw))throw eeError_('corrupt','Workspace metadata integrity check failed; an administrator must restore a matching reviewed backup.');revision=parsedRevision;exists=true;} return {workspace:workspace,revision:revision,metadataExists:exists}; }
+function readWorkspaceState_(options) { var p=PropertiesService.getScriptProperties(); var id=p.getProperty('EE_WORKSPACE_FILE_ID'); if(!id)throw eeError_('not_configured','Workspace file is not configured.'); var wsFile=DriveApp.getFileById(id); if(!isDriveItemPrivate_(wsFile))throw eeError_('storage_not_private','Private evaluation workspace storage could not be verified. Review Drive sharing permissions.'); var raw=wsFile.getBlob().getDataAsString('UTF-8'); if(raw.length>EE_MAX_WORKSPACE_BYTES)throw eeError_('corrupt','Stored workspace exceeds its limit.'); var workspace; try{workspace=sanitizeStoredWorkspace_(JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));}catch(err){throw eeError_('corrupt','Stored workspace failed validation.');} var sheet=repositorySpreadsheet_().getSheetByName('Workspace'); var revision=0,exists=false; if(sheet&&sheet.getLastRow()>=2){var row=sheet.getRange(2,1,1,6).getValues()[0],parsedRevision=Number(row[1]);if(String(row[0])!=='workspace'||String(row[2])!==id||Math.floor(parsedRevision)!==parsedRevision||parsedRevision<0||sheetLogicalCell_(row[3])!==hashText_(raw))throw eeError_('corrupt','Workspace metadata integrity check failed; an administrator must restore a matching reviewed backup.');revision=parsedRevision;exists=true;} return {workspace:workspace,revision:revision,metadataExists:exists}; }
 function sanitizeStoredWorkspace_(raw) { var copy=clone_(raw); var audit=Array.isArray(copy.audit)?copy.audit.slice(-EE_MAX_AUDIT):[]; copy.audit=[]; var clean=sanitizeWorkspace_(copy); clean.audit=audit.map(sanitizeAuditObject_); return clean; }
 function sheetSafeCell_(value){if(typeof value!=='string')return value;return /^(?:'+(?:[\t\r]|[\u0000-\u0020]*[=+\-@|])|[\t\r]|[\u0000-\u0020]*[=+\-@|])/.test(value)?"'"+value:value;}
 function sheetSafeRow_(row){if(!Array.isArray(row))throw eeError_('bad_request','Spreadsheet row must be an array.');return row.map(sheetSafeCell_);}
@@ -6017,14 +6017,14 @@ function completePendingCommit_(lock){
   var pending=DriveApp.getFileById(pendingId),raw=pending.getBlob().getDataAsString('UTF-8');
   if(!raw)return{completed:false,idempotent:false};
   var envelope;
-  try{envelope=JSON.parse(raw);}catch(err){throw eeError_('corrupt','Pending workspace journal is invalid.');}
+  try{envelope=JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });}catch(err){throw eeError_('corrupt','Pending workspace journal is invalid.');}
   var revision=Number(envelope.revision);
   if(Math.floor(revision)!==revision||revision<0)throw eeError_('corrupt','Pending workspace revision is invalid.');
   var workspace=sanitizeStoredWorkspace_(envelope.workspace),json=JSON.stringify(workspace);
   if(json.length>EE_MAX_WORKSPACE_BYTES)throw eeError_('corrupt','Pending workspace exceeds its limit.');
   var file=DriveApp.getFileById(fileId),canonicalRaw=file.getBlob().getDataAsString('UTF-8');
   if(canonicalRaw.length>EE_MAX_WORKSPACE_BYTES)throw eeError_('corrupt','Stored workspace exceeds its limit.');
-  try{sanitizeStoredWorkspace_(JSON.parse(canonicalRaw));}catch(canonicalErr){throw eeError_('manual_recovery_required','The canonical workspace cannot be validated against the pending journal. District IT must inspect both files.');}
+  try{sanitizeStoredWorkspace_(JSON.parse(canonicalRaw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));}catch(canonicalErr){throw eeError_('manual_recovery_required','The canonical workspace cannot be validated against the pending journal. District IT must inspect both files.');}
   var sheet=repositorySpreadsheet_().getSheetByName('Workspace'),metadataExists=false,metadataRevision=-1,metadataHash='';
   if(sheet&&sheet.getLastRow()>=2){
     var row=sheet.getRange(2,1,1,6).getValues()[0],parsedRevision=Number(row[1]);

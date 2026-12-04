@@ -1574,7 +1574,7 @@
             var finish = (mod) => {
                 setSeatLookupBusy(false);
                 var rk = null;
-                try { rk = JSON.parse(localStorage.getItem('alloflow_roster_key') || 'null'); } catch (e) {}
+                try { rk = JSON.parse(localStorage.getItem('alloflow_roster_key') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
                 if (!rk || !rk.seating) {
                     if (addToast) addToast(tt('behavior_lens.abc.no_seating_chart', 'No seating chart found — create one from the Roster panel first.'), 'info');
                     return;
@@ -1629,7 +1629,7 @@ Return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 // Fill only what is still empty: it overwrote fields the teacher had typed and
                 // pre-filled an intensity nobody gave (the prompt demanded a 1-5 number).
@@ -2140,7 +2140,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 const updated = mergeAiAbcEdit(entry, parsed, nlEditInput);
                 handleSaveEntry(updated);
@@ -5320,7 +5320,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
     // staff still award the row in the School Store.
     const blAddToStoreWorksheet = (codename, id, now) => {
         let log;
-        try { log = JSON.parse(localStorage.getItem('allo_school_rewards_recognition_log_v1') || 'null'); } catch (_) { log = null; }
+        try { log = JSON.parse(localStorage.getItem('allo_school_rewards_recognition_log_v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { log = null; }
         if (!log || typeof log !== 'object' || !log.sessions || typeof log.sessions !== 'object') log = { sessions: {} };
         const d = new Date(now), key = 'daily-goal-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         const name = String(codename || 'Student').slice(0, 80), label = 'Individual goal progress';
@@ -5390,7 +5390,7 @@ Return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 if (parsed.targetBehavior) setTargetBehavior(parsed.targetBehavior);
                 if (parsed.reward) setReward(parsed.reward);
@@ -5882,7 +5882,7 @@ Analyze which routines are behavioral hotspots and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setAnalysis(parsed);
             } catch (err) {
@@ -6635,7 +6635,7 @@ Analyze this document and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setSummary(Object.assign({}, parsed, { reviewedChars: Math.min(text.length, RECORD_REVIEW_MAX_CHARS), totalChars: text.length }));
                 if (addToast) addToast(tt('behavior_lens.toast.record_review_complete', 'Record review complete ✨'), 'success');
@@ -6762,7 +6762,7 @@ Create a hypothesis diagram and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setBoxes(parsed);
                 if (addToast) addToast(tt('behavior_lens.toast.hypothesis_generated', 'Hypothesis generated ✨'), 'success');
@@ -6830,7 +6830,7 @@ Create a hypothesis diagram and return ONLY valid JSON:
                 const fctData = FCT_REPLACEMENT_WORDS[behaviorFn];
                 if (!fctData) return null;
                 let famData = {};
-                try { const raw = _blFamiliarityRaw(); if (raw) famData = JSON.parse(raw); } catch(e) {}
+                try { const raw = _blFamiliarityRaw(); if (raw) famData = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch(e) {}
                 const practice = fctWordPractice(fctData.words, famData, fctGalleryLabels());
                 const ready = practice.often, growing = practice.some, carded = practice.carded, missing = practice.none;
                 const fc2 = FUNCTION_COLORS[behaviorFn] || FUNCTION_COLORS['Attention'];
@@ -6909,7 +6909,7 @@ Generate 3 SMART behavioral goals and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setSuggestions(parsed.goals || []);
                 if (addToast) addToast(tt('behavior_lens.toast.goals_suggested', 'Goals suggested ✨'), 'success');
@@ -7260,7 +7260,7 @@ Generate a behavior contract and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 const draft = cleanContractDraft(parsed);
                 if (!draft) throw new Error('No contract terms in reply');
@@ -7448,7 +7448,7 @@ Personalize each phase of the cycle and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 const cleaned2 = cleanEscalationReply(parsed);
                 if (!Object.keys(cleaned2).length) throw new Error('No phases in reply');
@@ -7605,7 +7605,7 @@ Recommend reinforcers and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setAiSuggestions(parsed);
                 if (addToast) addToast(tt('behavior_lens.toast.reinforcers_recommended', 'Reinforcers recommended ✨'), 'success');
@@ -7791,7 +7791,7 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 if (parsed.choices && Array.isArray(parsed.choices)) setChoices(parsed.choices.slice(0, 6));
                 if (parsed.firstItem) setFirstItem(parsed.firstItem);
@@ -8017,7 +8017,7 @@ Provide improvement recommendations and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setAiRecs(parsed);
                 if (addToast) addToast(tt('behavior_lens.toast.recommendations_ready', 'Recommendations ready ✨'), 'success');
@@ -8178,7 +8178,7 @@ Analyze data convergence and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setAnalysis(parsed);
                 if (addToast) addToast(tt('behavior_lens.toast.triangulation_complete', 'Triangulation complete ✨'), 'success');
@@ -8294,7 +8294,7 @@ Provide a brief impact interpretation and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setAiInsight(parsed);
                 if (addToast) addToast(tt('behavior_lens.toast.impact_analyzed', 'Impact analyzed ✨'), 'success');
@@ -8623,7 +8623,7 @@ Create student-friendly language and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setZones(prev => normalizeTrafficZones(prev, parsed));
                 if (addToast) addToast(tt('behavior_lens.toast.traffic_light_generated', 'Traffic light generated ✨'), 'success');
@@ -8741,7 +8741,7 @@ Return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 if (parsed.method && ['frequency', 'duration', 'abc', 'latency'].includes(parsed.method)) setMethod(parsed.method);
                 if (parsed.behaviorLabel) setBehaviorLabel(parsed.behaviorLabel);
@@ -9171,7 +9171,7 @@ Generate a daily fidelity checklist (5-8 items) and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setItems(parsed.items || []);
                 setChecks({});
@@ -9296,7 +9296,7 @@ Provide recommendations to improve feasibility. Return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setAiRecs(parsed);
                 if (addToast) addToast(tt('behavior_lens.toast.assessment_complete', 'Assessment complete ✨'), 'success');
@@ -9413,7 +9413,7 @@ Generate descriptors for each GAS level and return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 const levelsOut = cleanGasReply(parsed);
                 if (!Object.keys(levelsOut).length) throw new Error('No GAS levels in reply');
@@ -10065,7 +10065,7 @@ Create a concise pocket BIP. Return ONLY valid JSON:
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 const cleanedCard = cleanPocketBipReply(parsed);
                 if (!cleanedCard) throw new Error('No card sections in reply');
@@ -10217,7 +10217,7 @@ Create a concise pocket BIP. Return ONLY valid JSON:
                 const persona = getPersona();
                 const profPrompt = 'Based on this student persona for a counseling simulation, generate a brief student profile card.\nPersona: ' + persona + '\nStudent name: "' + (studentName || 'Student') + '"\n\nReturn ONLY valid JSON with these fields:\n{"age": "estimated age range", "appearance": "brief 1-sentence physical description", "expression": "current facial expression", "body_language": "current posture/body language", "thinking": "what the student is thinking but not saying"}';
                 callGemini(profPrompt, false)
-                    .then(function(r) { if (typeof r !== 'string' || !r.trim()) return; try { var p = JSON.parse(r.replace(/```json?\n?/g,'').replace(/```/g,'').trim()); if (p && typeof p === 'object' && !Array.isArray(p)) setStudentAvatar(p); } catch(e) { warnLog('Profile parse failed', e); } })
+                    .then(function(r) { if (typeof r !== 'string' || !r.trim()) return; try { var p = JSON.parse(r.replace(/```json?\n?/g,'').replace(/```/g,'').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); if (p && typeof p === 'object' && !Array.isArray(p)) setStudentAvatar(p); } catch(e) { warnLog('Profile parse failed', e); } })
                     .catch(function(e) { warnLog('Profile generation failed', e); });
             }
             if (addToast) addToast(tt('behavior_lens.toast.simulation_started_you_are_now_the_counselor', 'Simulation started — you are now the counselor 🎭'), 'success');
@@ -10277,7 +10277,7 @@ Respond only with the student's words:`;
                         .then(function(r) {
                             if (r == null) return; // consent gate or empty AI response
                             try {
-                                var m = JSON.parse(r.replace(/```json?\n?/g,'').replace(/```/g,'').trim());
+                                var m = JSON.parse(r.replace(/```json?\n?/g,'').replace(/```/g,'').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                                 var moodData = MOOD_MAP[m.mood] || MOOD_MAP.neutral;
                                 setStudentMood({ emoji: moodData.emoji, label: moodData.label, color: moodData.color, intensity: m.intensity || 50 });
                                 setMoodHistory(function(prev) { return prev.concat([{ mood: m.mood, turn: prev.length }]); });
@@ -10309,7 +10309,7 @@ Respond only with the student's words:`;
                     .then(function(r) {
                         if (typeof r !== 'string' || !r.trim()) return;
                         try {
-                            var fb = JSON.parse(r.replace(/```json?\n?/g,'').replace(/```/g,'').trim());
+                            var fb = JSON.parse(r.replace(/```json?\n?/g,'').replace(/```/g,'').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                             if (fb && typeof fb === 'object' && !Array.isArray(fb)) setAiFeedback(fb);
                         } catch(e) { warnLog('Feedback parse failed', e); }
                     })
@@ -11387,7 +11387,7 @@ Rewrite each section to be warmer, more accessible, and family-friendly. Keep ev
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 if (parsed.sections && Array.isArray(parsed.sections)) {
                     setBeforeAi(sections);
@@ -11655,7 +11655,7 @@ Use plain text formatting. Be specific and actionable.`;
                 try {
                     const famRaw = _blFamiliarityRaw();
                     if (famRaw) {
-                        const fam = JSON.parse(famRaw);
+                        const fam = JSON.parse(famRaw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                         const knownWords = Object.keys(fam).filter(k => fctPracticeScore(fam[k]) >= FCT_PRACTICE_OFTEN);
                         if (knownWords.length > 0) fctEnrichment = '\n\nNOTE: In Word Garden (a symbol practice app) the student has practiced these AAC words often: ' + knownWords.slice(0,15).join(', ') + '. Practice there does not show the student uses them to communicate yet. Include these in replacement behavior recommendations where appropriate.';
                     }
@@ -11723,7 +11723,7 @@ Use plain text formatting. Be specific and actionable.`;
                 const fctData = FCT_REPLACEMENT_WORDS[behaviorFn];
                 if (!fctData) return null;
                 let famData = {};
-                try { const raw = _blFamiliarityRaw(); if (raw) famData = JSON.parse(raw); } catch(e4) {}
+                try { const raw = _blFamiliarityRaw(); if (raw) famData = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch(e4) {}
                 const practice = fctWordPractice(fctData.words, famData, fctGalleryLabels());
                 const ready = practice.often, growing2 = practice.some, carded2 = practice.carded, missing2 = practice.none;
                 const fc3 = FUNCTION_COLORS[behaviorFn] || FUNCTION_COLORS['Attention'];
@@ -12245,7 +12245,7 @@ Use professional, objective language. Do NOT use the student codename — use "t
         const storageKey = 'bl_skill_tracker';
         const [completed, setCompleted] = useState(() => {
             if (ephemeralOnly) return [];
-            try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch { return []; }
+            try { return JSON.parse(localStorage.getItem(storageKey) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch { return []; }
         });
         const [expandedDomain, setExpandedDomain] = useState(null);
         const [showBadges, setShowBadges] = useState(false);
@@ -14419,7 +14419,7 @@ For each of the 3 categories, suggest a specific, age-appropriate restitution ac
                 if (result == null) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                 setSuggestions(parsed);
                 setSelectedPlan(null);
@@ -15100,7 +15100,7 @@ Example: ["strategy 1", "strategy 2", "strategy 3", "strategy 4"]`;
                 const result = await callGemini(prompt, true);
                 if (result == null) { setAiLoading(false); return; }
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-                const parsed = JSON.parse(cleaned);
+                const parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 if (Array.isArray(parsed)) {
                     parsed.forEach(s => addStrategy(quadrantId, s));
                     if (addToast) addToast(t('toasts.ai_strategies_added'), 'success');
@@ -15578,7 +15578,7 @@ JSON only, no markdown.`;
                             const result = await callGemini(prompt, true);
                             if (result == null) return;
                             let parsed;
-                            try { parsed = JSON.parse(result); }
+                            try { parsed = JSON.parse(result, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                             catch { const obj = parseJsonBlobFromText(result); if (obj) parsed = obj; else throw new Error('Parse failed'); }
                             // "AI suggestion applied" showed even when the reply had no replacement.
                             const str = v => (typeof v === 'string' ? v.trim().slice(0, 600) : '');
@@ -15683,7 +15683,7 @@ Example: ["give me a high five", "hand me that pencil", "say your name", "touch 
                 const result = await callGemini(prompt, true);
                 if (result == null) { setAiLoading(false); return; }
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-                const parsed = JSON.parse(cleaned);
+                const parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 if (Array.isArray(parsed)) {
                     const newOnes = parsed.filter(s => !highPBank.some(h => h.request === s));
                     setHighPBank(prev => [...prev, ...newOnes.map(r => ({ id: Date.now() + Math.random(), request: r, successRate: 100 }))]);
@@ -17156,7 +17156,7 @@ Fill in clinically appropriate values. replacementBehavior is the ALTERNATIVE be
                 if (result == null) { setLoading(false); return; }
                 try {
                     const cleaned = result.replace(/\x60\x60\x60json?\\n?/g, '').replace(/\x60\x60\x60/g, '').trim();
-                    const parsed = JSON.parse(cleaned);
+                    const parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     setModel(prev => ({ ...prev, ...parsed }));
                     if (addToast) addToast(t('toasts.model_auto_filled_from_abc'), 'success');
                 } catch { if (addToast) addToast(t('toasts.could_parse_ai_response_try'), 'warning'); }
@@ -18718,7 +18718,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
         const seatingMarkers = useMemo(() => {
             let history = [];
             try {
-                const rk = JSON.parse(localStorage.getItem('alloflow_roster_key') || 'null');
+                const rk = JSON.parse(localStorage.getItem('alloflow_roster_key') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 history = (rk && rk.seating && Array.isArray(rk.seating.history)) ? rk.seating.history : [];
             } catch (e) { /* no roster / storage unavailable (Canvas) */ }
             if (!history.length) return [];
@@ -19831,7 +19831,7 @@ Keep under 200 words. Use bullet points.`);
             setLoading(true);
             try {
                 // Get Preferences
-                const storedStudents = JSON.parse(localStorage.getItem('students_data') || '[]');
+                const storedStudents = JSON.parse(localStorage.getItem('students_data') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 const studentProfile = storedStudents.find(s => s.name === studentName) || {};
 
                 // Get PrefAssess (prefer studentId-scoped key, fall back to legacy codename key)
@@ -20840,7 +20840,7 @@ Keep it under 150 words.`);
                     .then(function(result) {
                         assertCurrent();
                         try {
-                            var parsed = JSON.parse(result.replace(/```json?\n?/g, '').replace(/```/g, '').trim());
+                            var parsed = JSON.parse(result.replace(/```json?\n?/g, '').replace(/```/g, '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                             setAiCoding(parsed);
                             setAiProgress(100);
                             if (addToast) addToast(t('toasts.ai_coding_complete') + (parsed.intervals || []).length + ' intervals analyzed', 'success');
@@ -20902,7 +20902,7 @@ Keep it under 150 words.`);
                     .then(function(result2) {
                         assertCurrent();
                         try {
-                            var parsed2 = JSON.parse(result2.replace(/```json?\n?/g, '').replace(/```/g, '').trim());
+                            var parsed2 = JSON.parse(result2.replace(/```json?\n?/g, '').replace(/```/g, '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                             setAiCoding2(parsed2);
                             if (addToast) addToast(t('toasts.second_ai_review_complete') + (parsed2.intervals || []).length + ' intervals', 'success');
                             // Auto-run triple comparison
@@ -21152,7 +21152,7 @@ Keep it under 150 words.`);
                     .then(function(result) {
                         assertCurrent();
                         try {
-                            var parsed = JSON.parse(result.replace(/```json?\n?/g, '').replace(/```/g, '').trim());
+                            var parsed = JSON.parse(result.replace(/```json?\n?/g, '').replace(/```/g, '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                             setIaResults(parsed);
                             if (addToast) addToast(t('toasts.interaction_analysis_complete') + (parsed.intervals || []).length + ' intervals analyzed', 'success');
                         } catch (pe) {
@@ -21829,9 +21829,9 @@ Example format: ["Turn on water", "Pump soap in hands", "Rub hands together for 
                     // Try to safely extract JSON array even if there is markdown padding
                     const jsonStrMatch = result.match(/\[([\s\S]*?)\]/);
                     if (jsonStrMatch) {
-                        parsed = JSON.parse(jsonStrMatch[0]);
+                        parsed = JSON.parse(jsonStrMatch[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     } else {
-                        parsed = JSON.parse(result);
+                        parsed = JSON.parse(result, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     }
                 } catch(e) {
                     // Fallback to splitting lines
@@ -24053,7 +24053,7 @@ Keep the language professional but accessible.`;
 
                 if (jsonMatch) {
 
-                    const entries = JSON.parse(jsonMatch[0]);
+                    const entries = JSON.parse(jsonMatch[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 
                     setParsedEntries(entries.filter(e => e && typeof e === 'object').map(e => ({ antecedent: String(e.antecedent || ''), behavior: String(e.behavior || ''), consequence: String(e.consequence || ''), setting: String(e.setting || ''), notes: String(e.notes || ''), function: ['escape', 'attention', 'tangible', 'sensory'].includes(e.function) ? e.function : 'unknown', intensity: getBehaviorLensWorkspaceRuntime().normalizeIntensity(e.intensity), clock: parseNoteClock(e.time) })));
 
@@ -24416,7 +24416,7 @@ Keep the language professional but accessible.`;
         if (rosterItem && ctx.storage) {
             try {
                 const raw = ctx.storage.getItem('behaviorLens_workspace_' + rosterItem.id);
-                const ws = raw ? JSON.parse(raw) : null;
+                const ws = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null;
                 if (ws && Array.isArray(ws.abcEntries)) return { entries: ws.abcEntries, source: 'saved' };
             } catch (e) { /* unreadable workspace: treated as no data */ }
         }
@@ -25831,7 +25831,7 @@ Keep the language professional but accessible.`;
                     return;
                 }
                 let entries;
-                try { entries = JSON.parse(match[0]); } catch {
+                try { entries = JSON.parse(match[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch {
                     if (addToast) addToast(tt('behavior_lens.toast.transcript_bad_json', 'AI returned malformed JSON; please rephrase the transcript and try again.'), 'error');
                     setParsing(false);
                     return;
@@ -26920,7 +26920,7 @@ IMPORTANT rules for expert keys:
                 if (raw == null) return;
                 // Strip markdown code fences if present
                 const cleaned = raw.replace(/```(?:json)?\s*/gi, '').replace(/```\s*/g, '').trim();
-                const parsed = JSON.parse(cleaned);
+                const parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 // Validate structure
                 if (!parsed.title || !Array.isArray(parsed.narrative) || parsed.narrative.length !== 10) {
                     throw new Error('Invalid scenario structure');
@@ -28095,7 +28095,7 @@ IMPORTANT rules for expert keys:
         }, [sensitiveWorkspace, closeHost, addToast]);
         const [referenceRevision, setReferenceRevision] = useState(0);
         const importedDashboard = useMemo(() => {
-            try { const value = JSON.parse(localStorage.getItem('bl_imported_dashboard_v1') || 'null'); return Array.isArray(value) ? value : []; }
+            try { const value = JSON.parse(localStorage.getItem('bl_imported_dashboard_v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); return Array.isArray(value) ? value : []; }
             catch (_) { return []; }
         }, [referenceRevision]);
         const importOtherToolReferences = async () => {
@@ -28153,7 +28153,7 @@ IMPORTANT rules for expert keys:
             list.forEach((k) => { att[k] = true; });
             Promise.resolve().then(() => callGemini(llPrompt(lang, list))).then((raw) => {
                 let pack = null;
-                try { pack = llSanitize(JSON.parse(llCleanJson(raw)), list); } catch (_) { pack = null; }
+                try { pack = llSanitize(JSON.parse(llCleanJson(raw), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), list); } catch (_) { pack = null; }
                 if (pack) {
                     const next = Object.assign({}, llCacheRef.current);
                     next[lang] = Object.assign({}, next[lang] || {}, pack);
@@ -29017,7 +29017,7 @@ IMPORTANT rules for expert keys:
             if (target.fileName) {
                 const entry = studentRoster.find(r => r.name === studentName);
                 let local = null;
-                try { local = entry ? JSON.parse(localStorage.getItem('behaviorLens_workspace_' + entry.id) || 'null') : null; } catch (e) { local = null; }
+                try { local = entry ? JSON.parse(localStorage.getItem('behaviorLens_workspace_' + entry.id) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (e) { local = null; }
                 const hasRecords = !!local && ['abcEntries', 'observationSessions', 'sessionNotes', 'teamNotes'].some(key => Array.isArray(local[key]) && local[key].length);
                 if (!hasRecords) {
                     try {
@@ -29150,7 +29150,7 @@ IMPORTANT rules for expert keys:
             const workspaceKey = 'behaviorLens_workspace_' + rosterEntry.id;
             const previousRaw = localStorage.getItem(workspaceKey);
             let previous = null;
-            if (previousRaw) { try { const p = JSON.parse(previousRaw); previous = p && typeof p === 'object' ? p : null; } catch (_) { previous = null; } }
+            if (previousRaw) { try { const p = JSON.parse(previousRaw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); previous = p && typeof p === 'object' ? p : null; } catch (_) { previous = null; } }
             const workspace = {
                 ...incoming, student: rosterEntry.name, studentId: rosterEntry.id,
                 isPracticeMode: simulated,
@@ -29193,7 +29193,7 @@ IMPORTANT rules for expert keys:
                 const key = 'behaviorLens_workspace_' + student.id;
                 const raw = localStorage.getItem(key);
                 let previous = {};
-                if (raw) { try { const p = JSON.parse(raw); previous = p && typeof p === 'object' && !Array.isArray(p) ? p : {}; } catch (_) { previous = {}; } }
+                if (raw) { try { const p = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); previous = p && typeof p === 'object' && !Array.isArray(p) ? p : {}; } catch (_) { previous = {}; } }
                 const workspace = {
                     ...previous, version: runtime.WORKSPACE_VERSION, student: student.name, studentId: student.id,
                     isPracticeMode: false, savedAt: new Date().toISOString(),
@@ -29331,7 +29331,7 @@ IMPORTANT rules for expert keys:
                     const name = String(data.student || selectedStudent || 'Imported student').trim();
                     const entry = simulated ? studentRoster.find(item => item.id === PRACTICE_WORKSPACE_ID) : studentRoster.find(item => item.name === name && item.id !== PRACTICE_WORKSPACE_ID);
                     let saved = null;
-                    try { saved = entry ? JSON.parse(localStorage.getItem('behaviorLens_workspace_' + entry.id) || 'null') : null; } catch (err) { saved = null; }
+                    try { saved = entry ? JSON.parse(localStorage.getItem('behaviorLens_workspace_' + entry.id) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (err) { saved = null; }
                     const count = x => (Array.isArray(x) ? x.length : 0);
                     const hasSavedWork = !!saved && !!(count(saved.abcEntries) || count(saved.observationSessions) || count(saved.sessionNotes) || count(saved.sessionHistory));
                     // A report export and a BCBA share file carry entries at the top level too, so either
@@ -30290,7 +30290,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                 if (result == null || !isStudentAiRequestCurrent(request)) return;
                 const cleaned = result.replace(/\x60\x60\x60json\n?/g, '').replace(/\x60\x60\x60\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                 catch (error) { const object = parseJsonBlobFromText(result); if (object) parsed = object; else throw new Error('Could not parse AI response'); }
                 const normalizedAnalysis = normalizeAiAnalysisReply(parsed, provenance);
                 if (!normalizedAnalysis) throw new Error('The AI reply had no analysis in it');
@@ -31689,7 +31689,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                 // Save abc data (key on demoId — survives codename rename)
                 const _demoAbcKey = `behaviorLens_abc_${demoId}`;
                 let existingAbc = [];
-                try { const pAbc = JSON.parse(localStorage.getItem(_demoAbcKey) || '[]'); existingAbc = Array.isArray(pAbc) ? pAbc : []; } catch (_) { existingAbc = []; }
+                try { const pAbc = JSON.parse(localStorage.getItem(_demoAbcKey) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); existingAbc = Array.isArray(pAbc) ? pAbc : []; } catch (_) { existingAbc = []; }
                 if (existingAbc.length === 0) {
                     try { localStorage.setItem(_demoAbcKey, JSON.stringify(mockAbc)); } catch (_) {}
                     if (typeof setAbcEntries === 'function') {
@@ -31702,7 +31702,7 @@ Use professional language. Refer to "the student" (not the codename).`;
 
                 // Save mock profile
                 let existingProfiles = [];
-                try { const pProf = JSON.parse(localStorage.getItem('students_data') || '[]'); existingProfiles = Array.isArray(pProf) ? pProf : []; } catch (_) { existingProfiles = []; }
+                try { const pProf = JSON.parse(localStorage.getItem('students_data') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); existingProfiles = Array.isArray(pProf) ? pProf : []; } catch (_) { existingProfiles = []; }
                 if (!existingProfiles.some(p => p.name === demoName)) {
                     existingProfiles.push({ name: demoName, preferences: 'iPad, Snacks, Coloring', strengths: 'Visual learner, enjoys music' });
                     try { localStorage.setItem('students_data', JSON.stringify(existingProfiles)); } catch (_) {}

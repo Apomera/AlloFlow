@@ -771,7 +771,7 @@ function AdventureOfflinePanel(props) {
       });
     };
     var onKey = function (event) {
-      if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (!isTopTrap()) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); panelCloseRef.current && panelCloseRef.current(); return; }
       if (event.key === 'Tab' && panelRef.current) {

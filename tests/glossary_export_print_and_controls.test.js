@@ -229,6 +229,6 @@ describe('word-wall print layout contract', () => {
     const landscape = render({ pageSize: 'a4', pageOrientation: 'landscape', pageMargin: '1.5in' });
     const height = doc => parseFloat(doc.querySelector('.alloflow-word-wall').style.getPropertyValue('--wall-card-height'));
     expect(height(landscape)).toBeLessThan(height(portrait));
-    expect([...landscape.querySelectorAll('style')].some(style => style.textContent.includes('@page { size:a4 landscape; }'))).toBe(true);
+    expect([...landscape.querySelectorAll('style')].some(style => /@page(?:\s+alloflow-word-wall-page)?\s*\{\s*size:\s*a4 landscape;\s*\}/.test(style.textContent))).toBe(true);
   });
 });

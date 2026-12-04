@@ -138,7 +138,7 @@ function eeShareDescription_(meta) {
 function eeReadShareDescription_(file) {
   var description = String((file && file.getDescription && file.getDescription()) || '');
   if (description.indexOf(EE_DESCRIPTION_PREFIX) !== 0) return null;
-  try { return JSON.parse(description.slice(EE_DESCRIPTION_PREFIX.length)); } catch (error) { return null; }
+  try { return JSON.parse(description.slice(EE_DESCRIPTION_PREFIX.length), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (error) { return null; }
 }
 
 function eeIsoNow_() {
@@ -164,7 +164,7 @@ function eeRecordLedgerEvent_(event) {
   var properties = PropertiesService.getScriptProperties();
   var indexKey = 'EE_LEDGER_V3_INDEX';
   var index = [];
-  try { index = JSON.parse(properties.getProperty(indexKey) || '[]'); } catch (error) { index = []; }
+  try { index = JSON.parse(properties.getProperty(indexKey) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (error) { index = []; }
   if (!Array.isArray(index)) index = [];
   var suffix = String(new Date().getTime()) + '-' + String(Math.floor(Math.random() * 1000000));
   var key = 'EE_LEDGER_V3_' + suffix;
@@ -567,7 +567,7 @@ function eePacketPayload_(html) {
   }
 
   var packet;
-  try { packet = JSON.parse(String(source.slice(contentStart, end) || '').trim()); }
+  try { packet = JSON.parse(String(source.slice(contentStart, end) || '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
   catch (error) { throw new Error('The educator packet data is damaged or incomplete. Export a fresh packet from AlloFlow.'); }
   return eeSafePacket_(packet);
 }

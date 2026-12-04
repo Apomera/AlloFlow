@@ -3173,7 +3173,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
 
         let kokoroUsesDeviceProvider = false;
         if (/^[ab][fm]_/i.test(requestedVoice || '')) {
-            try { kokoroUsesDeviceProvider = JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'browser'; } catch (_) {}
+            try { kokoroUsesDeviceProvider = JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'browser'; } catch (_) {}
         }
         // Student AI off: a Kokoro voice not on this device is never downloaded; the device voice reads.
         if (/^[ab][fm]_/i.test(requestedVoice || '') && !kokoroUsesDeviceProvider && window.__alloStudentAiDisabled !== true) {

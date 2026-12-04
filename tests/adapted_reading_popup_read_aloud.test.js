@@ -48,8 +48,8 @@ describe('Adapted reading Define popup read-aloud', () => {
     const button = speaker(DEFINE_ID);
     expect(button).not.toBeNull();
     expect(button.getAttribute('type')).toBe('button');
-    expect(button.getAttribute('aria-label')).toBe('common.listen');
-    expect(button.textContent).toContain('common.listen');
+    expect(button.getAttribute('aria-label')).toBe('Listen');
+    expect(button.textContent).toContain('Listen');
     click(button);
     expect(props.handleSpeak).toHaveBeenCalledTimes(1);
     expect(props.handleSpeak).toHaveBeenCalledWith('evaporate. To turn from a liquid into a gas.', DEFINE_ID, 0);
@@ -63,11 +63,11 @@ describe('Adapted reading Define popup read-aloud', () => {
   it('turns into a stop control while its own audio is playing, and not for other audio', () => {
     mount({ definitionData: definition, isPlaying: true, playingContentId: DEFINE_ID });
     const active = speaker(DEFINE_ID);
-    expect(active.getAttribute('aria-label')).toBe('common.stop');
-    expect(active.textContent).toContain('common.stop');
+    expect(active.getAttribute('aria-label')).toBe('Stop');
+    expect(active.textContent).toContain('Stop');
     act(() => root.unmount()); host.remove(); root = null;
     mount({ definitionData: definition, isPlaying: true, playingContentId: 'simplified-main' });
-    expect(speaker(DEFINE_ID).getAttribute('aria-label')).toBe('common.listen');
+    expect(speaker(DEFINE_ID).getAttribute('aria-label')).toBe('Listen');
   });
 
   it('stops its own audio when the popup closes, and leaves other audio alone', () => {
@@ -133,7 +133,7 @@ describe('Adapted reading Explain popup read-aloud', () => {
     const props = mount({ revisionData: explanation });
     const button = speaker(EXPLAIN_ID);
     expect(button).not.toBeNull();
-    expect(button.getAttribute('aria-label')).toBe('common.listen');
+    expect(button.getAttribute('aria-label')).toBe('Listen');
     click(button);
     expect(props.handleSpeak).toHaveBeenCalledWith('It means the water goes up into the air.', EXPLAIN_ID, 0);
   });

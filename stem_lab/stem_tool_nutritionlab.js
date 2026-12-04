@@ -203,7 +203,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     } catch (e) { nutritionDialogNotice(unavailable); return Promise.resolve(null); }
   }
   // localStorage helpers
-  function lsGet(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch(e) { return fallback; } }
+  function lsGet(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : fallback; } catch(e) { return fallback; } }
   function lsSet(key, val)      { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
 
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -10808,7 +10808,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
           // Round-trip only the selected sections, so unserializable data fails visibly.
           var serialized = JSON.stringify(allData[key]);
           if (serialized === undefined) return;
-          selected[key] = JSON.parse(serialized);
+          selected[key] = JSON.parse(serialized, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           sections += 1;
           var section = selected[key];
           if (section && typeof section === 'object' && !Array.isArray(section)) {

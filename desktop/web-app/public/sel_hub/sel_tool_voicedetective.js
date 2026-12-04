@@ -203,7 +203,7 @@ window.SelHub = window.SelHub || {
     try {
       var resolved = _vdResolveStore();
       var raw = resolved.store ? resolved.store.getItem(resolved.key) : null;
-      return JSON.parse(raw) || {};
+      return JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {};
     } catch(e) { return {}; }
   }
   function saveData(data) {

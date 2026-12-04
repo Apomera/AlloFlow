@@ -43,13 +43,51 @@ module.exports = {
     if (p.role !== 'new' && p.role !== 'known') return { missing: ['a role: new or known'] };
     if (p.study === true && p.role !== 'new') return { missing: ['a known fact that is asked, not shown first'] };
     var answer = String(Number(p.answer));
-    return { item: { word: fact, answer: answer, target: answer, role: p.role, study: p.study === true, maxAttempts: 3 } };
+    var out = { word: fact, answer: answer, target: answer, role: p.role, study: p.study === true, maxAttempts: 3 };
+    if (typeof p.workedExample === 'string' && p.workedExample.trim()) out.workedExample = p.workedExample.replace(/\s+/g, ' ').trim().slice(0, 260);
+    return { item: out };
   },
   render: function (item, ctx) {
     var L = ctx.L;
     var fact = String(item.word);
     var answer = String(item.answer);
     var tag = String(item.id || 'fact').replace(/[^a-z0-9-]/gi, '');
+    var strategyNote = function (expr, custom) {
+      if (typeof custom === 'string' && custom.trim()) return custom.trim();
+      var m = /^(\d+)\s*([+\u2212\-\u00D7xX*\u00F7/])\s*(\d+)$/.exec(String(expr || '').trim());
+      if (!m) return '';
+      var a = Number(m[1]), op = m[2], b = Number(m[3]);
+      if (op === '+') {
+        if (a === 0 || b === 0) return 'Parallel example (+ 0): Adding 0 keeps the number (4 + 0 = 4).';
+        if (a === 1 || b === 1) return 'Parallel example (+ 1): Adding 1 counts up one (6 + 1 = 7).';
+        if (a === b) { var d = a === 4 ? 3 : 4; return 'Parallel example (Doubles): ' + d + ' + ' + d + ' = ' + (d * 2) + '. Add two equal groups.'; }
+        if (a + b === 10) { var t = (a === 6 || b === 6) ? 7 : 6; return 'Parallel example (Make 10): ' + t + ' + ' + (10 - t) + ' = 10. Fill a ten-frame.'; }
+        if (Math.abs(a - b) === 1) { var n = Math.min(a, b) === 5 ? 4 : 5; return 'Parallel example (Near doubles): ' + n + ' + ' + (n + 1) + ' -> double ' + n + ' is ' + (n * 2) + ', plus 1 = ' + (n * 2 + 1) + '.'; }
+        if (a + b > 10 && a < 10 && b < 10) return (a === 8 && b === 5) || (a === 5 && b === 8) ? 'Parallel example (Bridge 10): 7 + 5 -> 7 + 3 = 10, then 10 + 2 = 12.' : 'Parallel example (Bridge 10): 8 + 5 -> 8 + 2 = 10, then 10 + 3 = 13.';
+        return 'Parallel example (Count on): Start at the larger number and count up (6 + 3 -> 7, 8, 9).';
+      }
+      if (op === '-' || op === '\u2212') {
+        if (b === 0 || b === 1) return 'Parallel example (Take away 0 or 1): 8 \u2212 0 = 8; 8 \u2212 1 = 7.';
+        if (a === 10) return 'Parallel example (From 10): 10 \u2212 3 = 7 because 3 + 7 = 10.';
+        if (a === b * 2) return 'Parallel example (Half a double): 12 \u2212 6 = 6 because 6 + 6 = 12.';
+        if (a > 10 && a - b < 10) return 'Parallel example (Bridge to 10): 13 \u2212 5 -> 13 \u2212 3 = 10, then 10 \u2212 2 = 8.';
+        return 'Parallel example (Think addition): 9 \u2212 4 -> ask "4 + ? = 9" (4 + 5 = 9, so 9 \u2212 4 = 5).';
+      }
+      if (op === '\u00D7' || op === 'x' || op === 'X' || op === '*') {
+        if (a === 0 || b === 0) return 'Parallel example (\u00D7 0): Any groups of 0 equal 0 (5 \u00D7 0 = 0).';
+        if (a === 1 || b === 1) return 'Parallel example (\u00D7 1): One group keeps the number (6 \u00D7 1 = 6).';
+        if (a === 2 || b === 2) return 'Parallel example (\u00D7 2): Double the other number (2 \u00D7 6 -> 6 + 6 = 12).';
+        if (a === 5 || b === 5) return 'Parallel example (\u00D7 5): Skip-count by 5s (5 \u00D7 4 -> 5, 10, 15, 20).';
+        if (a === 10 || b === 10) return 'Parallel example (\u00D7 10): Put a 0 in the ones place (10 \u00D7 4 = 40).';
+        if (a === 9 || b === 9) return 'Parallel example (\u00D7 9): Multiply by 10, then subtract one group (9 \u00D7 4 -> 40 \u2212 4 = 36).';
+        if (a === b) return 'Parallel example (Squares): Picture equal rows and columns (4 \u00D7 4 -> 4 rows of 4 = 16).';
+        return 'Parallel example (Split array): 6 \u00D7 4 -> (5 \u00D7 4) + (1 \u00D7 4) = 20 + 4 = 24.';
+      }
+      if (a === 0 || b === 1) return 'Parallel example (\u00F7 1 or 0 \u00F7): 6 \u00F7 1 = 6; 0 shared equally is 0 (0 \u00F7 4 = 0).';
+      if (b === 2) return 'Parallel example (\u00F7 2): Split in half (12 \u00F7 2 = 6 because 6 + 6 = 12).';
+      return 'Parallel example (Fact family): 24 \u00F7 4 -> ask "4 \u00D7 ? = 24" (4 \u00D7 6 = 24, so 24 \u00F7 4 = 6).';
+    };
+    var exampleText = !ctx.check ? strategyNote(fact, item.workedExample) : '';
     // look: the fact and its answer. type: covered, typed from memory. copy: after a miss, the
     // answer shows and is typed while looking. done: the card is over.
     var phase = item.study ? 'look' : 'type';
@@ -136,6 +174,21 @@ module.exports = {
     ctx.root.appendChild(say);
     ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [coverButton]));
     ctx.root.appendChild(pad.node);
+    if (exampleText) {
+      var exBox = ctx.el('p', { id: tag + '-ex', 'data-mf-example': '', hidden: true, style: 'margin:8px auto 0;max-width:34rem;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:.95rem;line-height:1.45;text-align:left' }, [exampleText]);
+      var exBtn = ctx.el('button', { type: 'button', 'data-mf-example-btn': '', 'aria-expanded': 'false', 'aria-controls': tag + '-ex', style: 'margin-top:8px', on: { click: function () {
+        var open = exBox.hidden;
+        exBox.hidden = !open;
+        exBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        exBtn.textContent = open ? 'Hide worked example' : 'See worked example';
+        if (open) {
+          if (ctx.support) ctx.support('workedExample');
+          if (ctx.announce) ctx.announce(exampleText);
+        }
+      } } }, ['See worked example']);
+      ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [exBtn]));
+      ctx.root.appendChild(exBox);
+    }
     // A card that starts covered (a known fact) is timed from being shown.
     if (phase === 'look') { if (!ctx.noFocus) { try { coverButton.focus(); } catch (_) {} } } else { if (ctx.lap && !ctx.isDone()) ctx.lap('recall', true); if (!ctx.noFocus) focusPad(); }
     return {

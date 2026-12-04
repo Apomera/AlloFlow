@@ -114,6 +114,7 @@ function useFocusTrap(dialogRef, isOpen, onEscape) {
       } catch (_) {}
     }, 0);
     const onKeyDown = event => {
+      if (event.defaultPrevented) return;
       if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (!dialog.isConnected) return;
       if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;

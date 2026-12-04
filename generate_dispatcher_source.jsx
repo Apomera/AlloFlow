@@ -3944,13 +3944,20 @@ function mergeMemoryAidProgress(previous, progress, baseline, complete) {
 const handleGenerate = async (type, langOverride = null, keepLoading = false, textOverride = null, configOverride = {}, switchView = true, deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   // Reviewed jobs override ambient controls, including the legacy version 0.
   const frozenLanguageDeps = {};
-  ['nativeLanguageDefaultsVersion', 'appLanguage', 'effectiveLanguageList', 'currentUiLanguage', 'translationMode', 'selectedLanguages', 'dokLevel', 'studentInterests', 'leveledTextCustomInstructions', 'targetStandards', 'useEmojis', 'textFormat'].forEach(key => {
+  ['nativeLanguageDefaultsVersion', 'appLanguage', 'effectiveLanguageList', 'currentUiLanguage', 'translationMode', 'selectedLanguages', 'dokLevel', 'studentInterests', 'leveledTextCustomInstructions', 'targetStandards', 'useEmojis', 'textFormat',
+    'frameType', 'faqCount', 'leveledTextLength', 'keepCitations', 'includeCharts',
+    'visualLayoutMode', 'visualCustomStyle', 'fillInTheBlank', 'creativeMode', 'noText', 'useLowQualityVisuals',
+    'includeTimelineVisuals', 'conceptItemCount', 'conceptImageMode', 'selectedConcepts',
+    'checkAccuracyWithSearch', 'isAdventureStoryMode', 'isSocialStoryMode', 'socialStoryFocus', 'adventureDifficulty',
+    'glossaryDefinitionLevel', 'includeEtymology', 'includeExampleSentence',
+    'bridgeSimType', 'bridgeStepCount', 'standardsInput', 'standardsPromptString'
+  ].forEach(key => {
       if (Object.prototype.hasOwnProperty.call(configOverride, key)) frozenLanguageDeps[key] = configOverride[key];
   });
   if (Object.keys(frozenLanguageDeps).length) deps = new Proxy(deps, {
       get: (target, key) => Object.prototype.hasOwnProperty.call(frozenLanguageDeps, key) ? frozenLanguageDeps[key] : Reflect.get(target, key),
   });
-  const { gradeLevel, outlineType, visualStyle, visualCustomStyle, visualLayoutMode, quizMcqCount, persistedLessonDNA, leveledTextCustomInstructions, quizCustomInstructions, glossaryCustomInstructions, frameCustomInstructions, adventureCustomInstructions, brainstormCustomInstructions, faqCustomInstructions, outlineCustomInstructions, visualCustomInstructions, lessonCustomAdditions, timelineTopic, sourceTopic, history, inputText, differentiationRange, leveledTextLanguage, translationMode, resolveTranslationPolicy, selectedLanguages, studentInterests: _ambientStudentInterests, guidedMode, guidedStep, standardsInput, standardsContext: _ambientStandardsContext, targetStandards, dokLevel, sourceLength, sourceTone, textFormat: ambientTextFormat, useEmojis, fullPackTargetGroup, rosterKey, imageGenerationStyle, imageAspectRatio, enableEmojiInline, cellGameDifficulty, includeSourceCitations, includeBibliography, currentUiLanguage, sourceCustomInstructions, sourceVocabulary, sourceLevel, generatedContent, mathSubject, mathMode, mathInput, mathQuantity, isAutoConfigEnabled, resourceCount, isParentMode, isIndependentMode, isTeacherMode, frameType, fillInTheBlank, vocabularyType, enableFactionResources, factionResourceMode, isAdventureStoryMode, isSocialStoryMode, isImmersiveMode, adventureChanceMode, adventureConsistentCharacters, adventureFreeResponseEnabled, adventureLanguageMode, adventureInputMode, apiKey, setIsMapLocked, setIsProcessing, setGenerationStep, setGenerationStage, setInteractionMode, setDefinitionData, setSelectionMenu, setRevisionData, setIsReviewGame, setReviewGameState, setGuidedStep, setGeneratedContent, setActiveView, setHistory, setError, setShowKokoroOfferModal, alloBotRef, pdfFixResult, addToast, t, warnLog, debugLog, callGemini: callGeminiBase, cleanJson, safeJsonParse, callImagen, callGeminiVision, webSearchProvider, extractSourceTextForProcessing, formatLessonDNA, getDifferentiationGrades, getGroupDifferentiationContext, flyToElement, fisherYatesShuffle, sanitizeTruncatedCitations, normalizeCitationPlacement, fixCitationPlacement, generateBibliographyString, processGrounding, parseFlowChartData, verifyMathProblems, normalizeResourceLinks, detectClimaxArchetype, handleGenerateLessonPlan, handleGenerateMath, handleGenerateSource, autoConfigureSettings, applyDetailedAutoConfig, getAssetManifest, getLessonContext, buildLessonPlanPrompt, buildStudyGuidePrompt, buildParentGuidePrompt, GUIDED_STEPS, LENGTH_THRESHOLDS, TIMELINE_MODE_DEFINITIONS, audioRef, autoRemoveWords, bridgeSimType, bridgeStepCount, conceptImageMode, conceptItemCount, conceptSortImageStyle, creativeMode, faqCount, glossaryDefinitionLevel, glossaryImageStyle, glossaryTier2Count, glossaryTier3Count, includeCharts, includeEtymology, includeExampleSentence, includeTimelineVisuals, isBotVisible, isMathGraphEnabled, keepCitations, leveledTextLength, noText, passAnalysisToQuiz, quizReflectionCount, selectedConcepts: _ambientSelectedConcepts, standardsPromptString: _ambientStandardsPromptString, timelineImageStyle, timelineItemCount, timelineMode, useLowQualityVisuals, setGameMode, setGlossarySearchTerm, setIsConceptMapReady, setIsEditingAnalysis, setIsEditingBrainstorm, setIsEditingFaq, setIsEditingGlossary, setIsEditingLeveledText, setIsEditingOutline, setIsEditingQuiz, setIsEditingScaffolds, setIsGeneratingPersona, setIsInteractiveVenn, setIsMatchingGame, setIsMemoryGame, setIsPlaying, setIsPresentationMode, setIsSideBySide, setIsStudentBingoGame, setIsVennPlaying, setPersonaState, setPresentationState, setProcessingProgress, setShowQuizAnswers, setStickers, calculateReadability, callGeminiImageEdit, checkAccuracyWithSearch, chunkText, countWords, executeVisualPlan, filterEducationalSources, formatMathQuestion, generateHelpfulHint, generateVisualPlan, getDefaultTitle, performDeepVerification, repairGeneratedText, resetPersonaInterviewState, validateSequenceStructure, universalImageStyle, conceptSortCustomInstructions, dbqCustomInstructions, noteTakingCustomInstructions, anchorChartCustomInstructions, memoryAidCustomInstructions, appliedChallengeSelectionMode, appliedChallengeFamily, appliedChallengeAgencyMode, appliedChallengeScope, appliedChallengeCustomInstructions, appliedChallengePlan, memoryAidSelectionMode, memoryAidTypes, memoryAidAuthorshipMode, memoryAidReflectionLevel, memoryAidReasoningRequired, memoryAidCount, memoryAidIncludeVisuals, memoryAidIncludeHookFacts, personaCustomInstructions, differentiationTypes, differentiationCustomGrades, selectedReadingSourceId, activeUnitId } = deps;
+  const { gradeLevel, outlineType, visualStyle, visualCustomStyle, visualLayoutMode, quizMcqCount, persistedLessonDNA, leveledTextCustomInstructions, quizCustomInstructions, glossaryCustomInstructions, frameCustomInstructions, adventureCustomInstructions, brainstormCustomInstructions, faqCustomInstructions, outlineCustomInstructions, visualCustomInstructions, lessonCustomAdditions, timelineTopic, sourceTopic, history, inputText, differentiationRange, leveledTextLanguage, translationMode, resolveTranslationPolicy, selectedLanguages, studentInterests: _ambientStudentInterests, guidedMode, guidedStep, standardsInput, standardsContext: _ambientStandardsContext, targetStandards, dokLevel, sourceLength, sourceTone, textFormat: ambientTextFormat, useEmojis, fullPackTargetGroup, rosterKey, imageGenerationStyle, imageAspectRatio, enableEmojiInline, cellGameDifficulty, includeSourceCitations, includeBibliography, currentUiLanguage, sourceCustomInstructions, sourceVocabulary, sourceLevel, generatedContent, mathSubject, mathMode, mathInput, mathQuantity, isAutoConfigEnabled, resourceCount, isParentMode, isIndependentMode, isTeacherMode, frameType, fillInTheBlank, vocabularyType, enableFactionResources, factionResourceMode, isAdventureStoryMode, isSocialStoryMode, socialStoryFocus, adventureDifficulty, isImmersiveMode, adventureChanceMode, adventureConsistentCharacters, adventureFreeResponseEnabled, adventureLanguageMode, adventureInputMode, apiKey, setIsMapLocked, setIsProcessing, setGenerationStep, setGenerationStage, setInteractionMode, setDefinitionData, setSelectionMenu, setRevisionData, setIsReviewGame, setReviewGameState, setGuidedStep, setGeneratedContent, setActiveView, setHistory, setError, setShowKokoroOfferModal, alloBotRef, pdfFixResult, addToast, t, warnLog, debugLog, callGemini: callGeminiBase, cleanJson, safeJsonParse, callImagen, callGeminiVision, webSearchProvider, extractSourceTextForProcessing, formatLessonDNA, getDifferentiationGrades, getGroupDifferentiationContext, flyToElement, fisherYatesShuffle, sanitizeTruncatedCitations, normalizeCitationPlacement, fixCitationPlacement, generateBibliographyString, processGrounding, parseFlowChartData, verifyMathProblems, normalizeResourceLinks, detectClimaxArchetype, handleGenerateLessonPlan, handleGenerateMath, handleGenerateSource, autoConfigureSettings, applyDetailedAutoConfig, getAssetManifest, getLessonContext, buildLessonPlanPrompt, buildStudyGuidePrompt, buildParentGuidePrompt, GUIDED_STEPS, LENGTH_THRESHOLDS, TIMELINE_MODE_DEFINITIONS, audioRef, autoRemoveWords, bridgeSimType, bridgeStepCount, conceptImageMode, conceptItemCount, conceptSortImageStyle, creativeMode, faqCount, glossaryDefinitionLevel, glossaryImageStyle, glossaryTier2Count, glossaryTier3Count, includeCharts, includeEtymology, includeExampleSentence, includeTimelineVisuals, isBotVisible, isMathGraphEnabled, keepCitations, leveledTextLength, noText, passAnalysisToQuiz, quizReflectionCount, selectedConcepts: _ambientSelectedConcepts, standardsPromptString: _ambientStandardsPromptString, timelineImageStyle, timelineItemCount, timelineMode, useLowQualityVisuals, setGameMode, setGlossarySearchTerm, setIsConceptMapReady, setIsEditingAnalysis, setIsEditingBrainstorm, setIsEditingFaq, setIsEditingGlossary, setIsEditingLeveledText, setIsEditingOutline, setIsEditingQuiz, setIsEditingScaffolds, setIsGeneratingPersona, setIsInteractiveVenn, setIsMatchingGame, setIsMemoryGame, setIsPlaying, setIsPresentationMode, setIsSideBySide, setIsStudentBingoGame, setIsVennPlaying, setPersonaState, setPresentationState, setProcessingProgress, setShowQuizAnswers, setStickers, calculateReadability, callGeminiImageEdit, checkAccuracyWithSearch, chunkText, countWords, executeVisualPlan, filterEducationalSources, formatMathQuestion, generateHelpfulHint, generateVisualPlan, getDefaultTitle, performDeepVerification, repairGeneratedText, resetPersonaInterviewState, validateSequenceStructure, universalImageStyle, conceptSortCustomInstructions, dbqCustomInstructions, noteTakingCustomInstructions, anchorChartCustomInstructions, memoryAidCustomInstructions, appliedChallengeSelectionMode, appliedChallengeFamily, appliedChallengeAgencyMode, appliedChallengeScope, appliedChallengeCustomInstructions, appliedChallengePlan, memoryAidSelectionMode, memoryAidTypes, memoryAidAuthorshipMode, memoryAidReflectionLevel, memoryAidReasoningRequired, memoryAidCount, memoryAidIncludeVisuals, memoryAidIncludeHookFacts, personaCustomInstructions, differentiationTypes, differentiationCustomGrades, selectedReadingSourceId, activeUnitId } = deps;
   let _seed;
   try { _seed = normalizeGenerationSeed(type, configOverride.seed); }
   catch (error) {
@@ -4107,7 +4114,9 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         : null;
     const _standardsContextInput = configOverride && configOverride.standardsContext
         ? configOverride.standardsContext
-        : (_ambientStandardsContext || standardsInput || targetStandards);
+        : (configOverride && Object.prototype.hasOwnProperty.call(configOverride, 'standardsInput')
+            ? configOverride.standardsInput
+            : (_ambientStandardsContext || standardsInput || targetStandards));
     const _standardsContext = _isolatedContext
         ? null
         : (_standardsContextModule && typeof _standardsContextModule.resolve === 'function'
@@ -4752,7 +4761,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         outlineType: effectiveOutlineType || '',
         effectiveVisualStyle: effectiveVisualStyle || '',
         visualLayoutMode: visualLayoutMode || '',
-        quizMode: configOverride.quizMode || configOverride.mode || 'exit-ticket',
+        quizMode: (configOverride && (configOverride.quizMode || configOverride.mode)) || (deps && deps.quizMode) || 'exit-ticket',
         quizCount: effectiveQuizCount,
         quizMcqCount: effectiveQuizCount,
         quizReflectionCount,
@@ -5795,7 +5804,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
             - Use sensory details and imagery while maintaining factual accuracy.
             - Structure: Clear stanzas.
             `;
-        } else if (textFormat === 'Narrative Story') {
+        } else if (textFormat === 'Narrative Story' || textFormat === 'Narrative') {
             formatInstruction = `
             FORMAT: NARRATIVE STORY / FICTION
             - Transform the educational content into a short story.
@@ -6756,7 +6765,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         setShowQuizAnswers(false);
         // Plan S: Quiz is now mode-aware. Default 'exit-ticket' preserves the
         // existing behavior for any caller that doesn't pass a mode.
-        const _quizMode = (configOverride && configOverride.quizMode) || 'exit-ticket';
+        const _quizMode = (configOverride && (configOverride.quizMode || configOverride.mode)) || (deps && deps.quizMode) || 'exit-ticket';
         const _qmStrategies = (window.AlloModules && window.AlloModules.QuizModeStrategies) || null;
         const _modeStrategy = _qmStrategies ? _qmStrategies.getStrategy(_quizMode) : null;
         const _assessmentOptions = _qmStrategies && _qmStrategies.normalizeAssessmentOptions
@@ -6884,8 +6893,8 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         const _scoringInstruction = _scoringPolicy.writtenResponseMode === 'teacher-review'
             ? 'Written responses will be reviewed by the teacher. Still provide complete reference answers and rubrics so the teacher has a clear key.'
             : 'Written responses receive provisional AI feedback. Provide specific reference answers and observable rubrics; avoid vague criteria.';
-        // Slice 5: visual MCQ mode read from configOverride
-        const _mcqVisualMode = (configOverride && configOverride.mcqVisualMode) || 'none';
+        // Slice 5: visual MCQ mode read from configOverride (falling back to host deps)
+        const _mcqVisualMode = (configOverride && configOverride.mcqVisualMode) || (deps && deps.mcqVisualMode) || 'none';
         // Plan T v3+ Chunk 10: optional image-style hint. Empty preserves
         // today's default behavior. Trimmed + length-clamped defensively.
         // Falls back to the universal default (2026-07-28), matching glossary /
@@ -9861,9 +9870,11 @@ Return ONLY JSON:
         if (effectiveLanguage !== 'English') {
              langInstruction = `Language: ${effectiveLanguage}. Do NOT provide ${glossLang || 'other-language'} translations for this JSON output.`;
         }
-        const toneInstruction = isAdventureStoryMode
-            ? "TONE: Story Time Mode (Family Friendly). Focus on exploration, mystery, and puzzles. Avoid combat."
-            : "TONE: Standard Adventure. Balance exploration with risk and consequences.";
+        const toneInstruction = isSocialStoryMode
+            ? `TONE: Social Story Mode (Carol Gray / UDL SEL-friendly). Write a calm, predictable, supportive social narrative that models positive routines, perspective-taking, and safe choices without combat or harsh penalties.${socialStoryFocus ? ` Focus on this social situation / skill: "${socialStoryFocus}".` : ''}`
+            : isAdventureStoryMode
+              ? "TONE: Story Time Mode (Family Friendly). Focus on exploration, mystery, and puzzles. Avoid combat."
+              : `TONE: Standard Adventure${adventureDifficulty && adventureDifficulty !== 'Normal' ? ` (Difficulty: ${adventureDifficulty})` : ''}. Balance exploration with risk and consequences.`;
         const adventureSourceText = usesLocalTextBackend ? localExcerpt(textToProcess, 3500) : textToProcess.substring(0, 3000);
         const prompt = `
           You are a dungeon master running a "Choose Your Own Adventure" educational simulation.

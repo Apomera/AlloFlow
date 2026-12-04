@@ -25,6 +25,7 @@ const {
 } = require('./teas_7_blueprint.cjs');
 const { TEAS_ITEMS_READ_MATH } = require('./teas_7_items_read_math.cjs');
 const { TEAS_ITEMS_SCI_ENG } = require('./teas_7_items_sci_eng.cjs');
+const { TEAS_ITEMS_WAVE2 } = require('./teas_7_items_wave2.cjs');
 
 const root = path.resolve(__dirname, '..');
 const preMirrorMode = process.argv.includes('--pre-mirror');
@@ -48,9 +49,9 @@ const expectedUnitCounts = Object.fromEntries(TEAS_UNITS.map((u) => [u.id, u.tar
 const expectedPractices = TEAS_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
-  ['asset-identity', 'Pack/library identity, workforce-vocational category, version, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 4 ATI TEAS 7 sections (Reading=55, Math=55, Science=70, English=40; 220 items), 44 banks, 20 topics, and 4 practices.'],
-  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
+  ['asset-identity', 'Pack/library identity, batchSize=5, workforce-vocational category, version, and companion cross-links are consistent.'],
+  ['blueprint-and-unit-coverage', 'All 4 ATI TEAS 7 sections (Reading=80, Math=80, Science=100, English=60; 320 items), 64 banks, 20 topics, and 4 practices.'],
+  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and practice.'],
   ['library-inventory', 'All native study layers (4 ch, 20 sec, 20 KCs, 20 cards, 4 aids, 4 diagrams, 4 quickRef, 30 glossary, 6 playbooks, 4 workshops, 20 routes, 10 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms) match exact counts.'],
@@ -61,7 +62,7 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['quantitative-verification', 'Programmatic Node verification of >= 50 TEAS 7 math/science routines passes 100%.'],
+  ['quantitative-verification', 'Programmatic Node verification of >= 135 TEAS 7 math/science routines passes 100%.'],
   ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within TEAS 7 AND zero overlaps with NCLEX-RN, NREMT EMT, MCAT, DAT, AP Bio, AP Chem.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
@@ -184,10 +185,11 @@ function main() {
   if (JSON.stringify(domainIds) !== JSON.stringify(expectedUnits)) {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
+  if (pack.batchSize !== 5) addFinding('asset-identity', 'hard', `Expected batchSize=5, got ${pack.batchSize}`);
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 220) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 220 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 44) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 44 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 320) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 320 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 64) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 64 five-item banks, got ${(pack.sections || []).length}`);
   }
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const [uid, exp] of Object.entries(expectedUnitCounts)) {
@@ -250,8 +252,8 @@ function main() {
       addFinding('accessibility-boundary', 'hard', `${it.id} missing handsFreeContentCompatible=true or essentialVisual=false`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([55, 55, 55, 55])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [55,55,55,55] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([80, 80, 80, 80])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [80,80,80,80] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -409,9 +411,9 @@ function main() {
     addFinding('text-hygiene', 'hard', `Doubled word in ${h.asset} ${h.path}: ${h.match}`);
   }
 
-  // 14. Programmatic verification of >= 50 TEAS 7 math & science routines directly in Node
+  // 14. Programmatic verification of >= 135 TEAS 7 math & science routines directly in Node
   let verifiedRoutineCount = verifyTeasCoreRoutines().length;
-  for (const raw of [...TEAS_ITEMS_READ_MATH, ...TEAS_ITEMS_SCI_ENG]) {
+  for (const raw of [...TEAS_ITEMS_READ_MATH, ...TEAS_ITEMS_SCI_ENG, ...TEAS_ITEMS_WAVE2]) {
     if (typeof raw.mathCheck === 'function') {
       try {
         raw.mathCheck();
@@ -421,8 +423,8 @@ function main() {
       }
     }
   }
-  if (verifiedRoutineCount < 50) {
-    addFinding('quantitative-verification', 'hard', `Expected >= 50 verified TEAS 7 routines, got ${verifiedRoutineCount}`);
+  if (verifiedRoutineCount < 135) {
+    addFinding('quantitative-verification', 'hard', `Expected >= 135 verified TEAS 7 routines, got ${verifiedRoutineCount}`);
   }
 
   // 15. Prompt originality within TEAS 7 AND vs Healthcare / Pre-Med / AP Science siblings
@@ -545,8 +547,8 @@ function main() {
   }
 
   process.stdout.write(
-    `ATI TEAS 7 QA PASSED: ${items.length} items (Reading=55, Math=55, Science=70, English=40), ` +
-    `20/20 topics, 44 banks, ${kcTotal} KCs (${(kcTiedRate * 100).toFixed(1)}% tied), ` +
+    `ATI TEAS 7 QA PASSED: ${items.length} items (Reading=80, Math=80, Science=100, English=60), ` +
+    `20/20 topics, 64 banks, ${kcTotal} KCs (${(kcTiedRate * 100).toFixed(1)}% tied), ` +
     `${verifiedRoutineCount} verified routines, ${crossPackOverlaps} cross-pack overlaps, 0 hard findings.\n` +
     `Deployment parity: ${parity.map((p) => `${p.asset}:${p.status}`).join(', ')}\n`
   );

@@ -599,6 +599,7 @@
         answer: ans,
         acceptableAnswers: qKind === 'short' ? accept : undefined,
         hint: str(q.hint || q.explanation || q.rationale || stepHint, 300) || undefined,
+        workedExample: str(q.workedExample || q.worked_example || q.example, 280) || undefined,
         imageNote: str(q.imageNote, 240) || undefined,
       };
       var imgUri = str(q.image || q.img || q.imageUrl);
@@ -709,6 +710,7 @@
       wordBank: sortedBank,
       answer: blanks.map(function (b) { return b.answer; }).join('|'),
       hint: str(d.hint, 240) || undefined,
+      workedExample: str(d.workedExample || d.worked_example || d.example, 280) || undefined,
     }];
   }
 
@@ -752,6 +754,7 @@
       word: extractTitle(d, 'Concept Sort'),
       prompt: str(d.prompt || d.instructions || 'Place each card into the category that fits best.', 300),
       hint: str(d.hint, 240) || undefined,
+      workedExample: str(d.workedExample || d.worked_example || d.example, 280) || undefined,
       categories: categories,
       cards: cards,
     }];
@@ -801,6 +804,7 @@
       word: extractTitle(d, 'Timeline Sequence'),
       prompt: str(d.prompt || d.instructions || d.progressionLabel || (isObj(d.title) && isObj(d.title.text) ? d.title.text.text : '') || 'Put these events in chronological order from earliest to latest.', 300),
       hint: str(d.hint, 240) || 'Look for dates, causes, and what had to happen first.',
+      workedExample: str(d.workedExample || d.worked_example || d.example, 280) || undefined,
       steps: steps,
     }];
   }
@@ -868,6 +872,8 @@
       id: 'write-1',
       word: extractTitle(d, 'Tiered Writing Response'),
       prompt: prompt,
+      hint: str(d.hint, 260) || undefined,
+      workedExample: str(d.workedExample || d.worked_example || d.example, 280) || undefined,
       passageTitle: passageTitle || undefined,
       passage: passageParts.join('\n\n') || undefined,
       minWords: Math.max(5, Math.min(200, Number(d.minWords) || 15)),
@@ -1216,6 +1222,27 @@
       },
       text: 'Show hint',
     }) : null;
+    var exVisible = false;
+    var exBox = item.workedExample && !isCheck ? el('div', { class: 'cmp-example', hidden: true, 'data-cqz-example': '' }, [
+      el('strong', { text: 'Worked example: ' }),
+      el('span', { text: item.workedExample }),
+    ]) : null;
+    var exBtn = exBox ? el('button', {
+      type: 'button',
+      class: 'cmp-btn-sm',
+      'data-cqz-example-btn': '',
+      'aria-expanded': 'false',
+      on: {
+        click: function () {
+          exVisible = !exVisible;
+          exBox.hidden = !exVisible;
+          exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
+          exBtn.textContent = exVisible ? 'Hide worked example' : 'See worked example';
+          if (exVisible && ctx.support) ctx.support('workedExample');
+        },
+      },
+      text: 'See worked example',
+    }) : null;
 
     var qWrap = el('div', { class: 'cmp-q-wrap' });
     var mcButtons = [];
@@ -1326,8 +1353,10 @@
     root.appendChild(promptEl);
     if (imgEl) root.appendChild(imgEl);
     if (imgNoteEl) root.appendChild(imgNoteEl);
-    if (hintBtn) root.appendChild(el('div', { class: 'row cmp-tools' }, [hintBtn]));
+    var qTools = [hintBtn, exBtn].filter(Boolean);
+    if (qTools.length) root.appendChild(el('div', { class: 'row cmp-tools' }, qTools));
     if (hintBox) root.appendChild(hintBox);
+    if (exBox) root.appendChild(exBox);
     root.appendChild(qWrap);
     root.appendChild(localNote);
 
@@ -1485,6 +1514,31 @@
     });
 
     root.appendChild(promptEl);
+    if (!isCheck && item.workedExample) {
+      var cclExOpen = false;
+      var cclExBox = el('div', { class: 'cmp-example', hidden: true, 'data-ccl-example': '' }, [
+        el('strong', { text: 'Worked example: ' }),
+        el('span', { text: item.workedExample }),
+      ]);
+      var cclExBtn = el('button', {
+        type: 'button',
+        class: 'cmp-btn-sm',
+        'data-ccl-example-btn': '',
+        'aria-expanded': 'false',
+        on: {
+          click: function () {
+            cclExOpen = !cclExOpen;
+            cclExBox.hidden = !cclExOpen;
+            cclExBtn.setAttribute('aria-expanded', cclExOpen ? 'true' : 'false');
+            cclExBtn.textContent = cclExOpen ? 'Hide worked example' : 'See worked example';
+            if (cclExOpen && ctx.support) ctx.support('workedExample');
+          },
+        },
+        text: 'See worked example',
+      });
+      root.appendChild(el('div', { class: 'row cmp-tools' }, [cclExBtn]));
+      root.appendChild(cclExBox);
+    }
     if (bankWrap) root.appendChild(bankWrap);
     root.appendChild(passageBox);
     root.appendChild(el('div', { class: 'row cmp-actions' }, [submitBtn]));
@@ -1912,6 +1966,7 @@
     }
     delete copy.acceptableAnswers;
     delete copy.hint;
+    delete copy.workedExample;
     copy.answer = ans;
     return { item: copy };
   }
@@ -1923,6 +1978,7 @@
       return { id: b.id, choices: Array.isArray(b.choices) ? b.choices.slice() : [] };
     });
     delete copy.hint;
+    delete copy.workedExample;
     copy.answer = ans;
     return { item: copy };
   }
@@ -2033,6 +2089,8 @@
     '.cmp-img{max-width:100%;max-height:240px;object-fit:contain;border-radius:10px;border:1px solid var(--line);margin:0 0 12px}',
     '.cmp-img-note{margin:0 0 12px;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);background:var(--bg);color:var(--muted);font-size:.92rem}',
     '.cmp-hint{margin:8px 0 12px;padding:10px 12px;border-radius:10px;border:2px solid var(--accent);background:var(--bg);font-size:.95rem}',
+    '.cmp-example{margin:8px 0 12px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-size:.94rem;line-height:1.45}',
+    '.cmp-example[hidden]{display:none}',
     '.cmp-tools{margin:0 0 10px}',
     '.cmp-btn-sm{min-height:44px;padding:6px 14px;font-size:.92rem}',
     '.cmp-mc-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}',
@@ -2774,6 +2832,29 @@
     return inspectSingleObject(obj, forcedKind, san.stripReport);
   }
 
+  function stripPracticeScaffoldsForCheck(items) {
+    if (!Array.isArray(items)) return [];
+    return items.map(function (it) {
+      if (!isObj(it)) return it;
+      var copy = Object.assign({}, it);
+      delete copy.hint;
+      delete copy.hints;
+      delete copy.workedExample;
+      delete copy.worked_example;
+      delete copy.explanation;
+      if (Array.isArray(copy.blanks)) {
+        copy.blanks = copy.blanks.map(function (b) {
+          if (!isObj(b)) return b;
+          var bc = Object.assign({}, b);
+          delete bc.hint;
+          delete bc.hints;
+          return bc;
+        });
+      }
+      return copy;
+    });
+  }
+
   // ---------------------------------------------------------------------------
   // Compile Main-App Artifact -> Verifiable connect-src 'none' Packet HTML
   // ---------------------------------------------------------------------------
@@ -2795,6 +2876,7 @@
     var kind = inspected.kind;
     var title = str(o.title || inspected.title, 80) || 'Offline Activity';
     var isProbe = o.mode === 'probe' && !!CHECK_CAPABLE[kind];
+    var compiledItems = isProbe ? stripPracticeScaffoldsForCheck(inspected.items) : inspected.items;
     var homeLanguages = Array.isArray(o.homeLanguages) && o.homeLanguages.length ? o.homeLanguages.slice() : undefined;
     var bilingualGlossary = isObj(o.bilingualGlossary) && Object.keys(o.bilingualGlossary).length ? o.bilingualGlossary : undefined;
     var qrKey = str(o.qrPublicKey).trim() || undefined;
@@ -2817,12 +2899,12 @@
         activity: targetActivity,
         mode: isProbe ? 'probe' : 'practice',
         title: title,
-        items: inspected.items,
+        items: compiledItems,
         form: o.form || 'Form A',
         timeLimitS: isProbe && Number(o.timeLimitS) > 0 ? Math.round(Number(o.timeLimitS)) : null,
         teacherCode: teacherCode,
         homeLanguages: homeLanguages,
-        bilingualGlossary: bilingualGlossary,
+        bilingualGlossary: isProbe ? undefined : bilingualGlossary,
         stationMode: !!o.stationMode,
         qrPublicKey: qrKey,
         learner: learner,
@@ -2839,7 +2921,7 @@
         : kind === 'adventure' ? 'branching_adventure'
         : 'anchor_study';
 
-      var sig = fnv1a(JSON.stringify({ title: title, kind: kind, mode: isProbe ? 'probe' : 'practice', items: inspected.items }));
+      var sig = fnv1a(JSON.stringify({ title: title, kind: kind, mode: isProbe ? 'probe' : 'practice', items: compiledItems }));
       lesson = {
         schema: 'alloflow-take-home-lesson/v2',
         player: 'alloflow-word-sounds-take-home/2',
@@ -2850,7 +2932,7 @@
         mode: isProbe ? 'probe' : 'practice',
         activityTitles: {},
         images: Object.keys(inspected.images).length ? inspected.images : undefined,
-        blocks: [{ activity: targetActivity, items: inspected.items }],
+        blocks: [{ activity: targetActivity, items: compiledItems }],
       };
       lesson.activityTitles[targetActivity] = ADAPTERS[targetActivity].title;
       if (isProbe) {
@@ -2891,7 +2973,7 @@
         readAloudAccommodation: (isProbe && readAloudOn) || undefined,
       };
       if (homeLanguages) buildOpts.homeLanguages = homeLanguages;
-      if (bilingualGlossary) buildOpts.bilingualGlossary = bilingualGlossary;
+      if (bilingualGlossary && !isProbe) buildOpts.bilingualGlossary = bilingualGlossary;
 
       html = loader.buildHtml(lesson, buildOpts);
       if (learner) html = withCodeName(html, learner);

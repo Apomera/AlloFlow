@@ -2781,7 +2781,7 @@ window.SelHub = window.SelHub || {
                 try {
                   var jsonMatch = text.match(/\{[\s\S]*\}/);
                   if (jsonMatch) {
-                    var parsed = JSON.parse(jsonMatch[0]);
+                    var parsed = JSON.parse(jsonMatch[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     var reply = parsed.reply || 'Hmm, I need to think about that.';
                     var change = typeof parsed.rapportChange === 'number' ? parsed.rapportChange : 0;
                     var resolved = !!parsed.resolved;
@@ -3039,7 +3039,7 @@ window.SelHub = window.SelHub || {
                 try {
                   var jsonMatch = text.match(/\{[\s\S]*\}/);
                   if (jsonMatch) {
-                    var parsed = JSON.parse(jsonMatch[0]);
+                    var parsed = JSON.parse(jsonMatch[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     var replyA = parsed.replyA || 'Hmm...';
                     var replyB = parsed.replyB || 'I\'m not sure...';
                     var change = typeof parsed.harmonyChange === 'number' ? parsed.harmonyChange : 0;

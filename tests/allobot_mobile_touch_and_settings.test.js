@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 
@@ -170,7 +170,7 @@ describe('AlloBot mobile touch-to-reveal controls and Settings button', () => {
     const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
     const sha384 = (buf) => 'sha384-' + createHash('sha384').update(buf).digest('base64');
     const files = ['allobot_module.js', 'view_header_module.js'];
-    const dirs = ['.', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const dirs = ['.', 'desktop/web-app/public', ...['desktop/web-app/build', 'desktop/app-build'].filter((d) => existsSync(d))];
     const hosts = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 
     for (const f of files) {

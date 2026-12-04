@@ -654,12 +654,15 @@ function pageMetadata(options) {
 }
 
 function htmlDocument(options) {
+  const scriptSrc = options.inlineScript ? "'self' 'unsafe-inline'" : "'self'";
+  const csp = "default-src 'none'; script-src " + scriptSrc + "; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'";
   return withFinalNewline([
     '<!doctype html>',
     '<html lang="en">',
     '<head>',
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+    '  <meta http-equiv="Content-Security-Policy" content="' + csp + '">',
     '  <meta name="referrer" content="no-referrer">',
     '  <meta name="color-scheme" content="light dark">',
     '  <meta name="theme-color" content="#124e78" media="(prefers-color-scheme: light)">',

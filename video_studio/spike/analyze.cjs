@@ -13,9 +13,9 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const SPIKE = __dirname;
-const rep = JSON.parse(fs.readFileSync(path.join(SPIKE, 'fixtures_report.json'), 'utf8'));
-const sb = JSON.parse(fs.readFileSync(path.join(SPIKE, 'sample_storyboard.json'), 'utf8'));
-const events = JSON.parse(fs.readFileSync(path.join(SPIKE, 'assets', 'events.json'), 'utf8'));
+const rep = JSON.parse(fs.readFileSync(path.join(SPIKE, 'fixtures_report.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+const sb = JSON.parse(fs.readFileSync(path.join(SPIKE, 'sample_storyboard.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+const events = JSON.parse(fs.readFileSync(path.join(SPIKE, 'assets', 'events.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 const FRAMES = path.join(SPIKE, 'out', 'frames');
 fs.mkdirSync(FRAMES, { recursive: true });
 
@@ -32,7 +32,7 @@ const rawAudio = file => {
 
 function analyze(file) {
   const out = { file: path.basename(file) };
-  const pr = JSON.parse(run('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file]).stdout.toString());
+  const pr = JSON.parse(run('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file]).stdout.toString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   out.format = { name: pr.format.format_name, durationSec: +(+pr.format.duration).toFixed(3), sizeMB: +(pr.format.size / 1e6).toFixed(2) };
   out.streams = pr.streams.map(s => ({ type: s.codec_type, codec: s.codec_name, profile: s.profile, size: s.width ? s.width + 'x' + s.height : undefined, fps: s.avg_frame_rate, frames: s.nb_frames, startSec: s.start_time, durationSec: s.duration, bitrateKbps: s.bit_rate ? Math.round(s.bit_rate / 1000) : undefined, sampleRate: s.sample_rate, tags: s.tags && s.tags.language }));
   const dec = run('ffmpeg', ['-v', 'error', '-i', file, '-f', 'null', '-']);

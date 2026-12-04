@@ -208,6 +208,7 @@
         topic: sortTpl.item.word,
         prompt: sortTpl.item.prompt,
         hint: sortTpl.item.hint || '',
+        workedExample: sortTpl.item.workedExample || '',
         catsText: formatCategoriesText(sortTpl.item.categories),
         cardsText: formatCardsText(sortTpl.item.cards, sortTpl.item.categories),
         catIcons: extractIcons(sortTpl.item.categories, 'label'),
@@ -217,11 +218,14 @@
         topic: seqTpl.item.word,
         prompt: seqTpl.item.prompt,
         hint: seqTpl.item.hint || '',
+        workedExample: seqTpl.item.workedExample || '',
         stepsText: formatStepsText(seqTpl.item.steps),
       },
       write: {
         topic: writeTpl.item.word,
         prompt: writeTpl.item.prompt,
+        hint: writeTpl.item.hint || '',
+        workedExample: writeTpl.item.workedExample || '',
         passageTitle: writeTpl.item.passageTitle || '',
         passage: writeTpl.item.passage || '',
         minWords: writeTpl.item.minWords || 14,
@@ -235,12 +239,15 @@
         topic: tpl.item.word,
         goal: tpl.item.goal,
         prompt: tpl.item.prompt,
+        hint: tpl.item.hint || '',
+        workedExample: tpl.item.workedExample || '',
         enabled: { concept_sort: true, sequence_order: true, cloze_short: false, tiered_writing: true },
         sort: {
           title: pathByKind('concept_sort').title,
           summary: pathByKind('concept_sort').summary,
           prompt: pathByKind('concept_sort').data.prompt || '',
           hint: pathByKind('concept_sort').data.hint || '',
+          workedExample: pathByKind('concept_sort').data.workedExample || '',
           catsText: formatCategoriesText(pathByKind('concept_sort').data.categories),
           cardsText: formatCardsText(pathByKind('concept_sort').data.cards, pathByKind('concept_sort').data.categories),
           catIcons: extractIcons(pathByKind('concept_sort').data.categories, 'label'),
@@ -251,6 +258,7 @@
           summary: pathByKind('sequence_order').summary,
           prompt: pathByKind('sequence_order').data.prompt || '',
           hint: pathByKind('sequence_order').data.hint || '',
+          workedExample: pathByKind('sequence_order').data.workedExample || '',
           stepsText: formatStepsText(pathByKind('sequence_order').data.steps),
         },
         cloze: {
@@ -258,6 +266,7 @@
           summary: clozePath ? clozePath.summary : 'Fill in key terms in short sentences.',
           prompt: clozePath ? (clozePath.data.prompt || '') : '',
           hint: clozePath ? (clozePath.data.hint || '') : '',
+          workedExample: clozePath ? (clozePath.data.workedExample || '') : '',
           bankText: clozePath ? (clozePath.data.wordBank || []).join(', ') : '',
           qsText: clozePath ? formatClozeQuestionsText(clozePath.data.questions) : '',
         },
@@ -265,6 +274,8 @@
           title: pathByKind('tiered_writing').title,
           summary: pathByKind('tiered_writing').summary,
           prompt: pathByKind('tiered_writing').data.prompt,
+          hint: pathByKind('tiered_writing').data.hint || '',
+          workedExample: pathByKind('tiered_writing').data.workedExample || '',
           passageTitle: pathByKind('tiered_writing').data.passageTitle || '',
           passage: pathByKind('tiered_writing').data.passage || '',
           minWords: pathByKind('tiered_writing').data.minWords || 12,
@@ -289,6 +300,7 @@
         topic: tpl.item.word,
         prompt: tpl.item.prompt,
         hint: tpl.item.hint || '',
+        workedExample: tpl.item.workedExample || '',
         catsText: formatCategoriesText(tpl.item.categories),
         cardsText: formatCardsText(tpl.item.cards, tpl.item.categories),
         catIcons: extractIcons(tpl.item.categories, 'label'),
@@ -299,12 +311,15 @@
         topic: tpl.item.word,
         prompt: tpl.item.prompt,
         hint: tpl.item.hint || '',
+        workedExample: tpl.item.workedExample || '',
         stepsText: formatStepsText(tpl.item.steps),
       };
     } else if (tpl.activity === 'tiered_writing') {
       state.write = {
         topic: tpl.item.word,
         prompt: tpl.item.prompt,
+        hint: tpl.item.hint || '',
+        workedExample: tpl.item.workedExample || '',
         passageTitle: tpl.item.passageTitle || '',
         passage: tpl.item.passage || '',
         minWords: tpl.item.minWords || 14,
@@ -318,6 +333,8 @@
       state.choice.topic = tpl.item.word;
       state.choice.goal = tpl.item.goal;
       state.choice.prompt = tpl.item.prompt;
+      state.choice.hint = tpl.item.hint || '';
+      state.choice.workedExample = tpl.item.workedExample || '';
       state.choice.enabled = { concept_sort: false, sequence_order: false, cloze_short: false, tiered_writing: false };
       (tpl.item.pathways || []).forEach(function (p) {
         state.choice.enabled[p.kind] = true;
@@ -327,6 +344,7 @@
             summary: p.summary,
             prompt: p.data.prompt || '',
             hint: p.data.hint || '',
+            workedExample: p.data.workedExample || '',
             catsText: formatCategoriesText(p.data.categories),
             cardsText: formatCardsText(p.data.cards, p.data.categories),
             catIcons: extractIcons(p.data.categories, 'label'),
@@ -338,6 +356,7 @@
             summary: p.summary,
             prompt: p.data.prompt || '',
             hint: p.data.hint || '',
+            workedExample: p.data.workedExample || '',
             stepsText: formatStepsText(p.data.steps),
           };
         } else if (p.kind === 'cloze_short') {
@@ -346,6 +365,7 @@
             summary: p.summary,
             prompt: p.data.prompt || '',
             hint: p.data.hint || '',
+            workedExample: p.data.workedExample || '',
             bankText: (p.data.wordBank || []).join(', '),
             qsText: formatClozeQuestionsText(p.data.questions),
           };
@@ -354,6 +374,8 @@
             title: p.title,
             summary: p.summary,
             prompt: p.data.prompt,
+            hint: p.data.hint || '',
+            workedExample: p.data.workedExample || '',
             passageTitle: p.data.passageTitle || '',
             passage: p.data.passage || '',
             minWords: p.data.minWords || 12,
@@ -451,6 +473,7 @@
         word: state.sort.topic || state.title || 'Concept Sort',
         prompt: state.sort.prompt,
         hint: state.sort.hint,
+        workedExample: state.sort.workedExample || '',
         categories: cats,
         cards: cards,
       };
@@ -460,6 +483,7 @@
         word: state.seq.topic || state.title || 'Sequence Order',
         prompt: state.seq.prompt,
         hint: state.seq.hint,
+        workedExample: state.seq.workedExample || '',
         steps: parseStepsText(state.seq.stepsText),
       };
     } else if (act === 'tiered_writing') {
@@ -467,6 +491,8 @@
         id: 'tw-1',
         word: state.write.topic || state.title || 'Tiered Writing',
         prompt: state.write.prompt,
+        hint: state.write.hint || '',
+        workedExample: state.write.workedExample || '',
         passageTitle: state.write.passageTitle,
         passage: state.write.passage,
         minWords: Math.max(3, Math.min(250, Number(state.write.minWords) || 14)),
@@ -490,6 +516,7 @@
             word: state.choice.topic,
             prompt: state.choice.sort.prompt || state.choice.sort.summary,
             hint: state.choice.sort.hint || '',
+            workedExample: state.choice.sort.workedExample || '',
             categories: cbCats,
             cards: parseCardsText(state.choice.sort.cardsText, cbCats, state.choice.sort.cardIcons),
           },
@@ -506,6 +533,7 @@
             word: state.choice.topic,
             prompt: state.choice.seq.prompt || state.choice.seq.summary,
             hint: state.choice.seq.hint || '',
+            workedExample: state.choice.seq.workedExample || '',
             steps: parseStepsText(state.choice.seq.stepsText),
           },
         });
@@ -519,6 +547,7 @@
           data: {
             prompt: state.choice.cloze.prompt || state.choice.cloze.summary,
             hint: state.choice.cloze.hint || '',
+            workedExample: state.choice.cloze.workedExample || '',
             wordBank: splitComma(state.choice.cloze.bankText),
             questions: parseClozeQuestionsText(state.choice.cloze.qsText),
           },
@@ -534,6 +563,8 @@
             id: 'cb-tw',
             word: state.choice.topic,
             prompt: state.choice.write.prompt,
+            hint: state.choice.write.hint || '',
+            workedExample: state.choice.write.workedExample || '',
             passageTitle: state.choice.write.passageTitle || '',
             passage: state.choice.write.passage,
             minWords: Math.max(3, Math.min(250, Number(state.choice.write.minWords) || 12)),
@@ -550,23 +581,26 @@
         word: state.choice.topic || state.title || 'UDL Choice Board',
         goal: state.choice.goal,
         prompt: state.choice.prompt,
+        hint: state.choice.hint || '',
+        workedExample: state.choice.workedExample || '',
         pathways: pathways.slice(0, 3),
       };
     }
 
     var mins = Number(state.timeLimitMin);
     var rawCode = ($('f-check-code') && typeof $('f-check-code').value === 'string') ? $('f-check-code').value.trim() : '';
+    var resolvedMode = builder.CHECK_CAPABLE[act] && state.mode === 'probe' ? 'probe' : 'practice';
     return {
       title: state.title || (item && item.word) || 'Choice Packet',
       activity: act,
-      mode: builder.CHECK_CAPABLE[act] && state.mode === 'probe' ? 'probe' : 'practice',
+      mode: resolvedMode,
       form: state.form || 'Form A',
       timeLimitS: mins > 0 ? Math.round(mins * 60) : null,
-      teacherCode: (builder.CHECK_CAPABLE[act] && state.mode === 'probe' && rawCode.length >= 4) ? rawCode.slice(0, 64) : undefined,
+      teacherCode: (resolvedMode === 'probe' && rawCode.length >= 4) ? rawCode.slice(0, 64) : undefined,
       allowReadAloudInCheck: Boolean(state.allowReadAloudInCheck),
       items: [item],
       homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
-      bilingualGlossary: parseGlossaryText(state.glossaryText),
+      bilingualGlossary: resolvedMode === 'probe' ? undefined : parseGlossaryText(state.glossaryText),
       stationMode: !!state.stationMode,
       qrPublicKey: String(state.qrPublicKey || '').trim() || undefined,
     };
@@ -1542,10 +1576,24 @@
       biBox.appendChild(el('p', 'paper-choice-note', pack.directionsText));
       sheet.appendChild(biBox);
     });
-    var paperGloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
-    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
+    var choiceMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var choiceIsCheck = choiceMode === 'probe' || choiceMode === 'check';
+    var paperGloss = choiceIsCheck ? null : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
+    if (!choiceIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
       var glossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, paperGloss, { homeLanguages: cfg && cfg.homeLanguages, bilingualLang: opts.bilingualLang });
       if (glossCard) sheet.appendChild(glossCard);
+    }
+    if (!choiceIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesCard === 'function') {
+      var rawChoiceItem = cfg && Array.isArray(cfg.items) ? cfg.items[0] : null;
+      var choiceExRaw = [];
+      if (rawChoiceItem && rawChoiceItem.workedExample) choiceExRaw.push({ label: rawChoiceItem.word || prep.title, text: rawChoiceItem.workedExample });
+      if (rawChoiceItem && Array.isArray(rawChoiceItem.pathways)) {
+        rawChoiceItem.pathways.forEach(function (pw) {
+          if (pw && pw.data && pw.data.workedExample) choiceExRaw.push({ label: pw.title || pw.kind, text: pw.data.workedExample });
+        });
+      }
+      var choiceExCard = window.AlloPacketHandoff.renderPaperWorkedExamplesCard(document, choiceExRaw, { mode: choiceMode, max: 3 });
+      if (choiceExCard) sheet.appendChild(choiceExCard);
     }
 
     var keyEntries = [];
@@ -1618,6 +1666,10 @@
       '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
       '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
       '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
+      '.paper-glossary, .paper-examples { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-glossary-head, .paper-examples-head { margin: 0 0 4px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 0.88em; }',
+      '.paper-examples-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.88em; }',
       '.ws-goal { margin: 8px 0; padding: 6px 10px; border-left: 3px solid #000000; background: #ffffff; color: #000000; }',
       '.ws-prompt { margin: 8px 0 6px; font-weight: 700; color: #000000; }',
       '.ws-sub { margin: 0 0 4px; font-weight: 700; font-size: 0.95em; color: #000000; }',
@@ -1780,6 +1832,25 @@
       body.push('<p class="ws-bilingual-text">' + wsEsc(pack.directionsText) + '</p>');
       body.push('</div>');
     });
+    var chWsMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var chWsIsCheck = chWsMode === 'probe' || chWsMode === 'check';
+    var chWsGloss = chWsIsCheck ? null : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
+    if (!chWsIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var chWsGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(chWsGloss, { homeLanguages: cfg && cfg.homeLanguages, bilingualLang: opts.bilingualLang });
+      if (chWsGlossHtml) body.push(chWsGlossHtml);
+    }
+    if (!chWsIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+      var rawChWsItem = cfg && Array.isArray(cfg.items) ? cfg.items[0] : null;
+      var chWsExRaw = [];
+      if (rawChWsItem && rawChWsItem.workedExample) chWsExRaw.push({ label: rawChWsItem.word || prep.title, text: rawChWsItem.workedExample });
+      if (rawChWsItem && Array.isArray(rawChWsItem.pathways)) {
+        rawChWsItem.pathways.forEach(function (pw) {
+          if (pw && pw.data && pw.data.workedExample) chWsExRaw.push({ label: pw.title || pw.kind, text: pw.data.workedExample });
+        });
+      }
+      var chWsExHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml(chWsExRaw, { mode: chWsMode, max: 3 });
+      if (chWsExHtml) body.push(chWsExHtml);
+    }
 
     if (prep.activity === 'concept_sort') body.push(sortHtml(prep.data, ''));
     else if (prep.activity === 'sequence_order') body.push(seqHtml(prep.data, ''));
@@ -1870,9 +1941,12 @@
 
   function buildChoiceDocxOptions(cfg, overrides) {
     var opts = getChoicePrintOpts(cfg, overrides);
-    var gloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
+    var mode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var isCheck = mode === 'probe' || mode === 'check';
+    var gloss = isCheck ? null : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
     return {
       zip: window.AlloPacketZip,
+      mode: mode,
       density: opts.density,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
@@ -1891,14 +1965,33 @@
     var biDirSuffix = opts.bilingualPacks.length
       ? ('  |  ' + opts.bilingualPacks.map(function (p) { return p.directionsHeading + ': ' + p.directionsText; }).join('  |  '))
       : '';
+    var choiceDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var choiceDocxExamples = [];
+    if (choiceDocxMode !== 'probe' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function') {
+      var rawChoiceDocxItem = cfg && Array.isArray(cfg.items) ? cfg.items[0] : null;
+      var rawChoiceExList = [];
+      if (rawChoiceDocxItem && rawChoiceDocxItem.workedExample) rawChoiceExList.push({ label: rawChoiceDocxItem.word || prep.title, text: rawChoiceDocxItem.workedExample });
+      if (rawChoiceDocxItem && Array.isArray(rawChoiceDocxItem.pathways)) {
+        rawChoiceDocxItem.pathways.forEach(function (pw) {
+          if (pw && pw.data && pw.data.workedExample) rawChoiceExList.push({ label: pw.title || pw.kind, text: pw.data.workedExample });
+        });
+      }
+      choiceDocxExamples = window.AlloPacketHandoff.normalizePaperWorkedExamples(rawChoiceExList, { mode: choiceDocxMode, max: 3 });
+    }
+    var choiceDocxLangs = (cfg && Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length)
+      ? cfg.homeLanguages.slice()
+      : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []);
     var common = {
       title: prep.title,
       subtitle: opts.formBadge || '',
+      mode: choiceDocxMode,
       density: opts.density,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
+      homeLanguages: choiceDocxLangs,
       bilingual: opts.bilingual,
+      workedExamples: choiceDocxExamples.length ? choiceDocxExamples : undefined,
       answerKeyOn: opts.answerKey,
       selfReflection: opts.selfReflection
     };
@@ -2132,10 +2225,13 @@
     }
     if (result.mode === 'probe') {
       lines.push('Read aloud (Check): ' + (cfg.allowReadAloudInCheck ? 'Allowed (accommodation recorded in results)' : 'Off'));
+      lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted in Check mode.');
+    } else {
+      lines.push('Practice scaffolds: optional worked-example toggle and step-by-step hints available.');
     }
     lines.push('File: ' + (result.name || 'choice-packet.html') + ' (' + fileSize(result.bytes) + ')');
     var langs = Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ').toUpperCase() : 'English only';
-    var glossN = cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
+    var glossN = result.mode !== 'probe' && cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
     lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Station Mode: ' + (cfg.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (cfg.qrPublicKey ? 'Enabled' : 'Off'));
     lines.push('Runs offline with zero AI and zero network connections.');
     return lines.join('\n');
@@ -2437,6 +2533,7 @@
           topic: first.word || res.title,
           prompt: first.prompt || '',
           hint: first.hint || '',
+          workedExample: first.workedExample || '',
           catsText: formatCategoriesText(first.categories),
           cardsText: formatCardsText(first.cards, first.categories),
           catIcons: extractIcons(first.categories, 'label'),
@@ -2447,12 +2544,15 @@
           topic: first.word || res.title,
           prompt: first.prompt || '',
           hint: first.hint || '',
+          workedExample: first.workedExample || '',
           stepsText: formatStepsText(first.steps),
         };
       } else if (res.activity === 'tiered_writing') {
         state.write = {
           topic: first.word || res.title,
           prompt: first.prompt || '',
+          hint: first.hint || '',
+          workedExample: first.workedExample || '',
           passageTitle: first.passageTitle || '',
           passage: first.passage || '',
           minWords: first.minWords || 14,

@@ -79,11 +79,12 @@ describe('student Save panel', () => {
 });
 
 describe('History menu', () => {
-  it('keeps Load project and the student-file save for teachers only', () => {
-    for (const key of ['history_load_project', 'history_save_student']) {
+  it('keeps Load project and the unified teacher Save Project action for teachers only', () => {
+    for (const key of ['history_load_project', 'history_save_teacher']) {
       const button = history.lastIndexOf('<button', history.indexOf('data-help-key="' + key + '"'));
       expect(history.slice(button - 80, button).trimEnd().endsWith('{isTeacherMode && ('), key).toBe(true);
     }
+    expect(history).not.toContain('data-help-key="history_save_student"');
   });
 });
 

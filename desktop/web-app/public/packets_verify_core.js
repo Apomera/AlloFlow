@@ -95,6 +95,108 @@
     });
     return n;
   }
+  function extractBilingualGlossaryLanguages(lesson) {
+    if (!isObject(lesson)) return [];
+    var raw = (isObject(lesson.bilingual) && isObject(lesson.bilingual.glossary))
+      ? lesson.bilingual.glossary
+      : (isObject(lesson.bilingualGlossary) ? lesson.bilingualGlossary : null);
+    if (!raw) return [];
+    var seen = Object.create(null);
+    Object.keys(raw).forEach(function (term) {
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+      var entry = raw[term];
+      if (!isObject(entry)) return;
+      Object.keys(entry).forEach(function (k) {
+        var code = String(k || '').trim().toLowerCase();
+        if (has(HOME_LANG_NAMES, code) && typeof entry[k] === 'string' && entry[k].trim()) {
+          seen[code] = true;
+        }
+      });
+    });
+    return Object.keys(HOME_LANG_NAMES).filter(function (code) { return !!seen[code]; });
+  }
+  var VOCAB_EXAMPLE_ACTS = {
+    vocab_meaning: true,
+    vocab_word: true,
+    vocab_blank: true,
+    vocab_picture: true,
+    vocab_picture_word: true,
+  };
+  var WS_EXAMPLE_ACTS = {
+    isolation: true,
+    blending: true,
+    counting: true,
+    decoding: true,
+    letter_tracing: true,
+    manipulation: true,
+    mapping: true,
+    missing_letter: true,
+    orthography: true,
+    read_passage: true,
+    read_sentence: true,
+    rhyming: true,
+    segmentation: true,
+    sentence_match: true,
+    sound_sort: true,
+    spelling_bee: true,
+    syllable_blending: true,
+    syllable_counting: true,
+    word_families: true,
+    word_scramble: true,
+  };
+  function isAllCheckPlaylist(lesson) {
+    if (!isObject(lesson) || !isObject(lesson.playlist) || !Array.isArray(lesson.playlist.stages) || !lesson.playlist.stages.length) return false;
+    return lesson.playlist.stages.every(function (st) {
+      return isObject(st) && (st.mode === 'probe' || st.mode === 'check');
+    });
+  }
+  function countWorkedExamples(lesson, codeOnly) {
+    if (!isObject(lesson) || lesson.mode === 'probe' || isAllCheckPlaylist(lesson)) return 0;
+    if (isObject(lesson.helpPlan) && lesson.helpPlan.mode === 'check') return 0;
+    var code = typeof codeOnly === 'string' ? codeOnly : '';
+    var hasMzToggle = /data-mz-example-btn/.test(code);
+    var hasRaToggle = /data-ra-example-btn/.test(code);
+    var hasSrToggle = /data-sr-example-btn/.test(code);
+    var hasVocabToggle = /data-vocab-example-btn/.test(code);
+    var hasWsToggle = /data-ws-example-btn/.test(code) && /\bwsWorkedExamples\b/.test(code);
+    var blocks = Array.isArray(lesson.blocks) ? lesson.blocks : [];
+    var n = 0;
+    blocks.forEach(function (blk) {
+      if (!isObject(blk) || !Array.isArray(blk.items)) return;
+      var act = String(blk.activity || '');
+      blk.items.forEach(function (it) {
+        if (!isObject(it)) return;
+        if (typeof it.workedExample === 'string' && it.workedExample.trim()) {
+          n++;
+          return;
+        }
+        if (Array.isArray(it.pathways) && it.pathways.some(function (pw) {
+          return isObject(pw) && isObject(pw.data) && typeof pw.data.workedExample === 'string' && pw.data.workedExample.trim();
+        })) {
+          n++;
+          return;
+        }
+        if (Array.isArray(it.sections) && it.sections.some(function (sec) {
+          return isObject(sec) && typeof sec.example === 'string' && sec.example.trim();
+        })) {
+          n++;
+          return;
+        }
+        if ((act === 'math_ccc' || act === 'math_rehearsal') && typeof it.word === 'string' && it.word.trim()) {
+          n++;
+          return;
+        }
+        if ((act === 'maze_reading' && hasMzToggle)
+          || (act === 'read_along' && hasRaToggle)
+          || (act === 'symbol_runner' && hasSrToggle)
+          || (hasVocabToggle && has(VOCAB_EXAMPLE_ACTS, act))
+          || (hasWsToggle && has(WS_EXAMPLE_ACTS, act))) {
+          n++;
+        }
+      });
+    });
+    return n;
+  }
   function extractPacketAbout(lesson, manifest, codeOnly, fullText) {
     var L = isObject(lesson) ? lesson : null;
     var M = isObject(manifest) ? manifest : null;
@@ -116,7 +218,16 @@
       ),
     };
     var glossCount = countBilingualGlossaryTerms(L);
-    if (glossCount > 0) about.bilingualGlossaryCount = glossCount;
+    if (glossCount > 0) {
+      about.bilingualGlossaryCount = glossCount;
+      var glossLangs = extractBilingualGlossaryLanguages(L);
+      if (glossLangs.length) about.bilingualGlossaryLanguages = glossLangs;
+    }
+    var workedExCount = countWorkedExamples(L, code);
+    if (workedExCount > 0) about.workedExampleCount = workedExCount;
+    if (L && (L.mode === 'probe' || isAllCheckPlaylist(L)) && workedExCount === 0 && glossCount === 0) {
+      about.checkIntegrityClean = true;
+    }
     return about;
   }
   // Anything from a file that is shown is first made a short plain string.
@@ -1297,7 +1408,19 @@
       plain.about.push('Offline home-language directions: ' + langNames.join(', ') + ' (Home-language directions: ' + packetAbout.homeLanguages.join(', ') + '; bundled inside the file, no internet translation).');
     }
     if (packetAbout.bilingualGlossaryCount > 0) {
-      plain.about.push('Offline bilingual glossary: ' + count(packetAbout.bilingualGlossaryCount, 'term') + ' embedded inside the file.');
+      var glossLangNames = Array.isArray(packetAbout.bilingualGlossaryLanguages)
+        ? packetAbout.bilingualGlossaryLanguages.map(function (code) { return HOME_LANG_NAMES[code] || code; }).filter(Boolean)
+        : [];
+      plain.about.push('Offline bilingual glossary: ' + count(packetAbout.bilingualGlossaryCount, 'term') + ' embedded inside the file.'
+        + (glossLangNames.length ? ' Languages: ' + glossLangNames.join(', ') + '.' : ''));
+    }
+    if (packetAbout.workedExampleCount > 0) {
+      plain.about.push('Practice worked examples: ' + count(packetAbout.workedExampleCount, 'item') + ' with an optional worked example toggle.');
+    } else if (lesson && L.mode === 'probe') {
+      plain.about.push('Check integrity: hints and worked examples omitted in Check mode.');
+      if (packetAbout.checkIntegrityClean) {
+        plain.about.push('Practice-only bilingual glossary: omitted in Check mode.');
+      }
     }
     if (packetAbout.stationMode) {
       plain.about.push('Shared-device station mode: on (Station Mode: on for shared devices; clears student work between turns and holds up to 15 encrypted QR codes in tab memory only, never saved to browser storage).');

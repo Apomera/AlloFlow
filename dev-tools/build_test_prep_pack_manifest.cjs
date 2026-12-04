@@ -123,6 +123,44 @@ const teas7BuildPath = path.join(root, 'dev-tools', 'build_teas_7_foundation.cjs
 const teas7QaScriptPath = path.join(root, 'dev-tools', 'qa_teas_7_foundation.cjs');
 const nremtEmtBuildPath = path.join(root, 'dev-tools', 'build_nremt_emt_foundation.cjs');
 const nremtEmtQaScriptPath = path.join(root, 'dev-tools', 'qa_nremt_emt_foundation.cjs');
+const nclexPnBuildPath = path.join(root, 'dev-tools', 'build_nclex_pn_foundation.cjs');
+const nclexPnQaScriptPath = path.join(root, 'dev-tools', 'qa_nclex_pn_foundation.cjs');
+const ptcbPtceBuildPath = path.join(root, 'dev-tools', 'build_ptcb_ptce_foundation.cjs');
+const ptcbPtceQaScriptPath = path.join(root, 'dev-tools', 'qa_ptcb_ptce_foundation.cjs');
+const nhaCcmaBuildPath = path.join(root, 'dev-tools', 'build_nha_ccma_foundation.cjs');
+const nhaCcmaQaScriptPath = path.join(root, 'dev-tools', 'qa_nha_ccma_foundation.cjs');
+const ciscoCcnaBuildPath = path.join(root, 'dev-tools', 'build_cisco_ccna_foundation.cjs');
+const ciscoCcnaQaScriptPath = path.join(root, 'dev-tools', 'qa_cisco_ccna_foundation.cjs');
+const finraSieBuildPath = path.join(root, 'dev-tools', 'build_finra_sie_foundation.cjs');
+const finraSieQaScriptPath = path.join(root, 'dev-tools', 'qa_finra_sie_foundation.cjs');
+const osha30SafetyBuildPath = path.join(root, 'dev-tools', 'build_osha_30_safety_foundation.cjs');
+const osha30SafetyQaScriptPath = path.join(root, 'dev-tools', 'qa_osha_30_safety_foundation.cjs');
+const gedCompleteBuildPath = path.join(root, 'dev-tools', 'build_ged_complete_foundation.cjs');
+const gedCompleteQaScriptPath = path.join(root, 'dev-tools', 'qa_ged_complete_foundation.cjs');
+const asvabBuildPath = path.join(root, 'dev-tools', 'build_asvab_foundation.cjs');
+const asvabQaScriptPath = path.join(root, 'dev-tools', 'qa_asvab_foundation.cjs');
+const clepFoundationsBuildPath = path.join(root, 'dev-tools', 'build_clep_foundations_foundation.cjs');
+const clepFoundationsQaScriptPath = path.join(root, 'dev-tools', 'qa_clep_foundations_foundation.cjs');
+const awsSaaC03BuildPath = path.join(root, 'dev-tools', 'build_aws_saa_c03_foundation.cjs');
+const awsSaaC03QaScriptPath = path.join(root, 'dev-tools', 'qa_aws_saa_c03_foundation.cjs');
+const gcpCdlBuildPath = path.join(root, 'dev-tools', 'build_gcp_cdl_foundation.cjs');
+const gcpCdlQaScriptPath = path.join(root, 'dev-tools', 'qa_gcp_cdl_foundation.cjs');
+const shrmCpBuildPath = path.join(root, 'dev-tools', 'build_shrm_cp_foundation.cjs');
+const shrmCpQaScriptPath = path.join(root, 'dev-tools', 'qa_shrm_cp_foundation.cjs');
+const hesiA2BuildPath = path.join(root, 'dev-tools', 'build_hesi_a2_foundation.cjs');
+const hesiA2QaScriptPath = path.join(root, 'dev-tools', 'qa_hesi_a2_foundation.cjs');
+const nhaCptBuildPath = path.join(root, 'dev-tools', 'build_nha_cpt_foundation.cjs');
+const nhaCptQaScriptPath = path.join(root, 'dev-tools', 'qa_nha_cpt_foundation.cjs');
+const aapcCpcBuildPath = path.join(root, 'dev-tools', 'build_aapc_cpc_foundation.cjs');
+const aapcCpcQaScriptPath = path.join(root, 'dev-tools', 'qa_aapc_cpc_foundation.cjs');
+const comptiaCysaPlusBuildPath = path.join(root, 'dev-tools', 'build_comptia_cysa_plus_foundation.cjs');
+const comptiaCysaPlusQaScriptPath = path.join(root, 'dev-tools', 'qa_comptia_cysa_plus_foundation.cjs');
+const cpaCoreBuildPath = path.join(root, 'dev-tools', 'build_cpa_core_foundation.cjs');
+const cpaCoreQaScriptPath = path.join(root, 'dev-tools', 'qa_cpa_core_foundation.cjs');
+const realEstateSalespersonBuildPath = path.join(root, 'dev-tools', 'build_real_estate_salesperson_foundation.cjs');
+const realEstateSalespersonQaScriptPath = path.join(root, 'dev-tools', 'qa_real_estate_salesperson_foundation.cjs');
+const comptiaDataPlusBuildPath = path.join(root, 'dev-tools', 'build_comptia_data_plus_foundation.cjs');
+const comptiaDataPlusQaScriptPath = path.join(root, 'dev-tools', 'qa_comptia_data_plus_foundation.cjs');
 const epppPartOnePackBuildPath = path.join(root, 'dev-tools', 'build_eppp_part_one_pack.cjs');
 const epppNativeQaScriptPath = path.join(root, 'dev-tools', 'qa_eppp_native_pack.cjs');
 const allowedCategories = new Set([
@@ -526,6 +564,12 @@ if (manifestOnly) {
   if (!fs.existsSync(nclexRnBuildPath) || !fs.existsSync(nclexRnQaScriptPath)) fail('NCLEX-RN NGN foundation pilot builder/QA generator is missing.');
   if (!fs.existsSync(teas7BuildPath) || !fs.existsSync(teas7QaScriptPath)) fail('ATI TEAS 7 foundation pilot builder/QA generator is missing.');
   if (!fs.existsSync(nremtEmtBuildPath) || !fs.existsSync(nremtEmtQaScriptPath)) fail('NREMT EMT-Basic foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(nclexPnBuildPath) || !fs.existsSync(nclexPnQaScriptPath)) fail('NCLEX-PN NGN foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(ptcbPtceBuildPath) || !fs.existsSync(ptcbPtceQaScriptPath)) fail('PTCB PTCE foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(nhaCcmaBuildPath) || !fs.existsSync(nhaCcmaQaScriptPath)) fail('NHA CCMA foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(ciscoCcnaBuildPath) || !fs.existsSync(ciscoCcnaQaScriptPath)) fail('Cisco CCNA foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(finraSieBuildPath) || !fs.existsSync(finraSieQaScriptPath)) fail('FINRA SIE foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(osha30SafetyBuildPath) || !fs.existsSync(osha30SafetyQaScriptPath)) fail('OSHA 30 Safety foundation pilot builder/QA generator is missing.');
   execFileSync(process.execPath, [epppPartOnePackBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [epppNativeQaScriptPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [apBiologyBuildPath], { cwd: root, stdio: 'inherit' });
@@ -584,6 +628,25 @@ if (manifestOnly) {
   execFileSync(process.execPath, [nclexRnBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [teas7BuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [nremtEmtBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [nclexPnBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [ptcbPtceBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [nhaCcmaBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [ciscoCcnaBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [finraSieBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [osha30SafetyBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [gedCompleteBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [asvabBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [clepFoundationsBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [awsSaaC03BuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [gcpCdlBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [shrmCpBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [hesiA2BuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [nhaCptBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [aapcCpcBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [comptiaCysaPlusBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [cpaCoreBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [realEstateSalespersonBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [comptiaDataPlusBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_option2_item_quality_polish.cjs')], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_check_remediation.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_study_tools_polish.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
@@ -816,6 +879,82 @@ if (manifestOnly) {
   if (manifest.entries.some((entry) => entry.id === 'nremt-emt-foundation-pilot')) {
     if (!fs.existsSync(nremtEmtQaScriptPath)) fail('NREMT EMT-Basic QA generator is missing.');
     execFileSync(process.execPath, [nremtEmtQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'nclex-pn-foundation-pilot')) {
+    if (!fs.existsSync(nclexPnQaScriptPath)) fail('NCLEX-PN NGN QA generator is missing.');
+    execFileSync(process.execPath, [nclexPnQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ptcb-ptce-foundation-pilot')) {
+    if (!fs.existsSync(ptcbPtceQaScriptPath)) fail('PTCB PTCE QA generator is missing.');
+    execFileSync(process.execPath, [ptcbPtceQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'nha-ccma-foundation-pilot')) {
+    if (!fs.existsSync(nhaCcmaQaScriptPath)) fail('NHA CCMA QA generator is missing.');
+    execFileSync(process.execPath, [nhaCcmaQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'cisco-ccna-foundation-pilot')) {
+    if (!fs.existsSync(ciscoCcnaQaScriptPath)) fail('Cisco CCNA QA generator is missing.');
+    execFileSync(process.execPath, [ciscoCcnaQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'finra-sie-foundation-pilot')) {
+    if (!fs.existsSync(finraSieQaScriptPath)) fail('FINRA SIE QA generator is missing.');
+    execFileSync(process.execPath, [finraSieQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'osha-30-safety-foundation-pilot')) {
+    if (!fs.existsSync(osha30SafetyQaScriptPath)) fail('OSHA 30 Safety QA generator is missing.');
+    execFileSync(process.execPath, [osha30SafetyQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ged-complete-foundation-pilot')) {
+    if (!fs.existsSync(gedCompleteQaScriptPath)) fail('GED Complete QA generator is missing.');
+    execFileSync(process.execPath, [gedCompleteQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'asvab-foundation-pilot')) {
+    if (!fs.existsSync(asvabQaScriptPath)) fail('ASVAB QA generator is missing.');
+    execFileSync(process.execPath, [asvabQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'clep-foundations-foundation-pilot')) {
+    if (!fs.existsSync(clepFoundationsQaScriptPath)) fail('CLEP Foundations QA generator is missing.');
+    execFileSync(process.execPath, [clepFoundationsQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'aws-saa-c03-foundation-pilot')) {
+    if (!fs.existsSync(awsSaaC03QaScriptPath)) fail('AWS SAA-C03 QA generator is missing.');
+    execFileSync(process.execPath, [awsSaaC03QaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'gcp-cdl-foundation-pilot')) {
+    if (!fs.existsSync(gcpCdlQaScriptPath)) fail('Google Cloud Digital Leader QA generator is missing.');
+    execFileSync(process.execPath, [gcpCdlQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'shrm-cp-foundation-pilot')) {
+    if (!fs.existsSync(shrmCpQaScriptPath)) fail('SHRM-CP QA generator is missing.');
+    execFileSync(process.execPath, [shrmCpQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'hesi-a2-foundation-pilot')) {
+    if (!fs.existsSync(hesiA2QaScriptPath)) fail('HESI A2 QA generator is missing.');
+    execFileSync(process.execPath, [hesiA2QaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'nha-cpt-foundation-pilot')) {
+    if (!fs.existsSync(nhaCptQaScriptPath)) fail('NHA CPT QA generator is missing.');
+    execFileSync(process.execPath, [nhaCptQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'aapc-cpc-foundation-pilot')) {
+    if (!fs.existsSync(aapcCpcQaScriptPath)) fail('AAPC CPC QA generator is missing.');
+    execFileSync(process.execPath, [aapcCpcQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'comptia-cysa-plus-foundation-pilot')) {
+    if (!fs.existsSync(comptiaCysaPlusQaScriptPath)) fail('CompTIA CySA+ QA generator is missing.');
+    execFileSync(process.execPath, [comptiaCysaPlusQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'cpa-core-foundation-pilot')) {
+    if (!fs.existsSync(cpaCoreQaScriptPath)) fail('CPA Core QA generator is missing.');
+    execFileSync(process.execPath, [cpaCoreQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'real-estate-salesperson-foundation-pilot')) {
+    if (!fs.existsSync(realEstateSalespersonQaScriptPath)) fail('Real Estate Salesperson QA generator is missing.');
+    execFileSync(process.execPath, [realEstateSalespersonQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'comptia-data-plus-foundation-pilot')) {
+    if (!fs.existsSync(comptiaDataPlusQaScriptPath)) fail('CompTIA Data+ QA generator is missing.');
+    execFileSync(process.execPath, [comptiaDataPlusQaScriptPath], { cwd: root, stdio: 'inherit' });
   }
   manifest = buildManifest();
   rebuildFinished = true;

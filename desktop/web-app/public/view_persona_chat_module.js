@@ -333,7 +333,9 @@ function PersonaRoleSwap(props) {
       if (raw && typeof raw === 'object' && !Array.isArray(raw) && (raw.strength || raw.revisionTip)) parsed = raw;else if (text) {
         var clean = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
         try {
-          parsed = JSON.parse(clean);
+          parsed = JSON.parse(clean, function (k, v) {
+            return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+          });
         } catch (_) {}
       }
       if (parsed && (parsed.strength || parsed.revisionTip)) {
@@ -1672,7 +1674,7 @@ function PersonaChatView(props) {
     }, 0);
     var focusableSelector = 'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
     var handleDialogKeyDown = function (event) {
-      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229) return;
       if (event.key === 'Escape') {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-persona-definition-dialog], [data-persona-reflection-dialog], [data-persona-summary-dialog], [data-persona-archive-dialog]')) {

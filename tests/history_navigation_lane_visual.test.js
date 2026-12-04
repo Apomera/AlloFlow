@@ -37,7 +37,6 @@ describe('calm History/Create navigation lane', () => {
       'history_device_storage',
       'history_load_project',
       'history_save_teacher',
-      'history_save_student',
       'history_max_toggle',
       'history_share_pack',
       'history_settings',
@@ -47,9 +46,28 @@ describe('calm History/Create navigation lane', () => {
       'resource_delete_button',
     ];
     for (const key of requiredHelpKeys) expect(historySource).toContain(`data-help-key="${key}"`);
+    // Teacher backup, shareable lesson, and student locked view are consolidated into the
+    // single Save Project dialog (3-option radio chooser) rather than two separate menu rows.
+    expect(historySource).not.toContain('data-help-key="history_save_student"');
+    const host = read('AlloFlowANTI.txt');
+    const saveModal = host.slice(host.indexOf('{showSaveModal && ('), host.indexOf('{isTranslateModalOpen && '));
+    expect(saveModal).toContain('value="full"');
+    expect(saveModal).toContain('value="lesson"');
+    expect(saveModal).toContain('value="student"');
+    expect(saveModal).toContain('data-help-key="history_save_student"');
     expect(historySource).toContain('aria-keyshortcuts={canReorderResources');
     expect(historySource).toContain('handleRestoreView(item);');
     expect(historySource).not.toContain('opacity-0 group-hover:opacity-100');
+  });
+
+  it('renders Venn Diagram bullets as real Unicode bullets instead of literal &bull; entities', () => {
+    const renderersSource = read('view_renderers_source.jsx');
+    const renderersBuilt = read('view_renderers_module.js');
+    const renderersPublic = read('desktop/web-app/public/view_renderers_module.js');
+    expect(renderersSource).not.toContain('_alloW2T("renderers.ui.bull"');
+    expect(renderersSource).toContain('<span aria-hidden="true">•</span> {it}');
+    expect(renderersBuilt).not.toContain('"&bull;"');
+    expect(renderersBuilt).toBe(renderersPublic);
   });
 
   it('retains the Create/History tab contract with visible fallback labels and roving focus', () => {

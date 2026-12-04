@@ -16405,7 +16405,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         try {
           var cp = labToolData.companionPlanting || null;
           if (!cp) {
-            var cgData = JSON.parse(localStorage.getItem('alloflow_stemlab_v2') || '{}');
+            var cgData = JSON.parse(localStorage.getItem('alloflow_stemlab_v2') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             cp = cgData.companionPlanting || {};
           }
           var cg = cp.communityGarden || {};

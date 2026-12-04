@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "packId": "comptia-cysa-plus-foundation-pilot",
+  "libraryId": "comptia-cysa-plus-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedAt": "2026-12-03",
+  "preMirrorMode": false,
+  "metrics": {
+    "itemCount": 300,
+    "domainCounts": {
+      "cysa-d1-secops": 99,
+      "cysa-d2-vuln": 90,
+      "cysa-d3-ir": 60,
+      "cysa-d4-reporting": 51
+    },
+    "topicCoverageCount": 20,
+    "minItemsPerTopic": 10,
+    "skillCounts": {
+      "cysa-skill-telemetry-correlation": 59,
+      "cysa-skill-detection-hunting": 40,
+      "cysa-skill-vuln-scoring": 90,
+      "cysa-skill-containment-dfir": 60,
+      "cysa-skill-governance-reporting": 51
+    },
+    "answerDistribution": [
+      75,
+      75,
+      75,
+      75
+    ],
+    "verifiedCysaRoutines": 132,
+    "verifiedRoutinesPassed": 132,
+    "chapterCount": 4,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "knowledgeCheckAnswerDistribution": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "knowledgeCheckTiedOrLongerCount": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "nearDuplicatePromptPairs": 0,
+    "crossPackOverlaps": 0,
+    "scannedPeerPacks": [
+      "aws_saa_c03_foundation_pilot.json",
+      "cisco_ccna_foundation_pilot.json",
+      "comptia_a_plus_foundation_pilot.json",
+      "comptia_data_plus_foundation_pilot.json",
+      "comptia_network_plus_foundation_pilot.json",
+      "comptia_security_plus_foundation_pilot.json"
+    ],
+    "blueprintCoreStatus": "pass"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "comptia-cysa-plus-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "CompTIA CySA+ (CS0-003) Public Exam Domains",
+    "itemCount": 300,
+    "units": {
+      "declaredCount": 4,
+      "representedCount": 4,
+      "missing": [],
+      "itemsPerUnit": {
+        "cysa-d1-secops": 99,
+        "cysa-d2-vuln": 90,
+        "cysa-d3-ir": 60,
+        "cysa-d4-reporting": 51
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 20,
+      "representedCount": 20,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 20,
+      "minItemsPerDeclaredTopic": 10,
+      "medianItemsPerDeclaredTopic": 15,
+      "itemsPerTopic": {
+        "CYSA1.1": 20,
+        "CYSA1.2": 20,
+        "CYSA1.3": 20,
+        "CYSA1.4": 20,
+        "CYSA1.5": 19,
+        "CYSA2.1": 18,
+        "CYSA2.2": 18,
+        "CYSA2.3": 18,
+        "CYSA2.4": 18,
+        "CYSA2.5": 18,
+        "CYSA3.1": 12,
+        "CYSA3.2": 12,
+        "CYSA3.3": 12,
+        "CYSA3.4": 12,
+        "CYSA3.5": 12,
+        "CYSA4.1": 11,
+        "CYSA4.2": 10,
+        "CYSA4.3": 10,
+        "CYSA4.4": 10,
+        "CYSA4.5": 10
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 300,
+      "counts": {
+        "0": 75,
+        "1": 75,
+        "2": 75,
+        "3": 75
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 300,
+      "keyCycleSharePercent": 20.1,
+      "keyLongestSharePercent": 0,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 900,
+      "distinctDistractorRationaleCount": 900,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 4,
+      "sections": 20,
+      "knowledgeChecks": 20,
+      "flashcards": 20,
+      "memoryAids": 4,
+      "diagrams": 4,
+      "diagramPlacements": 4,
+      "glossaryTerms": 30,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 20,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 4,
+      "sourceCatalog": 8
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 4,
+      "sectionCount": 20,
+      "sectionsPerChapter": 5
+    },
+    "crossReferences": {
+      "checked": 1954,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, batchSize 5, workforce-vocational category, and internal-preview boundaries are consistent.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "blueprint-and-domain-coverage",
+      "description": "All 4 official CS0-003 domains (99/90/60/51 = 300 items), all 20 topics, 60 five-item banks, and all 5 skills are covered.",
+      "passedChecks": 31,
+      "failedChecks": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [75,75,75,75] / [5,5,5,5] A-D balance, and choice-length parity.",
+      "passedChecks": 1223,
+      "failedChecks": 0
+    },
+    {
+      "id": "quantitative-verification",
+      "description": "At least 115 SOC/DFIR routines (CVSS v3.1/v4.0, UTC correlation, MTTD/MTTR/dwell math, Base64/hex/HTTP triage, YARA/Sigma, CIDR, EPSS/ALE) pass in Node with 0 failures.",
+      "passedChecks": 2,
+      "failedChecks": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; KC rationale >= 90 chars; flashcard back >= 80 chars.",
+      "passedChecks": 320,
+      "failedChecks": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and CS0-003 skill.",
+      "passedChecks": 300,
+      "failedChecks": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers match declared summary counts (4 ch, 20 sec, 20 KCs, 20 flashcards, 4 aids, 4 diagrams, 4 quickRef, 30 glossary, 6 playbooks, 4 CySA+ workshops, 20 routes, 10 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms).",
+      "passedChecks": 3,
+      "failedChecks": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, KCs (0 warnings, 0.0% tied-or-longer), and 4 CySA+ SOC/IR workshops satisfy all uniqueness and depth invariants.",
+      "passedChecks": 51,
+      "failedChecks": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (CompTIA, NIST, MITRE, OWASP, CISA) and native-original provenance markers are complete.",
+      "passedChecks": 300,
+      "failedChecks": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Explicit non-affiliated CompTIA, Inc. disclaimer and zero copyrighted exam content flags remain intact.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent subject-expert review remains pending and release-blocking.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ?/U+FFFD mojibake, zero broken punctuation, zero doubled words, and zero glued-word defects across pack and library.",
+      "passedChecks": 4,
+      "failedChecks": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero internal or cross-pack (CompTIA Security+, Network+, A+, Data+, Cisco CCNA, AWS SAA-C03) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.",
+      "passedChecks": 2,
+      "failedChecks": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "passedChecks": 2,
+      "failedChecks": 0
+    }
+  ],
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "sha256": "485785e892965d24c909d6350a880c51b4e3002180e1cb4c4cefc3592e8f9fcd",
+      "blocking": false
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "sha256": "b5c59af490458dafc7fa7ddbb8d39cbe8fb794b827417bc58b96ab0c7ed13ec2",
+      "blocking": false
+    }
+  ],
+  "structuralFindings": []
+}

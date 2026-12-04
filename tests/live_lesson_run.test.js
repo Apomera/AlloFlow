@@ -195,7 +195,7 @@ describe('Live Session Center integration', () => {
     expect(liveLessonSource).toContain('reuses the existing Live Polling, Sketch Response, or quiz owner');
     expect(anti).toContain("descriptor.owner === 'concept-pictionary'");
     expect(anti).toContain("descriptor.owner === 'quiz'");
-    expect(anti).toContain('existing quick check, Word Cloud, open-response, feedback, Sketch Response, or live-quiz checkpoints');
+    expect(anti).toContain('quick check, Word Cloud, open-response, feedback, Sketch Response, or live-quiz checkpoints');
     expect(anti).toContain('handleStartLiveSession(item)');
     expect(anti).toContain('const handleStartLiveSession = async (resourceOverride = null)');
   });

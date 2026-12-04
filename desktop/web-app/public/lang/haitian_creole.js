@@ -15002,7 +15002,8 @@
     "try_prompt": "Eseye sonje repons lan ak pwòp mo pa w dabò (opsyonèl, prive):",
     "undo_remove": "Anile sipresyon an",
     "your_recall": "Sa ou sonje",
-    "play_all": "Jwe tout"
+    "play_all": "Jwe tout",
+    "student_title": "Kesyon yo poze souvan (FAQ)"
   },
   "quiz": {
     "live_student": {
@@ -15082,7 +15083,16 @@
       "explanation": "Eksplikasyon",
       "self_check_different": "Bon repons lan te {answer}. Ou te chwazi {choice}. Sa a pa anrejistre.",
       "self_check_matched": "Repons ou matche ak bon repons lan. Li pa anrejistre paske li pa rive jwenn pwofesè ou.",
-      "hp_valuetext": "{cur} sou {max} PV ({pct}%)"
+      "hp_valuetext": "{cur} sou {max} PV ({pct}%)",
+      "boss_scoring_paused_result": "Nòt batay la sou poz — pa gen okenn sante ki chanje.",
+      "confidence_saved": "Nivo konfyans lan anrejistre.",
+      "disputed_key_review": "Pwofesè w la ap revize kle repons sa a.",
+      "option_correct_sr": "Bon repons",
+      "option_needs_review_sr": "Bezwen yon lòt koudèy",
+      "teacher_note_heading": "Nòt pwofesè a pou klas la",
+      "team_points": "{points} pwen",
+      "team_round_gain": "+{points} nan wonn sa a",
+      "team_scoreboard_aria": "Tablo nòt ekip yo"
     },
     "title": "Evalye",
     "mcq_count": "Kantite Plizyè Chwa",
@@ -16518,7 +16528,8 @@
     "suggest_change_theme": "Chanje tèm",
     "suggest_make_easier": "Fè l pi fasil",
     "suggest_make_harder": "Fè l pi difisil",
-    "suggest_simplify_steps": "Senplifye etap yo"
+    "suggest_simplify_steps": "Senplifye etap yo",
+    "practice_title": "Pratik Matematik"
   },
   "alignment": {
     "title": "Odit Kourikoulòm",
@@ -17858,7 +17869,8 @@
     "status_self_corrected": "Otokorije",
     "status_stumbled": "Ezitasyon",
     "student_said": "Sa elèv la te di",
-    "student_said_aria": "Sa elèv la te di pou {word}"
+    "student_said_aria": "Sa elèv la te di pou {word}",
+    "mic_check": "Tès mikwo"
   },
   "mastery": {
     "start_check": "Tchèk Metriz",
@@ -18827,7 +18839,9 @@
     "study_known": "Konnen",
     "study_needs_practice": "Bezwen Pratik",
     "study_shuffle": "Melanje",
-    "study_summary": "{visible} sou {total} afiche · Konnen: {known} · Bezwen pratik: {practice}"
+    "study_summary": "{visible} sou {total} afiche · Konnen: {known} · Bezwen pratik: {practice}",
+    "quiz_mode_off": "Oto-kwiz: Dezaktive",
+    "quiz_mode_on": "Oto-kwiz: Aktive"
   },
   "timeline": {
     "title": "Konstwiktè Sekans",
@@ -22305,7 +22319,9 @@
     "tap_mode_badge_reset": "Remèt klike-yon-mo sou Koute",
     "teleprompter_speed_aria": "Vitès telepwonptè a",
     "theme_contrast": "◐ Kontras",
-    "words_label": "Mo"
+    "words_label": "Mo",
+    "grammar_key": "Kle gramè",
+    "stepper_shortcuts_hint": "← → etap · Espas lekti otomatik · Antre sote · Esc sòti"
   },
   "word_sounds": {
     "voice_pack_ai_make": "Fè {label} ak yon vwa IA",
@@ -24729,7 +24745,10 @@
       "untitled": "San tit",
       "use_universal_style": "Itilize stil Inivèsèl la",
       "using_universal_style": "Ap itilize stil Inivèsèl la: {v1}"
-    }
+    },
+    "preview_teacher_preview_hint": "Gade apèsi oswa lanse aktivite elèv la sou aparèy sa a",
+    "preview_words_show_all": "Montre tout {count} mo yo",
+    "preview_words_show_fewer": "Montre mwens mo"
   },
   "escape_room": {
     "save_config": "Sove Konfigirasyon",
@@ -32754,7 +32773,12 @@
       "printingpress": "PrintingPress",
       "skyschool": "SkySchool",
       "swimlab": "SwimLab",
-      "writecraft": "WriteCraft"
+      "writecraft": "WriteCraft",
+      "perception_lab_description": "Envestige ilizyon optik avèk sis eksperyans reglab. Predi, konpare, revele mezi yo, epi eksplike kijan kontèks la chanje sa ou wè.",
+      "plugin_back_to_all_tools": "Retounen nan tout zouti Laboratwa STEAM yo",
+      "plugin_load_error_suffix": " erè chajman",
+      "plugin_retry_loading_prefix": "Reeseye chaje ",
+      "statslab_ap": "StatsLab AP"
     },
     "physics": {
       "label_show_work": "Montre Travay "
@@ -49750,7 +49774,8 @@
     "scope_note": "Aplike nan Tèks Adapte ak Lektè Imèsif.",
     "section_aids": "Èd pou lekti",
     "section_colors": "Koulè ak tèm",
-    "section_text": "Tèks ak espasman"
+    "section_text": "Tèks ak espasman",
+    "active_summary_prefix": "Aktif"
   },
   "applied_challenge": {
     "common": {
@@ -50001,7 +50026,9 @@
       "threshold": "Sa ki ka fè m chanje lide:",
       "why_fit": "Poukisa defi sa a adapte:",
       "workspace": "Espas rezolisyon pwoblèm elèv la",
-      "writing_space": "Espas ekriti"
+      "writing_space": "Espas ekriti",
+      "download_html": "📄 Telechaje kopi HTML",
+      "html_downloaded": "Pòtfolyo HTML Defi Aplike a telechaje."
     },
     "family": {
       "decide": {

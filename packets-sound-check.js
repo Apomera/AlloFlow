@@ -92,8 +92,24 @@
         copyBtn.textContent = 'Copied';
         window.setTimeout(function () { copyBtn.textContent = 'Copy family note'; }, 2000);
       };
+      var execFallback = function () {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = copyPayload;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand && document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) done();
+        } catch (_) {}
+      };
       if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-        window.navigator.clipboard.writeText(copyPayload).then(done, function () {});
+        window.navigator.clipboard.writeText(copyPayload).then(done, execFallback);
+      } else {
+        execFallback();
       }
     });
     bar.appendChild(copyBtn);
@@ -1041,6 +1057,7 @@
       } else {
         lines.push('Suggested next step: All checked levels were solid and quick.');
       }
+      lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted during adaptive screening.');
       lines.push('Informal classroom progress check generated offline without AI.');
       return lines.join('\n');
     }

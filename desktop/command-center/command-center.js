@@ -1070,7 +1070,7 @@
   }
   function readBundledAppAiConfig() {
     try {
-      return JSON.parse(localStorage.getItem(BUNDLED_AI_CONFIG_KEY) || 'null') || {};
+      return JSON.parse(localStorage.getItem(BUNDLED_AI_CONFIG_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {};
     } catch (_) {
       return {};
     }
@@ -1130,7 +1130,7 @@
         source: 'alloflow-desktop',
         updatedAt: new Date().toISOString(),
       }));
-      if (state.appBridgeReady) appBridgeRequest('config.apply', { liveSessionConfig: JSON.parse(localStorage.getItem(BUNDLED_LIVE_SESSION_CONFIG_KEY)) }).catch(() => {});
+      if (state.appBridgeReady) appBridgeRequest('config.apply', { liveSessionConfig: JSON.parse(localStorage.getItem(BUNDLED_LIVE_SESSION_CONFIG_KEY), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) }).catch(() => {});
       return true;
     } catch (_) {
       return false;

@@ -156,7 +156,7 @@ function _applyHarperTextReplacement(doc, textNode, localStart, badLength, repla
 }
 // end _applyHarperTextReplacement
 function _builderSuggestionPreviewSrcDoc(fragment) {
-  return '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><style>'
+  return '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><style>'
     + 'html,body{margin:0;padding:0;background:#fff;color:#0f172a;font:14px/1.55 system-ui,sans-serif}'
     + 'body{padding:12px}blockquote{margin:0;padding:.65em .8em;border-left:4px solid #6366f1;background:#eef2ff}'
     + 'ul,ol{padding-left:1.35em}h1,h2,h3,h4,h5,h6{margin:.1em 0 .45em;color:#312e81}'
@@ -279,12 +279,12 @@ function _builderNormalizeCustomDocumentTemplates(value) {
 
 function _readBuilderCustomStyles() {
   if (typeof window === 'undefined') return [];
-  try { return _builderNormalizeCustomStyles(JSON.parse(window.localStorage.getItem(_BUILDER_CUSTOM_STYLES_KEY) || '[]')); } catch (_) { return []; }
+  try { return _builderNormalizeCustomStyles(JSON.parse(window.localStorage.getItem(_BUILDER_CUSTOM_STYLES_KEY) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (_) { return []; }
 }
 
 function _readBuilderCustomDocumentTemplates() {
   if (typeof window === 'undefined') return [];
-  try { return _builderNormalizeCustomDocumentTemplates(JSON.parse(window.localStorage.getItem(_BUILDER_CUSTOM_TEMPLATES_KEY) || '[]')); } catch (_) { return []; }
+  try { return _builderNormalizeCustomDocumentTemplates(JSON.parse(window.localStorage.getItem(_BUILDER_CUSTOM_TEMPLATES_KEY) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (_) { return []; }
 }
 
 const _BUILDER_PAGE_SIZES = Object.freeze({
@@ -500,7 +500,7 @@ function _builderParagraphLayoutFromBlock(block) {
   if (!block) return { ..._BUILDER_PARAGRAPH_DEFAULTS, tabStops: [] };
   let tabStops = [];
   try {
-    const parsed = JSON.parse(block.getAttribute('data-allo-tab-stops') || '[]');
+    const parsed = JSON.parse(block.getAttribute('data-allo-tab-stops') || '[]', _epSafeJsonReviver);
     if (Array.isArray(parsed)) tabStops = parsed;
   } catch (_) {}
   const style = block.style || {};
@@ -721,7 +721,7 @@ function _builderNormalizeCommentMessage(value) {
 function _builderCommentThread(marker) {
   let source = [];
   try {
-    const parsed = JSON.parse(marker?.getAttribute?.('data-allo-comment-thread') || '[]');
+    const parsed = JSON.parse(marker?.getAttribute?.('data-allo-comment-thread') || '[]', _epSafeJsonReviver);
     if (Array.isArray(parsed)) source = parsed;
   } catch (_) {}
   const fallback = _builderNormalizeCommentMessage(marker?.getAttribute?.('data-allo-comment-text'));
@@ -1997,7 +1997,7 @@ function _builderCitationItems(node) {
   const serialized = node.getAttribute('data-allo-citation-items');
   if (serialized) {
     try {
-      const parsed = _builderNormalizeCitationItems(JSON.parse(serialized));
+      const parsed = _builderNormalizeCitationItems(JSON.parse(serialized, _epSafeJsonReviver));
       if (parsed.length) return parsed;
     } catch (_) {}
   }
@@ -2256,7 +2256,7 @@ function _builderCitationStore(doc, create = false) {
 function _builderCitationSources(doc) {
   const store = _builderCitationStore(doc, false);
   if (!store) return [];
-  try { return _builderNormalizeCitationSources(JSON.parse(store.textContent || '[]')); } catch (_) { return []; }
+  try { return _builderNormalizeCitationSources(JSON.parse(store.textContent || '[]', _epSafeJsonReviver)); } catch (_) { return []; }
 }
 
 function _builderCitationStyle(doc) {
@@ -3664,7 +3664,7 @@ function _readBuilderViewPreferences() {
   const defaults = { zoom: 100, zoomMode: 'fit-width', settingsOpen: false, pageView: true, pageSize: 'letter', pageOrientation: 'portrait', pageMargin: '1in', navigationPane: false, navigationTab: 'headings', navigationWidth: 248, ribbonTab: 'home', ribbonCollapsed: true, trackedMarkupView: 'all', revisionBalloons: false, reviewerName: 'You', quickAccess: [..._BUILDER_QUICK_ACCESS_DEFAULT] };
   if (typeof window === 'undefined') return defaults;
   try {
-    const stored = JSON.parse(window.localStorage.getItem(_BUILDER_VIEW_PREFS_KEY) || 'null') || {};
+    const stored = JSON.parse(window.localStorage.getItem(_BUILDER_VIEW_PREFS_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {};
     return {
       zoom: _builderClampEditorZoom(stored.zoom || defaults.zoom),
       zoomMode: ['custom', 'fit-width', 'fit-page'].includes(stored.zoomMode) ? stored.zoomMode : defaults.zoomMode,
@@ -4099,7 +4099,7 @@ function _builderH5PCompatibility(item, history) {
       if (!src) return [];
       if (typeof src === 'string') {
         const trimmed = src.trim();
-        if (/^\s*[\[{]/.test(trimmed)) { try { return collectTerms(JSON.parse(trimmed)); } catch (_) {} }
+        if (/^\s*[\[{]/.test(trimmed)) { try { return collectTerms(JSON.parse(trimmed, _epSafeJsonReviver)); } catch (_) {} }
         return [plain(src)];
       }
       if (Array.isArray(src)) return src.flatMap(collectTerms);
@@ -4566,7 +4566,7 @@ function _builderSanitizeBackupDocument(html, purifier, depth = 0) {
   doc.querySelectorAll('script').forEach(node => {
     if (node.namespaceURI !== 'http://www.w3.org/1999/xhtml' || node.getAttribute('type') !== 'application/json' || node.getAttribute('data-allo-citation-store') !== '1') { node.remove(); return; }
     let sources;
-    try { sources = _builderNormalizeCitationSources(JSON.parse(node.textContent)); } catch (_) { node.remove(); return; }
+    try { sources = _builderNormalizeCitationSources(JSON.parse(node.textContent, _epSafeJsonReviver)); } catch (_) { node.remove(); return; }
     const style = _builderNormalizeCitationStyle(node.getAttribute('data-allo-citation-style'));
     const reviewAttributes = Array.from(node.attributes).filter(attr => _BUILDER_TRACKED_META_ATTRIBUTES.has(attr.name)).map(attr => [attr.name, attr.value]);
     Array.from(node.attributes).forEach(attr => node.removeAttribute(attr.name));
@@ -4788,6 +4788,12 @@ function _builderCleanMarkdownRoot(doc, options = {}) {
   root.querySelectorAll('button.alloflow-inline-term').forEach((btn) => {
     btn.replaceWith((btn.ownerDocument || doc).createTextNode(btn.textContent || ''));
   });
+  root.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+    const owner = wrap.ownerDocument || doc;
+    Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+      btn.replaceWith(owner.createTextNode((idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim()));
+    });
+  });
   root.querySelectorAll('.alloflow-venn-activity').forEach((act) => {
     if (act.querySelector('.alloflow-venn-card')) {
       act.querySelectorAll('.alloflow-venn-print-only').forEach(node => node.remove());
@@ -4796,7 +4802,7 @@ function _builderCleanMarkdownRoot(doc, options = {}) {
   root.querySelectorAll('select.alloflow-cs-response[hidden], select.alloflow-venn-response[hidden]').forEach((sel) => {
     sel.removeAttribute('hidden');
   });
-  root.querySelectorAll('.allo-block-controls,.allo-block-remove,.a11y-inspect-badge,[data-allo-crop-ui],.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-match-controls,.alloflow-ac-controls,.alloflow-quiz-controls,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-save-status,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-inline-chart svg,#allo-builder-edit-css,#allo-builder-view-filter,#allo-builder-paper-css,[data-allo-footnote-backlink],annotation,annotation-xml,[hidden],[aria-hidden="true"],script,style').forEach(node => node.remove());
+  root.querySelectorAll('.allo-block-controls,.allo-block-remove,.a11y-inspect-badge,[data-allo-crop-ui],.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-match-controls,.alloflow-ac-controls,.alloflow-quiz-controls,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-save-status,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-inline-chart svg,#allo-builder-edit-css,#allo-builder-view-filter,#allo-builder-paper-css,[data-allo-footnote-backlink],annotation,annotation-xml,[hidden],[aria-hidden="true"],script,style').forEach(node => node.remove());
   _builderStripEditorBreakMetadata(root);
   root.removeAttribute('contenteditable');
   root.querySelectorAll('[contenteditable]').forEach(node => node.removeAttribute('contenteditable'));
@@ -6262,6 +6268,7 @@ function ExportPreviewView(props) {
     const getFocusable = () => _builderKeyboardTargets(dialog);
     if (!dialog.contains(document.activeElement)) (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.defaultPrevented) return;
       if (event.target?.closest?.('[data-builder-tool-search]')) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
@@ -6304,6 +6311,7 @@ function ExportPreviewView(props) {
       return true;
     });
     const onKeyDown = (event) => {
+      if (event.defaultPrevented) return;
       if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); event.stopPropagation(); closeImageDialog(); return; }
       if (event.key !== 'Tab') return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -6919,7 +6927,7 @@ function ExportPreviewView(props) {
       closeWordCountDetails(false);
     };
     const onKeyDown = (event) => {
-      if (event.key !== 'Escape') return;
+      if (event.defaultPrevented || event.key !== 'Escape') return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       event.stopPropagation();
@@ -8599,7 +8607,7 @@ function ExportPreviewView(props) {
   React.useEffect(() => {
     if (!editingCitationId) return undefined;
     const onKeyDown = (event) => {
-      if (event.key !== 'Escape') return;
+      if (event.defaultPrevented || event.key !== 'Escape') return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       event.stopPropagation();
@@ -9570,7 +9578,7 @@ function ExportPreviewView(props) {
     try {
       if (!draftStorageKey) return null;
       const rawDraft = window.localStorage.getItem(draftStorageKey);
-      return _normalizeBuilderLocalDraft(rawDraft ? JSON.parse(rawDraft) : null, draftStorageKey);
+      return _normalizeBuilderLocalDraft(rawDraft ? JSON.parse(rawDraft, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null, draftStorageKey);
     } catch (_) {
       return null;
     }
@@ -9963,7 +9971,7 @@ function ExportPreviewView(props) {
     const dialog = backupDialogRef.current;
     const timer = window.setTimeout(() => dialog?.querySelector('[data-backup-cancel]')?.focus(), 0);
     const onKeyDown = event => {
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeBackupImport(); return; }
       if (event.key !== 'Tab') return;
       const targets = _builderKeyboardTargets(dialog);
@@ -10242,7 +10250,37 @@ function ExportPreviewView(props) {
   }, [setShowBrandProfileEditor]);
 
   const hasGlossary = (history || []).some(h => h && h.type === 'glossary');
-  const hasGlossaryTranslations = (history || []).some(h => h?.type === 'glossary' && Array.isArray(h.data) && h.data.some(term => term?.translations && Object.values(term.translations).some(value => String(value || '').trim())));
+  const _usableGlossaryTranslationVal = (value) => {
+    if (typeof value === 'string') return value.trim().length > 0;
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      return ['text', 'translation', 'term', 'word', 'def', 'definition', 'meaning'].some(
+        (k) => typeof value[k] === 'string' && value[k].trim().length > 0
+      );
+    }
+    return false;
+  };
+  const _glossaryEntriesOf = (h) => {
+    if (!h || h.type !== 'glossary') return [];
+    const d = h.data;
+    if (Array.isArray(d)) return d;
+    if (d && typeof d === 'object') {
+      return Array.isArray(d.terms) ? d.terms : (Array.isArray(d.items) ? d.items : (Array.isArray(d.entries) ? d.entries : (Array.isArray(d.glossary) ? d.glossary : [])));
+    }
+    return [];
+  };
+  const glossaryAvailableLangs = [];
+  (history || []).forEach((h) => {
+    _glossaryEntriesOf(h).forEach((term) => {
+      if (!term || typeof term !== 'object' || term.isSelected === false || term.selected === false) return;
+      const tr = term.translations;
+      if (tr && typeof tr === 'object' && !Array.isArray(tr)) {
+        Object.keys(tr).forEach((lang) => {
+          if (_usableGlossaryTranslationVal(tr[lang]) && !glossaryAvailableLangs.includes(lang)) glossaryAvailableLangs.push(lang);
+        });
+      }
+    });
+  });
+  const hasGlossaryTranslations = glossaryAvailableLangs.length > 0;
   const hasTimeline = (history || []).some(h => h && h.type === 'timeline');
   const hasBrainstorm = (history || []).some(h => h && h.type === 'brainstorm');
   const hasConceptSort = (history || []).some(h => h && h.type === 'concept-sort');
@@ -10304,6 +10342,7 @@ function ExportPreviewView(props) {
                     <iframe title={t("export_preview.accessibility.backup_document_preview") || "Backup document preview"} sandbox="allow-same-origin" tabIndex={-1} onLoad={event => {
                       event.currentTarget.contentDocument?.addEventListener('click', clickEvent => { if (clickEvent.target?.closest?.('a')) clickEvent.preventDefault(); });
                       event.currentTarget.contentDocument?.addEventListener('keydown', keyEvent => {
+                        if (keyEvent.defaultPrevented || keyEvent.isComposing || keyEvent.keyCode === 229 || keyEvent.ctrlKey || keyEvent.metaKey || keyEvent.altKey) return;
                         if (keyEvent.key === 'Escape') { keyEvent.preventDefault(); closeBackupImport(); }
                         if (keyEvent.key === 'Tab') { keyEvent.preventDefault(); backupDialogRef.current?.querySelector('[data-backup-cancel]')?.focus(); }
                       });
@@ -10584,8 +10623,13 @@ function ExportPreviewView(props) {
                                 });
                               });
                             }
-                            _tClone.querySelectorAll('details.allo-math-source, details.allo-chart-data > summary, details.allo-image-desc > summary').forEach((el) => el.remove());
-                            _tClone.querySelectorAll('.allo-block-controls, .allo-block-remove, .a11y-inspect-badge, [data-allo-crop-ui], #a11y-inspect-styles, #allo-builder-edit-css, #allo-builder-view-filter, #allo-builder-paper-css, .alloflow-reading-tools-shell, .alloflow-hud-bar, #alloflow-step-pager, #alloflow-term-popover, .alloflow-term-popover, .alloflow-export-prompt-overlay, .alloflow-save-bar, .alloflow-turnin-bar, .alloflow-keycap, .alloflow-quiz-check-btn, .alloflow-save-status, .alloflow-math-symbolbar, .alloflow-math-symbar, .alloflow-math-controls, .alloflow-gm-controls, .alloflow-gm-status, .alloflow-faq-controls, .alloflow-dir-controls, .alloflow-glossary-card-actions, .alloflow-dbq-evidence-tracker, .alloflow-export-save-tools, .alloflow-venn-place-button, .alloflow-venn-screen-instructions, .alloflow-cloze-controls, .alloflow-cs-controls, .alloflow-cs-actions, .alloflow-venn-controls, .alloflow-venn-status, .alloflow-tl-controls, .alloflow-tl-arrows, .alloflow-match-controls, .alloflow-ac-controls, .alloflow-quiz-controls, .alloflow-glossary-controls, .alloflow-glossary-card-controls, .alloflow-glossary-card-status, .alloflow-cornell-controls, .alloflow-ws-controls, .alloflow-quiz-feedback, .alloflow-inline-chart svg, [hidden], [aria-hidden="true"], button, select, input, textarea, script, style').forEach(el => el.remove());
+                            _tClone.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+                              Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+                                btn.replaceWith(doc.createTextNode((idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim()));
+                              });
+                            });
+                            _tClone.querySelectorAll('details.allo-math-source, details.allo-chart-data > summary, details.allo-image-desc > summary, details.alloflow-glossary-cell > summary').forEach((el) => el.remove());
+                            _tClone.querySelectorAll('.allo-block-controls, .allo-block-remove, .a11y-inspect-badge, [data-allo-crop-ui], #a11y-inspect-styles, #allo-builder-edit-css, #allo-builder-view-filter, #allo-builder-paper-css, .alloflow-reading-tools-shell, .alloflow-hud-bar, #alloflow-step-pager, #alloflow-term-popover, .alloflow-term-popover, .alloflow-export-prompt-overlay, .alloflow-save-bar, .alloflow-turnin-bar, .alloflow-keycap, .alloflow-quiz-check-btn, .alloflow-save-status, .alloflow-math-symbolbar, .alloflow-math-symbar, .alloflow-math-controls, .alloflow-gm-controls, .alloflow-gm-status, .alloflow-faq-controls, .alloflow-dir-controls, .alloflow-glossary-card-actions, .alloflow-glossary-progress, .alloflow-glossary-progress-bar, .alloflow-glossary-mastered, .alloflow-glossary-empty-filter, .alloflow-glossary-screen-instructions, .alloflow-glossary-selftest-progress, .alloflow-dbq-evidence-tracker, .alloflow-export-save-tools, .alloflow-venn-place-button, .alloflow-venn-screen-instructions, .alloflow-cloze-controls, .alloflow-cs-controls, .alloflow-cs-actions, .alloflow-venn-controls, .alloflow-venn-status, .alloflow-tl-controls, .alloflow-tl-arrows, .alloflow-match-controls, .alloflow-ac-controls, .alloflow-quiz-controls, .alloflow-glossary-controls, .alloflow-glossary-card-controls, .alloflow-glossary-card-status, .alloflow-cornell-controls, .alloflow-ws-controls, .alloflow-ws-toolbar, .alloflow-ws-reset, .alloflow-ws-progress, .alloflow-quiz-feedback, .alloflow-inline-chart svg, [hidden], [aria-hidden="true"], button, select, input, textarea, script, style').forEach(el => el.remove());
                             _tClone.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,tr,figcaption,blockquote,div').forEach(el => { try { el.appendChild(doc.createTextNode('\n')); } catch (_) {} });
                             text = (_tClone.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
                           } catch (_) { text = (doc.body.innerText || doc.body.textContent || '').trim(); }
@@ -10732,7 +10776,7 @@ function ExportPreviewView(props) {
                                       if (typeof src === 'string') {
                                         const trimmed = src.trim();
                                         if (/^\s*[\[{]/.test(trimmed)) {
-                                          try { return _collectClozeTerms(JSON.parse(trimmed)); } catch (_) {}
+                                          try { return _collectClozeTerms(JSON.parse(trimmed, _epSafeJsonReviver)); } catch (_) {}
                                         }
                                         return [src];
                                       }
@@ -11858,7 +11902,21 @@ function ExportPreviewView(props) {
                                 svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
                               }
                             });
-                            _clone.querySelectorAll('.allo-block-controls, .allo-block-remove, .a11y-inspect-badge, [data-allo-crop-ui], #a11y-inspect-styles, #allo-builder-edit-css, #allo-builder-view-filter, #allo-builder-paper-css, .alloflow-reading-tools-shell, .alloflow-hud-bar, #alloflow-step-pager, #alloflow-term-popover, .alloflow-term-popover, .alloflow-export-prompt-overlay, .alloflow-save-bar, .alloflow-turnin-bar, .alloflow-keycap, .alloflow-quiz-check-btn, .alloflow-save-status, .alloflow-math-symbolbar, .alloflow-math-symbar, .alloflow-math-controls, .alloflow-gm-controls, .alloflow-gm-status, .alloflow-faq-controls, .alloflow-dir-controls, .alloflow-glossary-card-actions, .alloflow-dbq-evidence-tracker, .alloflow-export-save-tools, .alloflow-venn-place-button, .alloflow-venn-screen-instructions, .alloflow-cloze-controls, .alloflow-cs-controls, .alloflow-cs-actions, .alloflow-venn-controls, .alloflow-venn-status, .alloflow-tl-controls, .alloflow-tl-arrows, .alloflow-match-controls, .alloflow-ac-controls, .alloflow-quiz-controls, .alloflow-glossary-controls, .alloflow-glossary-card-controls, .alloflow-glossary-card-status, .alloflow-cornell-controls, .alloflow-ws-controls, .alloflow-quiz-feedback, .alloflow-inline-chart svg, annotation, annotation-xml, [data-allo-footnote-backlink], details.allo-math-source, select.alloflow-cs-response[hidden], select.alloflow-venn-response[hidden], [hidden], script').forEach(el => el.remove());
+                            _clone.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+                              Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+                                const span = doc.createElement('span');
+                                span.className = 'alloflow-ws-word-text';
+                                span.textContent = (idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim();
+                                btn.replaceWith(span);
+                              });
+                            });
+                            _clone.querySelectorAll('button.alloflow-ws-cell').forEach((btn) => {
+                              const span = doc.createElement('span');
+                              span.className = 'alloflow-ws-static-cell';
+                              span.textContent = btn.textContent || '';
+                              btn.replaceWith(span);
+                            });
+                            _clone.querySelectorAll('.allo-block-controls, .allo-block-remove, .a11y-inspect-badge, [data-allo-crop-ui], #a11y-inspect-styles, #allo-builder-edit-css, #allo-builder-view-filter, #allo-builder-paper-css, .alloflow-reading-tools-shell, .alloflow-hud-bar, #alloflow-step-pager, #alloflow-term-popover, .alloflow-term-popover, .alloflow-export-prompt-overlay, .alloflow-save-bar, .alloflow-turnin-bar, .alloflow-keycap, .alloflow-quiz-check-btn, .alloflow-save-status, .alloflow-math-symbolbar, .alloflow-math-symbar, .alloflow-math-controls, .alloflow-gm-controls, .alloflow-gm-status, .alloflow-faq-controls, .alloflow-dir-controls, .alloflow-glossary-card-actions, .alloflow-glossary-progress, .alloflow-glossary-progress-bar, .alloflow-glossary-mastered, .alloflow-glossary-empty-filter, .alloflow-glossary-screen-instructions, .alloflow-glossary-selftest-progress, details.alloflow-glossary-cell > summary, .alloflow-dbq-evidence-tracker, .alloflow-export-save-tools, .alloflow-venn-place-button, .alloflow-venn-screen-instructions, .alloflow-cloze-controls, .alloflow-cs-controls, .alloflow-cs-actions, .alloflow-venn-controls, .alloflow-venn-status, .alloflow-tl-controls, .alloflow-tl-arrows, .alloflow-match-controls, .alloflow-ac-controls, .alloflow-quiz-controls, .alloflow-glossary-controls, .alloflow-glossary-card-controls, .alloflow-glossary-card-status, .alloflow-cornell-controls, .alloflow-ws-controls, .alloflow-ws-toolbar, .alloflow-ws-reset, .alloflow-ws-progress, .alloflow-quiz-feedback, .alloflow-inline-chart svg, annotation, annotation-xml, [data-allo-footnote-backlink], details.allo-math-source, select.alloflow-cs-response[hidden], select.alloflow-venn-response[hidden], [hidden], script').forEach(el => el.remove());
                             _clone.querySelectorAll('select').forEach((sel) => {
                               const opts = sel.options ? Array.from(sel.options) : Array.from(sel.querySelectorAll('option'));
                               const selOpt = (sel.selectedOptions && sel.selectedOptions[0]) || (typeof sel.selectedIndex === 'number' && sel.selectedIndex >= 0 ? opts[sel.selectedIndex] : null);
@@ -12159,8 +12217,13 @@ function ExportPreviewView(props) {
                                 });
                               });
                             }
-                            _bClone.querySelectorAll('details.allo-math-source, details.allo-chart-data > summary, details.allo-image-desc > summary').forEach((el) => el.remove());
-                            _bClone.querySelectorAll('.allo-block-controls, .allo-block-remove, .a11y-inspect-badge, [data-allo-crop-ui], #a11y-inspect-styles, #allo-builder-edit-css, #allo-builder-view-filter, #allo-builder-paper-css, .alloflow-reading-tools-shell, .alloflow-hud-bar, #alloflow-step-pager, #alloflow-term-popover, .alloflow-term-popover, .alloflow-export-prompt-overlay, .alloflow-save-bar, .alloflow-turnin-bar, .alloflow-keycap, .alloflow-quiz-check-btn, .alloflow-save-status, .alloflow-math-symbolbar, .alloflow-math-symbar, .alloflow-math-controls, .alloflow-gm-controls, .alloflow-gm-status, .alloflow-faq-controls, .alloflow-dir-controls, .alloflow-glossary-card-actions, .alloflow-dbq-evidence-tracker, .alloflow-export-save-tools, .alloflow-venn-place-button, .alloflow-venn-screen-instructions, .alloflow-cloze-controls, .alloflow-cs-controls, .alloflow-cs-actions, .alloflow-venn-controls, .alloflow-venn-status, .alloflow-tl-controls, .alloflow-tl-arrows, .alloflow-match-controls, .alloflow-ac-controls, .alloflow-quiz-controls, .alloflow-glossary-controls, .alloflow-glossary-card-controls, .alloflow-glossary-card-status, .alloflow-cornell-controls, .alloflow-ws-controls, .alloflow-quiz-feedback, .alloflow-inline-chart svg, [hidden], [aria-hidden="true"], button, select, input, textarea, script, style').forEach(el => el.remove());
+                            _bClone.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+                              Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+                                btn.replaceWith(doc.createTextNode((idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim()));
+                              });
+                            });
+                            _bClone.querySelectorAll('details.allo-math-source, details.allo-chart-data > summary, details.allo-image-desc > summary, details.alloflow-glossary-cell > summary').forEach((el) => el.remove());
+                            _bClone.querySelectorAll('.allo-block-controls, .allo-block-remove, .a11y-inspect-badge, [data-allo-crop-ui], #a11y-inspect-styles, #allo-builder-edit-css, #allo-builder-view-filter, #allo-builder-paper-css, .alloflow-reading-tools-shell, .alloflow-hud-bar, #alloflow-step-pager, #alloflow-term-popover, .alloflow-term-popover, .alloflow-export-prompt-overlay, .alloflow-save-bar, .alloflow-turnin-bar, .alloflow-keycap, .alloflow-quiz-check-btn, .alloflow-save-status, .alloflow-math-symbolbar, .alloflow-math-symbar, .alloflow-math-controls, .alloflow-gm-controls, .alloflow-gm-status, .alloflow-faq-controls, .alloflow-dir-controls, .alloflow-glossary-card-actions, .alloflow-glossary-progress, .alloflow-glossary-progress-bar, .alloflow-glossary-mastered, .alloflow-glossary-empty-filter, .alloflow-glossary-screen-instructions, .alloflow-glossary-selftest-progress, .alloflow-dbq-evidence-tracker, .alloflow-export-save-tools, .alloflow-venn-place-button, .alloflow-venn-screen-instructions, .alloflow-cloze-controls, .alloflow-cs-controls, .alloflow-cs-actions, .alloflow-venn-controls, .alloflow-venn-status, .alloflow-tl-controls, .alloflow-tl-arrows, .alloflow-match-controls, .alloflow-ac-controls, .alloflow-quiz-controls, .alloflow-glossary-controls, .alloflow-glossary-card-controls, .alloflow-glossary-card-status, .alloflow-cornell-controls, .alloflow-ws-controls, .alloflow-ws-toolbar, .alloflow-ws-reset, .alloflow-ws-progress, .alloflow-quiz-feedback, .alloflow-inline-chart svg, [hidden], [aria-hidden="true"], button, select, input, textarea, script, style').forEach(el => el.remove());
                             _bClone.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(el => { try { el.insertAdjacentText('beforebegin', '\n\n'); el.appendChild(doc.createTextNode('\n')); } catch (_) {} });
                             _bClone.querySelectorAll('p,li,tr,figcaption,blockquote,div').forEach(el => { try { el.appendChild(doc.createTextNode('\n')); } catch (_) {} });
                             text = (_bClone.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -12427,13 +12490,19 @@ const _downloadBRF = (brf) => {
                             )}
                           </div>
                           {key === 'includeGlossary' && isIncluded && (
-                            <div className="ml-6 mb-1 flex flex-wrap gap-1" role="group" aria-label={t("export_preview.glossary_display_quick") || "Glossary display mode"}>
-                              {[['table', 'Table'], ['flash-cards', 'Cards'], ['word-wall', 'Word Wall'], ['worksheet', 'Worksheet']].map(([modeVal, modeLabel]) => {
+                            <div className="ml-6 mb-1.5 flex flex-wrap gap-1.5" role="group" aria-label={builderText("export_preview.glossary_display_quick", "Glossary display mode")}>
+                              {[
+                                ['table', builderText('export_preview.ui.glossary_quick_table', 'Table')],
+                                ['flash-cards', builderText('export_preview.ui.glossary_quick_cards', 'Cards')],
+                                ...(hasGlossaryTranslations ? [['bilingual', builderText('export_preview.ui.glossary_quick_bilingual', 'Bilingual')]] : []),
+                                ['word-wall', builderText('export_preview.ui.glossary_quick_word_wall', 'Word Wall')],
+                                ['worksheet', builderText('export_preview.ui.glossary_quick_worksheet', 'Worksheet')],
+                              ].map(([modeVal, modeLabel]) => {
                                 const active = (exportConfig.glossaryDisplayMode || 'table') === modeVal;
                                 return (
                                   <button key={modeVal} type="button" aria-pressed={active}
                                     onClick={() => setExportConfigAndRefresh(p => ({ ...p, glossaryDisplayMode: modeVal }))}
-                                    className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}`}
+                                    className={`min-h-[32px] px-2.5 py-1 rounded text-xs font-semibold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${active ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
                                   >{modeLabel}</button>
                                 );
                               })}
@@ -13078,8 +13147,7 @@ const _downloadBRF = (brf) => {
                     {/* Glossary display: table / flash cards / language cards */}
                     {hasGlossary && (() => {
                       const glText = (key, english) => { const value = typeof t === 'function' ? t(key) : ''; return typeof value === 'string' && value && value !== key ? value : english; };
-                      const glossaryLangs = [];
-                      (history || []).forEach(h => { if (h && h.type === 'glossary' && Array.isArray(h.data)) h.data.forEach(term => { const tr = term && term.translations; if (tr && typeof tr === 'object' && !Array.isArray(tr)) Object.keys(tr).forEach(lang => { if (String(tr[lang] || '').trim() && !glossaryLangs.includes(lang)) glossaryLangs.push(lang); }); }); });
+                      const glossaryLangs = glossaryAvailableLangs;
                       const bilingualLangs = Array.isArray(exportConfig.glossaryBilingualLanguages) ? exportConfig.glossaryBilingualLanguages : glossaryLangs;
                       const glOption = 'flex min-h-11 items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5 focus-within:ring-2 focus-within:ring-emerald-600';
                       return (
@@ -13087,11 +13155,11 @@ const _downloadBRF = (brf) => {
                         <div id="export-glossary-display-label" className="text-[11px] font-semibold text-slate-700 mb-1 px-1">{builderText("export_preview.ui.glossary", "Glossary")}</div>
                         {/* Named group: the three radios had no group label for screen readers. */}
                         <div className="space-y-0.5" role="radiogroup" aria-labelledby="export-glossary-display-label">
-                          <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
+                          <label className={glOption}>
                             <input type="radio" name="glossaryDisplayMode" checked={(exportConfig.glossaryDisplayMode || 'table') === 'table'} onChange={() => setExportConfigAndRefresh(p => ({ ...p, glossaryDisplayMode: 'table' }))} disabled={!exportConfig.includeGlossary} />{builderText("export_preview.ui.table_default", "Table (default)")}</label>
-                          <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
+                          <label className={glOption}>
                             <input type="radio" name="glossaryDisplayMode" checked={exportConfig.glossaryDisplayMode === 'flash-cards'} onChange={() => setExportConfigAndRefresh(p => ({ ...p, glossaryDisplayMode: 'flash-cards' }))} disabled={!exportConfig.includeGlossary} />{builderText("export_preview.ui.flash_cards_fold_and_cut_for", "🃏 Flash cards (fold-and-cut for paper, flip for digital)")}</label>
-                          <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
+                          <label className={glOption}>
                             <input type="radio" name="glossaryDisplayMode" checked={exportConfig.glossaryDisplayMode === 'language-cards'} onChange={() => setExportConfigAndRefresh(p => ({ ...p, glossaryDisplayMode: 'language-cards' }))} disabled={!exportConfig.includeGlossary || !hasGlossaryTranslations} />{builderText("export_preview.ui.language_cards_emphasizes_translations", "🌐 Language cards (emphasizes translations)")}{!hasGlossaryTranslations && <span className="text-[11px] text-slate-600">{builderText("export_preview.ui.add_translations_first", "— add translations first")}</span>}
                           </label>
                           <label className={glOption}>
@@ -13109,13 +13177,21 @@ const _downloadBRF = (brf) => {
                         </div>
                         {exportConfig.glossaryDisplayMode === 'bilingual' && glossaryLangs.length > 0 && (
                           <fieldset className="mt-2 pl-1 border-0 p-0 m-0" data-export-glossary-languages>
-                            <legend className="text-[10px] font-semibold text-slate-600 mb-1">{glText('export.glossary_bilingual_languages', 'Languages to include')}</legend>
+                            <legend className="text-[11px] font-semibold text-slate-700 mb-1">{glText('export.glossary_bilingual_languages', 'Languages to include')}</legend>
                             {glossaryLangs.map(lang => (
                               <label key={lang} className={glOption}>
                                 <input type="checkbox" className="rounded" checked={bilingualLangs.includes(lang)} disabled={!exportConfig.includeGlossary} onChange={(e) => { const on = e.target.checked; setExportConfigAndRefresh(p => { const current = Array.isArray(p.glossaryBilingualLanguages) ? p.glossaryBilingualLanguages : glossaryLangs; return { ...p, glossaryBilingualLanguages: glossaryLangs.filter(l => (l === lang ? on : current.includes(l))) }; }); }} />
                                 <span dir="auto">{lang}</span>
                               </label>
                             ))}
+                            {bilingualLangs.length === 0 && (
+                              <div className="mt-1 flex flex-wrap items-center gap-2 px-1 text-xs text-amber-800" role="status" aria-live="polite" data-export-glossary-languages-empty>
+                                <span>{glText('export.glossary_bilingual_none_selected', 'No translation columns selected.')}</span>
+                                <button type="button" onClick={() => setExportConfigAndRefresh(p => ({ ...p, glossaryBilingualLanguages: undefined }))}
+                                  className="min-h-[32px] px-2.5 py-1 rounded border border-amber-700 bg-amber-50 text-amber-900 font-semibold hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                                >{glText('common.select_all', 'Select all')}</button>
+                              </div>
+                            )}
                           </fieldset>
                         )}
                         {exportConfig.glossaryDisplayMode === 'word-wall' && (
@@ -13134,7 +13210,7 @@ const _downloadBRF = (brf) => {
                         )}
                         {exportConfig.glossaryDisplayMode === 'worksheet' && (
                           <div className="mt-2 pl-1" data-export-glossary-worksheet>
-                            <div id="export-glossary-worksheet-label" className="text-[10px] font-semibold text-slate-600 mb-1">{glText('export.glossary_worksheet_type', 'Worksheet type')}</div>
+                            <div id="export-glossary-worksheet-label" className="text-[11px] font-semibold text-slate-700 mb-1">{glText('export.glossary_worksheet_type', 'Worksheet type')}</div>
                             <div role="radiogroup" aria-labelledby="export-glossary-worksheet-label">
                               <label className={glOption}>
                                 <input type="radio" name="glossaryWorksheetVariant" checked={exportConfig.glossaryWorksheetVariant !== 'matching'} disabled={!exportConfig.includeGlossary} onChange={() => setExportConfigAndRefresh(p => ({ ...p, glossaryWorksheetVariant: 'lines' }))} />
@@ -13145,14 +13221,14 @@ const _downloadBRF = (brf) => {
                                 {glText('export.glossary_worksheet_matching', 'Match words to definitions')}
                               </label>
                             </div>
-                            <p className="text-[10px] leading-snug text-slate-600 px-1">{glText('export.glossary_worksheet_key_note', 'The answer key goes only in the teacher copy, when Teacher Key is on.')}</p>
+                            <p className="text-[11px] leading-snug text-slate-600 px-1">{glText('export.glossary_worksheet_key_note', 'The answer key goes only in the teacher copy, when Teacher Key is on.')}</p>
                           </div>
                         )}
                         {/* Image size — only relevant for table mode (cards have their own sizing). */}
                         {(exportConfig.glossaryDisplayMode || 'table') === 'table' && (
                           <div className="mt-2 pl-1">
-                            <div className="text-[10px] font-semibold text-slate-500 mb-1">{builderText("export_preview.ui.image_size", "Image size")}</div>
-                            <div className="flex flex-wrap gap-1">
+                            <div className="text-[11px] font-semibold text-slate-700 mb-1">{builderText("export_preview.ui.image_size", "Image size")}</div>
+                            <div className="flex flex-wrap gap-1.5">
                               {[
                                 { v: 'small',  label: 'S',  px: 40 },
                                 { v: 'medium', label: 'M',  px: 64 },
@@ -13170,9 +13246,9 @@ const _downloadBRF = (brf) => {
                                     title={opt.label + ' (' + opt.px + ' px)'}
                                     aria-label={(builderText("export_preview.ui.glossary_image_size", "Glossary image size") + " ") + opt.label + ' ' + opt.px + (" " + builderText("export_preview.ui.pixels", "pixels"))}
                                     aria-pressed={isActive}
-                                    className={'px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ' + (isActive
+                                    className={'min-h-[36px] min-w-[36px] px-2.5 py-1 rounded text-xs font-bold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 ' + (isActive
                                       ? 'bg-emerald-700 text-white border-emerald-700'
-                                      : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50')}
+                                      : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50')}
                                   >
                                     {opt.label}
                                   </button>
@@ -16156,8 +16232,9 @@ async function updateExportPreview(deps) {
         };
         overlay.__alloClose = _close;
         overlay.addEventListener('keydown', (e) => {
+          if (e.defaultPrevented) return;
           if (e.key === 'Escape') {
-          if (e.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); _close(); return; }
+          if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); _close(); return; }
           if (e.key === 'Tab') {
             const candidates = Array.from(overlay.querySelectorAll('button:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter((el) => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && (!el.style || (el.style.display !== 'none' && el.style.visibility !== 'hidden')));
             const rectControls = candidates.filter((el) => el.getClientRects().length > 0);

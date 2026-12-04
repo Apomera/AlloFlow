@@ -405,7 +405,7 @@
       teacherCode: state.mode === 'probe' ? String(state.teacherCode || '').trim() : '',
       allowReadAloudInCheck: readAloudForBuild(),
       homeLanguages: state.homeLanguages.slice(),
-      bilingualGlossary: parseGlossaryText(state.glossaryText),
+      bilingualGlossary: state.mode === 'probe' ? undefined : parseGlossaryText(state.glossaryText),
       stationMode: !!state.stationMode,
       qrPublicKey: String(state.qrPublicKey || '').trim() || undefined,
     };
@@ -888,10 +888,18 @@
       biBox.appendChild(el('p', '', pack.directionsText));
       sheet.appendChild(biBox);
     });
-    var manipPaperGloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
-    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
+    var manipMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var manipIsCheck = manipMode === 'probe' || manipMode === 'check';
+    var manipPaperGloss = manipIsCheck ? null : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
+    if (!manipIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
       var manipGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, manipPaperGloss, { homeLanguages: cfg && cfg.homeLanguages, bilingualLang: opts.bilingualLang });
       if (manipGlossCard) sheet.appendChild(manipGlossCard);
+    }
+    if (!manipIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesCard === 'function') {
+      var manipExCard = window.AlloPacketHandoff.renderPaperWorkedExamplesCard(document, prep.items.map(function (it, i) {
+        return { label: it.word || ('Problem ' + (i + 1)), text: it.workedExample };
+      }), { mode: manipMode, max: 3 });
+      if (manipExCard) sheet.appendChild(manipExCard);
     }
 
     var itemsWrap = el('div', 'paper-manip-items');
@@ -1091,6 +1099,10 @@
       '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
       '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
       '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
+      '.paper-glossary, .paper-examples { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-glossary-head, .paper-examples-head { margin: 0 0 4px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 0.88em; }',
+      '.paper-examples-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.88em; }',
       '.ws-items { display: grid; gap: 12px; margin-top: 10px; }',
       '.ws-card { padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
       '.ws-prompt { margin: 0 0 8px; font-weight: 700; color: #000000; }',
@@ -1158,6 +1170,19 @@
       body.push('<p class="ws-bilingual-text">' + wsEsc(pack.directionsText) + '</p>');
       body.push('</div>');
     });
+    var manipWsMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var manipWsIsCheck = manipWsMode === 'probe' || manipWsMode === 'check';
+    var manipWsGloss = manipWsIsCheck ? null : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
+    if (!manipWsIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var manipWsGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(manipWsGloss, { homeLanguages: cfg && cfg.homeLanguages, bilingualLang: opts.bilingualLang });
+      if (manipWsGlossHtml) body.push(manipWsGlossHtml);
+    }
+    if (!manipWsIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+      var manipWsExHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml(prep.items.map(function (it, i) {
+        return { label: it.word || ('Problem ' + (i + 1)), text: it.workedExample };
+      }), { mode: manipWsMode, max: 3 });
+      if (manipWsExHtml) body.push(manipWsExHtml);
+    }
 
     body.push('<div class="ws-items">');
     prep.items.forEach(function (it, idx) {
@@ -1331,9 +1356,12 @@
 
   function buildManipDocxOptions(cfg, overrides) {
     var opts = getManipPrintOpts(cfg, overrides);
-    var gloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
+    var mode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var isCheck = mode === 'probe' || mode === 'check';
+    var gloss = isCheck ? null : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
     return {
       zip: window.AlloPacketZip,
+      mode: mode,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
@@ -1361,6 +1389,20 @@
           return { title: p.directionsHeading, detail: p.directionsText };
         }),
       });
+    }
+    var manipDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    if (manipDocxMode !== 'probe' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function') {
+      var manipExRows = window.AlloPacketHandoff.normalizePaperWorkedExamples(items.map(function (it, i) {
+        return { label: it.word || ('Problem ' + (i + 1)), text: it.workedExample };
+      }), { mode: manipDocxMode, max: 3 });
+      if (manipExRows.length) {
+        sections.push({
+          heading: 'Worked Example Reference (Practice)',
+          type: 'boxes',
+          columns: 1,
+          items: manipExRows.map(function (r) { return { title: r.label || 'Example', detail: r.text }; }),
+        });
+      }
     }
 
     items.forEach(function (it, idx) {
@@ -1528,14 +1570,20 @@
       });
     }
 
+    var mnDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var mnDocxLangs = (cfg && Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length)
+      ? cfg.homeLanguages.slice()
+      : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []);
     var subBase = builder.ADAPTERS[prep.activity] ? builder.ADAPTERS[prep.activity].title : 'Visual Math Manipulatives';
     return {
       title: prep.title,
       subtitle: opts.formBadge ? (subBase + ' \u2014 ' + opts.formBadge) : subBase,
       kind: prep.activity || 'manipulatives',
+      mode: mnDocxMode,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
+      homeLanguages: mnDocxLangs,
       bilingual: opts.bilingual,
       sections: sections,
       answerKey: keyEntries.length ? [{ heading: 'Problem Answers' + (opts.formBadge ? ' (' + opts.formBadge + ')' : ''), lines: keyEntries }] : [],
@@ -1667,7 +1715,7 @@
     }
     lines.push('File: ' + (result.name || 'manipulatives-packet.html') + ' (' + fileSize(result.bytes) + ')');
     var langs = Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ').toUpperCase() : 'English only';
-    var glossN = cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
+    var glossN = result.mode !== 'probe' && cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
     lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Station Mode: ' + (cfg.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (cfg.qrPublicKey ? 'Enabled' : 'Off'));
     lines.push('Runs offline with zero AI and zero network connections.');
     return lines.join('\n');

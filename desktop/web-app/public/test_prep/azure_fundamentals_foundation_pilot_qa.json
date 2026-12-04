@@ -5,17 +5,17 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 220,
+    "itemCount": 320,
     "unitCount": 4,
     "unitCounts": {
-      "az900-d1-cloud-concepts": 60,
-      "az900-d2-arch-compute-net": 45,
-      "az900-d3-arch-storage-identity": 45,
-      "az900-d4-mgmt-governance": 70
+      "az900-d1-cloud-concepts": 85,
+      "az900-d2-arch-compute-net": 68,
+      "az900-d3-arch-storage-identity": 67,
+      "az900-d4-mgmt-governance": 100
     },
     "officialTopicCount": 16,
     "coveredTopicCount": 16,
-    "bankCount": 44,
+    "bankCount": 64,
     "chapterCount": 4,
     "sectionCount": 16,
     "knowledgeCheckCount": 16,
@@ -29,53 +29,53 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 16,
     "workshopCount": 4,
-    "verifiedQuantitativeRoutineCount": 56,
+    "verifiedQuantitativeRoutineCount": 98,
     "crossPackOverlapCount": 0,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      80,
+      80,
+      80,
+      80
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "551126403ce9c347ff4004c938589e8b620919a866660f06944ad6dfdd6c9c8a",
-    "librarySha256": "6d8b30dacdc3f005f54345cc54947ee6a0db349acc9c40165059c7e79f323fda"
+    "packSha256": "062c97e8e0f9a4f7fe2ee9f5b1486e0fed999fce4479bce53545fd6b8ead1a01",
+    "librarySha256": "55cda0a0f336419798149ca75b0908d23a5993184e1d5ff6a418c40a6aa89376"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "551126403ce9c347ff4004c938589e8b620919a866660f06944ad6dfdd6c9c8a",
-      "deploySha256": "551126403ce9c347ff4004c938589e8b620919a866660f06944ad6dfdd6c9c8a"
+      "sourceSha256": "062c97e8e0f9a4f7fe2ee9f5b1486e0fed999fce4479bce53545fd6b8ead1a01",
+      "deploySha256": "062c97e8e0f9a4f7fe2ee9f5b1486e0fed999fce4479bce53545fd6b8ead1a01"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "6d8b30dacdc3f005f54345cc54947ee6a0db349acc9c40165059c7e79f323fda",
-      "deploySha256": "6d8b30dacdc3f005f54345cc54947ee6a0db349acc9c40165059c7e79f323fda"
+      "sourceSha256": "55cda0a0f336419798149ca75b0908d23a5993184e1d5ff6a418c40a6aa89376",
+      "deploySha256": "55cda0a0f336419798149ca75b0908d23a5993184e1d5ff6a418c40a6aa89376"
     }
   ],
   "signals": [
     {
       "id": "asset-identity",
-      "description": "Pack/library identity, workforce-vocational category, version, and companion cross-links are consistent.",
+      "description": "Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 4 Azure study domains mapping Cloud Concepts=60, Architecture & Services=90 (45+45), Management & Governance=70 (220 items), 44 banks, 16 topics, and 4 practices.",
+      "description": "All 4 Azure study domains mapping Cloud Concepts=85, Architecture & Services=135 (68+67), Management & Governance=100 (320 items), 64 banks, 16 topics, and 4 practices.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -141,7 +141,7 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic Node verification of >= 45 Azure SLA/CIDR/Storage/Cost/Governance routines passes 100%.",
+      "description": "Programmatic Node verification of >= 90 Azure SLA/CIDR/Storage/Cost/Governance routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },

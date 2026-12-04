@@ -41,7 +41,7 @@
   var _selStudentDeviceVoice = function (text, rate) {
     if (window.__alloStudentAiDisabled !== true) return false;
     try { if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) return false; } catch (_) {}
-    try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off') return false; } catch (_) {}
+    try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') return false; } catch (_) {}
     var synth = window.speechSynthesis;
     var phrase = String(text == null ? '' : text).trim();
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !phrase) return false;

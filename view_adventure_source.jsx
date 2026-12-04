@@ -137,7 +137,7 @@ function AdventureEpisodeRecap({ state, t, theme, immersive = false, mode, socia
       const isWriting = !!(portfolio && portfolio.hasRubricData);
       const docTitle = isWriting ? 'Adventure Writing Portfolio' : 'Adventure Decision Portfolio';
       const body = rubricApi.renderAdventurePortfolioHtml(state, { isTeacher: false });
-      const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + docTitle + '</title><style>body{max-width:860px;margin:24px auto;padding:0 16px;background:#f8fafc}</style></head><body>' + body + '</body></html>';
+      const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>' + docTitle + '</title><style>body{max-width:860px;margin:24px auto;padding:0 16px;background:#f8fafc}</style></head><body>' + body + '</body></html>';
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -534,6 +534,7 @@ function useAdventureDialogFocus(isOpen, dialogRef, onClose) {
     };
     (getFocusable()[0] || dialog).focus();
     var onKeyDown = function (event) {
+      if (event.defaultPrevented) return;
       if (event.__alloAdvDialogHandled) return;
       event.__alloAdvDialogHandled = true;
       if (!isTopTrap()) return;
@@ -548,6 +549,7 @@ function useAdventureDialogFocus(isOpen, dialogRef, onClose) {
       else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog || !dialog.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
     };
     var onDocKeyDown = function (event) {
+      if (event.defaultPrevented) return;
       if (event.__alloAdvDialogHandled) return;
       onKeyDown(event);
     };
@@ -1026,6 +1028,7 @@ function AdventureView(props) {
       || win.__alloFocusTrapStack[win.__alloFocusTrapStack.length - 1] === trapEntry;
     try { fullIllustrationCloseRef.current?.focus({ preventScroll: true }); } catch (_) {}
     const onKey = (event) => {
+      if (event.defaultPrevented) return;
       if (!isTopTrap()) return;
       if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
@@ -1273,7 +1276,7 @@ function AdventureView(props) {
       }
     };
     const onKey = (event) => {
-      if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.defaultPrevented || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (typeof window !== 'undefined' && Array.isArray(window.__alloFocusTrapStack) && window.__alloFocusTrapStack.length > 0) return;
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -1520,9 +1523,27 @@ function AdventureView(props) {
                     aria-label="Filter source reading paragraphs"
                     value={sourceFilter}
                     onChange={function (e) { setSourceFilter(e.target.value); }}
+                    onKeyDown={function (e) {
+                      if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                      if (e.key === 'Escape' && sourceFilter) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
+                        setSourceFilter('');
+                      }
+                    }}
                     placeholder="Find a keyword or ¶ number..."
-                    className="flex-1 min-h-9 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] px-2.5 py-1 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                    className="flex-1 min-h-11 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] px-2.5 py-1 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
                   />
+                  {sourceFilter && (
+                    <button
+                      type="button"
+                      data-adventure-source-filter-clear
+                      onClick={function (e) { var prev = e.currentTarget.previousElementSibling; setSourceFilter(''); try { prev && typeof prev.focus === 'function' && prev.focus(); } catch (_) {} }}
+                      aria-label="Clear source paragraph filter"
+                      className="min-h-11 min-w-11 px-2.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-xs font-bold text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                    >Clear</button>
+                  )}
                   {filterNorm && <span className="text-[11px] font-bold text-[var(--av-muted)] tabular-nums shrink-0">{filteredParas.length}/{numberedSrc.paragraphs.length}</span>}
                 </div>
               )}
@@ -1708,9 +1729,27 @@ function AdventureView(props) {
                       aria-label="Filter source reading paragraphs"
                       value={sourceFilter}
                       onChange={function (e) { setSourceFilter(e.target.value); }}
+                      onKeyDown={function (e) {
+                        if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                        if (e.key === 'Escape' && sourceFilter) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
+                          setSourceFilter('');
+                        }
+                      }}
                       placeholder="Find a keyword or ¶ number..."
-                      className="flex-1 min-h-9 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] px-2.5 py-1 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                      className="flex-1 min-h-11 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] px-2.5 py-1 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
                     />
+                    {sourceFilter && (
+                      <button
+                        type="button"
+                        data-adventure-source-filter-clear
+                        onClick={function (e) { var prev = e.currentTarget.previousElementSibling; setSourceFilter(''); try { prev && typeof prev.focus === 'function' && prev.focus(); } catch (_) {} }}
+                        aria-label="Clear source paragraph filter"
+                        className="min-h-11 min-w-11 px-2.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-xs font-bold text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                      >Clear</button>
+                    )}
                     {sourceFilterNorm && (
                       <span className="text-[11px] font-bold text-[var(--av-muted)] tabular-nums shrink-0">{filteredParagraphs.length}/{numberedSource.paragraphs.length}</span>
                     )}

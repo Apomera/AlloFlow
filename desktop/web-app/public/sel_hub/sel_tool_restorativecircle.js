@@ -1319,7 +1319,7 @@ window.SelHub = window.SelHub || {
               cleaned = cleaned.split('```')[1] || cleaned;
               if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n');
             }
-            var prompts = JSON.parse(cleaned);
+            var prompts = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (Array.isArray(prompts) && prompts.length > 0) {
               updMulti({ customPrompts: prompts, aiLoading: false });
               addToast('Custom prompts generated!', 'success');
@@ -2036,7 +2036,7 @@ window.SelHub = window.SelHub || {
             callGemini(prompt, true).then(function(r) {
               try {
                 var clean = (r || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim().replace(/^[^{]*/, '').replace(/[^}]*$/, '');
-                var parsed = JSON.parse(clean);
+                var parsed = JSON.parse(clean, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 if (!parsed || !parsed.scene || !parsed.opener) throw new Error('shape');
                 updMulti({
                   rcRpScene: String(parsed.scene).trim(),

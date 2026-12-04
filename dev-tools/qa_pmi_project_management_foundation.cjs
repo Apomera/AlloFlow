@@ -25,6 +25,8 @@ const {
 } = require('./pmi_project_management_blueprint.cjs');
 const { PMI_ITEMS_PEOPLE_BIZ } = require('./pmi_project_management_items_people_biz.cjs');
 const { PMI_ITEMS_PROCESS } = require('./pmi_project_management_items_process.cjs');
+const { PMI_WAVE2_PEOPLE_BIZ } = require('./pmi_project_management_items_wave2_people_biz.cjs');
+const { PMI_WAVE2_PROCESS } = require('./pmi_project_management_items_wave2_process.cjs');
 
 const root = path.resolve(__dirname, '..');
 const preMirrorMode = process.argv.includes('--pre-mirror');
@@ -47,9 +49,9 @@ const expectedUnitCounts = Object.fromEntries(PMI_UNITS.map((u) => [u.id, u.targ
 const expectedPractices = PMI_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
-  ['asset-identity', 'Pack/library identity, workforce-vocational category, version, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 5 PMI study domains mapping People=80, Process=100, Business Environment=40 (220 items), 44 banks, 20 topics, and 4 practices.'],
-  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
+  ['asset-identity', 'Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.'],
+  ['blueprint-and-unit-coverage', 'All 5 PMI study domains mapping People=115, Process=145, Business Environment=60 (320 items), 64 banks, 20 topics, and 4 practices.'],
+  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and practice.'],
   ['library-inventory', 'All native study layers (5 ch, 20 sec, 20 KCs, 20 cards, 5 aids, 5 diagrams, 5 quickRef, 30 glossary, 6 playbooks, 4 workshops, 20 routes, 10 sessions, 5 spaced, 5 unit routes, 3 ladders, 3 forms) match exact counts.'],
@@ -60,7 +62,7 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['quantitative-verification', 'Programmatic Node verification of >= 45 PMI EVM/PERT/CPM/EMV/PTA/NPV/Agile routines passes 100%.'],
+  ['quantitative-verification', 'Programmatic Node verification of >= 90 PMI EVM/PERT/CPM/EMV/PTA/NPV/Agile routines passes 100%.'],
   ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within PMI PM AND zero overlaps with Workforce sibling packs.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
@@ -177,6 +179,7 @@ function main() {
   if (pack.learningLibraryUrl !== './test_prep/pmi_project_management_foundation_pilot_learning_library.json') addFinding('asset-identity', 'hard', 'Unexpected learningLibraryUrl');
   if (pack.nativeQaUrl !== './test_prep/pmi_project_management_foundation_pilot_qa.json') addFinding('asset-identity', 'hard', 'Unexpected nativeQaUrl');
   if (pack.status !== 'preview' || pack.released !== false || pack.releaseEligible !== false) addFinding('asset-identity', 'hard', 'Internal preview flags must stay closed');
+  if (pack.batchSize !== 5) addFinding('asset-identity', 'hard', `Expected batchSize=5, got ${pack.batchSize}`);
 
   // 2. Blueprint & 5 domains (20 topics)
   const domainIds = (pack.domains || []).map((d) => d.id);
@@ -184,9 +187,9 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 220) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 220 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 44) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 44 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 320) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 320 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 64) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 64 five-item banks, got ${(pack.sections || []).length}`);
   }
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const [uid, exp] of Object.entries(expectedUnitCounts)) {
@@ -249,8 +252,8 @@ function main() {
       addFinding('accessibility-boundary', 'hard', `${it.id} missing handsFreeContentCompatible=true or essentialVisual=false`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([55, 55, 55, 55])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [55,55,55,55] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([80, 80, 80, 80])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [80,80,80,80] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -401,9 +404,9 @@ function main() {
     addFinding('text-hygiene', 'hard', `Doubled word in ${h.asset} ${h.path}: ${h.match}`);
   }
 
-  // 14. Programmatic verification of >= 45 PMI routines directly in Node
+  // 14. Programmatic verification of >= 90 PMI routines directly in Node
   let verifiedRoutineCount = verifyPmiCoreRoutines().length;
-  for (const raw of [...PMI_ITEMS_PEOPLE_BIZ, ...PMI_ITEMS_PROCESS]) {
+  for (const raw of [...PMI_ITEMS_PEOPLE_BIZ, ...PMI_ITEMS_PROCESS, ...PMI_WAVE2_PEOPLE_BIZ, ...PMI_WAVE2_PROCESS]) {
     if (typeof raw.mathCheck === 'function') {
       try {
         raw.mathCheck();
@@ -413,8 +416,8 @@ function main() {
       }
     }
   }
-  if (verifiedRoutineCount < 45) {
-    addFinding('quantitative-verification', 'hard', `Expected >= 45 verified PMI PM routines, got ${verifiedRoutineCount}`);
+  if (verifiedRoutineCount < 90) {
+    addFinding('quantitative-verification', 'hard', `Expected >= 90 verified PMI PM routines, got ${verifiedRoutineCount}`);
   }
 
   // 15. Prompt originality within PMI PM AND vs Workforce siblings
@@ -527,8 +530,11 @@ function main() {
     process.exit(1);
   }
 
+  const peopleTotal = (unitCounts['pmi-d1-people-leadership'] || 0) + (unitCounts['pmi-d2-people-stakeholders'] || 0);
+  const processTotal = (unitCounts['pmi-d3-process-scope-schedule'] || 0) + (unitCounts['pmi-d4-process-cost-quality-risk'] || 0);
+  const bizTotal = unitCounts['pmi-d5-business-environment'] || 0;
   process.stdout.write(
-    `PMI PM QA PASSED: ${items.length} items (People=80, Process=100, BizEnv=40), ` +
+    `PMI PM QA PASSED: ${items.length} items (People=${peopleTotal}, Process=${processTotal}, BizEnv=${bizTotal}), ` +
     `${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ` +
     `${verifiedRoutineCount} verified PM routines, ${chapters.length} ch / ${allSecs.length} sec, ` +
     `KC tied ${(kcTiedRate * 100).toFixed(1)}%, cross-pack overlaps=${crossPackOverlaps}, 0 structural findings.\n` +

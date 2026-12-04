@@ -778,9 +778,14 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
       const safeTitle = String(topicTitle || "Flow Chart").replace(/[&<>"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
       printWindow.document.open();
       printWindow.document.write(
-        '<!doctype html><html lang="' + String(document.documentElement.lang || "en").replace(/[^\w-]/g, "") + '"' + (document.documentElement.dir === "rtl" ? ' dir="rtl"' : "") + '><head><meta charset="utf-8"><title>' + safeTitle + "</title><style>html,body{margin:0;background:white}body{padding:20px}svg{display:block;max-width:100%;height:auto;margin:auto}@page{size:landscape;margin:.35in}</style></head><body>" + svg + "<script>window.onload=function(){setTimeout(function(){window.print();},100);};<\/script></body></html>"
+        '<!doctype html><html lang="' + String(document.documentElement.lang || "en").replace(/[^\w-]/g, "") + '"' + (document.documentElement.dir === "rtl" ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>` + safeTitle + "</title><style>html,body{margin:0;background:white}body{padding:20px}svg{display:block;max-width:100%;height:auto;margin:auto}@page{size:landscape;margin:.35in}</style></head><body>" + svg + "</body></html>"
       );
       printWindow.document.close();
+      try {
+        printWindow.focus();
+        printWindow.print();
+      } catch (_) {
+      }
       setToolbarMessage(t("outline.print_opened") || "Print or Save as PDF opened");
     } catch (error) {
       setExportState("error");
@@ -1531,7 +1536,7 @@ const renderOutlineContentCore = (deps) => {
           className: "w-full bg-white/50 rounded px-2 py-0.5 text-[0.8em] opacity-80 font-normal focus:ring-2 focus:ring-indigo-300 border border-transparent focus:border-indigo-200",
           placeholder: t("common.placeholder_item_trans")
         }
-      )) : /* @__PURE__ */ React.createElement(React.Fragment, null, _alloW2T("renderers.ui.bull", "&bull;"), " ", it, showEnglish && isNonEnglish && items_en?.[i] && /* @__PURE__ */ React.createElement("div", { className: "text-[0.8em] opacity-80 font-normal mt-0.5" }, "(", items_en[i], ")"))));
+      )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2022"), " ", it, showEnglish && isNonEnglish && items_en?.[i] && /* @__PURE__ */ React.createElement("div", { className: "text-[0.8em] opacity-80 font-normal mt-0.5" }, "(", items_en[i], ")"))));
     };
     const renderVennTitle = (title, title_en, branchIndex) => /* @__PURE__ */ React.createElement(React.Fragment, null, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1 min-w-[120px]", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement(
       "input",
@@ -2642,6 +2647,7 @@ function openConceptMap3D(opts) {
   }
   overlay.__alloDestroy = destroy;
   function onKey(e) {
+    if (e.defaultPrevented) return;
     if (e.key === "Escape") {
       if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault();
@@ -4646,7 +4652,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
       }
     };
     const onPresentationKey = (event) => {
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape" && presenting && !getFullscreenElement()) setPresenting(false);
     };
     const scrollLock = window.__alloScrollLockState || (window.__alloScrollLockState = { count: 0, prev: "" });
@@ -5153,7 +5159,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
       return `<section class="room"><h2 style="border-color:${_mpEsc(safeRoomColor)}">${_mpEsc(room.label)}</h2><ol>${rows}</ol></section>`;
     }).join("");
     const sheetTitle = _mpEsc(palace.title || data?.main || title || "Memory Palace");
-    const html = `<!doctype html><html lang="${String(document.documentElement.lang || "en").replace(/[^\w-]/g, "")}"${document.documentElement.dir === "rtl" ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><title>${sheetTitle}</title><style>body{font-family:system-ui,-apple-system,sans-serif;color:#1e293b;max-width:760px;margin:0 auto;padding:32px 24px;line-height:1.5;}h1{font-size:24px;margin:0 0 4px;}.sub{color:#64748b;font-size:13px;margin:0 0 22px;}.room{page-break-inside:avoid;margin-bottom:20px;}.room h2{font-size:16px;border-left:5px solid #6366f1;padding-left:10px;margin:0 0 8px;}ol{list-style:none;padding:0;margin:0;}li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #eef2f7;page-break-inside:avoid;}.num{flex:0 0 28px;height:28px;border-radius:50%;background:#6366f1;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;}.fact{font-weight:700;}.mnem{font-size:13px;color:#4338ca;margin-top:2px;}.decor{font-size:12px;color:#475569;margin-top:2px;}.method{margin-top:24px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;color:#475569;}.no-print{text-align:center;margin-bottom:22px;}button{background:#4f46e5;color:#fff;border:none;padding:10px 20px;font-size:15px;font-weight:700;border-radius:6px;cursor:pointer;}@media print{.no-print{display:none;}}</style></head><body><div class="no-print"><button type="button" onclick="window.print()">${_mpEsc(t("common.print") || "Print")}</button></div><h1>${sheetTitle}</h1><p class="sub">${_mpEsc(t("memory_palace.sheet_subtitle") || "Memory palace study sheet \u2014 walk the route in order and picture each image vividly.")}</p>` + roomsHtml + `<div class="method">${_mpEsc(t("memory_palace.caption") || "")}</div></body></html>`;
+    const html = `<!doctype html><html lang="${String(document.documentElement.lang || "en").replace(/[^\w-]/g, "")}"${document.documentElement.dir === "rtl" ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${sheetTitle}</title><style>body{font-family:system-ui,-apple-system,sans-serif;color:#1e293b;max-width:760px;margin:0 auto;padding:32px 24px;line-height:1.5;}h1{font-size:24px;margin:0 0 4px;}.sub{color:#64748b;font-size:13px;margin:0 0 22px;}.room{page-break-inside:avoid;margin-bottom:20px;}.room h2{font-size:16px;border-left:5px solid #6366f1;padding-left:10px;margin:0 0 8px;}ol{list-style:none;padding:0;margin:0;}li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #eef2f7;page-break-inside:avoid;}.num{flex:0 0 28px;height:28px;border-radius:50%;background:#6366f1;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;}.fact{font-weight:700;}.mnem{font-size:13px;color:#4338ca;margin-top:2px;}.decor{font-size:12px;color:#475569;margin-top:2px;}.method{margin-top:24px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;color:#475569;}.no-print{text-align:center;margin-bottom:22px;}button{background:#4f46e5;color:#fff;border:none;padding:10px 20px;font-size:15px;font-weight:700;border-radius:6px;cursor:pointer;}@media print{.no-print{display:none;}}</style></head><body><div class="no-print"><button type="button" id="mp-print-btn">${_mpEsc(t("common.print") || "Print")}</button></div><h1>${sheetTitle}</h1><p class="sub">${_mpEsc(t("memory_palace.sheet_subtitle") || "Memory palace study sheet \u2014 walk the route in order and picture each image vividly.")}</p>` + roomsHtml + `<div class="method">${_mpEsc(t("memory_palace.caption") || "")}</div></body></html>`;
     const win = window.open("", "_blank");
     if (win) {
       try {
@@ -5164,6 +5170,16 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
     if (win) {
       win.document.write(html);
       win.document.close();
+      try {
+        const pBtn = win.document.getElementById("mp-print-btn");
+        if (pBtn) pBtn.addEventListener("click", () => {
+          try {
+            win.print();
+          } catch (_) {
+          }
+        });
+      } catch (_) {
+      }
     } else if (addToast) addToast(t("memory_palace.sheet_popup") || "Allow pop-ups to open the printable study sheet.", "error");
   };
   const handlePlaceCollectible = (item) => {

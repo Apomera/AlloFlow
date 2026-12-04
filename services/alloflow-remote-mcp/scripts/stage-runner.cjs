@@ -51,7 +51,7 @@ const validatorSourceFiles = [
 const vendorManifestSource = 'desktop/mcp/vendor/manifest.json';
 const vendorManifestPath = assertRegularSourceFile(repoRoot, vendorManifestSource);
 let vendorManifest;
-try { vendorManifest = JSON.parse(fs.readFileSync(vendorManifestPath, 'utf8')); } catch (error) {
+try { vendorManifest = JSON.parse(fs.readFileSync(vendorManifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (error) {
   throw new Error(`Unable to read ${vendorManifestSource}: ${error.message}`);
 }
 if (!vendorManifest || vendorManifest.schema !== 1 || !Array.isArray(vendorManifest.files) || !vendorManifest.files.length) {

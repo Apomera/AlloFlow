@@ -2459,7 +2459,7 @@ window.StemLab = window.StemLab || {
                 if (gs > 0) cleaned = cleaned.substring(gs);
                 var ge = cleaned.lastIndexOf('}');
                 if (ge > 0) cleaned = cleaned.substring(0, ge + 1);
-                var parsed = JSON.parse(cleaned);
+                var parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 var patch = { offlineSeed: nextSeed };
                 if (LOGICLAB_ENGINE.isSafeKey(field)) patch[field] = parsed;
                 setAiLoading(false);

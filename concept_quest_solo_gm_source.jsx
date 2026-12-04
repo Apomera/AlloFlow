@@ -104,7 +104,7 @@ const ConceptQuestSoloGMHelpers = (() => {
   }
   function parseResponse(response, ctx) {
     if (typeof response !== 'string' || response.length > LIMITS.response) throw new Error('invalid-response');
-    const raw = JSON.parse(response.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+    const raw = JSON.parse(response.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''), function (k, v) { if (k === '__proto__' || k === 'constructor' || k === 'prototype') throw new Error('invalid-response'); return v; });
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('invalid-response');
     const allowed = ['narrative', 'character', 'feedback', 'evidence', 'choices', 'memory'];
     if (Object.keys(raw).some(key => !allowed.includes(key))) throw new Error('invalid-response');

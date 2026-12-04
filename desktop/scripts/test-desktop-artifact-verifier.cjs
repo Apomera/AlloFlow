@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process');
 
 const desktopRoot = path.resolve(__dirname, '..');
 const verifier = path.join(desktopRoot, 'scripts', 'verify-desktop-artifacts.cjs');
-const version = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'package.json'), 'utf8')).version;
+const version = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'package.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).version;
 const channel = String(process.env.ALLOFLOW_UPDATE_CHANNEL || 'latest').toLowerCase() === 'beta' ? 'beta' : 'latest';
 const metadataName = channel + '.yml';
 const prefix = 'alloflow-artifact-verifier-test-';

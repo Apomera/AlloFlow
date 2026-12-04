@@ -1437,7 +1437,7 @@
     var buildOpts = { core: check ? undefined : EXACT, teacherCode: check ? code || null : undefined, labels: labels, attributions: credits };
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
-    if (o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;
+    if (!check && o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;
     var sb = o.stationBilingual || (typeof globalThis !== 'undefined' && globalThis.AlloPacketStationBilingual) || null;
     if (sb && (buildOpts.stationMode || buildOpts.homeLanguages || buildOpts.bilingualGlossary)) buildOpts.stationBilingual = sb;
     var html = loader.buildHtml(sent, buildOpts);

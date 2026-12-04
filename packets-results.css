@@ -268,6 +268,8 @@ th[aria-sort="descending"] .sort-name::after { content: " \2193"; content: " \21
 .group-copy-bar .copy-summary-wrap { flex: 1 0 100%; margin-top: 0.25rem; }
 .session-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.75rem; }
 .session-controls-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.session-controls input { width: min(100%, 16rem); min-height: 2.5rem; padding: 0.35rem 0.7rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.session-controls input:hover { border-color: var(--ink); }
 .session-controls .btn.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
 
 /* Take it with you */

@@ -348,7 +348,7 @@ window.StemLab = window.StemLab || {
     var a = s.indexOf('{'), b = s.lastIndexOf('}');
     if (a >= 0 && b > a) s = s.slice(a, b + 1);
     var parsed;
-    try { parsed = JSON.parse(s); } catch (e) { return null; }
+    try { parsed = JSON.parse(s, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; }
     if (!parsed || typeof parsed !== 'object') return null;
     function arr(v) {
       return (Array.isArray(v) ? v : []).filter(function(x) { return typeof x === 'string' && x.trim(); }).slice(0, 4);
@@ -603,7 +603,7 @@ window.StemLab = window.StemLab || {
         if (!st.length || challenge) return;
         var snap = st.pop();
         try {
-          var restored = JSON.parse(snap);
+          var restored = JSON.parse(snap, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           setSelectedId(null); setSelPart(0);
           setDoc(function(d) { restored.rev = ((d && d.rev) || restored.rev || 0) + 1; return restored; });
           announceToSR(t('stem.freeforms.sr_undone', 'Undone'));

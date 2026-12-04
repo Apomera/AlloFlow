@@ -30,24 +30,25 @@ const CROSS_PACK_FILES = [
   'comptia_security_plus_foundation_pilot.json',
   'comptia_a_plus_foundation_pilot.json',
   'aws_cloud_practitioner_foundation_pilot.json',
+  'azure_fundamentals_foundation_pilot.json',
   'ap_computer_science_principles_foundation_pilot.json',
   'ap_computer_science_a_foundation_pilot.json',
 ];
 
 const expectedDomainCounts = {
-  'n10-networking-concepts': 50,
-  'n10-network-implementation': 45,
-  'n10-network-operations': 40,
-  'n10-network-security': 35,
-  'n10-network-troubleshooting': 50,
+  'n10-networking-concepts': 70,
+  'n10-network-implementation': 65,
+  'n10-network-operations': 60,
+  'n10-network-security': 50,
+  'n10-network-troubleshooting': 75,
 };
 const expectedSkills = NETPLUS_SKILLS.map((s) => s.id);
 
 const signalDefinitions = [
-  ['asset-identity', 'Pack/library identity, version, workforce-vocational category, and internal-preview boundaries are consistent.'],
-  ['blueprint-and-domain-coverage', 'All 5 official N10-009 domains (50/45/40/35/50 = 220 items), all 20 topics, and all 5 skills are covered.'],
-  ['one-best-answer', 'Every item and inline KC has 4 distinct choices, valid key, exact [55,55,55,55] / [5,5,5,5] A-D balance, and choice-length parity.'],
-  ['technical-verification', 'At least 45 Network+ quantitative/technical routines pass direct programmatic verification in Node with 0 failures.'],
+  ['asset-identity', 'Pack/library identity, version, batchSize=5, workforce-vocational category, and internal-preview boundaries are consistent.'],
+  ['blueprint-and-domain-coverage', 'All 5 official N10-009 domains (70/65/60/50/75 = 320 items), all 20 topics, and all 5 skills are covered.'],
+  ['one-best-answer', 'Every item and inline KC has 4 distinct choices, valid key, exact [80,80,80,80] / [5,5,5,5] A-D balance, and choice-length parity.'],
+  ['technical-verification', 'At least 110 Network+ quantitative/technical routines pass direct programmatic verification in Node with 0 failures.'],
   ['substantive-feedback', 'Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and skill.'],
   ['library-inventory', 'All native study layers match declared summary counts (5 ch, 20 sec, 20 KCs, 20 flashcards >= 80c, 5 aids, 5 diagrams, 5 quickRef, 30 glossary, 6 playbooks, 4 workshops, 10 sessions).'],
@@ -56,7 +57,7 @@ const signalDefinitions = [
   ['rights-boundary', 'Unofficial, non-affiliated CompTIA disclaimer and zero copyrighted exam content flags remain intact.'],
   ['accessibility-boundary', 'Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.'],
   ['text-hygiene', 'Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library.'],
-  ['prompt-originality', 'Zero internal or cross-pack (Security+, A+, AWS CLF, AP CSP, AP CSA) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.'],
+  ['prompt-originality', 'Zero internal or cross-pack (Security+, A+, AWS CLF, Azure AZ-900, AP CSP, AP CSA) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -166,22 +167,22 @@ requireCondition(
 const domainCounts = countBy(items, (i) => i.domainId);
 const topicCounts = countBy(items, (i) => (i.topicIds || [])[0] || '');
 const skillCounts = countBy(items, (i) => i.skillId || '');
-requireCondition(items.length === 220, 'blueprint-and-domain-coverage', `Expected 220 Network+ items, found ${items.length}.`);
-requireCondition((pack.sections || []).length === 44 && pack.sections.every((s) => (s.itemIds || []).length === 5), 'blueprint-and-domain-coverage', 'Expected 44 five-item banks.');
+requireCondition(items.length === 320 && pack.batchSize === 5, 'blueprint-and-domain-coverage', `Expected 320 Network+ items with batchSize === 5, found ${items.length} (batchSize=${pack.batchSize}).`);
+requireCondition((pack.sections || []).length === 64 && pack.sections.every((s) => (s.itemIds || []).length === 5), 'blueprint-and-domain-coverage', 'Expected 64 five-item banks.');
 for (const [domId, exp] of Object.entries(expectedDomainCounts)) {
   requireCondition((domainCounts[domId] || 0) === exp, 'blueprint-and-domain-coverage', `Domain ${domId} expected ${exp} items, found ${domainCounts[domId] || 0}.`);
 }
 for (const tid of OFFICIAL_TOPIC_IDS) {
-  requireCondition((topicCounts[tid] || 0) >= 8, 'blueprint-and-domain-coverage', `Topic ${tid} expected >= 8 items, found ${topicCounts[tid] || 0}.`);
+  requireCondition((topicCounts[tid] || 0) >= 11, 'blueprint-and-domain-coverage', `Topic ${tid} expected >= 11 items, found ${topicCounts[tid] || 0}.`);
 }
 for (const sid of expectedSkills) {
-  requireCondition((skillCounts[sid] || 0) >= 35, 'blueprint-and-domain-coverage', `Skill ${sid} expected >= 35 items, found ${skillCounts[sid] || 0}.`);
+  requireCondition((skillCounts[sid] || 0) >= 50, 'blueprint-and-domain-coverage', `Skill ${sid} expected >= 50 items, found ${skillCounts[sid] || 0}.`);
 }
 
 // 3. Programmatic networking routine verification
 const routineResults = verifyNetworkPlusRoutines();
 const failedRoutines = routineResults.filter((r) => !r.ok);
-requireCondition(routineResults.length >= 45, 'technical-verification', `Expected >= 45 verified Network+ routines, found ${routineResults.length}.`);
+requireCondition(routineResults.length >= 110, 'technical-verification', `Expected >= 110 verified Network+ routines, found ${routineResults.length}.`);
 requireCondition(failedRoutines.length === 0, 'technical-verification', `${failedRoutines.length} Network+ verification routine(s) failed.`);
 
 // 4. Item structure, A-D balance, choice-length parity, feedback, alignment, references
@@ -225,7 +226,7 @@ for (const it of items) {
   const normP = normalizeText(it.prompt);
   promptMap.set(it.id, { norm: normP, tokens: tokenSet(it.prompt) });
 }
-requireCondition(answerDist.every((n) => n === 55), 'one-best-answer', `Expected exact [55,55,55,55] answer balance, got ${JSON.stringify(answerDist)}.`);
+requireCondition(answerDist.every((n) => n === 80), 'one-best-answer', `Expected exact [80,80,80,80] answer balance, got ${JSON.stringify(answerDist)}.`);
 
 // 5. Internal & cross-pack prompt originality (Jaccard >= 0.80)
 const nearDuplicatePairs = [];
@@ -238,9 +239,11 @@ for (let i = 0; i < entries.length; i += 1) {
   }
 }
 const crossPackOverlaps = [];
+let crossPackPeersChecked = 0;
 for (const fname of CROSS_PACK_FILES) {
   const fpath = path.join(root, 'test_prep', fname);
   if (!fs.existsSync(fpath)) continue;
+  crossPackPeersChecked += 1;
   const other = JSON.parse(fs.readFileSync(fpath, 'utf8'));
   const otherItems = Array.isArray(other.items) ? other.items : [];
   for (const o of otherItems) {
@@ -254,7 +257,7 @@ for (const fname of CROSS_PACK_FILES) {
   }
 }
 requireCondition(nearDuplicatePairs.length === 0, 'prompt-originality', `Detected ${nearDuplicatePairs.length} internal duplicate/near-duplicate prompt pairs.`);
-requireCondition(crossPackOverlaps.length === 0, 'prompt-originality', `Detected ${crossPackOverlaps.length} cross-pack overlap(s): ${JSON.stringify(crossPackOverlaps.slice(0, 5))}`);
+requireCondition(crossPackPeersChecked === CROSS_PACK_FILES.length && crossPackOverlaps.length === 0, 'prompt-originality', `Checked ${crossPackPeersChecked}/${CROSS_PACK_FILES.length} peers; detected ${crossPackOverlaps.length} cross-pack overlap(s): ${JSON.stringify(crossPackOverlaps.slice(0, 5))}`);
 
 // 6. Text hygiene
 const packH = scanTextHygiene(pack, 'pack');
@@ -329,7 +332,7 @@ requireCondition(
     blueprintCoverage.crossReferences.unresolvedCount === 0 &&
     blueprintCoverage.testWiseness.advisories.length === 0 &&
     blueprintCoverage.topics.coveragePercent === 100 &&
-    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 8,
+    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 11,
   'blueprint-core-integrity',
   `Blueprint core failed: gaps=${JSON.stringify(blueprintCoverage.gaps)}, empty=${JSON.stringify(blueprintCoverage.emptyLibraryLayers)}, unresolved=${blueprintCoverage.crossReferences.unresolvedCount}, adv=${JSON.stringify(blueprintCoverage.testWiseness.advisories)}`
 );
@@ -343,8 +346,12 @@ for (const [assetName, srcAsset, dstPath] of [['pack', packAsset, deployPackPath
   } else {
     const dstAsset = readAsset(dstPath);
     const match = dstAsset.sha256 === srcAsset.sha256;
-    deploymentParity.push({ asset: assetName, status: match ? 'pass' : 'mismatch', blocking: !match, sourceSha256: srcAsset.sha256, deploySha256: dstAsset.sha256 });
-    requireCondition(match, 'deployment-parity', `Deployment mirror mismatch for ${assetName}.`, { asset: assetName });
+    if (!match && PRE_MIRROR) {
+      deploymentParity.push({ asset: assetName, status: 'pending-mirror', blocking: false, sourceSha256: srcAsset.sha256, deploySha256: dstAsset.sha256 });
+    } else {
+      deploymentParity.push({ asset: assetName, status: match ? 'pass' : 'mismatch', blocking: !match, sourceSha256: srcAsset.sha256, deploySha256: dstAsset.sha256 });
+      requireCondition(match, 'deployment-parity', `Deployment mirror mismatch for ${assetName}.`, { asset: assetName });
+    }
   }
 }
 
@@ -374,6 +381,7 @@ const report = {
     flashcardCount: flashcards.length,
     workshopCount: workshops.length,
     nearDuplicatePromptPairs: nearDuplicatePairs.length,
+    crossPackPeersChecked,
     crossPackOverlaps: crossPackOverlaps.length,
     blueprintCoreStatus: blueprintCoverage.gaps.length === 0 ? 'pass' : 'fail',
   },

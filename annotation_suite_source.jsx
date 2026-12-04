@@ -2330,20 +2330,37 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
   const handleStudyAction = function (action) {
     if (!action) return;
     if (action === 'copy') {
-      try {
-        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          navigator.clipboard.writeText(studyMarkdown).then(function () {
-            setStudyStatus(tr("annotation.ui.study_notes_copied", "Study notes copied to clipboard."));
-            announceAnnotationMove(tr("annotation.ui.study_notes_copied", "Study notes copied to clipboard."));
-          }).catch(function () {
-            setStudyStatus(tr("annotation.ui.study_copy_failed", "Could not copy automatically — use Export study guide instead."));
-          });
+      (async function () {
+        var copied = false;
+        try {
+          if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+            copied = !!(await window.alloCopyText(studyMarkdown));
+          } else {
+            try {
+              if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(studyMarkdown);
+                copied = true;
+              }
+            } catch (_) {}
+            if (!copied && typeof document !== 'undefined' && document.body) {
+              var ta = document.createElement('textarea');
+              ta.value = studyMarkdown;
+              ta.setAttribute('readonly', '');
+              ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+              document.body.appendChild(ta);
+              ta.select();
+              copied = !!(typeof document.execCommand === 'function' && document.execCommand('copy'));
+              document.body.removeChild(ta);
+            }
+          }
+        } catch (_) { copied = false; }
+        if (copied) {
+          setStudyStatus(tr("annotation.ui.study_notes_copied", "Study notes copied to clipboard."));
+          announceAnnotationMove(tr("annotation.ui.study_notes_copied", "Study notes copied to clipboard."));
         } else {
           setStudyStatus(tr("annotation.ui.study_copy_failed", "Could not copy automatically — use Export study guide instead."));
         }
-      } catch (_) {
-        setStudyStatus(tr("annotation.ui.study_copy_failed", "Could not copy automatically — use Export study guide instead."));
-      }
+      })();
       return;
     }
     if (action === 'tts') {
@@ -2482,6 +2499,15 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
               data-anno-sidebar-search="true"
               value={searchQuery}
               onChange={function (e) { setSearchQuery(e.target.value); }}
+              onKeyDown={function (e) {
+                if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                if (e.key === 'Escape' && searchQuery) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
+                  setSearchQuery('');
+                }
+              }}
               placeholder={tr("annotation.ui.find_annotation", "Find annotation…")}
               aria-label={tr("annotation.ui.search_annotations", "Search annotations")}
               className="w-full min-h-8 rounded-lg border border-slate-300 bg-white px-2.5 pr-8 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
@@ -2490,7 +2516,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
               <button
                 type="button"
                 data-anno-sidebar-search-clear="true"
-                onClick={function () { setSearchQuery(''); }}
+                onClick={function (e) { var prev = e.currentTarget.previousElementSibling; setSearchQuery(''); try { prev && typeof prev.focus === 'function' && prev.focus(); } catch (_) {} }}
                 aria-label={tr("annotation.ui.clear_annotation_search", "Clear annotation search")}
                 className="absolute right-1 inline-flex min-h-6 min-w-6 items-center justify-center rounded text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
               >
@@ -3046,7 +3072,9 @@ function Workspace(props) { if (props && typeof props.t === 'function') _alloW2P
     if (!file) return;
     try {
       if (file.size > 10 * 1024 * 1024) throw new Error('size');
-      const payload = JSON.parse(await file.text());
+      const payload = JSON.parse(await file.text(), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
       if (!aliveRef.current) return;
       const incoming = Array.isArray(payload) ? payload : payload && payload.annotations;
       if (!Array.isArray(incoming) || incoming.length > 1000) throw new Error('shape');

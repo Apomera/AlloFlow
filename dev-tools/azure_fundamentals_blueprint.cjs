@@ -1,8 +1,8 @@
 'use strict';
 
 // Blueprint, official public Microsoft Learn / Azure reference URLs, 4 study domains mapping all 3
-// official Microsoft AZ-900 exam domains (Cloud Concepts=60, Architecture & Services=90 [45+45],
-// Management & Governance=70; total=220 items), 16 topics, and >= 24 core programmatic Azure routines.
+// official Microsoft AZ-900 exam domains (Cloud Concepts=85, Architecture & Services=135 [68+67],
+// Management & Governance=100; total=320 items), 16 topics, and >= 24 core programmatic Azure routines.
 
 const AZURE_EXAM_URL = 'https://learn.microsoft.com/en-us/credentials/certifications/exams/az-900/';
 const AZURE_STUDY_GUIDE_URL = 'https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900';
@@ -27,7 +27,7 @@ const AZURE_UNITS = [
     weight: 0.27,
     officialWeightMin: 25,
     officialWeightMax: 30,
-    targetItems: 60,
+    targetItems: 85,
   },
   {
     id: 'az900-d2-arch-compute-net',
@@ -38,7 +38,7 @@ const AZURE_UNITS = [
     weight: 0.21,
     officialWeightMin: 17,
     officialWeightMax: 22,
-    targetItems: 45,
+    targetItems: 68,
   },
   {
     id: 'az900-d3-arch-storage-identity',
@@ -49,7 +49,7 @@ const AZURE_UNITS = [
     weight: 0.20,
     officialWeightMin: 17,
     officialWeightMax: 22,
-    targetItems: 45,
+    targetItems: 67,
   },
   {
     id: 'az900-d4-mgmt-governance',
@@ -60,7 +60,7 @@ const AZURE_UNITS = [
     weight: 0.32,
     officialWeightMin: 30,
     officialWeightMax: 35,
-    targetItems: 70,
+    targetItems: 100,
   },
 ];
 

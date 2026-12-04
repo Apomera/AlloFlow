@@ -3320,6 +3320,7 @@ function _alloE2T(key, fallback, params) {
         (focusables[0] || root).focus();
       }
       var onKeyDown = function (event) {
+        if (event.defaultPrevented) return;
         if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
         if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229) return;
         if (trap && stack.length > 0) {
@@ -3515,6 +3516,7 @@ function _alloE2T(key, fallback, params) {
       var trap = { root: dialog };
       stack.push(trap);
       var onResetDocKeyDown = function (event) {
+        if (event.defaultPrevented) return;
         if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
         if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229) return;
         var top = stack.length ? stack[stack.length - 1] : null;
@@ -3563,6 +3565,7 @@ function _alloE2T(key, fallback, params) {
       };
       (closeButtonRef.current || getFocusable()[0] || dialog).focus();
       var onKeyDown = function (event) {
+        if (event.defaultPrevented) return;
         if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
         if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229) return;
         var top = stack.length ? stack[stack.length - 1] : null;

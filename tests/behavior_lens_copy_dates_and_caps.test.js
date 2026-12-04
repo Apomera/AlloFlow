@@ -63,9 +63,15 @@ describe('copying', () => {
     expect(toasts).toEqual([['Copied!', 'success']]);
   });
   it('every copy goes through the checked helper', () => {
-    const direct = (src.match(/navigator\.clipboard\.writeText\(/g) || []).length;
-    expect(direct).toBe(1);                                          // the helper's own call
-    expect(src.indexOf('navigator.clipboard.writeText(')).toBeGreaterThan(src.indexOf('function blTryCopy('));
+    const helperStart = src.indexOf('function blTryCopy(');
+    const helperEnd = src.indexOf('function blWriteClipboard(', helperStart);
+    expect(helperStart).toBeGreaterThan(-1);
+    expect(helperEnd).toBeGreaterThan(helperStart);
+    const helperBody = src.slice(helperStart, helperEnd);
+    const directTotal = (src.match(/navigator\.clipboard\.writeText\(/g) || []).length;
+    const directInHelper = (helperBody.match(/navigator\.clipboard\.writeText\(/g) || []).length;
+    expect(directInHelper).toBeGreaterThanOrEqual(1);
+    expect(directTotal).toBe(directInHelper); // zero direct clipboard writes outside blTryCopy
     expect((src.match(/blWriteClipboard\(/g) || []).length).toBeGreaterThan(25);
   });
 });

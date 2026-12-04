@@ -93,8 +93,45 @@ const wsHighlightTarget = (text, target) => {
   );
 };
 
+function _ensureClozeBlankThemeCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-cloze-blank-theme-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-cloze-blank-theme-css';
+  style.textContent = [
+    '[data-cloze-blank="true"] input::placeholder { color: #64748b; opacity: 1; }',
+    // Reading Themes (warm, sepia, blue, green, rose, dyslexia, dim, dark, highContrast)
+    '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-cloze-blank="true"] input { background-color: var(--allo-rt-surface-raised, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }',
+    '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-cloze-blank="true"] input::placeholder { color: var(--allo-rt-muted, var(--allo-rt-fg, #6f4d3a)) !important; opacity: 1; }',
+    '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-cloze-blank="true"][data-cloze-armed="true"] input, [data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-cloze-blank="true"][data-cloze-status="active"] input { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-focus, #1d4ed8) !important; }',
+    '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-cloze-blank="true"][data-cloze-status="success"] input { background-color: color-mix(in srgb, var(--allo-rt-ok, #126836) 14%, var(--allo-rt-surface-raised, #ffffff)) !important; color: var(--allo-rt-ok, #126836) !important; border-color: var(--allo-rt-ok, #126836) !important; }',
+    '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-cloze-blank="true"][data-cloze-status="error"] input { background-color: color-mix(in srgb, var(--allo-rt-err, #b21f24) 12%, var(--allo-rt-surface-raised, #ffffff)) !important; color: var(--allo-rt-err, #b21f24) !important; border-color: var(--allo-rt-err, #b21f24) !important; }',
+    '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-cloze-blank="true"] [data-cloze-check-badge="true"] { background-color: var(--allo-rt-surface-raised, #ffffff) !important; color: var(--allo-rt-ok, #126836) !important; }',
+    '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-cloze-blank="true"] [data-cloze-passage-form="true"] { color: var(--allo-rt-ok, #126836) !important; }',
+    // Dark Mode (.theme-dark, html.dark, dark reading theme)
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-cloze-blank="true"] input { background-color: #0f172a !important; color: #f8fafc !important; border-color: #60a5fa !important; }',
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-cloze-blank="true"] input::placeholder { color: #94a3b8 !important; opacity: 1; }',
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-cloze-blank="true"][data-cloze-armed="true"] input, :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-cloze-blank="true"][data-cloze-status="active"] input { background-color: #1e3a8a !important; color: #ffffff !important; border-color: #93c5fd !important; }',
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-cloze-blank="true"][data-cloze-status="success"] input { background-color: #064e3b !important; color: #a7f3d0 !important; border-color: #34d399 !important; }',
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-cloze-blank="true"][data-cloze-status="error"] input { background-color: #7f1d1d !important; color: #fecaca !important; border-color: #f87171 !important; }',
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-cloze-blank="true"] [data-cloze-check-badge="true"] { background-color: #0f172a !important; color: #34d399 !important; }',
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-cloze-blank="true"] [data-cloze-passage-form="true"] { color: #6ee7b7 !important; }',
+    // High Contrast (.theme-contrast, highContrast)
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-cloze-blank="true"] input { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-cloze-blank="true"] input::placeholder { color: #ffff00 !important; opacity: 0.85; }',
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-cloze-blank="true"][data-cloze-armed="true"] input, :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-cloze-blank="true"][data-cloze-status="active"] input { background-color: #ffff00 !important; color: #000000 !important; border: 2px solid #ffff00 !important; }',
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-cloze-blank="true"]:is([data-cloze-armed="true"], [data-cloze-status="active"]) input::placeholder { color: #000000 !important; opacity: 1; }',
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-cloze-blank="true"][data-cloze-status="success"] input { background-color: #003300 !important; color: #00ff00 !important; border: 2px solid #00ff00 !important; }',
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-cloze-blank="true"][data-cloze-status="error"] input { background-color: #000000 !important; color: #ff8080 !important; border: 2px dashed #ff8080 !important; }',
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-cloze-blank="true"] [data-cloze-check-badge="true"] { background-color: #000000 !important; color: #00ff00 !important; }',
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-cloze-blank="true"] [data-cloze-passage-form="true"] { color: #00ff00 !important; }'
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswers, displayWord, passageWord }) => {
   const { t } = useContext(LanguageContext);
+  useEffect(() => { _ensureClozeBlankThemeCss(); }, []);
   // The word that belongs in THIS blank is the one the blank replaced, which is
   // `passageWord`. It used to be derived from the lesson's language setting
   // instead (`displayWord`), which is wrong whenever an occurrence does not
@@ -245,6 +282,8 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
         className="inline-block mx-1 relative align-middle"
         data-cloze-blank="true"
         data-cloze-solved={status === 'success' ? 'true' : 'false'}
+        data-cloze-status={status}
+        data-cloze-armed={armed ? 'true' : undefined}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -252,6 +291,7 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
       >
           <input
               type="text"
+              dir="auto"
               value={val}
               onChange={handleChange}
               onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && placeBankPick()) e.preventDefault(); }}
@@ -270,10 +310,11 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
               aria-invalid={status === 'error'}
           />
           {status === 'success' && (
-              <span aria-hidden="true" className="absolute -top-2 -right-2 text-green-500 bg-white rounded-full shadow-sm animate-in motion-reduce:animate-none zoom-in duration-300"><CheckCircle2 size={16} className="fill-green-100"/></span>
+              <span data-cloze-check-badge="true" aria-hidden="true" className="absolute -top-2 -right-2 text-green-500 bg-white rounded-full shadow-sm animate-in motion-reduce:animate-none zoom-in duration-300"><CheckCircle2 size={16} className="fill-green-100"/></span>
           )}
           {showPassageForm && (
               <span
+                data-cloze-passage-form="true"
                 className="ms-1 align-middle text-[11px] font-semibold text-green-700 whitespace-nowrap"
                 title={t('games.fill_blank.passage_form', { word: _passageForm }) || `In the passage: ${_passageForm}`}
               >
@@ -898,7 +939,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
     return (
         <div role="presentation" className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] flex items-center justify-center p-2 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300">
             <div ref={reviewDialogRef} role="dialog" aria-modal="true" data-ws-review-dialog="true" aria-labelledby="word-sounds-review-title" aria-describedby="word-sounds-review-description" tabIndex={-1} onKeyDown={(event) => { const nested = event.target?.closest?.('[role="alertdialog"]'); if (nested) return; trapReviewFocus(event, reviewDialogRef.current, requestBackToSetup); }} className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-4xl w-full max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] overflow-hidden flex flex-col">
-                <div className="p-4 sm:p-6 border-b bg-gradient-to-r from-pink-700 to-violet-700 text-white flex-shrink-0">
+                <div data-ws-review-header="true" className="p-4 sm:p-6 border-b bg-gradient-to-r from-pink-700 to-violet-700 text-white flex-shrink-0">
                     <div className="flex flex-wrap items-center gap-2">
                         <h2 id="word-sounds-review-title" className="text-xl sm:text-2xl font-black">{t('word_sounds.pre_activity_review') || '📋 Pre-Activity Review'}</h2>
                         <div className="relative ml-1 sm:ml-2">
@@ -980,7 +1021,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                     {reviewError && <p id="word-sounds-review-error" role="alert" className="mt-3 rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-800">{reviewError.message}</p>}
                 </div>
                 {deletedWordUndo && (
-                    <div className="mx-3 mt-3 sm:mx-6 sm:mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                    <div data-ws-review-undo="true" className="mx-3 mt-3 sm:mx-6 sm:mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
                         <span role="status" aria-live="polite" aria-atomic="true">&ldquo;{deletedWordUndo.label}&rdquo; {t('word_sounds.word_removed') || 'removed.'}</span>
                         {typeof onReorderWords === 'function' && (
                             <button type="button" onClick={undoReviewWordDelete} className="min-h-11 rounded-lg px-3 py-2 font-bold text-amber-900 underline decoration-2 underline-offset-2 hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-700">
@@ -1322,12 +1363,13 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                         const runnableFixable = fixable.filter((g) => !_gapAiBlocked(g));
                         const fixableWords = new Set(fixable.flatMap((g) => g.indices)).size;
                         return (
-                            <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-900">
+                            <div data-ws-review-gaps="true" className="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-900">
                                 <div className="flex items-center justify-between gap-3 mb-1">
                                     <div className="font-bold">{t('word_sounds.pack_gaps_title') || 'Student-device readiness'}</div>
                                     {fixable.length > 1 && (
                                         <button
                                             type="button"
+                                            data-ws-review-fix-all="true"
                                             onClick={() => runGapFixes(runnableFixable)}
                                             disabled={busy || !runnableFixable.length}
                                             aria-busy={busy}
@@ -1395,7 +1437,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                         return (
                         <>
                         {preloadedWords.length >= 6 && (
-                            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                            <div data-ws-review-filter-bar="true" className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
                                 <input
                                     type="search"
                                     data-ws-review-filter="true"
@@ -1435,6 +1477,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                         ) : visibleWords.map(({ word, idx }) => (
                             <div
                                 key={word.id || `word-${word.targetWord || word.word}-${idx}`}
+                                data-ws-review-card={expandedIndex === idx ? 'expanded' : 'collapsed'}
                                 className={`border-2 rounded-2xl transition-all motion-reduce:transition-none ${expandedIndex === idx ? 'border-pink-300 bg-pink-50/50' : 'border-slate-100 hover:border-pink-200'}`}
                             >
                                 <div className="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer"
@@ -2328,7 +2371,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                         );
                     })()}
                 </div>
-                <div className="p-3 sm:p-4 border-t bg-slate-50 flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-3 flex-shrink-0">
+                <div data-ws-review-footer="true" className="p-3 sm:p-4 border-t bg-slate-50 flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-3 flex-shrink-0">
                     <button
                         ref={reviewBackRef}
                         type="button"
@@ -2356,8 +2399,8 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                         <h3 id="probe-end-title" className="text-lg font-black text-slate-900">{t('word_sounds.end_probe_title') || 'End probe early?'}</h3>
                         <p id="probe-end-message" className="mt-2 text-sm text-slate-700">{t('word_sounds.end_probe_message') || 'Current probe progress will be lost.'}</p>
                         <div className="mt-5 flex justify-end gap-2">
-                            <button ref={probeCancelRef} type="button" onClick={() => setShowProbeEndConfirm(false)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700">{t('word_sounds.continue_probe') || 'Continue probe'}</button>
-                            <button type="button" onClick={() => { setShowProbeEndConfirm(false); finishBackToSetup(); }} className="min-h-11 rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800">{t('word_sounds.end_probe') || 'End probe'}</button>
+                            <button ref={probeCancelRef} data-probe-confirm-cancel="true" type="button" onClick={() => setShowProbeEndConfirm(false)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700">{t('word_sounds.continue_probe') || 'Continue probe'}</button>
+                            <button data-probe-confirm-end="true" type="button" onClick={() => { setShowProbeEndConfirm(false); finishBackToSetup(); }} className="min-h-11 rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800">{t('word_sounds.end_probe') || 'End probe'}</button>
                         </div>
                     </div>
                 </div>
@@ -2371,11 +2414,99 @@ function _ensureMiscComponentsA11yCss() {
     if (document.getElementById('allo-misc-components-a11y-css')) return;
     const st = document.createElement('style');
     st.id = 'allo-misc-components-a11y-css';
-    st.textContent =
-        '[data-ws-review-dialog="true"] button,[data-ws-review-dialog="true"] a,[data-ws-review-dialog="true"] input,[data-ws-review-dialog="true"] select,[data-ws-review-dialog="true"] textarea,[data-ws-review-dialog="true"] summary,[data-probe-confirm-dialog="true"] button{touch-action:manipulation;}' +
-        '[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}' +
-        '@media (forced-colors: active){[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
-        '@media (prefers-reduced-motion: reduce){[data-ws-review-dialog="true"],[data-ws-review-dialog="true"] *,[data-ws-review-dialog="true"] *::before,[data-ws-review-dialog="true"] *::after,[data-probe-confirm-dialog="true"],[data-probe-confirm-dialog="true"] *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+    st.textContent = [
+        '[data-ws-review-dialog="true"] button,[data-ws-review-dialog="true"] a,[data-ws-review-dialog="true"] input,[data-ws-review-dialog="true"] select,[data-ws-review-dialog="true"] textarea,[data-ws-review-dialog="true"] summary,[data-probe-confirm-dialog="true"] button{touch-action:manipulation;}',
+        '[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}',
+        '@media (forced-colors: active){[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}',
+        '@media (prefers-reduced-motion: reduce){[data-ws-review-dialog="true"],[data-ws-review-dialog="true"] *,[data-ws-review-dialog="true"] *::before,[data-ws-review-dialog="true"] *::after,[data-probe-confirm-dialog="true"],[data-probe-confirm-dialog="true"] *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}',
+        /* Generic Reading Themes (warm, sepia, blue, green, rose, dyslexia, dim) */
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) :where([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) { background-color: var(--allo-rt-bg, #fff1e6) !important; color: var(--allo-rt-fg, #432714) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] [data-ws-review-header="true"] { background-image: none !important; background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; color: var(--allo-rt-fg, #432714) !important; border-bottom-color: var(--allo-rt-border, #a85b2f) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] [data-ws-review-header="true"] :where(h2, p, span, button):not(#word-sounds-counting-guide):not(#word-sounds-counting-guide *) { color: var(--allo-rt-fg, #432714) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] [data-ws-review-readiness-bar="true"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] #word-sounds-counting-guide { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] #word-sounds-counting-guide p { color: var(--allo-rt-fg, #432714) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] :where([data-ws-review-gaps="true"], [data-ws-review-undo="true"], [data-ws-review-filter-bar="true"], [data-ws-review-footer="true"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] [data-ws-review-card] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] [data-ws-review-card="expanded"] { background-color: var(--allo-rt-surface, #fff3e8) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] :where(input, select, textarea) { background-color: var(--allo-rt-control, #fffaf5) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] :where(input, textarea)::placeholder { color: var(--allo-rt-muted, #6f4d3a) !important; opacity: 1 !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] [data-ws-audio-state] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] :where([data-ws-review-filter-clear="true"], [data-help-key="word_sounds_review_back"]) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] [data-help-key="word_sounds_review_start"] { background-image: none !important; background-color: var(--allo-rt-ok, #126836) !important; border: 2px solid var(--allo-rt-ok, #126836) !important; color: #ffffff !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] [data-ws-review-gaps="true"] button:not([data-ws-review-fix-all="true"]) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] [data-ws-review-gaps="true"] [data-ws-review-fix-all="true"]:not(:disabled) { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-probe-confirm-dialog="true"] :where(h3, p) { color: var(--allo-rt-fg, #432714) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-probe-confirm-dialog="true"] [data-probe-confirm-cancel="true"] { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-probe-confirm-dialog="true"] [data-probe-confirm-end="true"] { background-color: var(--allo-rt-err, #b21f24) !important; border: 2px solid var(--allo-rt-err, #b21f24) !important; color: #ffffff !important; }',
+        ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) :where([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) :focus-visible { outline-color: var(--allo-rt-focus, #1d4ed8) !important; }',
+        /* Dark Mode & Dark Reading Theme */
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) { color-scheme: dark; background-color: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-review-header="true"] { background-image: none !important; background-color: #1e1b4b !important; border-bottom-color: #475569 !important; color: #f8fafc !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-review-header="true"] :is(h2, p, span) { color: #f8fafc !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-review-readiness-bar="true"] { background-color: #312e81 !important; border-color: #818cf8 !important; color: #f8fafc !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] #word-sounds-counting-guide { background-color: #0f172a !important; border: 1px solid #64748b !important; color: #f8fafc !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] #word-sounds-review-error { background-color: #450a0a !important; border-color: #f87171 !important; color: #fecaca !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is([data-ws-review-gaps="true"], [data-ws-review-undo="true"]) { background-color: #2c1f0a !important; border-color: #d97706 !important; color: #fde68a !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-review-gaps="true"] button { background-color: #1e293b !important; border-color: #f59e0b !important; color: #fde68a !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-review-gaps="true"] [data-ws-review-fix-all="true"]:not(:disabled) { background-color: #92400e !important; border-color: #fbbf24 !important; color: #ffffff !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-review-undo="true"] button { color: #fde68a !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] p[role="note"] { background-color: #2c1f0a !important; border-color: #d97706 !important; color: #fde68a !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is([data-ws-review-filter-bar="true"], [data-ws-review-footer="true"]) { background-color: #162033 !important; border-color: #334155 !important; color: #f1f5f9 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-review-card="collapsed"] { background-color: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-review-card="expanded"] { background-color: #172033 !important; border-color: #a855f7 !important; color: #f1f5f9 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(.bg-white, .bg-slate-50, .bg-slate-100, .bg-violet-50, .bg-pink-50, .bg-indigo-50, .bg-orange-50, .bg-amber-50, .bg-emerald-50, .bg-red-50):not([data-ws-audio-state]):not([data-ws-review-gaps="true"]):not([data-ws-review-undo="true"]):not(button) { background-color: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(.text-slate-900, .text-slate-800) { color: #f8fafc !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(.text-slate-700, .text-slate-600, .text-slate-500) { color: #cbd5e1 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(.text-violet-900, .text-violet-800, .text-violet-700) { color: #ddd6fe !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(.text-indigo-900, .text-indigo-800, .text-indigo-700) { color: #c7d2fe !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(.text-orange-800, .text-orange-700) { color: #fdba74 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(.text-amber-950, .text-amber-900, .text-amber-800, .text-amber-700) { color: #fde68a !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(.text-pink-900, .text-pink-800, .text-pink-700) { color: #fbcfe8 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(.text-emerald-900, .text-emerald-800, .text-emerald-700) { color: #6ee7b7 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(.text-red-900, .text-red-800, .text-red-700) { color: #fecaca !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-audio-state="ready"] { background-color: #064e3b !important; border-color: #34d399 !important; color: #d1fae5 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-audio-state="device"] { background-color: #451a03 !important; border-color: #f59e0b !important; color: #fde68a !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-audio-state="failed"] { background-color: #450a0a !important; border-color: #f87171 !important; color: #fecaca !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-audio-state="none"] { background-color: #0f172a !important; border-color: #64748b !important; color: #e2e8f0 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] button { background-color: #1e293b !important; color: #f8fafc !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-review-header="true"] button { background-color: #312e81 !important; border: 1px solid #a5b4fc !important; color: #f8fafc !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-ws-review-header="true"] button.text-red-700 { background-color: #450a0a !important; border: 1px solid #f87171 !important; color: #fecaca !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-help-key="word_sounds_review_image_gen"] { background-color: #0f172a !important; border-color: #818cf8 !important; color: #c7d2fe !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] button:is(.bg-white, .bg-slate-50, .bg-slate-100, .bg-indigo-50, .bg-violet-50) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] button:is(.bg-pink-100, .bg-pink-200) { background-color: #500724 !important; border: 1px solid #f472b6 !important; color: #fbcfe8 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] button.bg-violet-100 { background-color: #3b0764 !important; border: 1px solid #c084fc !important; color: #f3e8ff !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] button:is(.bg-orange-50, .bg-orange-200) { background-color: #431407 !important; border-color: #fb923c !important; color: #fed7aa !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] button:is(.bg-red-50, .bg-red-100) { background-color: #450a0a !important; border-color: #f87171 !important; color: #fecaca !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] button.text-slate-400 { color: #94a3b8 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(input, select, textarea) { background-color: #0b1220 !important; color: #f8fafc !important; border-color: #64748b !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] :is(input, textarea)::placeholder { color: #94a3b8 !important; opacity: 1 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-help-key="word_sounds_review_back"] { background-color: #1e293b !important; border: 1px solid #64748b !important; color: #f8fafc !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-ws-review-dialog="true"] [data-help-key="word_sounds_review_start"] { background-image: none !important; background-color: #047857 !important; border: 1px solid #34d399 !important; color: #ffffff !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-probe-confirm-dialog="true"] { border-color: #f59e0b !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-probe-confirm-dialog="true"] h3 { color: #f8fafc !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-probe-confirm-dialog="true"] p { color: #cbd5e1 !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-probe-confirm-dialog="true"] [data-probe-confirm-cancel="true"] { background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-probe-confirm-dialog="true"] [data-probe-confirm-end="true"] { background-color: #92400e !important; border: 1px solid #fbbf24 !important; color: #ffffff !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) :focus-visible { outline-color: #fbbf24 !important; }',
+        /* High Contrast Mode & High Contrast Reading Theme */
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) { color-scheme: dark; background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] :where([data-ws-review-header="true"], [data-ws-review-gaps="true"], [data-ws-review-undo="true"], [data-ws-review-filter-bar="true"], [data-ws-review-footer="true"], [data-ws-review-card], [data-ws-review-readiness-bar="true"], p[role="note"], .bg-white, .bg-slate-50, .bg-slate-100, .bg-violet-50, .bg-pink-50, .bg-indigo-50, .bg-orange-50, .bg-amber-50, .bg-emerald-50, .bg-red-50) { background-image: none !important; background-color: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] :is(#word-sounds-counting-guide, #word-sounds-review-error) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] [data-ws-review-card="expanded"] { border: 2px solid #00ffff !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) :is(h2, h3, p, span, label, li, strong) { color: #ffff00 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] [data-ws-audio-state] { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] [data-ws-audio-state="ready"], :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] [data-ws-audio-state="ready"] span { border-color: #00ff00 !important; color: #00ff00 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] [data-ws-audio-state="failed"], :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] [data-ws-audio-state="failed"] span { border-color: #ff6666 !important; color: #ff6666 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button { background-image: none !important; background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:hover:not(:disabled) { background-color: #ffff00 !important; color: #000000 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:hover:not(:disabled) span { color: #000000 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"] [data-help-key="word_sounds_review_start"], [data-ws-review-dialog="true"] [data-ws-review-fix-all="true"]:not(:disabled), [data-probe-confirm-dialog="true"] [data-probe-confirm-end="true"]) { background-image: none !important; background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"] [data-help-key="word_sounds_review_start"], [data-ws-review-dialog="true"] [data-ws-review-fix-all="true"]:not(:disabled), [data-probe-confirm-dialog="true"] [data-probe-confirm-end="true"]) span { color: #000000 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] :is(input, select, textarea) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] :is(input, textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) :focus-visible { outline: 3px solid #00ffff !important; outline-offset: 2px !important; }',
+    ].join('\n');
     document.head.appendChild(st);
 }
 

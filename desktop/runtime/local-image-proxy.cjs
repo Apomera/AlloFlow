@@ -57,7 +57,7 @@ async function boundedJson(response) {
       storage.set(next.value, bytes); bytes += next.value.byteLength;
     }
   } finally { reader.releaseLock(); }
-  try { return JSON.parse(storage.subarray(0, bytes).toString('utf8')); }
+  try { return JSON.parse(storage.subarray(0, bytes).toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
   catch (_) { fail('bad-response', 'The image service returned an invalid response.', 502); }
 }
 function createLocalImageProxy({ connect, fetch: send = globalThis.fetch, now = Date.now, timeoutMs = 300000 }) {

@@ -188,4 +188,27 @@ describe('complete, generated AlloPack library', () => {
     expect(blob.type).toBe('application/json'); expect(d.getElementById('pack-copy-status').textContent).toContain('download started');
     dom.window.close();
   });
+  it('wraps downloaded packs as clickable .html lesson files when LessonFileEnvelope is loaded', async () => {
+    const dom = render(), w = dom.window, d = w.document, payload = {allopack:{title:'Water Cycle Pack'},history:[{id:'r1',type:'simplified',title:'Read',data:'Water cycles.'}]};
+    w.TextDecoder = TextDecoder;
+    w.eval(fs.readFileSync('lesson_file_envelope_module.js', 'utf8'));
+    // Re-evaluate allopack-library.js with LessonFileEnvelope present so button labels & handler upgrade to HTML
+    w.eval(script);
+    expect(d.querySelector('[data-pack-download]').textContent).toBe('Download HTML');
+    let blob, downloadedName, blobText;
+    const OrigBlob = w.Blob;
+    w.Blob = class extends OrigBlob { constructor(parts, opts) { super(parts, opts); blobText = parts.join(''); } };
+    w.URL.createObjectURL = value => { blob = value; return 'blob:https://alloflow.dev/html-test'; };
+    w.URL.revokeObjectURL = () => {};
+    const originalClick = w.HTMLAnchorElement.prototype.click;
+    w.HTMLAnchorElement.prototype.click = function () { if (this.href.startsWith('blob:')) { downloadedName = this.download; return; } return originalClick.call(this); };
+    w.fetch = async () => ({ok:true,arrayBuffer:async () => new TextEncoder().encode(JSON.stringify(payload)).buffer});
+    d.querySelector('[data-pack-download]').click();
+    await new Promise(resolve => setTimeout(resolve, 25));
+    expect(blob.type).toContain('text/html');
+    expect(downloadedName).toMatch(/\.html$/);
+    expect(blobText).toContain('meta name="alloflow-lesson-file"');
+    expect(d.getElementById('pack-copy-status').textContent).toContain('HTML lesson file');
+    dom.window.close();
+  });
 });

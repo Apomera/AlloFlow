@@ -2153,6 +2153,7 @@ function _alloE2T(key, fallback, params) {
     };
     if (mode === 'print' || mode === 'worksheet') {
       _preopenedPrintWindow = window.open('', '_blank');
+      if (_preopenedPrintWindow) { try { _preopenedPrintWindow.opener = null; } catch (_) {} }
     }
     await _alloPreAwaitLocaleBundle((exportConfig && (exportConfig.documentLanguage || exportConfig.language)) || (deps && (deps.leveledTextLanguage || deps.currentUiLanguage || deps.language)));
     let htmlContent;
@@ -2457,6 +2458,7 @@ function _alloE2T(key, fallback, params) {
     };
     if (mode === 'print' || mode === 'worksheet') {
       _preopenedPrintWindow = window.open('', '_blank');
+      if (_preopenedPrintWindow) { try { _preopenedPrintWindow.opener = null; } catch (_) {} }
     }
     await _alloPreAwaitLocaleBundle((exportConfig && (exportConfig.documentLanguage || exportConfig.language)) || (deps && (deps.leveledTextLanguage || deps.currentUiLanguage || deps.language)));
     const isWorksheet = mode === 'worksheet';

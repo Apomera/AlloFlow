@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Builds the CompTIA Network+ (N10-009) Independent Foundation Pilot pack (220 original text-accessible items)
+// Builds the CompTIA Network+ (N10-009) Independent Foundation Pilot pack (320 original text-accessible items)
 // and its companion native Learning Library (5 chapters / 20 sections / 20 KCs / 20 flashcards /
 // 5 memory aids / 5 diagrams / 5 quickRef / 30 glossary / 6 playbooks / 4 PBQ & CLI workshops).
 
@@ -24,6 +24,7 @@ const {
 } = require('./comptia_network_plus_blueprint.cjs');
 const { NETPLUS_ITEMS_D1_D3 } = require('./comptia_network_plus_items_d1_d3.cjs');
 const { NETPLUS_ITEMS_D4_D5 } = require('./comptia_network_plus_items_d4_d5.cjs');
+const { NETPLUS_ITEMS_WAVE2 } = require('./comptia_network_plus_items_wave2.cjs');
 const { NETPLUS_CHAPTER_SPECS, buildNetPlusDiagrams } = require('./comptia_network_plus_lessons.cjs');
 const {
   buildQuickReferenceCards,
@@ -45,7 +46,7 @@ const VERSION = '1.0.0-internal-preview';
 const VERIFIED_AT = '2026-12-01';
 
 // Deterministic 20-element non-cyclic balanced permutation (5 each of 0,1,2,3)
-// Repeated 11x over 220 items -> exact 55 / 55 / 55 / 55 A-D balance.
+// Repeated 16x over 320 items -> exact 80 / 80 / 80 / 80 A-D balance.
 const KEY_PATTERN = [1, 3, 0, 2, 2, 1, 0, 3, 3, 2, 1, 0, 0, 2, 3, 1, 3, 1, 2, 0];
 
 // Exact [5, 5, 5, 5] balanced non-cyclic targets for the 20 inline knowledge checks
@@ -113,7 +114,7 @@ function placeKeyAt(choices, currentAnswerIndex, targetAnswerIndex) {
 }
 
 function verifyNetworkPlusRoutines() {
-  const allRaw = [...NETPLUS_ITEMS_D1_D3, ...NETPLUS_ITEMS_D4_D5];
+  const allRaw = [...NETPLUS_ITEMS_D1_D3, ...NETPLUS_ITEMS_D4_D5, ...NETPLUS_ITEMS_WAVE2];
   return allRaw
     .filter((it) => typeof it.verify === 'function')
     .map((it) => ({
@@ -246,12 +247,12 @@ function buildChapters() {
 }
 
 function buildItems(objectiveByTopic) {
-  const allRaw = [...NETPLUS_ITEMS_D1_D3, ...NETPLUS_ITEMS_D4_D5];
-  assert(allRaw.length === 220, `Expected exactly 220 Network+ items, found ${allRaw.length}.`);
+  const allRaw = [...NETPLUS_ITEMS_D1_D3, ...NETPLUS_ITEMS_D4_D5, ...NETPLUS_ITEMS_WAVE2];
+  assert(allRaw.length === 320, `Expected exactly 320 Network+ items, found ${allRaw.length}.`);
 
   const verifiedChecks = verifyNetworkPlusRoutines();
   const failedChecks = verifiedChecks.filter((r) => !r.ok);
-  assert(verifiedChecks.length >= 45, `Expected >= 45 programmatically verified Network+ routines, found ${verifiedChecks.length}.`);
+  assert(verifiedChecks.length >= 110, `Expected >= 110 programmatically verified Network+ routines, found ${verifiedChecks.length}.`);
   assert(failedChecks.length === 0, `Network+ verification failed on ${failedChecks.length} item(s): ${failedChecks.map((f) => f.prompt.slice(0, 60)).join(' | ')}`);
 
   return allRaw.map((spec, index) => {
@@ -398,7 +399,7 @@ function main() {
     packId: PACK_ID,
     version: VERSION,
     title: 'CompTIA Network+ (N10-009) Foundation Pilot Learning Library',
-    description: `An independently authored text-accessible CompTIA Network+ (N10-009) foundation library with 220 original items across all 5 official domains (20/20 topics; ${routineChecks.length} programmatically verified networking routines), paired with 5 chapters (20 lessons), 20 inline knowledge checks, 20 flashcards, 5 memory aids, 5 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored Network+ PBQ & CLI Troubleshooting workshops, 10 study sessions, and 5 accessible diagrams. Unofficial, unreleased, and non-predictive.`,
+    description: `An independently authored text-accessible CompTIA Network+ (N10-009) foundation library with 320 original items across all 5 official domains (20/20 topics; ${routineChecks.length} programmatically verified networking routines), paired with 5 chapters (20 lessons), 20 inline knowledge checks, 20 flashcards, 5 memory aids, 5 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored Network+ PBQ & CLI Troubleshooting workshops, 10 study sessions, and 5 accessible diagrams. Unofficial, unreleased, and non-predictive.`,
     status: 'preview',
     visibility: 'internal',
     released: false,
@@ -417,7 +418,7 @@ function main() {
       rfcOspfUrl: RFC_2328_URL,
       rfcBgpUrl: RFC_4271_URL,
       pilotVersion: 'comptia-network-plus-foundation-v1',
-      pilotNote: `Foundation pilot only: 220 original text-accessible items across all 5 official N10-009 domains (20/20 topics; ${routineChecks.length} Node-verified networking routines), paired with 5 four-section chapters, full study layers, and 4 unscored Network+ PBQ & CLI Troubleshooting workshops.`,
+      pilotNote: `Foundation pilot only: 320 original text-accessible items across all 5 official N10-009 domains (20/20 topics; ${routineChecks.length} Node-verified networking routines), paired with 5 four-section chapters, full study layers, and 4 unscored Network+ PBQ & CLI Troubleshooting workshops.`,
       skills: NETPLUS_SKILLS,
       learningObjectiveCatalogVersion: 'comptia-network-plus-foundation-v1',
       learningObjectiveCatalog,
@@ -513,7 +514,7 @@ function main() {
     id: PACK_ID,
     title: 'CompTIA Network+ (N10-009) Independent Foundation Pilot',
     shortTitle: 'CompTIA Network+ N10-009',
-    description: `An independently authored, 100% text-accessible 220-question CompTIA Network+ (N10-009) foundation pilot spanning all 5 official domains (20/20 topics; ${routineChecks.length} Node-verified VLSM, supernetting, IPv6/EUI-64, fiber dB budget, Wi-Fi EIRP, TCP BDP, routing AD, and STP routines), paired with a 5-chapter native learning library and 4 unscored Network+ PBQ & CLI Troubleshooting workshops.`,
+    description: `An independently authored, 100% text-accessible 320-question CompTIA Network+ (N10-009) foundation pilot spanning all 5 official domains (20/20 topics; ${routineChecks.length} Node-verified VLSM, supernetting, IPv6/EUI-64, fiber dB budget, Wi-Fi EIRP, TCP BDP, routing AD, and STP routines), paired with a 5-chapter native learning library and 4 unscored Network+ PBQ & CLI Troubleshooting workshops.`,
     disclaimer: 'Independent, unofficial CompTIA Network+ (N10-009) preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by CompTIA. CompTIA and Network+ are registered trademarks of CompTIA, Inc. Zero copyrighted exam items or CertMaster passages are reproduced, and practice results never predict official 100-900 scaled scores or certification pass outcomes.',
     credentialOwner: 'CompTIA (Independent Unofficial Practice)',
     portfolioCategories: ['workforce-vocational'],
@@ -526,13 +527,14 @@ function main() {
     calibrated: false,
     accent: 'sky',
     itemSchemaVersion: 2,
+    batchSize: 5,
     responseTypes: ['single-choice'],
     examModes: ['linear-timed-computer-based'],
     simulationItemCount: 75,
     simulationTimeMinutes: 90,
     simulationLabel: 'Optional timed CompTIA Network+ (N10-009) sampler',
     simulationNote: 'Independent 75-question mixed N10-009 pacing drill (90 minutes across all 5 domains). Not an official CompTIA exam form or 100-900 score predictor.',
-    contentReview: `Two hundred twenty original text-accessible multiple-choice items across all 5 official N10-009 domains (20/20 topics; ${routineChecks.length} programmatically verified networking routines), plus 5 four-section chapters, 20 inline checks, and 4 unscored Network+ PBQ & CLI Troubleshooting workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.`,
+    contentReview: `Three hundred twenty original text-accessible multiple-choice items across all 5 official N10-009 domains (20/20 topics; ${routineChecks.length} programmatically verified networking routines), plus 5 four-section chapters, 20 inline checks, and 4 unscored Network+ PBQ & CLI Troubleshooting workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.`,
     blueprintLabel: 'CompTIA Network+ (N10-009) Public Exam Objectives',
     blueprintEffective: `Public N10-009 exam objectives reviewed ${VERIFIED_AT}.`,
     officialBlueprintUrl: COMPTIA_NETPLUS_URL,
@@ -572,7 +574,7 @@ function main() {
       examModeReference: 'linear-timed-computer-based',
       officialSectionOne: 'Maximum 90 questions (multiple-choice and performance-based) in 90 minutes across 5 domains: Networking Concepts (23%), Network Implementation (20%), Network Operations (19%), Network Security (14%), and Network Troubleshooting (24%).',
       officialSectionTwo: 'Passing benchmark on the official exam is 720 on a 100-900 scale; this independent practice bank does not estimate or predict scaled scores.',
-      pilotAlignment: `220-item text-accessible foundation bank across all 5 N10-009 domains (20/20 topics), 44 five-item banks, ${routineChecks.length} Node-verified networking routines, and 4 unscored Network+ PBQ & CLI Troubleshooting workshops.`,
+      pilotAlignment: `320-item text-accessible foundation bank across all 5 N10-009 domains (20/20 topics), 64 five-item banks, ${routineChecks.length} Node-verified networking routines, and 4 unscored Network+ PBQ & CLI Troubleshooting workshops.`,
       lastVerifiedAt: VERIFIED_AT,
       sourceDigest: 'verified-at-build',
       skills: NETPLUS_SKILLS,

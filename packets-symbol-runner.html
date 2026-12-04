@@ -353,6 +353,14 @@
             <span class="hint" id="station-mode-hint">15-student encrypted QR deck for shared classroom iPads/Chromebooks — clears between students with zero browser storage.</span>
           </div>
           <div class="block" id="bilingual-langs"></div>
+          <div class="field block" id="sr-glossary-block">
+            <label for="f-glossary">Key vocabulary &amp; bilingual glossary (optional, Practice only)</label>
+            <span class="hint" id="sr-glossary-hint">One term per line using <code>Term | es:Spanish | ar:Arabic</code>. Included on Practice files, print sheets, and Word exports; omitted in 1-minute checks.</span>
+            <textarea id="f-glossary" rows="3" maxlength="2400" autocomplete="off" spellcheck="false" placeholder="Letter | es:Letra | ar:حرف&#10;Sound | es:Sonido | ar:صوت" aria-describedby="sr-glossary-hint"></textarea>
+            <p class="row">
+              <button type="button" class="btn btn-small" id="sr-load-starter-glossary">Load starter glossary</button>
+            </p>
+          </div>
         </div>
       </details>
 

@@ -157,7 +157,9 @@ describe('Bridge Lab vehicle playback', () => {
     expect(button('Moving vehicle').getAttribute('aria-pressed')).toBe('true');
     expect(button('Uniform load').getAttribute('aria-pressed')).toBe('false');
     expect(button('Structural Steel').getAttribute('aria-pressed')).toBe('true');
-    expect(button('Warren').getAttribute('aria-pressed')).toBe('true');
+    const warrenStyle = [...host.querySelectorAll('button:not(.bl-preset-chip)')].find(node => node.textContent.includes('Warren'));
+    expect(warrenStyle, 'truss style button Warren').toBeTruthy();
+    expect(warrenStyle.getAttribute('aria-pressed')).toBe('true');
     click('Cast Iron');
     expect(button('Cast Iron').getAttribute('aria-pressed')).toBe('true');
   });

@@ -776,6 +776,7 @@ const LargeFileTranscriptionModal = React.memo(({
     });
     (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.defaultPrevented) return;
       if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (!isTopTrap()) return;

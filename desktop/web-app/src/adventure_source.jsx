@@ -412,7 +412,7 @@ const getAdventureAudioPreferences = () => {
     if (adventureAudioPreferencesCache) return { ...adventureAudioPreferencesCache };
     let stored = null;
     try {
-        if (typeof window !== 'undefined' && window.localStorage) stored = JSON.parse(window.localStorage.getItem(ADVENTURE_AUDIO_PREFS_KEY) || 'null');
+        if (typeof window !== 'undefined' && window.localStorage) stored = JSON.parse(window.localStorage.getItem(ADVENTURE_AUDIO_PREFS_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (_) {}
     adventureAudioPreferencesCache = normalizeAdventureAudioPreferences(stored);
     return { ...adventureAudioPreferencesCache };
@@ -1733,7 +1733,7 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
         const onStorage = event => {
             if (event.key !== ADVENTURE_AUDIO_PREFS_KEY) return;
             let next = null;
-            try { next = JSON.parse(event.newValue || 'null'); } catch (_) {}
+            try { next = JSON.parse(event.newValue || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
             adventureAudioPreferencesCache = normalizeAdventureAudioPreferences(next);
             setPreferences(adventureAudioPreferencesCache);
             getAdventureAudioEngine().setPreferences(adventureAudioPreferencesCache, { persist: false });

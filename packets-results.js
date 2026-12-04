@@ -161,7 +161,7 @@
       goalDates: Object.create(null), paper: [], openMarks: Object.create(null),
       // Each table of the group sorts on its own (2026-11-13: checks and practice are two tables).
       sort: { checks: { by: 'learner', down: false }, practice: { by: 'learner', down: false } }, keep: false,
-      groupQuery: '', sessionNewest: false, sessionKind: 'all' };
+      groupQuery: '', sessionNewest: false, sessionKind: 'all', sessionQuery: '' };
   }
 
   // ---------------------------------------------------------------------------
@@ -825,6 +825,7 @@
       else allStudentDocxBtn.removeAttribute('aria-label');
     }
     if (mtssBtn) mtssBtn.disabled = !(list.length > 0 && followupKit && typeof followupKit.buildMtssTriageExport === 'function');
+    syncReportLangPreview();
   }
   function hideSummaryBox() {
     var box = $('copy-summary-box');
@@ -960,17 +961,27 @@
       lastTierByKey[key] = st.suggestedTier === null || st.suggestedTier === undefined ? 'unscored' : ('tier' + st.suggestedTier);
     });
   }
+  function foldSearch(s) {
+    var t = String(s == null ? '' : s);
+    try { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (_) {}
+    return t.toLowerCase();
+  }
   function filteredLearners() {
     var list = model ? model.learners.slice() : [];
     var tier = String(state.groupTier || '').trim();
     if (tier && Object.keys(lastTierByKey).length) {
       list = list.filter(function (row) { return lastTierByKey[row.key] === tier; });
     }
-    var q = String(state.groupQuery || '').trim().toLowerCase();
+    var q = foldSearch(String(state.groupQuery || '').trim());
     if (!q || !model || model.learners.length < 8) return list;
     return list.filter(function (row) {
-      if (String(row.label || '').toLowerCase().indexOf(q) >= 0) return true;
-      return Array.isArray(row.labels) && row.labels.some(function (alt) { return String(alt || '').toLowerCase().indexOf(q) >= 0; });
+      if (foldSearch(row.label).indexOf(q) >= 0) return true;
+      if (Array.isArray(row.labels) && row.labels.some(function (alt) { return foldSearch(alt).indexOf(q) >= 0; })) return true;
+      return Array.isArray(row.sessions) && row.sessions.some(function (s) {
+        if (!s) return false;
+        var hay = [s.title, s.measureName, s.form].filter(Boolean).join(' ');
+        return hay && foldSearch(hay).indexOf(q) >= 0;
+      });
     });
   }
   function sortedLearners(columns, sort, list) {
@@ -1429,7 +1440,7 @@
         name.scope = 'row';
         var open = button('btn btn-text name-link', learner.label);
         open.setAttribute('aria-label', learner.label + ': show this student');
-        open.addEventListener('click', function () { state.learner = learner.key; $('pick-learner').value = learner.key; state.view = 'learner'; drawView(); $('learner-title').focus(); });
+        open.addEventListener('click', function () { state.learner = learner.key; state.sessionQuery = ''; $('pick-learner').value = learner.key; state.view = 'learner'; drawView(); $('learner-title').focus(); });
         row.appendChild(add(name, open, learner.labels.length > 1 ? el('span', 'cell-sub', 'also written ' + learner.labels.filter(function (l) { return l !== learner.label; }).join(', ')) : null));
         spec.columns.forEach(function (column) {
           if (column.id === 'learner') return;
@@ -1582,13 +1593,27 @@
           copySaid.textContent = msg;
           say(msg);
         };
+        var execFallback = function () {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand && document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) done();
+          } catch (_) {}
+        };
         try {
           if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-            window.navigator.clipboard.writeText(text).then(done, function () {});
+            window.navigator.clipboard.writeText(text).then(done, execFallback);
             return;
           }
         } catch (_) {}
-        done();
+        execFallback();
       });
       return btn;
     }
@@ -1755,27 +1780,15 @@
     }
     host.appendChild(sec);
   }
-  function drawGroupUdlSummary() {
-    var viewGroup = $('view-group');
-    if (!viewGroup) return;
-    var host = $('group-udl');
-    if (!host) {
-      host = el('div', 'group-udl');
-      host.id = 'group-udl';
-      var anchor = $('group-mtss-host') || $('group-followup') || null;
-      if (anchor && anchor.parentNode === viewGroup) viewGroup.insertBefore(host, anchor);
-      else viewGroup.appendChild(host);
-    }
-    host.textContent = '';
-    var shown = filteredLearners();
-    if (!shown.length) { host.hidden = true; return; }
-
+  function summarizeGroupUdl(learners) {
+    var list = Array.isArray(learners) ? learners : [];
     var pathwayCounts = Object.create(null);
     var pathwayStudents = Object.create(null);
     var switchStudents = 0;
     var supportCounts = Object.create(null);
     var toolCounts = Object.create(null);
     var untimedStudents = 0;
+    var workedExampleUses = 0;
 
     var bumpSupport = function (seen, label) {
       if (!label || seen[label]) return;
@@ -1783,7 +1796,8 @@
       supportCounts[label] = (supportCounts[label] || 0) + 1;
     };
 
-    shown.forEach(function (learner) {
+    list.forEach(function (learner) {
+      if (!learner) return;
       var lPathways = Object.create(null);
       var lSwitched = false;
       var lUntimed = false;
@@ -1809,19 +1823,29 @@
         }
         (s.items || []).forEach(function (it) {
           if (!it || !it.supports) return;
-          var keys = [];
+          var entries = [];
           if (typeof it.supports === 'string') {
             it.supports.split(/[;,]+/).forEach(function (tok) {
               var m = /^([a-z0-9_]+)(?:\s*[:=]\s*(\d+))?$/i.exec(tok.trim());
-              if (m && (m[2] == null || Number(m[2]) > 0)) keys.push(m[1].toLowerCase());
+              if (m && (m[2] == null || Number(m[2]) > 0)) {
+                entries.push({ key: m[1].toLowerCase(), n: m[2] != null ? Number(m[2]) : 1 });
+              }
             });
           } else if (typeof it.supports === 'object') {
             Object.keys(it.supports).forEach(function (k) {
-              if (it.supports[k] && Number(it.supports[k]) !== 0) keys.push(k.toLowerCase());
+              var val = Number(it.supports[k]);
+              if (it.supports[k] && val !== 0) {
+                entries.push({ key: k.toLowerCase(), n: (isFinite(val) && val > 0) ? val : 1 });
+              }
             });
           }
-          keys.forEach(function (k) {
+          entries.forEach(function (ent) {
+            var k = ent.key;
             if (/^(?:bilingual|lang_|home_lang)/.test(k)) bumpSupport(lSupports, 'Bilingual home-language support');
+            else if (/^(?:workedexample|worked_example)$/.test(k)) {
+              bumpSupport(lSupports, 'Worked examples');
+              workedExampleUses += ent.n;
+            } else if (/^(?:planningtip|plantip|choiceplan)$/.test(k)) bumpSupport(lSupports, 'Planning tips');
             else if (/^(?:hint|hint_shown|adaptive|scaffold|tier_)/.test(k)) bumpSupport(lSupports, 'Hints & adaptive scaffolds');
             else if (/^stretch/.test(k)) bumpSupport(lSupports, 'Stretch challenge items');
             else if (/^(?:efchecklist|ef_checklist|calm|focustimer|focus_timer|sel_|playlistroadmap)/.test(k)) bumpSupport(lSupports, 'Focus & self-regulation tools');
@@ -1843,7 +1867,43 @@
     var supportRows = Object.keys(supportCounts).map(function (k) { return { label: k, count: supportCounts[k] }; })
       .sort(function (a, b) { return (b.count - a.count) || a.label.localeCompare(b.label); });
 
-    if (!pathwayRows.length && !toolRows.length && !supportRows.length && !untimedStudents) {
+    return {
+      students: list.length,
+      pathwayStudents: Object.keys(pathwayStudents).length,
+      pathwayRows: pathwayRows,
+      switchStudents: switchStudents,
+      toolRows: toolRows,
+      supportRows: supportRows,
+      untimedStudents: untimedStudents,
+      workedExampleUses: workedExampleUses,
+      hasAny: !!(pathwayRows.length || toolRows.length || supportRows.length || untimedStudents),
+    };
+  }
+  function drawGroupUdlSummary() {
+    var viewGroup = $('view-group');
+    if (!viewGroup) return;
+    var host = $('group-udl');
+    if (!host) {
+      host = el('div', 'group-udl');
+      host.id = 'group-udl';
+      var anchor = $('group-mtss-host') || $('group-followup') || null;
+      if (anchor && anchor.parentNode === viewGroup) viewGroup.insertBefore(host, anchor);
+      else viewGroup.appendChild(host);
+    }
+    host.textContent = '';
+    var shown = filteredLearners();
+    if (!shown.length) { host.hidden = true; return; }
+
+    var udl = summarizeGroupUdl(shown);
+    var pathwayRows = udl.pathwayRows;
+    var pathwayStudentCount = udl.pathwayStudents;
+    var switchStudents = udl.switchStudents;
+    var toolRows = udl.toolRows;
+    var supportRows = udl.supportRows;
+    var untimedStudents = udl.untimedStudents;
+    var workedExampleUses = udl.workedExampleUses;
+
+    if (!udl.hasAny) {
       host.hidden = true;
       return;
     }
@@ -1875,14 +1935,17 @@
       }
       if (pathwayRows.length) {
         lines.push('');
-        lines.push('UDL Choice Board pathways (' + count(Object.keys(pathwayStudents).length, 'student') + '):');
+        lines.push('UDL Choice Board pathways (' + count(pathwayStudentCount, 'student') + '):');
         pathwayRows.forEach(function (r) { lines.push('- ' + r.label + ': ' + count(r.count, 'student')); });
         if (switchStudents) lines.push('- Tried more than one pathway before finishing: ' + count(switchStudents, 'student'));
       }
       if (toolRows.length || supportRows.length || untimedStudents) {
         lines.push('');
         lines.push('Reading tools, scaffolds and accommodations:');
-        supportRows.forEach(function (r) { lines.push('- ' + r.label + ': ' + count(r.count, 'student')); });
+        supportRows.forEach(function (r) {
+          var suffix = (r.label === 'Worked examples' && workedExampleUses > 0) ? (' (' + count(workedExampleUses, 'view') + ')') : '';
+          lines.push('- ' + r.label + ': ' + count(r.count, 'student') + suffix);
+        });
         toolRows.slice(0, 8).forEach(function (r) { lines.push('- Reading tool (' + r.label + '): ' + count(r.count, 'student')); });
         if (untimedStudents) lines.push('- Untimed check accommodation: ' + count(untimedStudents, 'student'));
       }
@@ -1933,7 +1996,7 @@
     var grid = el('div', 'udl-group-grid');
     if (pathwayRows.length) {
       var pBlock = el('div', 'udl-group-block');
-      var cbTotal = Object.keys(pathwayStudents).length;
+      var cbTotal = pathwayStudentCount;
       pBlock.appendChild(el('p', 'udl-group-sub', 'UDL Choice Board pathways (' + count(cbTotal, 'student') + ')'));
       var pList = el('ul', 'udl-group-list');
       pathwayRows.forEach(function (r) {
@@ -1951,7 +2014,11 @@
       sBlock.appendChild(el('p', 'udl-group-sub', 'Reading tools, scaffolds and accommodations'));
       var sList = el('ul', 'udl-group-list');
       supportRows.forEach(function (r) {
-        sList.appendChild(el('li', '', r.label + ': ' + count(r.count, 'student')));
+        var isWorked = r.label === 'Worked examples';
+        var suffix = (isWorked && workedExampleUses > 0) ? (' (' + count(workedExampleUses, 'view') + ')') : '';
+        var li = el('li', '', r.label + ': ' + count(r.count, 'student') + suffix);
+        if (isWorked) li.setAttribute('data-group-worked-examples', '1');
+        sList.appendChild(li);
       });
       toolRows.slice(0, 8).forEach(function (r) {
         sList.appendChild(el('li', '', 'Reading tool (' + r.label + '): ' + count(r.count, 'student')));
@@ -2297,7 +2364,7 @@
         input.type = 'search';
         input.setAttribute('autocomplete', 'off');
         input.setAttribute('aria-keyshortcuts', '/');
-        input.placeholder = 'Code name (press /)';
+        input.placeholder = 'Code name or activity (press /)';
         input.value = state.groupQuery || '';
         var clearSearchBtn = button('btn btn-text btn-small', 'Clear');
         clearSearchBtn.id = 'group-search-clear';
@@ -2336,20 +2403,6 @@
         countSpan.setAttribute('role', 'status');
         add(bar, lab, input, clearSearchBtn, countSpan);
         viewGroup.insertBefore(bar, groupTable);
-        if (!state._groupSearchShortcutWired) {
-          state._groupSearchShortcutWired = true;
-          doc.addEventListener('keydown', function (ev) {
-            if (!ev || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-            var t = ev.target;
-            var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
-            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-            var gs = $('group-search');
-            if (!gs || gs.disabled || gs.hidden || (gs.closest && gs.closest('[hidden]'))) return;
-            ev.preventDefault();
-            if (typeof gs.focus === 'function') gs.focus();
-            if (typeof gs.select === 'function') gs.select();
-          });
-        }
       } else if (existing && $('group-search')) {
         $('group-search').value = state.groupQuery || '';
         if ($('group-search-clear')) $('group-search-clear').hidden = !String(state.groupQuery || '').trim();
@@ -3737,19 +3790,33 @@
     if (!showSessionControls) {
       state.sessionNewest = false;
       state.sessionKind = 'all';
+      state.sessionQuery = '';
     }
     var everyHeading = el('h4', 'learner-sub', 'Every result, in date order');
     var sessionStatus = showSessionControls ? el('span', 'group-filter-count', '') : null;
-    if (sessionStatus) sessionStatus.setAttribute('role', 'status');
+    if (sessionStatus) {
+      sessionStatus.id = 'session-filter-count';
+      sessionStatus.setAttribute('role', 'status');
+    }
     function buildEveryTable() {
       var list = learner.sessions.slice();
       if (showSessionControls && state.sessionKind === 'check') list = list.filter(function (s) { return s.mode === 'probe'; });
       else if (showSessionControls && state.sessionKind === 'practice') list = list.filter(function (s) { return s.mode !== 'probe'; });
+      var qRaw = showSessionControls ? String(state.sessionQuery || '').trim() : '';
+      var qFold = qRaw ? foldSearch(qRaw) : '';
+      if (qFold) {
+        list = list.filter(function (s) {
+          var probe = s.mode === 'probe';
+          var whatTxt = probe ? s.measureName + (formText(s.form) ? ', version ' + s.form : '') + (s.attempt ? ', try ' + s.attempt : '') : 'Practice: ' + s.title;
+          var hay = [showDate(s.date), whatTxt, s.title, s.measureName, s.form, notesOf(s).join(' ')].filter(Boolean).join(' ');
+          return foldSearch(hay).indexOf(qFold) >= 0;
+        });
+      }
       if (showSessionControls && state.sessionNewest) list.reverse();
       if (sessionStatus) {
-        sessionStatus.textContent = (state.sessionKind !== 'all' || state.sessionNewest)
-          ? 'Showing ' + list.length + ' of ' + learner.sessions.length + ' results.'
-          : '';
+        if (qRaw && !list.length) sessionStatus.textContent = 'No results match "' + qRaw + '".';
+        else if (state.sessionKind !== 'all' || state.sessionNewest || qRaw) sessionStatus.textContent = 'Showing ' + list.length + ' of ' + learner.sessions.length + ' results.';
+        else sessionStatus.textContent = '';
       }
       var rows = list.length ? list.map(function (s) {
         var probe = s.mode === 'probe';
@@ -3790,7 +3857,7 @@
           say('Removed ' + what + ' from ' + showDate(s.date) + '. Press Undo to restore it.');
         });
         return [showDate(s.date), what, more.length ? [result].concat(more) : result, answered, timeCell(s), sentence(notesOf(s).join('; ')), rem];
-      }) : [['\u2014', state.sessionKind === 'check' ? 'No check results for this student.' : 'No practice results for this student.', '', '', '', '', '']];
+      }) : [['\u2014', qRaw ? 'No results match "' + qRaw + '". Clear the search box to show all results.' : (state.sessionKind === 'check' ? 'No check results for this student.' : 'No practice results for this student.'), '', '', '', '', '']];
       return plainTable('Every result for ' + learner.label + ', in date order', ['Date', 'What', 'Result', 'Answered', 'Time taken', 'Notes', { text: 'Action', className: 'no-print' }], rows, 'wide');
     }
     var everyBox = buildEveryTable();
@@ -3837,9 +3904,43 @@
           say('Showing ' + b.textContent.toLowerCase() + ' results.');
         });
       });
+      var sessionSearch = el('input');
+      sessionSearch.id = 'session-search';
+      sessionSearch.type = 'search';
+      sessionSearch.setAttribute('autocomplete', 'off');
+      sessionSearch.setAttribute('aria-label', 'Filter this student\'s results');
+      sessionSearch.setAttribute('aria-keyshortcuts', '/');
+      sessionSearch.placeholder = 'Activity, measure, or date (press /)';
+      sessionSearch.value = state.sessionQuery || '';
+      var sessionClearBtn = button('btn btn-text btn-small', 'Clear');
+      sessionClearBtn.id = 'session-search-clear';
+      sessionClearBtn.setAttribute('aria-label', 'Clear result filter');
+      sessionClearBtn.hidden = !String(state.sessionQuery || '').trim();
+      var applySessionSearch = function (nextVal) {
+        state.sessionQuery = nextVal;
+        sessionClearBtn.hidden = !String(nextVal || '').trim();
+        refreshEvery();
+      };
+      sessionSearch.addEventListener('input', function () {
+        applySessionSearch(sessionSearch.value);
+      });
+      sessionSearch.addEventListener('keydown', function (ev) {
+        if (ev && ev.key === 'Escape' && sessionSearch.value) {
+          ev.preventDefault();
+          sessionSearch.value = '';
+          applySessionSearch('');
+          say('Cleared result filter.');
+        }
+      });
+      sessionClearBtn.addEventListener('click', function () {
+        sessionSearch.value = '';
+        applySessionSearch('');
+        say('Cleared result filter.');
+        try { sessionSearch.focus(); } catch (_) {}
+      });
       var kindGroup = el('span', 'session-controls-group');
       kindBtns.forEach(function (b) { kindGroup.appendChild(b); });
-      add(controls, newestBtn, kindGroup, sessionStatus);
+      add(controls, newestBtn, kindGroup, sessionSearch, sessionClearBtn, sessionStatus);
       add(body, controls);
     }
     add(body, everyBox);
@@ -3869,13 +3970,24 @@
     return '"' + s.replace(/"/g, '""') + '"';
   }
   function saveSummary() {
+    var shownGroup = filteredLearners();
+    var isFilteredGroup = shownGroup.length > 0 && shownGroup.length < model.learners.length;
+    var targetLearners = isFilteredGroup ? shownGroup : model.learners;
     var rows = [];
-    model.learners.forEach(function (learner) { learner.sessions.forEach(function (session) { rows.push({ learner: learner.label, session: session }); }); });
+    targetLearners.forEach(function (learner) { learner.sessions.forEach(function (session) { rows.push({ learner: learner.label, session: session }); }); });
     var name = (state.sample ? 'sample-' : '') + 'results-summary__' + today() + '.csv';
-    if (saveFile(name, reader.summaryCsv(rows), 'text/csv;charset=utf-8')) setText('take-said', 'Saved ' + name + ': ' + count(rows.length, 'row') + ', one for each result.');
+    if (saveFile(name, reader.summaryCsv(rows), 'text/csv;charset=utf-8')) {
+      var msg = isFilteredGroup
+        ? ('Saved ' + name + ': ' + count(rows.length, 'row') + ' across ' + targetLearners.length + ' of ' + model.learners.length + ' filtered students.')
+        : ('Saved ' + name + ': ' + count(rows.length, 'row') + ', one for each result.');
+      setText('take-said', msg);
+    }
   }
   function saveUdlCsv() {
     if (!model || !model.learners.length || !followupKit || typeof followupKit.buildStudentProgressSummary !== 'function') return '';
+    var shownGroup = filteredLearners();
+    var isFilteredGroup = shownGroup.length > 0 && shownGroup.length < model.learners.length;
+    var targetLearners = isFilteredGroup ? shownGroup : model.learners;
     var header = [
       'student_code',
       'sessions',
@@ -3888,9 +4000,11 @@
       'untimed_checks',
       'directions_heard_sessions',
       'next_focus',
+      'worked_examples_used',
+      'udl_supports',
     ];
     var lines = [header];
-    model.learners.forEach(function (learner) {
+    targetLearners.forEach(function (learner) {
       var summary = followupKit.buildStudentProgressSummary(learner, model, {
         reader: reader,
         goals: state.goals,
@@ -3908,6 +4022,14 @@
       var tools = (udl.readingTools || []).map(function (t) { return t.label + ' (' + t.sessions + ')'; }).join('; ');
       var supports = (udl.itemSupports || []).map(function (it) { return it.label + ' (' + it.uses + ')'; }).join('; ');
       var focus = (summary.nextFocus || []).slice(0, 3).map(function (f) { return f.area; }).join('; ');
+      var workedExamplesUsed = (udl.itemSupports || []).reduce(function (acc, it) {
+        return (it && /^(?:workedexample|worked_example)$/i.test(String(it.key || ''))) ? (acc + (Number(it.uses) || 0)) : acc;
+      }, 0);
+      var udlSummaryParts = [];
+      if (tools) udlSummaryParts.push('Tools: ' + tools);
+      if (supports) udlSummaryParts.push('Supports: ' + supports);
+      if (pathways) udlSummaryParts.push('Pathways: ' + pathways);
+      var udlSupportsStr = udlSummaryParts.join(' | ');
       lines.push([
         learner.label,
         String(learner.count || 0),
@@ -3920,12 +4042,17 @@
         String(udl.untimedChecks || 0),
         String(udl.directionsHeardSessions || 0),
         focus,
+        String(workedExamplesUsed),
+        udlSupportsStr,
       ]);
     });
     var csv = String.fromCharCode(0xFEFF) + lines.map(function (cells) { return cells.map(csvCellEsc).join(','); }).join('\r\n') + '\r\n';
     var name = (state.sample ? 'sample-' : '') + 'results-udl-supports__' + today() + '.csv';
     if (saveFile(name, csv, 'text/csv;charset=utf-8')) {
-      var msg = 'Saved ' + name + ': ' + count(model.learners.length, 'student') + ' with UDL pathways and supports.';
+      var scopeDesc = isFilteredGroup
+        ? (targetLearners.length + ' of ' + model.learners.length + ' filtered students')
+        : count(targetLearners.length, 'student');
+      var msg = 'Saved ' + name + ': ' + scopeDesc + ' with UDL pathways and supports.';
       setText('take-said', msg);
       say(msg);
       return name;
@@ -3941,14 +4068,55 @@
     }
     return '';
   }
+  function filterMtssPayloadForActiveGroup(basePayload) {
+    if (!basePayload) return { payload: null, isFilteredGroup: false };
+    var shownGroup = filteredLearners();
+    var isFilteredGroup = !!(model && Array.isArray(model.learners) && shownGroup.length > 0 && shownGroup.length < model.learners.length);
+    if (!isFilteredGroup || !Array.isArray(basePayload.students)) {
+      return { payload: basePayload, isFilteredGroup: false };
+    }
+    var shownLabels = Object.create(null);
+    shownGroup.forEach(function (l) {
+      if (l && l.label) shownLabels[String(l.label)] = true;
+    });
+    var filtStudents = basePayload.students.filter(function (st) {
+      return st && st.studentCode && shownLabels[String(st.studentCode)];
+    });
+    if (!filtStudents.length) return { payload: basePayload, isFilteredGroup: false };
+    var t1 = 0, t2 = 0, t3 = 0;
+    filtStudents.forEach(function (st) {
+      if (st.suggestedTier === 3) t3++;
+      else if (st.suggestedTier === 2) t2++;
+      else if (st.suggestedTier === 1) t1++;
+    });
+    return {
+      isFilteredGroup: true,
+      payload: Object.assign({}, basePayload, {
+        students: filtStudents,
+        filteredSubgroup: { included: filtStudents.length, totalClass: model.learners.length },
+        summary: Object.assign({}, basePayload.summary || {}, {
+          totalStudents: filtStudents.length,
+          tier1: t1,
+          tier2: t2,
+          tier3: t3,
+        }),
+      }),
+    };
+  }
   function exportMtssCsv(existingPayload) {
-    var payload = existingPayload || buildMtssPayload();
-    if (!payload || !followupKit || typeof followupKit.buildMtssCsv !== 'function') return '';
+    var basePayload = existingPayload || buildMtssPayload();
+    if (!basePayload || !followupKit || typeof followupKit.buildMtssCsv !== 'function') return '';
+    var scoped = filterMtssPayloadForActiveGroup(basePayload);
+    var payload = scoped.payload;
+    var isFilteredGroup = scoped.isFilteredGroup;
     var csv = followupKit.buildMtssCsv(payload);
     if (!csv) return '';
     var name = (state.sample ? 'sample-' : '') + 'mtss-screening__' + today() + '.csv';
     if (saveFile(name, csv, 'text/csv;charset=utf-8')) {
-      var msg = 'Saved ' + name + ': ' + count(payload.summary.totalStudents, 'student')
+      var scopeText = isFilteredGroup
+        ? (payload.summary.totalStudents + ' of ' + model.learners.length + ' filtered students')
+        : count(payload.summary.totalStudents, 'student');
+      var msg = 'Saved ' + name + ': ' + scopeText
         + ' (Tier 3: ' + payload.summary.tier3 + ', Tier 2: ' + payload.summary.tier2 + ', Tier 1: ' + payload.summary.tier1 + ').';
       setText('take-said', msg);
       say(msg);
@@ -3957,11 +4125,17 @@
     return '';
   }
   function exportMtssTriage() {
-    var payload = buildMtssPayload();
-    if (!payload) return '';
+    var basePayload = buildMtssPayload();
+    if (!basePayload) return '';
+    var scoped = filterMtssPayloadForActiveGroup(basePayload);
+    var payload = scoped.payload;
+    var isFilteredGroup = scoped.isFilteredGroup;
     var name = (state.sample ? 'sample-' : '') + 'mtss-triage__' + today() + '.json';
     if (saveFile(name, JSON.stringify(payload, null, 2), 'application/json')) {
-      var msg = 'Saved ' + name + ': ' + count(payload.summary.totalStudents, 'student')
+      var scopeText = isFilteredGroup
+        ? (payload.summary.totalStudents + ' of ' + model.learners.length + ' filtered students')
+        : count(payload.summary.totalStudents, 'student');
+      var msg = 'Saved ' + name + ': ' + scopeText
         + ' (Tier 1: ' + payload.summary.tier1 + ', Tier 2: ' + payload.summary.tier2 + ', Tier 3: ' + payload.summary.tier3 + ').';
       setText('take-said', msg);
       say(msg);
@@ -4073,17 +4247,60 @@
     }
   }
   var REPORT_FAMILY_PREVIEW = {
-    es: { dir: 'ltr', heading: 'Family Summary / Resumen para la familia', aboutLabel: 'Qu\u00e9 muestra este resumen: ', aboutText: 'Muestra pr\u00e1ctica reciente en clase y comprobaciones breves. Es una foto del momento para guiar el apoyo, no una calificaci\u00f3n ni una etiqueta.', celebrateText: 'Elogie el intento, la paciencia y cada paso constante hacia adelante.' },
-    fr: { dir: 'ltr', heading: 'Family Summary / R\u00e9sum\u00e9 pour la famille', aboutLabel: 'Ce que montre ce r\u00e9sum\u00e9 : ', aboutText: 'Il pr\u00e9sente les exercices r\u00e9cents en classe et de courtes v\u00e9rifications. C\u2019est un aper\u00e7u pour guider le soutien, pas une note ni une \u00e9tiquette.', celebrateText: 'F\u00e9licitez la pers\u00e9v\u00e9rance, les essais et chaque petit progr\u00e8s r\u00e9gulier.' },
-    zh: { dir: 'ltr', heading: 'Family Summary / \u5bb6\u5ead\u6458\u8981', aboutLabel: '\u8fd9\u4efd\u6458\u8981\u8bf4\u660e\u4ec0\u4e48\uff1a', aboutText: '\u672c\u6458\u8981\u8bb0\u5f55\u4e86\u5b69\u5b50\u8fd1\u671f\u7684\u8bfe\u5802\u7ec3\u4e60\u548c\u7b80\u77ed\u6d4b\u9a8c\uff0c\u53ea\u662f\u7528\u4e8e\u6307\u5bfc\u5b66\u4e60\u652f\u6301\u7684\u9636\u6bb5\u6027\u53c2\u8003\uff0c\u4e0d\u662f\u6210\u7ee9\u5355\u6216\u6807\u7b7e\u3002', celebrateText: '\u591a\u80af\u5b9a\u5b69\u5b50\u613f\u610f\u5c1d\u8bd5\u3001\u8ba4\u771f\u575a\u6301\u4ee5\u53ca\u7a33\u6b65\u524d\u8fdb\u7684\u6bcf\u4e00\u70b9\u8fdb\u6b65\u3002' },
-    ar: { dir: 'rtl', heading: '\u0645\u0644\u062e\u0635 \u0644\u0644\u0639\u0627\u0626\u0644\u0629', aboutLabel: '\u0645\u0627\u0630\u0627 \u064a\u0648\u0636\u062d \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u062e\u0635: ', aboutText: '\u064a\u0639\u0631\u0636 \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u062e\u0635 \u0627\u0644\u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0627\u0644\u0635\u0641\u064a\u0629 \u0627\u0644\u0623\u062e\u064a\u0631\u0629 \u0648\u0627\u0644\u0641\u062d\u0648\u0635\u0627\u062a \u0627\u0644\u0633\u0631\u064a\u0639\u0629. \u0648\u0647\u0648 \u0644\u0642\u0637\u0629 \u0644\u0644\u0645\u0633\u0627\u0639\u062f\u0629 \u0641\u064a \u062a\u0648\u062c\u064a\u0647 \u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u062a\u0639\u0644\u064a\u0645\u064a\u060c \u0648\u0644\u064a\u0633 \u062f\u0631\u062c\u0629 \u0623\u0648 \u062a\u0635\u0646\u064a\u0641\u064b\u0627 \u0644\u0644\u0637\u0627\u0644\u0628.', celebrateText: '\u0627\u0645\u062f\u062d\u0648\u0627 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0648\u0627\u0644\u0627\u062c\u062a\u0647\u0627\u062f \u0648\u0627\u0644\u062e\u0637\u0648\u0627\u062a \u0627\u0644\u062b\u0627\u0628\u062a\u0629 \u0644\u0644\u0623\u0645\u0627\u0645 \u0641\u064a \u0643\u0644 \u0645\u0631\u0629.' },
-    vi: { dir: 'ltr', heading: 'Family Summary / T\u00f3m t\u1eaft d\u00e0nh cho gia \u0111\u00ecnh', aboutLabel: 'B\u1ea3n t\u00f3m t\u1eaft n\u00e0y cho bi\u1ebft \u0111i\u1ec1u g\u00ec: ', aboutText: 'B\u1ea3n n\u00e0y ghi l\u1ea1i c\u00e1c b\u00e0i luy\u1ec7n t\u1eadp g\u1ea7n \u0111\u00e2y tr\u00ean l\u1edbp v\u00e0 c\u00e1c b\u00e0i ki\u1ec3m tra ng\u1eafn. \u0110\u00e2y l\u00e0 g\u00f3c nh\u00ecn h\u1ed7 tr\u1ee3 vi\u1ec7c h\u1ecdc, kh\u00f4ng ph\u1ea3i \u0111i\u1ec3m s\u1ed1 hay s\u1ef1 \u0111\u00e1nh gi\u00e1 g\u1eafn nh\u00e3n.', celebrateText: 'H\u00e3y khen ng\u1ee3i s\u1ef1 c\u1ed1 g\u1eafng, ki\u00ean tr\u00ec v\u00e0 t\u1eebng b\u01b0\u1edbc ti\u1ebfn v\u1eefng v\u00e0ng c\u1ee7a em.' },
-    pt: { dir: 'ltr', heading: 'Family Summary / Resumo para a fam\u00edlia', aboutLabel: 'O que este resumo mostra: ', aboutText: 'Mostra pr\u00e1ticas recentes em sala de aula e verifica\u00e7\u00f5es r\u00e1pidas. \u00c9 um retrato do momento para orientar o apoio, n\u00e3o uma nota nem um r\u00f3tulo.', celebrateText: 'Elogie a dedica\u00e7\u00e3o, as tentativas e cada passo constante para a frente.' },
-    so: { dir: 'ltr', heading: 'Family Summary / Koobidda qoyska', aboutLabel: 'Waxa koobiddani muujinayso: ', aboutText: 'Waxay muujinaysaa tababarkii u dambeeyay ee fasalka iyo hubin gaaban. Waa sawir xilliyeed lagu hago taageerada, ma aha darajo ama calaamadayn.', celebrateText: 'Ammaan isku dayga, dulqaadka, iyo tallaabo kasta oo joogto ah oo horay loo qaado.' },
-    ht: { dir: 'ltr', heading: 'Family Summary / Rezime pou fanmi an', aboutLabel: 'Sa rezime sa a montre: ', aboutText: 'Li montre pratik resan nan klas la ak ti verifikasyon kout. Se yon ap\u00e8si pou gide sip\u00f2 a, se pa yon n\u00f2t ni yon etik\u00e8t.', celebrateText: 'Felisite es\u00e8 yo, pasyans la, ak chak ti pa ki f\u00e8t pi devan.' },
-    sw: { dir: 'ltr', heading: 'Family Summary / Muhtasari kwa familia', aboutLabel: 'Muhtasari huu unaonyesha nini: ', aboutText: 'Unaonyesha mazoezi ya hivi karibuni darasani na ukaguzi mfupi. Ni picha ya kusaidia mwongozo wa kujifunza, si alama wala lebo.', celebrateText: 'Pongeza majaribio, uvumilivu, na kila hatua thabiti ya kusonga mbele.' },
-    fa: { dir: 'rtl', heading: '\u062e\u0644\u0627\u0635\u0647 \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647', aboutLabel: '\u0627\u06cc\u0646 \u062e\u0644\u0627\u0635\u0647 \u0686\u0647 \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f: ', aboutText: '\u062a\u0645\u0631\u06cc\u0646\u200c\u0647\u0627\u06cc \u0627\u062e\u06cc\u0631 \u06a9\u0644\u0627\u0633 \u0648 \u0628\u0631\u0631\u0633\u06cc\u200c\u0647\u0627\u06cc \u06a9\u0648\u062a\u0627\u0647 \u0631\u0627 \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f. \u0627\u06cc\u0646 \u06cc\u06a9 \u0646\u0645\u0627\u06cc \u0644\u062d\u0638\u0647\u200c\u0627\u06cc \u0628\u0631\u0627\u06cc \u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0627\u0633\u062a\u060c \u0646\u0647 \u0646\u0645\u0631\u0647 \u06cc\u0627 \u0628\u0631\u0686\u0633\u0628.', celebrateText: '\u062a\u0644\u0627\u0634\u060c \u0635\u0628\u0631 \u0648 \u0647\u0631 \u06af\u0627\u0645 \u067e\u06cc\u0648\u0633\u062a\u0647 \u0628\u0647 \u062c\u0644\u0648 \u0631\u0627 \u062a\u062d\u0633\u06cc\u0646 \u06a9\u0646\u06cc\u062f.' },
+    es: { dir: 'ltr', heading: 'Family Summary / Resumen para la familia', aboutLabel: 'Qu\u00e9 muestra este resumen: ', aboutText: 'Muestra pr\u00e1ctica reciente en clase y comprobaciones breves. Es una foto del momento para guiar el apoyo, no una calificaci\u00f3n ni una etiqueta.', celebrateText: 'Elogie el intento, la paciencia y cada paso constante hacia adelante.', supportsLabel: 'Apoyos de estudio que ayudaron en la pr\u00e1ctica: ', workedExampleNote: 'Us\u00f3 ejemplos resueltos paso a paso durante la pr\u00e1ctica (solo en pr\u00e1ctica, no en comprobaciones).' },
+    fr: { dir: 'ltr', heading: 'Family Summary / R\u00e9sum\u00e9 pour la famille', aboutLabel: 'Ce que montre ce r\u00e9sum\u00e9 : ', aboutText: 'Il pr\u00e9sente les exercices r\u00e9cents en classe et de courtes v\u00e9rifications. C\u2019est un aper\u00e7u pour guider le soutien, pas une note ni une \u00e9tiquette.', celebrateText: 'F\u00e9licitez la pers\u00e9v\u00e9rance, les essais et chaque petit progr\u00e8s r\u00e9gulier.', supportsLabel: 'Outils d\u2019aide utilis\u00e9s pendant la pratique : ', workedExampleNote: 'A consult\u00e9 des exemples r\u00e9solus \u00e9tape par \u00e9tape pendant la pratique (pratique uniquement, pas dans les v\u00e9rifications).' },
+    zh: { dir: 'ltr', heading: 'Family Summary / \u5bb6\u5ead\u6458\u8981', aboutLabel: '\u8fd9\u4efd\u6458\u8981\u8bf4\u660e\u4ec0\u4e48\uff1a', aboutText: '\u672c\u6458\u8981\u8bb0\u5f55\u4e86\u5b69\u5b50\u8fd1\u671f\u7684\u8bfe\u5802\u7ec3\u4e60\u548c\u7b80\u77ed\u6d4b\u9a8c\uff0c\u53ea\u662f\u7528\u4e8e\u6307\u5bfc\u5b66\u4e60\u652f\u6301\u7684\u9636\u6bb5\u6027\u53c2\u8003\uff0c\u4e0d\u662f\u6210\u7ee9\u5355\u6216\u6807\u7b7e\u3002', celebrateText: '\u591a\u80af\u5b9a\u5b69\u5b50\u613f\u610f\u5c1d\u8bd5\u3001\u8ba4\u771f\u575a\u6301\u4ee5\u53ca\u7a33\u6b65\u524d\u8fdb\u7684\u6bcf\u4e00\u70b9\u8fdb\u6b65\u3002', supportsLabel: '\u7ec3\u4e60\u4e2d\u4f7f\u7528\u7684\u5b66\u4e60\u652f\u6301\u5de5\u5177\uff1a', workedExampleNote: '\u7ec3\u4e60\u65f6\u67e5\u770b\u4e86\u5206\u6b65\u793a\u8303\u4f8b\u9898\uff08\u4ec5\u9650\u7ec3\u4e60\uff0c\u6d4b\u9a8c\u4e2d\u4e0d\u63d0\u4f9b\uff09\u3002' },
+    ar: { dir: 'rtl', heading: '\u0645\u0644\u062e\u0635 \u0644\u0644\u0639\u0627\u0626\u0644\u0629', aboutLabel: '\u0645\u0627\u0630\u0627 \u064a\u0648\u0636\u062d \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u062e\u0635: ', aboutText: '\u064a\u0639\u0631\u0636 \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u062e\u0635 \u0627\u0644\u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0627\u0644\u0635\u0641\u064a\u0629 \u0627\u0644\u0623\u062e\u064a\u0631\u0629 \u0648\u0627\u0644\u0641\u062d\u0648\u0635\u0627\u062a \u0627\u0644\u0633\u0631\u064a\u0639\u0629. \u0648\u0647\u0648 \u0644\u0642\u0637\u0629 \u0644\u0644\u0645\u0633\u0627\u0639\u062f\u0629 \u0641\u064a \u062a\u0648\u062c\u064a\u0647 \u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u062a\u0639\u0644\u064a\u0645\u064a\u060c \u0648\u0644\u064a\u0633 \u062f\u0631\u062c\u0629 \u0623\u0648 \u062a\u0635\u0646\u064a\u0641\u064b\u0627 \u0644\u0644\u0637\u0627\u0644\u0628.', celebrateText: '\u0627\u0645\u062f\u062d\u0648\u0627 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0648\u0627\u0644\u0627\u062c\u062a\u0647\u0627\u062f \u0648\u0627\u0644\u062e\u0637\u0648\u0627\u062a \u0627\u0644\u062b\u0627\u0628\u062a\u0629 \u0644\u0644\u0623\u0645\u0627\u0645 \u0641\u064a \u0643\u0644 \u0645\u0631\u0629.', supportsLabel: '\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645\u0629 \u0641\u064a \u0627\u0644\u062a\u062f\u0631\u064a\u0628: ', workedExampleNote: '\u0627\u0633\u062a\u062e\u062f\u0645 \u0623\u0645\u062b\u0644\u0629 \u0645\u062d\u0644\u0648\u0644\u0629 \u062e\u0637\u0648\u0629 \u0628\u062e\u0637\u0648\u0629 \u0623\u062b\u0646\u0627\u0621 \u0627\u0644\u062a\u062f\u0631\u064a\u0628 (\u0644\u0644\u062a\u062f\u0631\u064a\u0628 \u0641\u0642\u0637\u060c \u0648\u0644\u064a\u0633 \u0641\u064a \u0627\u0644\u0641\u062d\u0648\u0635\u0627\u062a).' },
+    vi: { dir: 'ltr', heading: 'Family Summary / T\u00f3m t\u1eaft d\u00e0nh cho gia \u0111\u00ecnh', aboutLabel: 'B\u1ea3n t\u00f3m t\u1eaft n\u00e0y cho bi\u1ebft \u0111i\u1ec1u g\u00ec: ', aboutText: 'B\u1ea3n n\u00e0y ghi l\u1ea1i c\u00e1c b\u00e0i luy\u1ec7n t\u1eadp g\u1ea7n \u0111\u00e2y tr\u00ean l\u1edbp v\u00e0 c\u00e1c b\u00e0i ki\u1ec3m tra ng\u1eafn. \u0110\u00e2y l\u00e0 g\u00f3c nh\u00ecn h\u1ed7 tr\u1ee3 vi\u1ec7c h\u1ecdc, kh\u00f4ng ph\u1ea3i \u0111i\u1ec3m s\u1ed1 hay s\u1ef1 \u0111\u00e1nh gi\u00e1 g\u1eafn nh\u00e3n.', celebrateText: 'H\u00e3y khen ng\u1ee3i s\u1ef1 c\u1ed1 g\u1eafng, ki\u00ean tr\u00ec v\u00e0 t\u1eebng b\u01b0\u1edbc ti\u1ebfn v\u1eefng v\u00e0ng c\u1ee7a em.', supportsLabel: 'C\u00e1c c\u00f4ng c\u1ee5 h\u1ed7 tr\u1ee3 h\u1ecdc t\u1eadp \u0111\u00e3 d\u00f9ng khi luy\u1ec7n t\u1eadp: ', workedExampleNote: '\u0110\u00e3 xem v\u00ed d\u1ee5 h\u01b0\u1edbng d\u1eabn t\u1eebng b\u01b0\u1edbc khi luy\u1ec7n t\u1eadp (ch\u1ec9 c\u00f3 trong b\u00e0i luy\u1ec7n t\u1eadp, kh\u00f4ng c\u00f3 trong b\u00e0i ki\u1ec3m tra).' },
+    pt: { dir: 'ltr', heading: 'Family Summary / Resumo para a fam\u00edlia', aboutLabel: 'O que este resumo mostra: ', aboutText: 'Mostra pr\u00e1ticas recentes em sala de aula e verifica\u00e7\u00f5es r\u00e1pidas. \u00c9 um retrato do momento para orientar o apoio, n\u00e3o uma nota nem um r\u00f3tulo.', celebrateText: 'Elogie a dedica\u00e7\u00e3o, as tentativas e cada passo constante para a frente.', supportsLabel: 'Apoios de estudo usados na pr\u00e1tica: ', workedExampleNote: 'Usou exemplos resolvidos passo a passo durante a pr\u00e1tica (somente na pr\u00e1tica, n\u00e3o nas verifica\u00e7\u00f5es).' },
+    so: { dir: 'ltr', heading: 'Family Summary / Koobidda qoyska', aboutLabel: 'Waxa koobiddani muujinayso: ', aboutText: 'Waxay muujinaysaa tababarkii u dambeeyay ee fasalka iyo hubin gaaban. Waa sawir xilliyeed lagu hago taageerada, ma aha darajo ama calaamadayn.', celebrateText: 'Ammaan isku dayga, dulqaadka, iyo tallaabo kasta oo joogto ah oo horay loo qaado.', supportsLabel: 'Qalabka taageerada ee la adeegsaday intii lagu jiray tababarka: ', workedExampleNote: 'Waxa la adeegsaday tusaalooyin tallaabo-tallaabo ah intii lagu jiray tababarka (tababarka oo keliya, ma aha hubinta).' },
+    ht: { dir: 'ltr', heading: 'Family Summary / Rezime pou fanmi an', aboutLabel: 'Sa rezime sa a montre: ', aboutText: 'Li montre pratik resan nan klas la ak ti verifikasyon kout. Se yon ap\u00e8si pou gide sip\u00f2 a, se pa yon n\u00f2t ni yon etik\u00e8t.', celebrateText: 'Felisite es\u00e8 yo, pasyans la, ak chak ti pa ki f\u00e8t pi devan.', supportsLabel: 'Zouti sip\u00f2 ki te itilize pandan pratik la: ', workedExampleNote: 'Te gade egzanp ki rezoud etap pa etap pandan pratik la (nan pratik s\u00e8lman, pa nan verifikasyon yo).' },
+    sw: { dir: 'ltr', heading: 'Family Summary / Muhtasari kwa familia', aboutLabel: 'Muhtasari huu unaonyesha nini: ', aboutText: 'Unaonyesha mazoezi ya hivi karibuni darasani na ukaguzi mfupi. Ni picha ya kusaidia mwongozo wa kujifunza, si alama wala lebo.', celebrateText: 'Pongeza majaribio, uvumilivu, na kila hatua thabiti ya kusonga mbele.', supportsLabel: 'Vifaa vya msaada vilivyotumika wakati wa mazoezi: ', workedExampleNote: 'Alitumia mifano iliyofafanuliwa hatua kwa hatua wakati wa mazoezi (mazoezi pekee, si kwenye ukaguzi).' },
+    fa: { dir: 'rtl', heading: '\u062e\u0644\u0627\u0635\u0647 \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647', aboutLabel: '\u0627\u06cc\u0646 \u062e\u0644\u0627\u0635\u0647 \u0686\u0647 \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f: ', aboutText: '\u062a\u0645\u0631\u06cc\u0646\u200c\u0647\u0627\u06cc \u0627\u062e\u06cc\u0631 \u06a9\u0644\u0627\u0633 \u0648 \u0628\u0631\u0631\u0633\u06cc\u200c\u0647\u0627\u06cc \u06a9\u0648\u062a\u0627\u0647 \u0631\u0627 \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f. \u0627\u06cc\u0646 \u06cc\u06a9 \u0646\u0645\u0627\u06cc \u0644\u062d\u0638\u0647\u200c\u0627\u06cc \u0628\u0631\u0627\u06cc \u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0627\u0633\u062a\u060c \u0646\u0647 \u0646\u0645\u0631\u0647 \u06cc\u0627 \u0628\u0631\u0686\u0633\u0628.', celebrateText: '\u062a\u0644\u0627\u0634\u060c \u0635\u0628\u0631 \u0648 \u0647\u0631 \u06af\u0627\u0645 \u067e\u06cc\u0648\u0633\u062a\u0647 \u0628\u0647 \u062c\u0644\u0648 \u0631\u0627 \u062a\u062d\u0633\u06cc\u0646 \u06a9\u0646\u06cc\u062f.', supportsLabel: '\u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06cc \u06a9\u0645\u06a9\u06cc \u0627\u0633\u062a\u0641\u0627\u062f\u0647\u200c\u0634\u062f\u0647 \u062f\u0631 \u062a\u0645\u0631\u06cc\u0646: ', workedExampleNote: '\u0627\u0632 \u0646\u0645\u0648\u0646\u0647\u200c\u0647\u0627\u06cc \u062d\u0644\u200c\u0634\u062f\u0647 \u06af\u0627\u0645\u200c\u0628\u0647\u200c\u06af\u0627\u0645 \u062f\u0631 \u062a\u0645\u0631\u06cc\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0634\u062f (\u0641\u0642\u0637 \u062f\u0631 \u062a\u0645\u0631\u06cc\u0646\u060c \u0646\u0647 \u062f\u0631 \u0628\u0631\u0631\u0633\u06cc\u200c\u0647\u0627).' },
   };
+  function collectPreviewStudySupports() {
+    var empty = { labels: [], hasWorkedExample: false };
+    if (!model || !Array.isArray(model.learners) || !model.learners.length) return empty;
+    var activeLearner = (state.view === 'learner' && learnerNamed(state.learner)) ? learnerNamed(state.learner) : null;
+    var targetLearners = activeLearner ? [activeLearner] : model.learners;
+    var sessions = [];
+    targetLearners.forEach(function (l) {
+      if (l && Array.isArray(l.sessions)) sessions = sessions.concat(l.sessions);
+    });
+    if (!sessions.length) return empty;
+    var labels = [];
+    var seen = Object.create(null);
+    var hasWorkedExample = false;
+    var pushUnique = function (text) {
+      var clean = String(text || '').trim();
+      if (!clean) return;
+      if (/worked\s*example/i.test(clean)) hasWorkedExample = true;
+      var k = clean.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      labels.push(clean);
+    };
+    if (followupKit && typeof followupKit.analyzeUdlSupports === 'function') {
+      var udl = followupKit.analyzeUdlSupports(sessions);
+      if (udl) {
+        (udl.itemSupports || []).forEach(function (it) {
+          if (it && /^(?:workedexample|worked_example)$/i.test(String(it.key || '')) && Number(it.uses) > 0) hasWorkedExample = true;
+          if (it && it.label) pushUnique(it.label + (it.uses ? ' (' + it.uses + ')' : ''));
+        });
+        (udl.readingTools || []).forEach(function (rt) {
+          if (rt && rt.label) pushUnique(rt.label + (rt.sessions ? ' (' + rt.sessions + ')' : ''));
+        });
+        (udl.choicePathways || []).forEach(function (cp) {
+          if (cp && cp.label) pushUnique('Choice pathway: ' + cp.label);
+        });
+      }
+    } else {
+      sessions.forEach(function (s) {
+        sessionSupportsList(s).forEach(pushUnique);
+      });
+    }
+    return { labels: labels.slice(0, 5), hasWorkedExample: hasWorkedExample };
+  }
   function syncReportLangPreview() {
     var langEl = $('f-report-lang');
     if (!langEl) return;
@@ -4106,19 +4323,46 @@
       return;
     }
     box.hidden = false;
+    var supInfo = collectPreviewStudySupports();
+    var hasSupLine = !!(pack.supportsLabel && (supInfo.hasWorkedExample || supInfo.labels.length));
+    var supCopyLine = '';
+    if (hasSupLine) {
+      var supBits = [];
+      if (supInfo.hasWorkedExample && pack.workedExampleNote) supBits.push(pack.workedExampleNote);
+      if (supInfo.labels.length) supBits.push(supInfo.labels.join(', '));
+      supCopyLine = pack.supportsLabel + supBits.join(' \u00b7 ');
+    }
     var bar = el('div', 'bi-preview-bar');
     bar.appendChild(el('p', 'bi-preview-head', 'Family note included in Word handouts and copied summaries'));
     var copyBtn = el('button', 'btn btn-text btn-small bi-copy-btn', 'Copy family note');
     copyBtn.type = 'button';
     copyBtn.setAttribute('data-copy-bi-note', '1');
-    var copyPayload = [pack.heading, pack.aboutLabel + pack.aboutText, pack.celebrateText].join('\n');
+    var payloadParts = [pack.heading, pack.aboutLabel + pack.aboutText, pack.celebrateText];
+    if (supCopyLine) payloadParts.push(supCopyLine);
+    var copyPayload = payloadParts.join('\n');
     copyBtn.addEventListener('click', function () {
       var done = function () {
         copyBtn.textContent = 'Copied';
         window.setTimeout(function () { copyBtn.textContent = 'Copy family note'; }, 2000);
       };
+      var execFallback = function () {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = copyPayload;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand && document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) done();
+        } catch (_) {}
+      };
       if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-        window.navigator.clipboard.writeText(copyPayload).then(done, function () {});
+        window.navigator.clipboard.writeText(copyPayload).then(done, execFallback);
+      } else {
+        execFallback();
       }
     });
     bar.appendChild(copyBtn);
@@ -4136,6 +4380,21 @@
     }
     item.appendChild(titleRow);
     item.appendChild(el('p', 'bi-preview-copy', pack.aboutLabel + pack.aboutText + ' ' + pack.celebrateText));
+    if (hasSupLine) {
+      var supP = el('p', 'bi-preview-copy bi-preview-supports');
+      supP.setAttribute('data-bi-preview-supports', '1');
+      supP.appendChild(el('strong', '', pack.supportsLabel));
+      if (supInfo.hasWorkedExample && pack.workedExampleNote) {
+        supP.appendChild(doc.createTextNode(pack.workedExampleNote));
+      }
+      if (supInfo.labels.length) {
+        if (supInfo.hasWorkedExample && pack.workedExampleNote) supP.appendChild(doc.createTextNode(' \u00b7 '));
+        var toolSpan = el('span', '', supInfo.labels.join(', '));
+        if (pack.dir === 'rtl') toolSpan.setAttribute('dir', 'ltr');
+        supP.appendChild(toolSpan);
+      }
+      item.appendChild(supP);
+    }
     box.appendChild(item);
   }
   function seedReportExportDefaultsFromUdl() {
@@ -4206,12 +4465,19 @@
   function buildProgressReportModel(onlyLearner, reportOpts) {
     var rOpts = readReportExportOptions(reportOpts);
     var singleMode = !!(onlyLearner && onlyLearner.key);
+    var allModelLearners = (model && Array.isArray(model.learners)) ? model.learners : [];
+    var shownGroup = !singleMode ? filteredLearners() : [];
+    var isFilteredGroup = !singleMode && shownGroup.length > 0 && shownGroup.length < allModelLearners.length;
     var learners = singleMode
       ? [onlyLearner]
-      : ((model && Array.isArray(model.learners)) ? model.learners : []);
+      : (isFilteredGroup ? shownGroup : allModelLearners);
     var paperList = Array.isArray(state.paper) ? state.paper : [];
     if (singleMode) {
       paperList = paperList.filter(function (p) { return canonKey(p.learner) === onlyLearner.key; });
+    } else if (isFilteredGroup) {
+      var filteredKeyMap = Object.create(null);
+      learners.forEach(function (l) { if (l && l.key) filteredKeyMap[l.key] = true; });
+      paperList = paperList.filter(function (p) { return !!filteredKeyMap[canonKey(p.learner)]; });
     }
     var rows = [];
     var studentFocus = [];
@@ -4551,6 +4817,7 @@
         : 'Class & Student Progress Report'));
 
     var aggregateMath = analyzeMathCheckErrors(allIncludedSessions);
+    var groupUdlSummary = summarizeGroupUdl(learners);
     var mtssMovement = (!singleMode && mtssPayload && mtssPayload.movementSummary && mtssPayload.movementSummary.multiWindow > 0)
       ? {
           movementSummary: mtssPayload.movementSummary,
@@ -4560,9 +4827,20 @@
         }
       : null;
 
+    var subtitleParts = [];
+    if (state.sample) subtitleParts.push('Sample results with made-up code names and scores.');
+    if (isFilteredGroup) {
+      var filterBits = [];
+      var tierLabel = String(state.groupTier || '').trim();
+      var queryLabel = String(state.groupQuery || '').trim();
+      if (tierLabel) filterBits.push(tierLabel);
+      if (queryLabel) filterBits.push('matching "' + queryLabel + '"');
+      subtitleParts.push('Filtered group: ' + learners.length + ' of ' + allModelLearners.length + ' students' + (filterBits.length ? (' (' + filterBits.join(', ') + ')') : '') + '.');
+    }
+
     return {
       title: reportTitle,
-      subtitle: state.sample ? 'Sample results with made-up code names and scores.' : '',
+      subtitle: subtitleParts.join(' '),
       singleStudent: singleMode,
       studentName: singleMode ? onlyLearner.label : undefined,
       learner: singleMode ? onlyLearner.label : undefined,
@@ -4572,9 +4850,13 @@
       pageSize: rOpts.pageSize,
       familyLang: rOpts.familyLang,
       bilingualLang: rOpts.bilingualLang,
+      workedExamplesUsed: groupUdlSummary.workedExampleUses || 0,
+      groupUdl: (!singleMode && groupUdlSummary.hasAny) ? groupUdlSummary : null,
       summary: {
         students: totalStudents,
-        files: singleMode ? (onlyLearner.sessions ? onlyLearner.sessions.length : rows.length) : state.sessions.length,
+        files: singleMode
+          ? (onlyLearner.sessions ? onlyLearner.sessions.length : rows.length)
+          : (isFilteredGroup ? allIncludedSessions.length : state.sessions.length),
         averages: averagesOf(avgOrder.map(function (key) { return avgKinds[key]; }), singleMode),
         noScore: noScoreCount,
         paperCount: paperList.length,
@@ -4718,7 +5000,10 @@
   }
   function exportAllStudentConferenceZip(exportOpts) {
     var eo = readReportExportOptions(exportOpts);
-    var rawLearners = model && Array.isArray(model.learners) ? model.learners : [];
+    var allLearners = model && Array.isArray(model.learners) ? model.learners : [];
+    var shownGroup = filteredLearners();
+    var isFilteredGroup = shownGroup.length > 0 && shownGroup.length < allLearners.length;
+    var rawLearners = isFilteredGroup ? shownGroup : allLearners;
     var seenKeys = Object.create(null);
     var learners = [];
     rawLearners.forEach(function (learner) {
@@ -4772,14 +5057,23 @@
         say(noneMsg);
         return '';
       }
+      var FAMILY_LANG_NAMES = {
+        es: 'Spanish (es)', fr: 'French (fr)', zh: 'Chinese (zh)', ar: 'Arabic (ar)',
+        vi: 'Vietnamese (vi)', pt: 'Portuguese (pt)', so: 'Somali (so)',
+        ht: 'Haitian Creole (ht)', sw: 'Swahili (sw)', fa: 'Farsi / Dari (fa)',
+      };
+      var familyLangLabel = eo.familyLang ? (FAMILY_LANG_NAMES[eo.familyLang] || eo.familyLang) : 'English only';
       var prod = productName();
+      var studentsScopeLine = isFilteredGroup
+        ? ('Students included: ' + entries.length + ' of ' + allLearners.length + ' (filtered subgroup)')
+        : ('Students included: ' + entries.length);
       var readmeLines = [
         (prod ? prod + ' \u2014 ' : '') + 'Student Conference Handouts Class Pack',
         'Generated: ' + showDate(today()) + ' (' + today() + ')',
-        'Students included: ' + entries.length,
+        studentsScopeLine,
         'Print font: ' + eo.fontFamily,
         'Page size: ' + (eo.pageSize === 'a4' ? 'A4' : 'US Letter'),
-        'Family summary language: ' + (eo.familyLang || 'English only'),
+        'Family summary language: ' + familyLangLabel,
         '',
         'Included files:',
       ].concat(entries.map(function (name) { return '- ' + name; }), ['', HONEST, '']);
@@ -4788,7 +5082,9 @@
       var parts = zip.finish();
       var zname = 'conference-handouts__' + today() + '.zip';
       if (saveZipBlob(zname, parts)) {
-        var okMsg = 'Saved ' + entries.length + ' student conference handout' + (entries.length === 1 ? '' : 's') + ' (.zip).';
+        var okMsg = isFilteredGroup
+          ? ('Saved ' + entries.length + ' of ' + allLearners.length + ' filtered student conference handout' + (entries.length === 1 ? '' : 's') + ' (.zip).')
+          : ('Saved ' + entries.length + ' student conference handout' + (entries.length === 1 ? '' : 's') + ' (.zip).');
         setText('take-said', okMsg);
         say(okMsg);
         return zname;
@@ -4804,6 +5100,49 @@
       return out;
     });
   }
+  function buildFamilyNoteForLearner(learner, summary) {
+    var langCode = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
+    var pack = langCode && Object.prototype.hasOwnProperty.call(REPORT_FAMILY_PREVIEW, langCode) ? REPORT_FAMILY_PREVIEW[langCode] : null;
+    if (!pack) return null;
+    var udl = (summary && summary.udlSupports)
+      || (learner && followupKit && typeof followupKit.analyzeUdlSupports === 'function' ? followupKit.analyzeUdlSupports(learner.sessions || []) : null);
+    var seen = Object.create(null);
+    var labels = [];
+    var hasWorkedExample = false;
+    var pushUnique = function (txt) {
+      var clean = String(txt || '').trim();
+      if (!clean) return;
+      if (/worked\s*example/i.test(clean)) hasWorkedExample = true;
+      var k = clean.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      labels.push(clean);
+    };
+    if (udl) {
+      (udl.itemSupports || []).forEach(function (it) {
+        if (it && /^(?:workedexample|worked_example)$/i.test(String(it.key || '')) && Number(it.uses) > 0) hasWorkedExample = true;
+        if (it && it.label) pushUnique(it.label + (it.uses ? ' (' + it.uses + ')' : ''));
+      });
+      (udl.readingTools || []).forEach(function (rt) {
+        if (rt && rt.label) pushUnique(rt.label + (rt.sessions ? ' (' + rt.sessions + ')' : ''));
+      });
+      (udl.choicePathways || []).forEach(function (cp) {
+        if (cp && cp.label) pushUnique('Choice pathway: ' + cp.label);
+      });
+    }
+    return {
+      lang: langCode,
+      dir: pack.dir,
+      heading: pack.heading,
+      aboutLabel: pack.aboutLabel,
+      aboutText: pack.aboutText,
+      celebrateText: pack.celebrateText,
+      supportsLabel: pack.supportsLabel || '',
+      workedExampleNote: pack.workedExampleNote || '',
+      supportLabels: labels.slice(0, 5),
+      hasWorkedExample: hasWorkedExample,
+    };
+  }
   function buildProgressSummaryNode(learner) {
     if (!learner || !model || !followupKit || typeof followupKit.buildStudentProgressSummary !== 'function' || typeof followupKit.renderProgressSummaryCard !== 'function') return null;
     var summary = followupKit.buildStudentProgressSummary(learner, model, {
@@ -4815,7 +5154,10 @@
       today: today(),
       sample: state.sample,
     });
-    return followupKit.renderProgressSummaryCard(doc, summary, { onPrint: printProgressSummary });
+    return followupKit.renderProgressSummaryCard(doc, summary, {
+      onPrint: printProgressSummary,
+      familyNote: buildFamilyNoteForLearner(learner, summary),
+    });
   }
   function refreshProgressSummary() {
     if (state.view !== 'learner') return;
@@ -4971,6 +5313,34 @@
       lines.push(famPack.heading);
       lines.push(famPack.aboutLabel + famPack.aboutText);
       lines.push(famPack.celebrateText);
+      if (famPack.supportsLabel) {
+        var famSeen = Object.create(null);
+        var famSupLabels = [];
+        var hasFamWorkedEx = false;
+        var pushFamSup = function (txt) {
+          var clean = String(txt || '').trim();
+          if (!clean) return;
+          if (/worked\s*example/i.test(clean)) hasFamWorkedEx = true;
+          var k = clean.toLowerCase();
+          if (famSeen[k]) return;
+          famSeen[k] = true;
+          famSupLabels.push(clean);
+        };
+        itemSups.forEach(function (it) {
+          if (it && /^(?:workedexample|worked_example)$/i.test(String(it.key || '')) && Number(it.uses) > 0) hasFamWorkedEx = true;
+          if (it && it.label) pushFamSup(it.label + (it.uses ? ' (' + it.uses + ')' : ''));
+        });
+        toolsUsed.forEach(pushFamSup);
+        choicePaths.forEach(function (cp) {
+          if (cp && cp.label) pushFamSup('Choice pathway: ' + cp.label);
+        });
+        if (hasFamWorkedEx || famSupLabels.length) {
+          var famSupBits = [];
+          if (hasFamWorkedEx && famPack.workedExampleNote) famSupBits.push(famPack.workedExampleNote);
+          if (famSupLabels.length) famSupBits.push(famSupLabels.slice(0, 5).join(', '));
+          lines.push(famPack.supportsLabel + famSupBits.join(' \u00b7 '));
+        }
+      }
     }
 
     lines.push('');
@@ -5158,7 +5528,7 @@
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="view"]'), function (radio) {
       radio.addEventListener('change', function () { if (radio.checked) { state.view = radio.value; drawView(); } });
     });
-    $('pick-learner').addEventListener('change', function () { state.learner = $('pick-learner').value; drawLearner(); setPrintHead(); syncLearnerControls(); });
+    $('pick-learner').addEventListener('change', function () { state.learner = $('pick-learner').value; state.sessionQuery = ''; drawLearner(); setPrintHead(); syncLearnerControls(); });
     function stepLearner(delta) {
       if (!model || !model.learners.length) return;
       var idx = -1;
@@ -5166,12 +5536,25 @@
       var next = idx < 0 ? 0 : Math.max(0, Math.min(model.learners.length - 1, idx + delta));
       if (next === idx) return;
       state.learner = model.learners[next].key;
+      state.sessionQuery = '';
       $('pick-learner').value = state.learner;
       drawLearner();
       setPrintHead();
       syncLearnerControls();
       say(model.learners[next].label + ', student ' + (next + 1) + ' of ' + model.learners.length + '.');
     }
+    doc.addEventListener('keydown', function (ev) {
+      if (!ev || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var t = ev.target;
+      var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (state.screen !== 'results') return;
+      var targetSearch = state.view === 'learner' ? $('session-search') : $('group-search');
+      if (!targetSearch || targetSearch.disabled || targetSearch.hidden || (targetSearch.closest && targetSearch.closest('[hidden]'))) return;
+      ev.preventDefault();
+      if (typeof targetSearch.focus === 'function') targetSearch.focus();
+      if (typeof targetSearch.select === 'function') targetSearch.select();
+    });
     if ($('prev-learner')) $('prev-learner').addEventListener('click', function () { stepLearner(-1); });
     if ($('next-learner')) $('next-learner').addEventListener('click', function () { stepLearner(1); });
     syncLearnerControls();
@@ -5186,7 +5569,10 @@
     if ($('export-student-docx')) $('export-student-docx').addEventListener('click', function () { exportStudentConferenceDocx(); });
     if ($('export-all-student-docx')) $('export-all-student-docx').addEventListener('click', function () { exportAllStudentConferenceZip(); });
     seedReportExportDefaultsFromUdl();
-    if ($('f-report-lang')) $('f-report-lang').addEventListener('change', syncReportLangPreview);
+    if ($('f-report-lang')) $('f-report-lang').addEventListener('change', function () {
+      syncReportLangPreview();
+      refreshProgressSummary();
+    });
     // The same action from the quiet line near the top. The line goes once the file is saved, and the page says so there.
     $('save-nudge-go').addEventListener('click', function () {
       var name = saveBundle();

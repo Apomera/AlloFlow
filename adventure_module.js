@@ -385,7 +385,9 @@ var getAdventureAudioPreferences = () => {
   if (adventureAudioPreferencesCache) return { ...adventureAudioPreferencesCache };
   let stored = null;
   try {
-    if (typeof window !== "undefined" && window.localStorage) stored = JSON.parse(window.localStorage.getItem(ADVENTURE_AUDIO_PREFS_KEY) || "null");
+    if (typeof window !== "undefined" && window.localStorage) stored = JSON.parse(window.localStorage.getItem(ADVENTURE_AUDIO_PREFS_KEY) || "null", function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    });
   } catch (_) {
   }
   adventureAudioPreferencesCache = normalizeAdventureAudioPreferences(stored);
@@ -1738,7 +1740,9 @@ var AdventureAudioControls = React.memo(({ soundEnabled = true, t = (key) => key
       if (event.key !== ADVENTURE_AUDIO_PREFS_KEY) return;
       let next = null;
       try {
-        next = JSON.parse(event.newValue || "null");
+        next = JSON.parse(event.newValue || "null", function(k, v) {
+          return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+        });
       } catch (_) {
       }
       adventureAudioPreferencesCache = normalizeAdventureAudioPreferences(next);

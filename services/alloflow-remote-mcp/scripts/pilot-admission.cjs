@@ -180,7 +180,7 @@ function executeRemoteSql(configPath, sql, options = {}) {
   }
   let payload;
   try {
-    payload = JSON.parse(result.stdout || "");
+    payload = JSON.parse(result.stdout || "", function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch {
     throw new Error("invalid_d1_admission_response");
   }

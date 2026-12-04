@@ -1519,7 +1519,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           eng.perchRegen = 8; // per second while perched
           eng.gameOver = false;
           eng.survivalTime = 0;
-          eng.highScore = _echoSafeJsonParse(localStorage.getItem('echo3d_highscore') || '{}', {});
+          eng.highScore = (function () {
+            try { return _echoSafeJsonParse(localStorage.getItem('echo3d_highscore') || '{}', {}); } catch (e) { return {}; }
+          })();
 
           // ── Insect types (different food values) ──
           var INSECT_TYPES = [

@@ -377,4 +377,29 @@ describe('published lesson permalinks', () => {
     expect(parentOnly.textContent).toContain(pack.allopack.title);
     expect(parentOnly.querySelector('a')).toBeNull();
   });
+  it('downloads a clickable HTML lesson file from Download HTML when LessonFileEnvelope is available', async () => {
+    const envApi = require('../lesson_file_envelope_module.js');
+    win.AlloModules.LessonFileEnvelope = envApi;
+    await render({});
+    let downloaded, blobType, filename;
+    vi.stubGlobal('Blob', class { constructor(parts, opts) { downloaded = parts.join(''); blobType = opts && opts.type; } });
+    const prevCreate = URL.createObjectURL, prevRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(() => 'blob:html-download');
+    URL.revokeObjectURL = vi.fn();
+    try {
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { filename = this.download; });
+      await click('Download HTML');
+      await act(async () => { await new Promise(r => setTimeout(r, 15)); });
+      expect(container.querySelector('[role="alert"]')?.textContent || '').toBe('');
+      expect(filename).toBe('class-discussion.html');
+      expect(blobType).toContain('text/html');
+      expect(downloaded).toContain('meta name="alloflow-lesson-file"');
+      const parsedBack = envApi.read(downloaded);
+      expect(parsedBack.ok).toBe(true);
+      expect(JSON.parse(parsedBack.text)).toEqual(lesson);
+    } finally {
+      URL.createObjectURL = prevCreate;
+      URL.revokeObjectURL = prevRevoke;
+    }
+  });
 });

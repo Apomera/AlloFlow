@@ -595,7 +595,7 @@
       allowReadAloudInCheck: readAloudForBuild(),
       items: items,
       homeLanguages: state.homeLanguages.length ? state.homeLanguages.slice() : undefined,
-      bilingualGlossary: Object.keys(gloss).length ? gloss : undefined,
+      bilingualGlossary: state.mode !== 'probe' && Object.keys(gloss).length ? gloss : undefined,
       stationMode: !!state.stationMode,
       qrPublicKey: String(state.qrPublicKey || '').trim() || undefined,
     }, extra);
@@ -1224,10 +1224,18 @@
       biBox.appendChild(el('p', '', pack.directionsText));
       sheet.appendChild(biBox);
     });
-    var stemPaperGloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
-    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
+    var stemMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var stemIsCheck = stemMode === 'probe' || stemMode === 'check';
+    var stemPaperGloss = stemIsCheck ? null : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
+    if (!stemIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
       var stemGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, stemPaperGloss, { homeLanguages: cfg && cfg.homeLanguages, bilingualLang: opts.bilingualLang });
       if (stemGlossCard) sheet.appendChild(stemGlossCard);
+    }
+    if (!stemIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesCard === 'function') {
+      var stemExCard = window.AlloPacketHandoff.renderPaperWorkedExamplesCard(document, (prep.items || []).map(function (it, i) {
+        return { label: it.word || ('Item ' + (i + 1)), text: it.workedExample };
+      }), { mode: stemMode, max: 3 });
+      if (stemExCard) sheet.appendChild(stemExCard);
     }
 
     var items = prep.items;
@@ -1448,6 +1456,10 @@
       '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
       '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
       '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
+      '.paper-glossary, .paper-examples { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-glossary-head, .paper-examples-head { margin: 0 0 4px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 0.88em; }',
+      '.paper-examples-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.88em; }',
       '.ws-spec { margin: 8px 0; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
       '.ws-sub { margin: 10px 0 4px; font-weight: 700; font-size: 0.96em; color: #000000; }',
       '.ws-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 0.92em; }',
@@ -1492,6 +1504,19 @@
       body.push('<p class="ws-bilingual-text">' + wsEsc(pack.directionsText) + '</p>');
       body.push('</div>');
     });
+    var stemWsMode = (activeCfg && activeCfg.mode) || (state && state.mode) || 'practice';
+    var stemWsIsCheck = stemWsMode === 'probe' || stemWsMode === 'check';
+    var stemWsGloss = stemWsIsCheck ? null : ((activeCfg && activeCfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
+    if (!stemWsIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var stemWsGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(stemWsGloss, { homeLanguages: activeCfg && activeCfg.homeLanguages, bilingualLang: opts.bilingualLang });
+      if (stemWsGlossHtml) body.push(stemWsGlossHtml);
+    }
+    if (!stemWsIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+      var stemWsExHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml((prep.items || []).map(function (it, i) {
+        return { label: it.word || ('Item ' + (i + 1)), text: it.workedExample };
+      }), { mode: stemWsMode, max: 3 });
+      if (stemWsExHtml) body.push(stemWsExHtml);
+    }
 
     var items = prep.items;
     if (prep.activity === 'stem_circuit') {
@@ -1688,9 +1713,12 @@
 
   function buildStemDocxOptions(cfg, overrides) {
     var opts = getStemPrintOpts(cfg, overrides);
-    var gloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
+    var mode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var isCheck = mode === 'probe' || mode === 'check';
+    var gloss = isCheck ? null : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText));
     return {
       zip: window.AlloPacketZip,
+      mode: mode,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
@@ -1718,6 +1746,20 @@
           return { title: p.directionsHeading, detail: p.directionsText };
         }),
       });
+    }
+    var stemDocxMode = (activeCfg && activeCfg.mode) || (state && state.mode) || 'practice';
+    if (stemDocxMode !== 'probe' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function') {
+      var stemExRows = window.AlloPacketHandoff.normalizePaperWorkedExamples((items || []).map(function (it, i) {
+        return { label: it.word || ('Item ' + (i + 1)), text: it.workedExample };
+      }), { mode: stemDocxMode, max: 3 });
+      if (stemExRows.length) {
+        sections.push({
+          heading: 'Worked Example Reference (Practice)',
+          type: 'boxes',
+          columns: 1,
+          items: stemExRows.map(function (r) { return { title: r.label || 'Example', detail: r.text }; }),
+        });
+      }
     }
 
     if (prep.activity === 'stem_circuit') {
@@ -1903,14 +1945,20 @@
     }
 
     if (!sections.length) return null;
+    var stDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var stDocxLangs = (cfg && Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length)
+      ? cfg.homeLanguages.slice()
+      : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []);
     var subBase = stem.ADAPTERS[prep.activity] ? stem.ADAPTERS[prep.activity].title : 'STEM Lab';
     return {
       title: prep.title,
       subtitle: opts.formBadge ? (subBase + ' \u2014 ' + opts.formBadge) : subBase,
       kind: prep.activity || 'stem-lab',
+      mode: stDocxMode,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
+      homeLanguages: stDocxLangs,
       bilingual: opts.bilingual,
       sections: sections,
       answerKey: keyEntries.length ? [{ heading: 'Lab Answers' + (opts.formBadge ? ' (' + opts.formBadge + ')' : ''), lines: keyEntries }] : [],
@@ -1977,17 +2025,24 @@
     var btn = $('download-bundle');
     if (btn) btn.disabled = true;
     announce('Preparing classroom bundle (.zip)...');
-    var finishBundle = function (docxEntry) {
+    var finishBundle = function (docxEntry, cerDocxEntry) {
       try {
         var zip = window.AlloPacketZip.create();
         var enc = new TextEncoder();
         var studentHtml = buildPrintableStemHtml(builtCfg, { answerKey: false });
         var teacherHtml = buildPrintableStemHtml(builtCfg, { answerKey: true });
+        var cerHtml = buildStemCerReportHtml(builtCfg);
         zip.add('01-Interactive-Packet.html', enc.encode(built.html));
         zip.add('02-Worksheet-Student.html', enc.encode(studentHtml));
         zip.add('03-Worksheet-With-Key.html', enc.encode(teacherHtml));
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
+        }
+        if (cerHtml) {
+          zip.add('05-CER-Lab-Report.html', enc.encode(cerHtml));
+        }
+        if (cerDocxEntry && cerDocxEntry.bytes) {
+          zip.add(cerDocxEntry.name, cerDocxEntry.bytes);
         }
         var parts = zip.finish();
         var slugBase = (built.plain ? built.plain.replace(/\.html$/i, '') : 'stem-lab');
@@ -2001,13 +2056,30 @@
       }
     };
     return ensureDocxTools().then(function (docxLib) {
-      if (!docxLib) return finishBundle(null);
+      if (!docxLib) return finishBundle(null, null);
       var payload = buildStemDocxPayload(builtCfg);
       var docxOpts = Object.assign(buildStemDocxOptions(builtCfg), { filename: '04-Worksheet-Editable.docx' });
       var docxRes = payload ? docxLib.buildGeneralHandoutDocx(payload, docxOpts) : null;
-      return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
+      var cerDocxRes = null;
+      if (typeof docxLib.buildCerLabReportDocx === 'function') {
+        var cerArgs = buildStemCerDocxArgs(builtCfg);
+        if (cerArgs) {
+          cerDocxRes = docxLib.buildCerLabReportDocx(cerArgs, {
+            zip: window.AlloPacketZip,
+            filename: '06-CER-Lab-Report.docx',
+            fontFamily: cerArgs.fontFamily,
+            pageSize: cerArgs.pageSize,
+            bilingualLang: cerArgs.bilingualLang,
+            selfReflection: cerArgs.selfReflection,
+          });
+        }
+      }
+      return finishBundle(
+        docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null,
+        cerDocxRes && cerDocxRes.bytes ? { name: '06-CER-Lab-Report.docx', bytes: cerDocxRes.bytes } : null
+      );
     }, function () {
-      return finishBundle(null);
+      return finishBundle(null, null);
     }).then(function (ok) {
       if (btn) btn.disabled = false;
       return ok;
@@ -2110,10 +2182,55 @@
       ];
     }
 
+    var cerMode = String(extra.mode || (cfg && cfg.mode) || (state && state.mode) || 'practice');
+    var cerIsCheck = cerMode === 'probe' || cerMode === 'check';
+    var cerLangs = (Array.isArray(extra.homeLanguages) && extra.homeLanguages.length)
+      ? extra.homeLanguages.slice()
+      : ((cfg && Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length)
+        ? cfg.homeLanguages.slice()
+        : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []));
+    var cerGloss = cerIsCheck
+      ? {}
+      : ((extra.bilingualGlossary && typeof extra.bilingualGlossary === 'object' && !Array.isArray(extra.bilingualGlossary))
+        ? extra.bilingualGlossary
+        : ((cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText)));
+    var cerExamples = [];
+    if (!cerIsCheck) {
+      if (Array.isArray(extra.workedExamples) && extra.workedExamples.length) {
+        extra.workedExamples.slice(0, 2).forEach(function (ex) {
+          if (ex && typeof ex === 'object' && typeof ex.text === 'string' && ex.text.trim()) {
+            cerExamples.push({ label: ex.label || 'CER Model Example', text: ex.text.trim() });
+          } else if (typeof ex === 'string' && ex.trim()) {
+            cerExamples.push({ label: 'CER Model Example', text: ex.trim() });
+          }
+        });
+      }
+      if (!cerExamples.length) {
+        var rawCerItems = (cfg && Array.isArray(cfg.items)) ? cfg.items : items;
+        (rawCerItems || []).forEach(function (it, idx) {
+          if (it && typeof it.workedExample === 'string' && it.workedExample.trim() && cerExamples.length < 2) {
+            cerExamples.push({ label: it.word || ('Lab Step ' + (idx + 1)), text: it.workedExample.trim() });
+          }
+        });
+      }
+      if (!cerExamples.length) {
+        var fallbackCerText = activity === 'stem_data_explorer'
+          ? 'Claim: Plants in sunny spots grew taller. Evidence: Sunny plants averaged 14 cm compared with 8 cm in shade (a 6 cm difference). Reasoning: Sunlight provides energy for photosynthesis, supporting faster growth.'
+          : activity === 'stem_forces_lever'
+            ? 'Claim: Moving a weight farther from the fulcrum increases torque. Evidence: 4 units at notch 3 balanced 6 units at notch 2 (both equal 12). Reasoning: Lever torque equals Force x Distance.'
+            : activity === 'stem_geometry_grid'
+              ? 'Claim: Two rectangles with the same area can have different perimeters. Evidence: A 3 x 4 rectangle has area 12 and perimeter 14, while a 2 x 6 rectangle has area 12 and perimeter 16. Reasoning: Perimeter sums outer edges, which changes with shape proportions.'
+              : 'Claim: Adding a second bulb in series lowers current. Evidence: Current dropped from 2.0 A to 1.0 A. Reasoning: Total resistance doubled (R1 + R2), so I = V / R was cut in half.';
+        cerExamples.push({ label: 'CER Model Example', text: fallbackCerText });
+      }
+    }
+
     return {
       title: title,
       activity: activity,
       activityLabel: activityLabel,
+      mode: cerMode,
+      isCheck: cerIsCheck,
       scenario: scenario,
       investigationQuestion: investigationQuestion,
       dataColumns: dataColumns,
@@ -2123,9 +2240,30 @@
       fontCss: opts.font.css,
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
+      homeLanguages: cerLangs,
       bilingual: opts.bilingual,
       bilingualPacks: opts.bilingualPacks,
+      bilingualGlossary: cerGloss && Object.keys(cerGloss).length ? cerGloss : undefined,
+      workedExamples: cerExamples.length ? cerExamples : undefined,
       selfReflection: !!extra.selfReflection,
+    };
+  }
+
+  function buildStemCerDocxArgs(cfgOrOpts, overrides) {
+    var cerPayload = buildStemCerPayload(cfgOrOpts, overrides);
+    if (!cerPayload) return null;
+    return {
+      title: cerPayload.title,
+      activity: cerPayload.activity,
+      mode: cerPayload.mode,
+      scenario: cerPayload.scenario,
+      fontFamily: cerPayload.fontFamily,
+      pageSize: cerPayload.pageSize,
+      bilingualLang: cerPayload.bilingualLang,
+      homeLanguages: cerPayload.homeLanguages,
+      bilingualGlossary: cerPayload.bilingualGlossary,
+      workedExamples: cerPayload.workedExamples,
+      selfReflection: cerPayload.selfReflection,
     };
   }
 
@@ -2151,6 +2289,10 @@
       '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
       '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 13px; color: #000000; }',
       '.ws-bilingual-text { margin: 0; font-size: 13px; color: #000000; }',
+      '.paper-glossary, .paper-examples { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-glossary-head, .paper-examples-head { margin: 0 0 4px; font-weight: 700; font-size: 13px; color: #000000; }',
+      '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 12.5px; }',
+      '.paper-examples-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 12.5px; }',
       '.cer-scenario { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; font-size: 13px; break-inside: avoid; }',
       '.cer-section { margin: 12px 0; padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
       '.cer-section-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #000000; }',
@@ -2186,6 +2328,21 @@
       body.push('<p class="ws-bilingual-text">' + wsEsc(pack.directionsText) + '</p>');
       body.push('</div>');
     });
+
+    if (!p.isCheck && p.bilingualGlossary && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var cerGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(p.bilingualGlossary, {
+        homeLanguages: p.homeLanguages,
+        bilingualLang: p.bilingualLang,
+      });
+      if (cerGlossHtml) body.push(cerGlossHtml);
+    }
+    if (!p.isCheck && p.workedExamples && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+      var cerExHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml(p.workedExamples, {
+        mode: p.mode,
+        max: 2,
+      });
+      if (cerExHtml) body.push(cerExHtml);
+    }
 
     body.push('<div class="cer-scenario" data-cer-part="scenario"><strong>Lab Context:</strong> ' + wsEsc(p.scenario) + '</div>');
 
@@ -2284,16 +2441,8 @@
       announce('Build a STEM lab first to download a CER Lab Report Word file.');
       return Promise.resolve(false);
     }
-    var cerPayload = buildStemCerPayload(builtCfg, overrides);
-    var docxArgs = {
-      title: cerPayload.title,
-      activity: cerPayload.activity,
-      scenario: cerPayload.scenario,
-      fontFamily: cerPayload.fontFamily,
-      pageSize: cerPayload.pageSize,
-      bilingualLang: cerPayload.bilingualLang,
-      selfReflection: cerPayload.selfReflection,
-    };
+    var docxArgs = buildStemCerDocxArgs(builtCfg, overrides);
+    if (!docxArgs) return Promise.resolve(false);
     var btn = $('download-cer-docx');
     if (btn) btn.disabled = true;
     announce('Preparing CER Lab Report (.docx)...');
@@ -2362,7 +2511,7 @@
     }
     lines.push('File: ' + (res.name || 'stem-lab-packet.html') + ' (' + fileSize(res.bytes) + ')');
     var langs = Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ').toUpperCase() : 'English only';
-    var glossN = cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
+    var glossN = res.mode !== 'probe' && cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
     lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Station Mode: ' + (cfg.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (cfg.qrPublicKey ? 'Enabled' : 'Off'));
     lines.push('Runs offline with zero AI and zero network connections.');
     return lines.join('\n');

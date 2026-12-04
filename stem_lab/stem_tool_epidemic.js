@@ -4827,7 +4827,7 @@ window.StemLab = window.StemLab || {
           if (!_isCurrentReqSeq('chal', seq)) return;
           try {
             var rawText = _epiExtractText(res).replace(/```json?\n?/g, '').replace(/```/g, '').trim();
-            var parsed = JSON.parse(rawText);
+            var parsed = JSON.parse(rawText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || typeof parsed.q !== 'string' || !parsed.q.trim() || typeof parsed.a !== 'string' || !parsed.a.trim()) {
               throw new Error('invalid challenge question');
             }
@@ -4893,7 +4893,7 @@ window.StemLab = window.StemLab || {
           if (!_isCurrentReqSeq('battle', seq)) return;
           try {
             var rawText = _epiExtractText(res).replace(/```json?\n?/g, '').replace(/```/g, '').trim();
-            var parsed = JSON.parse(rawText);
+            var parsed = JSON.parse(rawText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || typeof parsed.q !== 'string' || !parsed.q.trim() || typeof parsed.a !== 'string' || !parsed.a.trim()) {
               throw new Error('invalid battle question');
             }
@@ -5251,7 +5251,7 @@ window.StemLab = window.StemLab || {
           if (!_isCurrentReqSeq('scenario', seq)) return;
           try {
             var rawText = _epiExtractText(res).replace(/```json?\n?/g, '').replace(/```/g, '').trim();
-            var parsed = JSON.parse(rawText);
+            var parsed = JSON.parse(rawText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || typeof parsed.name !== 'string' || !parsed.name.trim() || !Array.isArray(parsed.options) || parsed.options.length === 0) {
               throw new Error('invalid scenario');
             }

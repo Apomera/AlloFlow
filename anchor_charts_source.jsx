@@ -1305,7 +1305,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
       let txt = String(raw || '').trim();
       txt = txt.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
       const m = txt.match(/\{[\s\S]*\}/);
-      const parsed = _ac_normalizeGrading(m ? JSON.parse(m[0]) : JSON.parse(txt));
+      const parsed = _ac_normalizeGrading(m ? JSON.parse(m[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : JSON.parse(txt, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
       if (!parsed) throw new Error('Grading reply had no usable feedback');
       const xpRaw = parsed.xp;
       // Anti-regrind: only award XP above this session's previous best for the chart.

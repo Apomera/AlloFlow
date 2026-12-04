@@ -41,6 +41,7 @@
         word: 'Ecosystems Energy Flow',
         goal: 'Show how energy moves from the sun through producers, consumers, and decomposers.',
         prompt: 'Pick one pathway below to show how energy moves through an ecosystem. You can switch before finishing.',
+        hint: 'Not sure which path fits best? Pick Sort to group organisms visually, Order to trace a 4-step food chain, or Explain to write with sentence frames or your own words.',
         pathways: [
           {
             id: 'path_sort',
@@ -52,6 +53,7 @@
               word: 'Ecosystem Roles',
               prompt: 'Place each organism into its ecosystem role.',
               hint: 'Producers make food from sunlight, consumers eat other living things, and decomposers break down dead material.',
+              workedExample: 'Parallel example: Sunflower -> Producer (uses sunlight); deer -> Consumer (eats plants); mold on dead fruit -> Decomposer (breaks down remains).',
               categories: [
                 { id: 'prod', label: 'Producers', description: 'Make food using sunlight', icon: SVG_ICONS.leaf },
                 { id: 'cons', label: 'Consumers', description: 'Eat plants or animals', icon: SVG_ICONS.sun },
@@ -77,6 +79,7 @@
               word: 'Food Chain Order',
               prompt: 'Order how energy travels through a meadow food chain from start to finish.',
               hint: 'Begin with the energy source that powers every plant.',
+              workedExample: 'Parallel pond chain: (1) Sun warms the pond -> (2) Algae make food -> (3) Minnows eat algae -> (4) Bacteria recycle dead matter into pond mud.',
               steps: [
                 { id: 's1', label: 'Sunlight', text: 'Energy from the sun shines on the meadow.' },
                 { id: 's2', label: 'Producer', text: 'Clover uses sunlight to grow and store energy.' },
@@ -95,6 +98,7 @@
               word: 'Explain Energy Flow',
               prompt: 'Explain how energy starts with the sun and moves through producers, consumers, and decomposers.',
               hint: 'Trace the path in order: sunlight -> producers (plants) -> consumers (animals) -> decomposers returning nutrients to soil.',
+              workedExample: 'Model structure (pond example): "Sunlight powers pond algae (producers). Fish (consumers) gain energy by eating algae, and bacteria (decomposers) recycle nutrients when organisms die."',
               passageTitle: 'Reference Note: Meadow Energy',
               passage: 'In a meadow ecosystem, green plants capture sunlight to make food. Herbivores and predators gain energy when they eat plants or other animals. When organisms die, decomposers break down their remains and return nutrients to the soil.',
               minWords: 14,
@@ -140,6 +144,7 @@
         word: 'Story Elements',
         goal: 'Identify characters, setting, and plot structure in a narrative story.',
         prompt: 'Choose how to show your understanding of story elements. You can switch before finishing.',
+        hint: 'Pick Sort to classify story clues, Story Arc to sequence the 4 plot stages, or Complete Statements to match vocabulary terms with a word bank.',
         pathways: [
           {
             id: 'path_sort',
@@ -151,6 +156,7 @@
               word: 'Story Elements Sort',
               prompt: 'Sort each story detail into Characters, Setting, or Plot Events.',
               hint: 'Ask yourself: Is this WHO is in the story, WHERE/WHEN it happens, or WHAT happens?',
+              workedExample: 'Parallel example: "Captain Leo" -> Characters (WHO); "A stormy harbor at dawn" -> Setting (WHERE/WHEN); "The lighthouse lamp goes out" -> Plot Events (WHAT happens).',
               categories: [
                 { id: 'char', label: 'Characters', description: 'People or animals in the story', icon: SVG_ICONS.book },
                 { id: 'set', label: 'Setting', description: 'Where and when the story happens' },
@@ -176,6 +182,7 @@
               word: 'Plot Structure Order',
               prompt: 'Put the parts of a story plot in order from start to finish.',
               hint: 'Readers meet the characters first and see the problem solved last.',
+              workedExample: 'Story mountain order: Start at the base (meet who/where) -> climb up as tension builds -> reach the peak turning point -> come down as the problem closes.',
               steps: [
                 { id: 's1', label: 'Exposition', text: 'Introduce the main characters and the setting.' },
                 { id: 's2', label: 'Rising Action', text: 'A problem grows and characters face obstacles.' },
@@ -192,6 +199,7 @@
             data: {
               prompt: 'Use the word bank or type the term that completes each sentence.',
               hint: 'Read each sentence aloud to check if the term fits.',
+              workedExample: 'Strategy: Match the clue words in the sentence ("time and place", "main problem", "highest tension", "how it ends") to the exact word-bank term.',
               wordBank: ['setting', 'conflict', 'climax', 'resolution'],
               questions: [
                 { id: 'q1', text: 'The time and place where a story happens is called the ___.', answers: ['setting'] },
@@ -225,6 +233,7 @@
         word: 'Three Branches of Government',
         goal: 'Explain how the legislative, executive, and judicial branches divide and balance power.',
         prompt: 'Pick one pathway to demonstrate how the three branches work together.',
+        hint: 'Pick Sort to match duties to branches, Cloze to fill in checks-and-balances terms, or Write to explain why dividing power matters using 3 writing levels.',
         pathways: [
           {
             id: 'path_sort',
@@ -236,6 +245,7 @@
               word: 'Branches of Government',
               prompt: 'Sort each power into the branch that holds it.',
               hint: 'Legislative writes laws, Executive carries them out, and Judicial interprets them.',
+              workedExample: 'Memory anchor: Legislative = Lawmakers (writes/votes on laws); Executive = Enforcer (carries out/signs laws); Judicial = Judges (reviews laws in court).',
               categories: [
                 { id: 'leg', label: 'Legislative', description: 'Makes laws (Congress)', icon: SVG_ICONS.book },
                 { id: 'exec', label: 'Executive', description: 'Carries out laws (President)' },
@@ -259,6 +269,7 @@
             data: {
               prompt: 'Complete each sentence about checks and balances.',
               hint: 'Think about which branch can veto, override, or review laws.',
+              workedExample: 'Strategy: Identify the actor or document in each sentence (lawmakers = Congress, presidential rejection = veto, top court = Supreme Court, supreme rulebook = Constitution).',
               wordBank: ['Congress', 'veto', 'Constitution', 'Supreme Court'],
               questions: [
                 { id: 'q1', text: 'The legislative branch, called ___, drafts and votes on national laws.', answers: ['congress'] },
@@ -278,6 +289,7 @@
               word: 'Separation of Powers',
               prompt: 'Why did the framers divide government power among three branches instead of one?',
               hint: 'Name all three branches (legislative, executive, judicial) and explain how checks prevent any one group from holding all power.',
+              workedExample: 'Model pattern (school council example): "Dividing roles among officers, reps, and a review board prevents one person from controlling every decision, because each group checks the others."',
               passageTitle: 'Primary Idea: Checks and Balances',
               passage: 'The U.S. Constitution splits national power among Congress, the President, and the federal courts. Each branch has tools to limit the others so no single person or group holds all authority.',
               minWords: 15,
@@ -323,6 +335,7 @@
         word: 'States of Matter',
         prompt: 'Sort each example into Solid, Liquid, or Gas.',
         hint: 'Solids hold their shape, liquids pour to fit a container, and gases spread out into the air.',
+        workedExample: 'Parallel test: A brick keeps its shape on a table -> Solid. Milk takes the shape of a bowl -> Liquid. Air spreads through a whole room -> Gas.',
         categories: [
           { id: 'solid', label: 'Solid', description: 'Keeps its own shape', icon: SVG_ICONS.cube },
           { id: 'liquid', label: 'Liquid', description: 'Flows to fit its container', icon: SVG_ICONS.drop },
@@ -359,6 +372,7 @@
         word: 'Water Cycle',
         prompt: 'Put the four stages of the water cycle in order starting with sunlight heating water.',
         hint: 'Follow a drop of water as it rises into the sky, forms clouds, falls back down, and gathers.',
+        workedExample: 'Follow one puddle: (1) Sun warms puddle into rising vapor -> (2) Vapor cools into clouds -> (3) Clouds drop rain -> (4) Rain gathers in streams and lakes.',
         steps: [
           { id: 's1', label: 'Evaporation', text: 'Heat from the sun turns liquid water into water vapor.' },
           { id: 's2', label: 'Condensation', text: 'Rising vapor cools high in the sky to form tiny cloud droplets.' },
@@ -388,6 +402,7 @@
         word: 'How a Bill Becomes a Law',
         prompt: 'Arrange the steps showing how a federal bill becomes a law from first to last.',
         hint: 'A bill starts as an idea in committee before both chambers vote and the president decides.',
+        workedExample: 'Trace the journey: Introduce idea -> Small committee reviews -> First chamber votes -> Second chamber agrees -> President signs into law.',
         steps: [
           { id: 's1', label: 'Proposal', text: 'A member of Congress introduces a bill.' },
           { id: 's2', label: 'Committee', text: 'A committee studies, debates, and revises the bill.' },
@@ -418,6 +433,7 @@
         word: 'School Gardens Argument',
         prompt: 'Should schools add outdoor gardens for science and lunch programs? State a clear claim and support it with evidence from the passage.',
         hint: 'Start with a clear claim, cite one concrete detail from the passage, and briefly address the summer watering challenge.',
+        workedExample: 'Model CER pattern (library hours topic): Claim: "Schools should extend library hours." Evidence: "Students in the study finished 30% more reading." Counterpoint: "Even with staffing costs, student reading gains are worth it."',
         passageTitle: 'Source Note: Campus Gardens',
         passage: 'Several middle schools planted vegetable gardens beside their science classrooms. Students measured soil moisture, tracked plant growth in math graphs, and donated extra greens to the cafeteria. Teachers noted higher science engagement, though staff also had to schedule summer watering volunteers.',
         minWords: 18,
@@ -747,7 +763,7 @@
       }
     }
     if (homeLanguages.length) lesson.homeLanguages = homeLanguages;
-    if (hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
+    if (lesson.mode !== 'probe' && hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
     if (cfg.stationMode === true) lesson.stationMode = true;
     return lesson;
   }
@@ -771,10 +787,11 @@
     var readAloudOn = !isProbe
       ? true
       : (opts.allowReadAloudInCheck === true || (opts.allowReadAloudInCheck !== false && lesson.readAloud !== false));
+    if (isProbe && lesson.bilingualGlossary) delete lesson.bilingualGlossary;
     var rawLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
-    var rawGloss = opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary;
-    var hasGloss = !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
+    var rawGloss = isProbe ? null : (opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary);
+    var hasGloss = !isProbe && !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
     var wrappedAdapters = wrapChoiceAdapters(adaptersMod.ADAPTERS);
     var buildOpts = {
       extraAdapters: isProbe ? undefined : wrappedAdapters,

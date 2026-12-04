@@ -2303,7 +2303,7 @@
       if (this.confirmedResponses) {
         for (const key of Array.from(this.confirmedResponses.keys())) {
           let pair = null;
-          try { pair = JSON.parse(key); } catch (_) {}
+          try { pair = JSON.parse(key, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
           if (Array.isArray(pair) && !allowed.has(String(pair[0]))) this.confirmedResponses.delete(key);
         }
       }

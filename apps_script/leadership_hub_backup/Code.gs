@@ -126,7 +126,7 @@ function doPost(e) {
   }
   var data;
   try {
-    data = JSON.parse(rawContents);
+    data = JSON.parse(rawContents, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch (err) {
     return lhbJson_({ ok: false, error: 'bad-json' });
   }

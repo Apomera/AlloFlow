@@ -49,8 +49,9 @@ describe('Research Hub AlloSheet review dialog', () => {
       }));
       await Promise.resolve();
     });
-    const openButton = host.querySelector('[aria-label="Review Research Hub summaries in AlloSheet"]');
+    const openButton = host.querySelector('[data-help-key="research_hub_allosheet_btn"]');
     expect(openButton).toBeTruthy();
+    expect(openButton.getAttribute('aria-label')).toContain('Review in AlloSheet');
     await act(async () => { openButton.click(); await Promise.resolve(); });
     const review = host.querySelector('[aria-labelledby="research-allosheet-title"]');
     expect(review).toBeTruthy();

@@ -175,7 +175,7 @@
     var result = { status: 'json', records: [] }, payload;
     if (typeof value !== 'string') return result;
     if (value.length > 524288) { result.status = 'large'; return result; }
-    try { payload = JSON.parse(value); } catch (_) { return result; }
+    try { payload = JSON.parse(value, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return result; }
     payload = object(payload);
     if (payload.schema !== 'alloflow.perception.notebook' || payload.version !== 1 || !Array.isArray(payload.studies)) { result.status = 'schema'; return result; }
     if (!payload.studies.length) { result.status = 'empty'; return result; }

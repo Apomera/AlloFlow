@@ -357,17 +357,17 @@ const invalidateMathResourceRequests = resourceId => {
   _mathResourceLifecycle.set(resource, (_mathResourceLifecycle.get(resource) || 0) + 1);
   for (const key of Array.from(_mathXpAwardedKeys)) {
     try {
-      if (JSON.parse(key)[0] === resource) _mathXpAwardedKeys.delete(key);
+      if (JSON.parse(key, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })[0] === resource) _mathXpAwardedKeys.delete(key);
     } catch (_) {}
   }
   for (const key of Array.from(_mathHintUsageCounts.keys())) {
     try {
-      if (JSON.parse(key)[0] === resource) _mathHintUsageCounts.delete(key);
+      if (JSON.parse(key, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })[0] === resource) _mathHintUsageCounts.delete(key);
     } catch (_) {}
   }
   for (const key of Array.from(_mathSolutionViewedKeys)) {
     try {
-      if (JSON.parse(key)[0] === resource) _mathSolutionViewedKeys.delete(key);
+      if (JSON.parse(key, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })[0] === resource) _mathSolutionViewedKeys.delete(key);
     } catch (_) {}
   }
 };
@@ -779,11 +779,11 @@ const _parseMathEvaluation = (result) => {
   const cleaned = result.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
   let parsed;
   try {
-    parsed = JSON.parse(cleaned);
+    parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch (parseErr) {
     const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('Could not parse evaluation response');
-    parsed = JSON.parse(jsonMatch[0]);
+    parsed = JSON.parse(jsonMatch[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('Evaluation response must be an object');
@@ -1067,7 +1067,7 @@ const _decodeMathHintText = reply => {
   let decoded = false;
   if (/^[{["]/.test(text)) {
     try {
-      const parsed = JSON.parse(text);
+      const parsed = JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       decoded = true;
       if (typeof parsed === 'string') {
         text = parsed;
@@ -1320,17 +1320,17 @@ const handleMathEdit = async (editInstruction, deps) => {
           let cleaned = cleanJson(result);
           let rawContent = safeJsonParse(result);
           if (!rawContent) {
-            try { rawContent = JSON.parse(cleaned); } catch (_) {}
+            try { rawContent = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
           }
           if (!rawContent) {
             const jsonMatch = result.match(/[\[{][\s\S]*[\]}]/);
             if (jsonMatch) {
               const extracted = jsonMatch[0];
               if (typeof window !== 'undefined' && window.jsonrepair) {
-                try { rawContent = JSON.parse(window.jsonrepair(extracted)); } catch (_) {}
+                try { rawContent = JSON.parse(window.jsonrepair(extracted), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
               }
               if (!rawContent) {
-                try { rawContent = JSON.parse(extracted); } catch (_) {}
+                try { rawContent = JSON.parse(extracted, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
               }
             }
           }

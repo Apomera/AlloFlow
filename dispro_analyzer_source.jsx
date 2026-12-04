@@ -38,7 +38,7 @@ function disproLoad(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return parsed == null ? fallback : parsed;
   } catch (_) { return fallback; }
 }

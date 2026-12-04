@@ -13737,7 +13737,10 @@
       "untitled": "Sans titre",
       "use_universal_style": "Utiliser le style universel",
       "using_universal_style": "Style universel utilisé : {v1}"
-    }
+    },
+    "preview_teacher_preview_hint": "Prévisualiser ou lancer l'activité élève sur cet appareil",
+    "preview_words_show_all": "Afficher les {count} mots",
+    "preview_words_show_fewer": "Afficher moins de mots"
   },
   "adventure": {
     "offline": {
@@ -17648,7 +17651,16 @@
       "boss_default_name": "Boss",
       "self_check_different": "La bonne réponse était {answer}. Vous avez choisi {choice}. Cela n'a pas été enregistré.",
       "self_check_matched": "Votre réponse correspond à la bonne réponse. Elle n'a pas été enregistrée, car elle n'est pas parvenue à votre enseignant.",
-      "hp_valuetext": "{cur} sur {max} PV ({pct}%)"
+      "hp_valuetext": "{cur} sur {max} PV ({pct}%)",
+      "boss_scoring_paused_result": "Décompte des points de combat en pause — aucun changement de vie.",
+      "confidence_saved": "Niveau de confiance enregistré.",
+      "disputed_key_review": "Ton enseignant vérifie ce corrigé.",
+      "option_correct_sr": "Bonne réponse",
+      "option_needs_review_sr": "À revoir",
+      "teacher_note_heading": "Note de l'enseignant pour la classe",
+      "team_points": "{points} pts",
+      "team_round_gain": "+{points} sur cette manche",
+      "team_scoreboard_aria": "Tableau des scores par équipe"
     },
     "title": "Évaluer",
     "mcq_count": "Nombre d'opt. multiples",
@@ -24296,7 +24308,8 @@
     "status_self_corrected": "Autocorrigé",
     "status_stumbled": "Hésitation",
     "student_said": "L'élève a dit",
-    "student_said_aria": "Ce que l'élève a dit pour « {word} »"
+    "student_said_aria": "Ce que l'élève a dit pour « {word} »",
+    "mic_check": "Test du micro"
   },
   "groups": {
     "title": "Groupes de différenciation",
@@ -24964,7 +24977,9 @@
     "tap_mode_badge_reset": "Remettre l'appui sur un mot en mode Écouter",
     "teleprompter_speed_aria": "Vitesse du téléprompteur",
     "theme_contrast": "◐ Contraste",
-    "words_label": "Mots"
+    "words_label": "Mots",
+    "grammar_key": "Légende grammaticale",
+    "stepper_shortcuts_hint": "← → étape · Espace lecture auto · Entrée passer · Échap quitter"
   },
   "timeline": {
     "title": "Constructeur de séquence",
@@ -25368,7 +25383,8 @@
     "suggest_change_theme": "Changer le thème",
     "suggest_make_easier": "Rendre plus facile",
     "suggest_make_harder": "Rendre plus difficile",
-    "suggest_simplify_steps": "Simplifier les étapes"
+    "suggest_simplify_steps": "Simplifier les étapes",
+    "practice_title": "Entraînement en maths"
   },
   "flashcards": {
     "no_translations": "Aucune traduction disponible. Veuillez ajouter une langue cible pour générer des cartes mémoire bilingues.",
@@ -25452,7 +25468,9 @@
     "study_known": "Connues",
     "study_needs_practice": "À réviser",
     "study_shuffle": "Mélanger",
-    "study_summary": "{visible} sur {total} affichées · Connues : {known} · À réviser : {practice}"
+    "study_summary": "{visible} sur {total} affichées · Connues : {known} · À réviser : {practice}",
+    "quiz_mode_off": "Auto-quiz : désactivé",
+    "quiz_mode_on": "Auto-quiz : activé"
   },
   "bingo": {
     "generator_title": "Générateur de bingo",
@@ -32830,7 +32848,8 @@
     "try_prompt": "Essayez d'abord de retrouver la réponse dans vos propres mots (facultatif, privé) :",
     "undo_remove": "Annuler la suppression",
     "your_recall": "Votre rappel",
-    "play_all": "Tout lire"
+    "play_all": "Tout lire",
+    "student_title": "FAQ"
   },
   "grades": {
     "k": "Maternelle",
@@ -35386,7 +35405,12 @@
       "printingpress": "PrintingPress",
       "skyschool": "SkySchool",
       "swimlab": "SwimLab",
-      "writecraft": "WriteCraft"
+      "writecraft": "WriteCraft",
+      "perception_lab_description": "Explore les illusions d'optique à travers six expériences réglables. Prédis, compare, révèle les mesures et explique comment le contexte change ce que tu vois.",
+      "plugin_back_to_all_tools": "Retour à tous les outils du Labo STEAM",
+      "plugin_load_error_suffix": " : erreur de chargement",
+      "plugin_retry_loading_prefix": "Réessayer de charger ",
+      "statslab_ap": "StatsLab AP"
     },
     "layers_slider": "Couches",
     "surface_area": "Aire de surface",
@@ -47341,7 +47365,9 @@
       "threshold": "Ce qui pourrait me faire changer d'avis :",
       "why_fit": "Pourquoi ce défi convient :",
       "workspace": "Espace de résolution de problèmes de l'élève",
-      "writing_space": "Espace de rédaction"
+      "writing_space": "Espace de rédaction",
+      "download_html": "📄 Télécharger une copie HTML",
+      "html_downloaded": "Portfolio HTML du Défi appliqué téléchargé."
     },
     "family": {
       "decide": {
@@ -50710,7 +50736,8 @@
     "scope_note": "S'applique au Texte adapté et au Lecteur immersif.",
     "section_aids": "Aides à la lecture",
     "section_colors": "Couleurs et thème",
-    "section_text": "Texte et espacement"
+    "section_text": "Texte et espacement",
+    "active_summary_prefix": "Actif"
   },
   "catalog": {
     "a11y_e_g_3_6_8_k": "ex. 3, 6-8, K",

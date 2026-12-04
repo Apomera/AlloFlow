@@ -69,9 +69,9 @@ describe('Adapted reading keyboard and multilingual parity', () => {
     const { handleSpeak } = mount({ isSideBySide, generatedContent: content('Uno.\n\n--- ENGLISH TRANSLATION ---\n\nOne.') });
     const sentences = host.querySelectorAll('[data-reading-sentence]');
     expect(sentences).toHaveLength(2); key(sentences[1], 'Enter');
-    // A sentence click restarts from that sentence in the reading's language
-    // (adapted_reader_fixes.test.js).
-    expect(handleSpeak).toHaveBeenCalledWith(expect.any(String), 'simplified-main', 1, true, 'English');
+    // A sentence click restarts from that sentence; bilingual passages pass undefined
+    // so each side speaks in its own language (view_simplified_source.jsx).
+    expect(handleSpeak).toHaveBeenCalledWith(expect.any(String), 'simplified-main', 1, true, undefined);
     expect(sentences[1].tabIndex).toBe(0);
   });
   it('uses roving word focus and keyboard glossary activation in stacked bilingual reading', () => {

@@ -464,6 +464,8 @@ describe('Wave 64 — STEM Lab Balanced Forces & Simple Machines (stem_forces_le
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
       '04-Worksheet-Editable.docx',
+      '05-CER-Lab-Report.html',
+      '06-CER-Lab-Report.docx',
     ]);
 
     // Reopen round-trip preserves hints

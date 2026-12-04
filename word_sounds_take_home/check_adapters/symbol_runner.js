@@ -569,6 +569,54 @@ module.exports = {
     ctx.root.appendChild(laneTrack);
     ctx.root.appendChild(coverButton);
     ctx.root.appendChild(padWrap);
+    if (!ctx.check) {
+      var srExText = (typeof item.workedExample === 'string' && item.workedExample.trim())
+        ? item.workedExample.trim()
+        : (item.dots > 0
+            ? 'Parallel example: Group the dots in your mind (such as 3 on top + 2 below = 5) instead of counting one by one, then press or tap the matching number.'
+            : (item.stroopInk
+                ? 'Parallel example: Focus on the ink color around the letters rather than reading the word itself (for example, the word "RED" printed in blue ink -> choose blue).'
+                : (item.sizePair
+                    ? 'Parallel example: Read the rule at the top carefully first (larger value vs. larger visual size), then compare the left and right numbers before tapping.'
+                    : (item.flankerCenter >= 0
+                        ? 'Parallel example: Lock your eyes onto the underlined middle character only and ignore the outside characters on either side.'
+                        : (isLockOn
+                            ? 'Parallel example: First move onto the active lane with Left/Right arrows or a tap to lock on, then press or tap the matching symbol.'
+                            : 'Parallel example: Look closely at the target symbol (such as b vs. d), say its name calmly aloud, then press or tap the matching choice.')))));
+      var srExOpen = false, srExLogged = false;
+      var srExBox = ctx.el('div', {
+        class: 'muted',
+        'data-sr-example': '',
+        role: 'status',
+        'aria-live': 'polite',
+        hidden: true,
+        style: 'margin:8px auto 0;max-width:520px;padding:8px 12px;border-inline-start:4px solid var(--accent);background:var(--soft);border-radius:8px;font-size:.95rem;line-height:1.45',
+      }, [
+        ctx.el('strong', { text: 'Worked example: ' }),
+        ctx.el('span', { text: srExText }),
+      ]);
+      var srExBtn = ctx.el('button', {
+        type: 'button',
+        'data-sr-example-btn': '1',
+        'aria-expanded': 'false',
+        style: 'min-height:44px',
+        on: { click: function () {
+          srExOpen = !srExOpen;
+          srExBox.hidden = !srExOpen;
+          srExBtn.setAttribute('aria-expanded', srExOpen ? 'true' : 'false');
+          srExBtn.textContent = srExOpen ? 'Hide worked example' : 'See worked example';
+          if (srExOpen) {
+            if (!srExLogged) {
+              srExLogged = true;
+              if (typeof ctx.support === 'function') ctx.support('workedExample');
+            }
+            if (typeof ctx.announce === 'function') ctx.announce('Worked example: ' + srExText);
+          }
+        } },
+      }, ['See worked example']);
+      ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center;margin-top:10px' }, [srExBtn]));
+      ctx.root.appendChild(srExBox);
+    }
     redraw();
     if (!ctx.noFocus && phase === 'play' && !ctx.isDone()) {
       if (isLockOn && laneButtons[aimLane]) {

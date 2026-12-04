@@ -15,8 +15,16 @@ beforeAll(() => {
   const start = source.indexOf('  function AssessmentItemAnalysisPanel(p)');
   const end = source.indexOf('  function LiveResultsDashboard(p)', start);
   expect(start).toBeGreaterThan(-1); expect(end).toBeGreaterThan(start);
-  const compiled = require('@babel/core').transformSync(source.slice(start, end), { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code;
-  Panel = new Function('React', 'window', compiled + '\nreturn AssessmentItemAnalysisPanel;')(React, scope);
+  const labelStart = source.indexOf('  function _quizReadableTypeLabel(type)');
+  const labelEnd = source.indexOf('  function QuizReadingSettingsButton(p)', labelStart);
+  expect(labelStart).toBeGreaterThan(-1); expect(labelEnd).toBeGreaterThan(labelStart);
+  const compiled = require('@babel/core').transformSync(source.slice(labelStart, labelEnd) + '\n' + source.slice(start, end), { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code;
+  const _quizGradedCopy = (_key, fallback, params) => {
+    let out = String(fallback || '');
+    if (params && typeof params === 'object') Object.keys(params).forEach(n => { out = out.split('{' + n + '}').join(String(params[n])); });
+    return out;
+  };
+  Panel = new Function('React', 'window', '_quizGradedCopy', compiled + '\nreturn AssessmentItemAnalysisPanel;')(React, scope, _quizGradedCopy);
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 });
 afterEach(async () => { if (root) await React.act(async () => root.unmount()); host?.remove(); root = host = null; });

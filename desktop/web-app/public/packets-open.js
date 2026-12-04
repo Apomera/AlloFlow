@@ -356,7 +356,7 @@
           if (!key || key.indexOf(KEY_PREFIX) !== 0) continue;
           var val = s.getItem(key);
           var parsed = null;
-          try { parsed = JSON.parse(val || ''); } catch (_) { parsed = null; }
+          try { parsed = JSON.parse(val || '', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = null; }
           if ((parsed && typeof parsed.name === 'string' && parsed.name.trim().toLowerCase() === target) || key.toLowerCase().slice(-(target.length + 1)) === ':' + target) {
             toDrop.push(key);
           }
@@ -542,6 +542,10 @@
     ar: 'Arabic',
     vi: 'Vietnamese',
     zh: 'Simplified Chinese',
+    so: 'Somali',
+    ht: 'Haitian Creole',
+    sw: 'Swahili',
+    fa: 'Farsi / Dari',
   };
 
   // What kind of file it is, from its two JSON blocks (as packets_reopen.js tells them apart).
@@ -551,7 +555,9 @@
     var blocks = (Array.isArray(lesson.blocks) ? lesson.blocks : []).filter(function (block) { return isObject(block) && typeof block.activity === 'string' && Array.isArray(block.items); });
     var every = function (pattern) { return blocks.length > 0 && blocks.every(function (block) { return pattern.test(block.activity); }); };
     var some = function (pattern) { return blocks.some(function (block) { return pattern.test(block.activity); }); };
-    var check = packet.mode === 'check' || packet.mode === 'probe' || lesson.mode === 'probe';
+    var allCheckPlaylist = isObject(lesson.playlist) && Array.isArray(lesson.playlist.stages) && lesson.playlist.stages.length > 0
+      && lesson.playlist.stages.every(function (st) { return isObject(st) && (st.mode === 'probe' || st.mode === 'check'); });
+    var check = packet.mode === 'check' || packet.mode === 'probe' || lesson.mode === 'probe' || allCheckPlaylist;
     var checkMeasure = isObject(m.check) ? String(m.check.measure || '') : '';
     var builderName = isObject(m.builder) ? String(m.builder.name || '') : '';
     var isSoundCheck = isObject(lesson.soundCheck) || checkMeasure === 'sound_skills_check' || /sound_check/i.test(builderName) || every(/^sound_skills_check$/);
@@ -586,7 +592,7 @@
       : kind === 'life' ? (check ? 'Life Skills check' : 'Life Skills practice')
       : kind === 'aac' ? 'AAC communication board'
       : kind === 'sel' ? 'Focus & UDL toolkit'
-      : kind === 'playlist' ? 'Unit playlist'
+      : kind === 'playlist' ? (allCheckPlaylist ? 'Unit playlist (Check)' : 'Unit playlist')
       : kind === 'compile' ? (check ? 'Compiled activity check' : 'Compiled activity')
       : kind === 'check' ? 'A check'
       : kind === 'math' ? 'Math fact practice'
@@ -602,17 +608,77 @@
     var base = named.indexOf(KEY_PREFIX) === 0 && named.length <= 300 ? named
       : (fallbackBase.length <= 300 ? fallbackBase : '');
     var metaAbout = isObject(parts.about) ? parts.about : null;
-    var rawLangs = (metaAbout && Array.isArray(metaAbout.homeLanguages) && metaAbout.homeLanguages.length)
-      ? metaAbout.homeLanguages
-      : (isObject(lesson.bilingual) && Array.isArray(lesson.bilingual.codes)
-        ? lesson.bilingual.codes
-        : (Array.isArray(lesson.homeLanguages) ? lesson.homeLanguages : []));
+    var rawLangs = [];
+    if (metaAbout && Array.isArray(metaAbout.homeLanguages)) rawLangs = rawLangs.concat(metaAbout.homeLanguages);
+    if (isObject(lesson.bilingual)) {
+      if (Array.isArray(lesson.bilingual.codes)) rawLangs = rawLangs.concat(lesson.bilingual.codes);
+      if (Array.isArray(lesson.bilingual.languages)) rawLangs = rawLangs.concat(lesson.bilingual.languages);
+      if (Array.isArray(lesson.bilingual.langs)) rawLangs = rawLangs.concat(lesson.bilingual.langs);
+      if (isObject(lesson.bilingual.packs)) rawLangs = rawLangs.concat(Object.keys(lesson.bilingual.packs));
+    }
+    if (Array.isArray(lesson.homeLanguages)) rawLangs = rawLangs.concat(lesson.homeLanguages);
     var homeLanguages = [];
     rawLangs.forEach(function (code) {
       var key = String(code || '').trim().toLowerCase();
       var name = Object.prototype.hasOwnProperty.call(HOME_LANG_NAMES, key) ? HOME_LANG_NAMES[key] : '';
       if (name && homeLanguages.indexOf(name) < 0) homeLanguages.push(name);
     });
+    var bilingualGlossaryCount = 0;
+    var bilingualGlossaryLanguages = [];
+    var rawGloss = (isObject(lesson.bilingual) && isObject(lesson.bilingual.glossary))
+      ? lesson.bilingual.glossary
+      : (isObject(lesson.bilingualGlossary) ? lesson.bilingualGlossary : null);
+    if (metaAbout && typeof metaAbout.bilingualGlossaryCount === 'number' && metaAbout.bilingualGlossaryCount > 0) {
+      bilingualGlossaryCount = metaAbout.bilingualGlossaryCount;
+    } else if (rawGloss) {
+      Object.keys(rawGloss).forEach(function (t) {
+        if (t && t !== '__proto__' && t !== 'constructor' && t !== 'prototype' && isObject(rawGloss[t]) && Object.keys(rawGloss[t]).length) {
+          bilingualGlossaryCount++;
+        }
+      });
+    }
+    if (bilingualGlossaryCount > 0) {
+      var rawGlossLangs = [];
+      if (metaAbout && Array.isArray(metaAbout.bilingualGlossaryLanguages)) {
+        rawGlossLangs = rawGlossLangs.concat(metaAbout.bilingualGlossaryLanguages);
+      } else if (rawGloss) {
+        var seenGlossLang = Object.create(null);
+        Object.keys(rawGloss).forEach(function (t) {
+          if (!t || t === '__proto__' || t === 'constructor' || t === 'prototype' || !isObject(rawGloss[t])) return;
+          Object.keys(rawGloss[t]).forEach(function (k) {
+            var c = String(k || '').trim().toLowerCase();
+            if (Object.prototype.hasOwnProperty.call(HOME_LANG_NAMES, c) && typeof rawGloss[t][k] === 'string' && rawGloss[t][k].trim()) {
+              seenGlossLang[c] = true;
+            }
+          });
+        });
+        Object.keys(HOME_LANG_NAMES).forEach(function (c) {
+          if (seenGlossLang[c]) rawGlossLangs.push(c);
+        });
+      }
+      rawGlossLangs.forEach(function (code) {
+        var key = String(code || '').trim().toLowerCase();
+        var name = Object.prototype.hasOwnProperty.call(HOME_LANG_NAMES, key) ? HOME_LANG_NAMES[key] : '';
+        if (name && bilingualGlossaryLanguages.indexOf(name) < 0) bilingualGlossaryLanguages.push(name);
+      });
+    }
+    var workedExampleCount = 0;
+    if (!check) {
+      if (metaAbout && typeof metaAbout.workedExampleCount === 'number' && metaAbout.workedExampleCount > 0) {
+        workedExampleCount = metaAbout.workedExampleCount;
+      } else {
+        blocks.forEach(function (b) {
+          var act = String(b.activity || '');
+          (Array.isArray(b.items) ? b.items : []).forEach(function (it) {
+            if (!isObject(it)) return;
+            if (typeof it.workedExample === 'string' && it.workedExample.trim()) { workedExampleCount++; return; }
+            if (Array.isArray(it.pathways) && it.pathways.some(function (pw) { return isObject(pw) && isObject(pw.data) && typeof pw.data.workedExample === 'string' && pw.data.workedExample.trim(); })) { workedExampleCount++; return; }
+            if (Array.isArray(it.sections) && it.sections.some(function (sec) { return isObject(sec) && typeof sec.example === 'string' && sec.example.trim(); })) { workedExampleCount++; return; }
+            if ((act === 'math_ccc' || act === 'math_rehearsal') && typeof it.word === 'string' && it.word.trim()) workedExampleCount++;
+          });
+        });
+      }
+    }
     var stationMode = (metaAbout && metaAbout.stationMode === true) || lesson.stationMode === true || m.stationMode === true;
     var readAloudAccommodation = (metaAbout && metaAbout.readAloudAccommodation === true)
       || (isObject(lesson.check) && lesson.check.readAloudAccommodation === true)
@@ -628,9 +694,10 @@
       else stageCount = blocks.filter(function (b) { return b.activity !== 'playlist_roadmap'; }).length;
     }
     var nonScored = kind === 'aac' || kind === 'sel';
+    var checkIntegrityClean = Boolean(check && !workedExampleCount && !bilingualGlossaryCount);
     // A read-along has pages to listen to, not questions.
-    if (kind === 'read') return { kind: kind, label: label, check: false, items: 0, pages: all.length, title: title, learner: learner, base: base, homeLanguages: homeLanguages, stationMode: stationMode, readAloudAccommodation: false, discontinueAfter3Errors: false, sealedQr: sealedQr, stageCount: 0, nonScored: false };
-    return { kind: kind, label: label, check: check, items: items, title: title, learner: learner, base: base, homeLanguages: homeLanguages, stationMode: stationMode, readAloudAccommodation: readAloudAccommodation, discontinueAfter3Errors: discontinueAfter3Errors, sealedQr: sealedQr, stageCount: stageCount, nonScored: nonScored };
+    if (kind === 'read') return { kind: kind, label: label, check: false, items: 0, pages: all.length, title: title, learner: learner, base: base, homeLanguages: homeLanguages, bilingualGlossaryCount: bilingualGlossaryCount, bilingualGlossaryLanguages: bilingualGlossaryLanguages, workedExampleCount: workedExampleCount, checkIntegrityClean: false, stationMode: stationMode, readAloudAccommodation: false, discontinueAfter3Errors: false, sealedQr: sealedQr, stageCount: 0, nonScored: false };
+    return { kind: kind, label: label, check: check, items: items, title: title, learner: learner, base: base, homeLanguages: homeLanguages, bilingualGlossaryCount: bilingualGlossaryCount, bilingualGlossaryLanguages: bilingualGlossaryLanguages, workedExampleCount: workedExampleCount, checkIntegrityClean: checkIntegrityClean, stationMode: stationMode, readAloudAccommodation: readAloudAccommodation, discontinueAfter3Errors: discontinueAfter3Errors, sealedQr: sealedQr, stageCount: stageCount, nonScored: nonScored };
   }
 
   function problem(line, link) {
@@ -742,10 +809,31 @@
     if (about.readAloudAccommodation) line.push('Check accommodation: Read Aloud.');
     if (about.discontinueAfter3Errors) line.push('3-error ceiling rule.');
     if (about.homeLanguages && about.homeLanguages.length) line.push('Home languages: ' + about.homeLanguages.join(', ') + '.');
+    if (about.bilingualGlossaryCount > 0) line.push('Offline bilingual glossary: ' + count(about.bilingualGlossaryCount, 'term', 'terms') + '.');
+    if (about.bilingualGlossaryLanguages && about.bilingualGlossaryLanguages.length) line.push('Glossary languages: ' + about.bilingualGlossaryLanguages.join(', ') + '.');
+    if (about.workedExampleCount > 0 && about.kind !== 'words' && about.kind !== 'vocab') line.push('Worked examples: ' + count(about.workedExampleCount, 'item', 'items') + '.');
     if (about.stationMode) line.push('Shared device station mode.');
     if (about.sealedQr) line.push('Sealed QR results enabled.');
     setText('found-line', line.join(' '));
     show('found-line', line.length > 0);
+    var foundLineEl = $('found-line');
+    var integEl = $('found-integrity');
+    if (!integEl && foundLineEl && foundLineEl.parentNode) {
+      integEl = doc.createElement('p');
+      integEl.id = 'found-integrity';
+      integEl.className = 'hint';
+      integEl.setAttribute('data-check-integrity', '1');
+      if (foundLineEl.nextSibling) foundLineEl.parentNode.insertBefore(integEl, foundLineEl.nextSibling);
+      else foundLineEl.parentNode.appendChild(integEl);
+    }
+    if (integEl) {
+      var showInteg = !!(about.check && !about.workedExampleCount);
+      integEl.textContent = showInteg
+        ? ('Check integrity: hints and worked examples omitted in Check mode.'
+          + (about.checkIntegrityClean ? ' Practice-only bilingual glossary omitted.' : ''))
+        : '';
+      integEl.hidden = !showInteg;
+    }
     drawPlace();
     syncKeepButton();
     setText('shelf-said', '');
@@ -801,7 +889,7 @@
     var fallback = 'Your place in this file is kept on this device. Start goes on from there.';
     if (keys.length > 1) return fallback;
     var parsed = null;
-    try { parsed = JSON.parse(keptMap[keys[0]]); } catch (_) { parsed = null; }
+    try { parsed = JSON.parse(keptMap[keys[0]], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = null; }
     if (!isObject(parsed)) return fallback;
     if (parsed.finishedAt || (isObject(parsed.check) && parsed.check.phase === 'done')) {
       return 'Finished \u2014 open to see or save results.';
@@ -933,7 +1021,7 @@
     if (value !== null && (typeof value !== 'string' || value.length > MAX_VALUE)) return;
     var parsed = null;
     if (value !== null) {
-      try { parsed = JSON.parse(value); if (!isObject(parsed)) return; } catch (_) { return; }
+      try { parsed = JSON.parse(value, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); if (!isObject(parsed)) return; } catch (_) { return; }
     }
     if (value === null) {
       session.finished = false;

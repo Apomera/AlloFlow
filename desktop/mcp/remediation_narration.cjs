@@ -105,7 +105,7 @@ function completionFingerprint(o, sourceHash, runtimeHash) {
 function loadCompletion(file, fingerprint, outputDir, epub) {
   try {
     if(fs.statSync(file).size>16*1024*1024)return null;
-    const record=JSON.parse(fs.readFileSync(file,'utf8'));
+    const record=JSON.parse(fs.readFileSync(file,'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if(record.version!==1||record.fingerprint!==fingerprint||record.result?.status!=='completed')return null;
     const required=['audioWav','audioMp3','narratedHtml','narrationReport',...(epub?['readalongEpub']:[])];
     const validatorRoles=['epubcheckReport','epubAccessibilityReport'];
@@ -136,7 +136,7 @@ function clipCachePath(stateDir,runtimeHash,mode,segment,route) {
 }
 function readClipCache(stem) {
   try{
-    const m=JSON.parse(readRegularBounded(stem+'.json',MAX_CLIP_META_BYTES).toString('utf8')),wav=readRegularBounded(stem+'.wav',MAX_CLIP_AUDIO_BYTES),mp3=readRegularBounded(stem+'.mp3',MAX_CLIP_AUDIO_BYTES);
+    const m=JSON.parse(readRegularBounded(stem+'.json',MAX_CLIP_META_BYTES).toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }),wav=readRegularBounded(stem+'.wav',MAX_CLIP_AUDIO_BYTES),mp3=readRegularBounded(stem+'.mp3',MAX_CLIP_AUDIO_BYTES);
     if(m.wav!==hash(wav)||m.mp3!==hash(mp3)||mp3.length<32)return null;
     const info=wavInfo(wav);return info.fmt.readUInt32LE(4)===24000?info:null;
   }catch(_){return null;}

@@ -210,7 +210,7 @@
             // Guard against even an unexpected successful response reflecting a bearer credential.
             if (body.includes(token) || body.includes(encodeURIComponent(token))) fail('CREDENTIAL_IN_RESPONSE');
             let parsed;
-            try { parsed = JSON.parse(body); } catch (_) { fail('MALFORMED_RESPONSE'); }
+            try { parsed = JSON.parse(body, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { fail('MALFORMED_RESPONSE'); }
             body = '';
             // JSON escapes must not hide credentials in a course label or subsequent page token.
             if (containsCredential(parsed, token)) fail('CREDENTIAL_IN_RESPONSE');

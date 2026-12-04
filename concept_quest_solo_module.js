@@ -1748,7 +1748,7 @@
       requireValue(typeof raw === 'string', 'The saved adventure could not be read.'); revision=digest(raw);
       if (raw.length > MAX_CHARS) return failure('corrupt','This saved adventure is too large to restore. Start a new adventure to replace it.',revision);
       var envelope;
-      try { envelope=JSON.parse(raw); } catch (_) { return failure('corrupt','This saved adventure could not be read. Start a new adventure to replace it.',revision); }
+      try { envelope=JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return failure('corrupt','This saved adventure could not be read. Start a new adventure to replace it.',revision); }
       try { if (!plain(envelope) || envelope.version !== VERSION || canonical(envelope.owner) !== canonical(identity(context)) || !plain(envelope.snapshot)) return failure('corrupt','This saved adventure does not match this learner and resource.',revision); } catch (_) { return failure('corrupt','This saved adventure does not match this learner and resource.',revision); }
       if (typeof envelope.snapshot.sourceFingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(envelope.snapshot.sourceFingerprint)) return failure('corrupt','The saved source identity is invalid.',revision);
       if (envelope.snapshot.sourceFingerprint !== sourceFingerprint(context)) return failure('stale','The assessment has changed since this adventure was saved. Start a new adventure to use the updated questions.',revision);
@@ -1993,7 +1993,10 @@ const ConceptQuestSoloGMHelpers = (() => {
   }
   function parseResponse(response, ctx) {
     if (typeof response !== 'string' || response.length > LIMITS.response) throw new Error('invalid-response');
-    const raw = JSON.parse(response.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+    const raw = JSON.parse(response.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''), function (k, v) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') throw new Error('invalid-response');
+      return v;
+    });
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('invalid-response');
     const allowed = ['narrative', 'character', 'feedback', 'evidence', 'choices', 'memory'];
     if (Object.keys(raw).some(key => !allowed.includes(key))) throw new Error('invalid-response');

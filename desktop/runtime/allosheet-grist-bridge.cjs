@@ -752,7 +752,7 @@ function createAlloSheetGristBridge(options = {}) {
     let payload = {};
     if (raw) {
       try {
-        payload = JSON.parse(raw);
+        payload = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       } catch (_) {
         throw new AlloSheetBridgeError('Grist returned an unreadable response.', 502, 'invalid-upstream-response');
       }

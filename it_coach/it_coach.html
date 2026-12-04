@@ -545,7 +545,7 @@
   }
   function loadBackendCfg() {
     try {
-      var raw = JSON.parse(localStorage.getItem(BE_KEY) || '{}');
+      var raw = JSON.parse(localStorage.getItem(BE_KEY) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       var backend = String(raw.backend || 'ollama');
       if (SUPPORTED_BACKENDS.indexOf(backend) === -1) return defaultBackendCfg();
       return {
@@ -706,9 +706,9 @@
 
   function parseReply(res) {
     var text = (typeof res === 'string') ? res : ((res && (res.text || res.output)) || JSON.stringify(res));
-    try { return JSON.parse(text); } catch (_) {}
+    try { return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
     var m = /\{[\s\S]*\}/.exec(String(text || ''));
-    if (m) { try { return JSON.parse(m[0]); } catch (_2) {} }
+    if (m) { try { return JSON.parse(m[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_2) {} }
     return null;
   }
 

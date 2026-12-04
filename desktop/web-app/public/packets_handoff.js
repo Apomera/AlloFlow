@@ -2413,6 +2413,83 @@
       + '</aside>';
   }
 
+  // Shared print-friendly Practice-only Worked Example Reference box (Wave 102).
+  // Strictly returns null / '' when mode === 'probe' so Check printouts never show worked examples.
+  function normalizePaperWorkedExamples(raw, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    if (o.mode === 'probe' || o.mode === 'check') return [];
+    var list = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+    var max = Math.max(1, Math.min(6, Number(o.max) || 3));
+    var seen = Object.create(null);
+    var out = [];
+    list.forEach(function (entry) {
+      if (out.length >= max) return;
+      var label = '';
+      var text = '';
+      if (typeof entry === 'string') {
+        text = entry;
+      } else if (entry && typeof entry === 'object') {
+        label = String(entry.label || entry.title || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+        text = String(entry.text || entry.workedExample || '').replace(/\s+/g, ' ').trim();
+      }
+      text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 280);
+      if (!text) return;
+      var key = text.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push({ label: label, text: text });
+    });
+    return out;
+  }
+
+  function renderPaperWorkedExamplesCard(doc, raw, opts) {
+    if (!doc || typeof doc.createElement !== 'function') return null;
+    var entries = normalizePaperWorkedExamples(raw, opts);
+    if (!entries.length) return null;
+    var heading = (opts && opts.heading) ? String(opts.heading) : 'Worked Example Reference (Practice)';
+    var box = doc.createElement('aside');
+    box.className = 'paper-examples';
+    box.setAttribute('data-paper-examples', '1');
+    box.setAttribute('aria-label', heading);
+    var head = doc.createElement('p');
+    head.className = 'paper-examples-head';
+    head.textContent = heading;
+    box.appendChild(head);
+    var ul = doc.createElement('ul');
+    ul.className = 'paper-examples-list';
+    entries.forEach(function (entry) {
+      var li = doc.createElement('li');
+      li.className = 'paper-examples-item';
+      if (entry.label) {
+        var strong = doc.createElement('strong');
+        strong.textContent = entry.label + ': ';
+        li.appendChild(strong);
+      }
+      li.appendChild(doc.createTextNode(entry.text));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+
+  function renderPaperWorkedExamplesHtml(raw, opts) {
+    var entries = normalizePaperWorkedExamples(raw, opts);
+    if (!entries.length) return '';
+    var esc = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var heading = (opts && opts.heading) ? String(opts.heading) : 'Worked Example Reference (Practice)';
+    var items = entries.map(function (entry) {
+      return '<li class="paper-examples-item">'
+        + (entry.label ? '<strong>' + esc(entry.label) + ': </strong>' : '')
+        + esc(entry.text) + '</li>';
+    }).join('');
+    return '<aside class="paper-examples" data-paper-examples="1" aria-label="' + esc(heading) + '">'
+      + '<p class="paper-examples-head">' + esc(heading) + '</p>'
+      + '<ul class="paper-examples-list">' + items + '</ul>'
+      + '</aside>';
+  }
+
   function toArrayBufferLike(v) {
     if (!v || typeof v !== 'object') return null;
     if (typeof v.byteLength === 'number' && !v.buffer) return v.byteLength > 0 ? v : null;
@@ -2619,7 +2696,7 @@
     return btn;
   }
 
-  var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
+  var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
     showBuildProblem: showBuildProblem, showSizeWarning: showSizeWarning, startDownload: startDownload, QR_SWITCH_LINKS_BOX: true,
     LARGE_FILE_BYTES: LARGE_FILE_BYTES, LARGE_FILE_SAID: LARGE_FILE_SAID, CANNOT_SAVE_SAID: CANNOT_SAVE_SAID, BUILD_FAILED_SAID: BUILD_FAILED_SAID };
   root.AlloPacketHandoff = api;

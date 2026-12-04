@@ -3,18 +3,19 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync(process.env.ALLO_LOOKUP_HOST_CANDIDATE || 'host_handlers_source.jsx', 'utf8');
 const start = source.indexOf('const handleFetchWordImage = async (word) => {'), end = source.indexOf('const _legacyResolveReadAloudAudio =', start);
 if (start < 0 || end < 0) throw Error('Image handler extraction failed');
-const createHandler = new Function('__d', source.slice(start, end) + '\nreturn handleFetchWordImage;');
+const createHandler = new Function('__d', 'ensureSymbolBank', source.slice(start, end) + '\nreturn handleFetchWordImage;');
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 const popup = (passage = 'The river bank is steep.', language = 'English', text = 'The edge of a river.') => ({ word: 'bank', text, language, lookupRequest: Object.freeze({ language, grade: '3', passageText: passage, selectionStart: passage.indexOf('bank') }) });
 function fixture(batched = false) {
+  window.AlloSymbolBank = {};
   const state = { definitionData: popup(), generatedContent: { id: 'saved', data: 'Saved passage' }, activeView: 'simplified' }, queue = [];
   const requests = [], cache = new Map();
   const deps = { get definitionData() { return state.definitionData; }, get generatedContent() { return state.generatedContent; }, get activeView() { return state.activeView; },
     wordImageCacheRef: { current: cache }, warnLog: vi.fn(), callImagen: vi.fn(() => { const request = deferred(); requests.push(request); return request.promise; }),
     setDefinitionData: update => { if (batched) queue.push(update); else state.definitionData = update(state.definitionData); } };
-  return { state, deps, requests, cache, run: word => createHandler(deps)(word), flush: () => queue.splice(0).forEach(update => { state.definitionData = update(state.definitionData); }) };
+  return { state, deps, requests, cache, run: word => createHandler(deps, async () => null)(word), flush: () => queue.splice(0).forEach(update => { state.definitionData = update(state.definitionData); }) };
 }
-afterEach(() => { delete window.__alloStudentAiDisabled; delete window.AlloFlowConfig; vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { delete window.AlloSymbolBank; delete window.__alloStudentAiDisabled; delete window.AlloFlowConfig; vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('reading word image ownership and context', () => {
   it.each(['different word', 'same word', 'changed meaning', 'close', 'resource', 'edited text', 'navigation'])('ignores stale success after %s', async change => {

@@ -356,7 +356,9 @@ function udlwalkLoad(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw, function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    });
     return parsed == null ? fallback : parsed;
   } catch (_) {
     return fallback;
@@ -706,7 +708,14 @@ function udlwalkFeedbackHtml(session, teacher, anonymize) {
     return "<li>" + esc(ind ? ind.label : m.id) + "</li>";
   }).join("\n");
   const consider = fb.consider ? "<h2>One thing to consider</h2>\n<p><strong>" + esc(fb.consider.guideline) + ":</strong> " + esc(fb.consider.prompt) + "</p>" + (fb.suggestion ? "\n<p>" + esc(fb.suggestion) + "</p>" : "") : "";
-  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>UDL Walkthrough feedback — ' + who + " — " + esc(session.date || "") + '</title>\n<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.5}\nh1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:.4rem}\nh2{font-size:1.05rem;margin-top:1.4rem}\n.meta{color:#475569;font-size:.9rem}\nul{padding-left:1.2rem}\nli{margin:.35rem 0}\n.note{white-space:pre-wrap}\nfooter{margin-top:2rem;border-top:1px solid #cbd5e1;padding-top:.6rem;font-size:.75rem;color:#64748b}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n<h1>UDL Walkthrough feedback — ' + who + '</h1>\n<p class="meta">' + meta + "</p>\n<h2>Strengths observed</h2>\n" + (strengths ? "<ul>\n" + strengths + "\n</ul>" : '<p>Nothing was rated "observed" on this visit.</p>') + "\n" + consider + "\n" + (moments ? "<h2>Student moments</h2>\n<ul>\n" + moments + "\n</ul>\n" : "") + (session.summaryNote ? '<h2>Observer note</h2>\n<p class="note">' + esc(session.summaryNote) + "</p>\n" : "") + "<footer>UDL-aligned look-fors based on the CAST UDL Guidelines 3.0 structure — not a validated fidelity instrument. Growth-framed: instructional-practice feedback, not evaluation. Recorded locally on the observer’s device.</footer>\n</body>\n</html>\n";
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
+<title>UDL Walkthrough feedback — ` + who + " — " + esc(session.date || "") + '</title>\n<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.5}\nh1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:.4rem}\nh2{font-size:1.05rem;margin-top:1.4rem}\n.meta{color:#475569;font-size:.9rem}\nul{padding-left:1.2rem}\nli{margin:.35rem 0}\n.note{white-space:pre-wrap}\nfooter{margin-top:2rem;border-top:1px solid #cbd5e1;padding-top:.6rem;font-size:.75rem;color:#64748b}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n<h1>UDL Walkthrough feedback — ' + who + '</h1>\n<p class="meta">' + meta + "</p>\n<h2>Strengths observed</h2>\n" + (strengths ? "<ul>\n" + strengths + "\n</ul>" : '<p>Nothing was rated "observed" on this visit.</p>') + "\n" + consider + "\n" + (moments ? "<h2>Student moments</h2>\n<ul>\n" + moments + "\n</ul>\n" : "") + (session.summaryNote ? '<h2>Observer note</h2>\n<p class="note">' + esc(session.summaryNote) + "</p>\n" : "") + "<footer>UDL-aligned look-fors based on the CAST UDL Guidelines 3.0 structure — not a validated fidelity instrument. Growth-framed: instructional-practice feedback, not evaluation. Recorded locally on the observer’s device.</footer>\n</body>\n</html>\n";
 }
 function udlwalkDownload(filename, mime, content, addToast, okMsg, failMsg) {
   try {

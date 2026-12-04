@@ -3370,7 +3370,7 @@
       }
     }
     if (homeLanguages.length) lesson.homeLanguages = homeLanguages;
-    if (hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
+    if (lesson.mode !== 'probe' && hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
     if (cfg.stationMode === true) lesson.stationMode = true;
     return lesson;
   }
@@ -3393,10 +3393,11 @@
       ? true
       : (opts.allowReadAloudInCheck === true || (opts.allowReadAloudInCheck !== false && lesson.readAloud !== false));
 
+    if (isProbe && lesson.bilingualGlossary) delete lesson.bilingualGlossary;
     var rawLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
-    var rawGloss = opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary;
-    var hasGloss = !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
+    var rawGloss = isProbe ? null : (opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary);
+    var hasGloss = !isProbe && !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
 
     var buildOpts = {
       extraAdapters: isProbe ? undefined : ADAPTERS,

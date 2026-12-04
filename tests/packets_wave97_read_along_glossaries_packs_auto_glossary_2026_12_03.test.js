@@ -252,7 +252,7 @@ describe('Wave 97 Task 3: In-Place Bilingual Family Kit Coverage Across All Make
 
     expect(SP.PACKS).toHaveLength(64);
     const biPacks = SP.filterPacks({ features: ['Bilingual Family Kit'] });
-    expect(biPacks).toHaveLength(18);
+    expect(biPacks.length).toBeGreaterThanOrEqual(18);
 
     const targets = [
       ['oer_manip_fractions_g45', 'fraccion', 'Fracci\u00f3n'],

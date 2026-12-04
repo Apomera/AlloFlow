@@ -1024,7 +1024,9 @@
     if (!raw) return { support: null, revision: null };
     try {
       if (raw.length > SUPPORT_MAX_CHARS + 33e3) throw Error();
-      const record = JSON.parse(raw);
+      const record = JSON.parse(raw, function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       if (record.board !== JSON.stringify(board)) throw Error();
       return { support: prepareSupport(record.support, board), revision: raw };
     } catch (_) {
@@ -1308,7 +1310,9 @@
     if (typeof text3 !== "string" || !text3.trim()) throw jsonError("empty");
     const stripped = text3.replace(/^\ufeff/, "").replace(/^\s*```[a-zA-Z]*[ \t]*\r?\n?/, "").replace(/\s*```\s*$/, "").trim();
     try {
-      const strict = JSON.parse(stripped);
+      const strict = JSON.parse(stripped, function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       if (isObject(strict) || Array.isArray(strict)) return unwrap(strict, /* @__PURE__ */ new Set());
     } catch (_) {
     }
@@ -4070,7 +4074,9 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
     try {
       const raw = storage.getItem(key3);
       if (!raw || raw.length > 300) return null;
-      const value = JSON.parse(raw);
+      const value = JSON.parse(raw, function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       return Array.isArray(value) && value.length === 5 && Number.isInteger(value[0]) && value[0] >= 0 && ["choose", "answer", "review"].includes(value[1]) && typeof value[2] === "string" && Number.isInteger(value[3]) && value[3] >= 0 && typeof value[4] === "boolean" ? raw : null;
     } catch (_) {
       return null;
@@ -4348,7 +4354,9 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
     if (raw === null) return { raw, reports: [] };
     try {
       if (raw.length > 2e6) throw Error();
-      const data = JSON.parse(raw), who = identity2(appId, owner);
+      const data = JSON.parse(raw, function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      }), who = identity2(appId, owner);
       if (data.version !== 1 || data.appId !== who.appId || data.owner !== who.owner || !Array.isArray(data.reports) || data.reports.length > 12 || data.reports.some((report) => !validReport(report) || typeof report.id !== "string")) throw Error();
       return { raw, reports: data.reports };
     } catch (_) {
@@ -4408,7 +4416,9 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
   var object3 = (value) => !!value && typeof value === "object" && !Array.isArray(value);
   function readStore(storage, appId, owner) {
     try {
-      const data = JSON.parse(storage.getItem(responseStoreKey(appId, owner)) || "null");
+      const data = JSON.parse(storage.getItem(responseStoreKey(appId, owner)) || "null", function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       return object3(data) && data.version === 1 && object3(data.games) ? data : { version: 1, games: {} };
     } catch (_) {
       return { version: 1, games: {} };
@@ -4841,7 +4851,9 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
     if (typeof text3 !== "string" || text3.length > SUPPORT_MAX_CHARS + MAX_BOARD_FILE_CHARS) throw Error("board-file-size");
     let raw;
     try {
-      raw = JSON.parse(text3.replace(/^\uFEFF/, ""));
+      raw = JSON.parse(text3.replace(/^\uFEFF/, ""), function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
     } catch (_) {
       throw Error("board-file-format");
     }
@@ -9169,7 +9181,10 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
         }
       };
       isolate();
-      const observer = new MutationObserver(isolate);
+      const observer = new MutationObserver((records2) => {
+        if (records2.every((r) => dialog && (dialog === r.target || dialog.contains(r.target)))) return;
+        isolate();
+      });
       observer.observe(document.body, { childList: true, subtree: true });
       const focusable = () => [...dialog.querySelectorAll("button,input,select,textarea,summary,a[href],[tabindex]")].filter((el) => el.tabIndex >= 0 && !el.matches(":disabled") && !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.closest("[inert]") && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" && ![...dialog.querySelectorAll("details:not([open])")].some((d) => d.contains(el) && el !== d.querySelector("summary")));
       dialog.querySelector("button")?.focus();
@@ -10064,7 +10079,9 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
       try {
         const raw = sessionStorage.getItem(storageKey);
         if (raw && raw.length < 1e3) {
-          const action2 = JSON.parse(raw);
+          const action2 = JSON.parse(raw, function(k, v) {
+            return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+          });
           if (validAction(action2, state.attemptId, run.turn, stepOf(run).retryRound || 0)) {
             pendingRef.current = action2;
             setPending(action2);

@@ -1154,7 +1154,7 @@ function normalizeDesign(input){
 function parseDesignJson(raw){
   if(typeof raw !== 'string' || !raw.length) throw new Error('empty design');
   if(raw.length > DESIGN_MAX_JSON_CHARS) throw new Error('design is too large');
-  return normalizeDesign(JSON.parse(raw));
+  return normalizeDesign(JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v));
 }
 /* @clab-design-normalize-end */
 const DESIGN_BACKUP_KEY = 'coaster_lab_design_recovery_v1';
@@ -1267,7 +1267,7 @@ function physicsPitProgress(state){
 }
 /* @clab-physics-pit-end */
 const PHYSICS_PIT_KEY = 'coaster_lab_physics_pit_v1';
-let physicsPit = (() => { try{ return normalizePhysicsPit(JSON.parse(localStorage.getItem(PHYSICS_PIT_KEY) || 'null')); }catch(_e){ return normalizePhysicsPit(null); } })();
+let physicsPit = (() => { try{ return normalizePhysicsPit(JSON.parse(localStorage.getItem(PHYSICS_PIT_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); }catch(_e){ return normalizePhysicsPit(null); } })();
 let physicsPitSaved = true;
 function savePhysicsPit(){
   try{ localStorage.setItem(PHYSICS_PIT_KEY, JSON.stringify(physicsPit)); physicsPitSaved = true; }catch(_e){ physicsPitSaved = false; }
@@ -1432,7 +1432,7 @@ let guidedState = (() => {
 })();
 let guidedRecord = { attempts: 0, revisions: 0, prediction: null, history: [], conditions: null, studentReflection: '', teacherNotes: '' };
 try{
-  const rawRecord = JSON.parse(localStorage.getItem(GUIDED_RECORD_KEY) || 'null');
+  const rawRecord = JSON.parse(localStorage.getItem(GUIDED_RECORD_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   if(rawRecord && typeof rawRecord === 'object'){
     guidedRecord = { attempts: Math.max(0, Number(rawRecord.attempts) || 0), revisions: Math.max(0, Number(rawRecord.revisions) || 0), prediction: rawRecord.prediction && typeof rawRecord.prediction === 'object' ? rawRecord.prediction : null, history: Array.isArray(rawRecord.history) ? rawRecord.history.filter(item => item && typeof item === 'object').slice(-GUIDED_HISTORY_LIMIT) : [],
     comparisonDrafts: rawRecord.comparisonDrafts, conditions: rawRecord.conditions && typeof rawRecord.conditions === 'object' ? rawRecord.conditions : null, studentReflection: typeof rawRecord.studentReflection === 'string' ? rawRecord.studentReflection.slice(0, 2400) : '', teacherNotes: typeof rawRecord.teacherNotes === 'string' ? rawRecord.teacherNotes.slice(0, 2400) : '' };
@@ -1457,7 +1457,7 @@ function normalizeGuidedRubricWeights(raw){
   }, {});
 }
 let guidedRubricWeights = (() => {
-  try{ return normalizeGuidedRubricWeights(JSON.parse(localStorage.getItem(GUIDED_RUBRIC_KEY) || 'null')); }catch(_e){ return { ...GUIDED_RUBRIC_DEFAULTS }; }
+  try{ return normalizeGuidedRubricWeights(JSON.parse(localStorage.getItem(GUIDED_RUBRIC_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); }catch(_e){ return { ...GUIDED_RUBRIC_DEFAULTS }; }
 })();
 function persistGuidedRubricWeights(){
   try{ localStorage.setItem(GUIDED_RUBRIC_KEY, JSON.stringify(guidedRubricWeights)); }catch(_e){}
@@ -1495,7 +1495,7 @@ function normalizeGuidedReview(raw){
   };
 }
 let guidedReview = (() => {
-  try{ return normalizeGuidedReview(JSON.parse(localStorage.getItem(GUIDED_REVIEW_KEY) || 'null')); }catch(_e){ return { locked: false, finalizedAt: '', reviewer: '', snapshot: null }; }
+  try{ return normalizeGuidedReview(JSON.parse(localStorage.getItem(GUIDED_REVIEW_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); }catch(_e){ return { locked: false, finalizedAt: '', reviewer: '', snapshot: null }; }
 })();
 function persistGuidedReview(){
   try{ localStorage.setItem(GUIDED_REVIEW_KEY, JSON.stringify(guidedReview)); }catch(_e){}
@@ -4454,7 +4454,7 @@ function freshCalcTries(){ return { tries: {}, last: {}, at: {}, seen: {}, after
 function loadCalcTries(){
   const out = freshCalcTries();
   try{
-    const raw = JSON.parse(localStorage.getItem(CALC_TRIES_KEY) || 'null');
+    const raw = JSON.parse(localStorage.getItem(CALC_TRIES_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if(raw && typeof raw === 'object'){
       for(const id of CALC_IDS){
         const n = raw.tries && raw.tries[id];
@@ -5335,7 +5335,7 @@ function guidedCsvNumber(value, digits){
 }
 function guidedDesignNodeCount(entry){
   try{
-    const points = JSON.parse(entry && entry.designKey || '');
+    const points = JSON.parse(entry && entry.designKey || '', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return Array.isArray(points) ? points.length : '';
   }catch(_e){
     return '';
@@ -5467,7 +5467,7 @@ function guidedExperimentDiff(a, b){
 function guidedDesignChangeStats(beforeEntry, afterEntry){
   let before;
   let after;
-  try{ before = JSON.parse(beforeEntry && beforeEntry.designKey || ''); after = JSON.parse(afterEntry && afterEntry.designKey || ''); }catch(_e){ return { available: false, changed: 0, largestHeight: 0, largestBank: 0 }; }
+  try{ before = JSON.parse(beforeEntry && beforeEntry.designKey || '', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); after = JSON.parse(afterEntry && afterEntry.designKey || '', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }catch(_e){ return { available: false, changed: 0, largestHeight: 0, largestBank: 0 }; }
   if(!Array.isArray(before) || !Array.isArray(after)) return { available: false, changed: 0, largestHeight: 0, largestBank: 0 };
   let changed = 0;
   let largestHeight = 0;
@@ -5803,7 +5803,7 @@ function guidedEvidenceStoryContext(tele){
   const goal = matching && matching.goal || activeChallenge || 'hill20';
   let storyPoints = design.points;
   try{
-    const savedPoints = JSON.parse(matching && matching.designKey || tele && tele.designKey || '[]');
+    const savedPoints = JSON.parse(matching && matching.designKey || tele && tele.designKey || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if(Array.isArray(savedPoints) && savedPoints.length) storyPoints = savedPoints;
   }catch(_e){}
   const current = tele && tele.experimentSignature && tele.experimentSignature === guidedCurrentExperimentSignature();
@@ -6677,7 +6677,7 @@ const MISSIONS = [
 ];
 const MISSION_KEY = 'coaster_lab_missions_v1';
 let missionsDone = {};
-try{ missionsDone = JSON.parse(localStorage.getItem(MISSION_KEY) || '{}') || {}; }catch(_e){}
+try{ missionsDone = JSON.parse(localStorage.getItem(MISSION_KEY) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {}; }catch(_e){}
 /* @clab-mission-origin-start
    A ready-made layout is a starting point, not an answer. Loading the Classic
    Looper and pressing Run used to stamp "Loop the loop" and "Ejector seat"; the
@@ -8659,7 +8659,7 @@ function packetDesignKey(points){
 }
 function packetDesignFingerprintFromKey(rawKey){
   if(typeof rawKey !== 'string' || !rawKey.length) return '';
-  try{ return packetDesignKey(JSON.parse(rawKey)); }catch(_e){ return ''; }
+  try{ return packetDesignKey(JSON.parse(rawKey, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); }catch(_e){ return ''; }
 }
 function packetTrace(rawTrace){
   if(!Array.isArray(rawTrace)) return [];
@@ -8763,7 +8763,7 @@ function packetTelemetryRestore(raw, expectedDesignKey, expectedFingerprint, exp
   const restoredFingerprint = raw.designFingerprint || packetDesignFingerprintFromKey(raw.designKey);
   if(restoredFingerprint && restoredFingerprint !== expectedFingerprint) return null;
   let expectedSettings;
-  try{ expectedSettings = JSON.parse(expectedExperimentSignature); }catch(_e){ return null; }
+  try{ expectedSettings = JSON.parse(expectedExperimentSignature, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }catch(_e){ return null; }
   if(!!raw.fricUsed !== (expectedSettings.friction === 'realistic')) return null;
   const experimentSignature = typeof raw.experimentSignature === 'string' ? raw.experimentSignature : expectedExperimentSignature;
   if(!expectedExperimentSignature || experimentSignature !== expectedExperimentSignature) return null;
@@ -8809,7 +8809,7 @@ function exportLabPacket(){
     type: 'coaster-lab-packet',
     version: LAB_PACKET_SCHEMA,
     exportedAt: new Date().toISOString(),
-    design: JSON.parse(exportDesign()),
+    design: JSON.parse(exportDesign(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }),
     guided: {
       state: guidedState,
       record: guidedRecord,
@@ -8836,7 +8836,7 @@ function exportLabPacket(){
 function parseLabPacket(raw){
   if(typeof raw !== 'string' || !raw.length) throw new Error('empty lab packet');
   if(raw.length > LAB_PACKET_MAX_JSON_CHARS) throw new Error('lab packet is too large');
-  const packet = JSON.parse(raw);
+  const packet = JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
   if(!packet || typeof packet !== 'object' || packet.type !== 'coaster-lab-packet' || packet.version !== LAB_PACKET_SCHEMA){
     throw new Error('unsupported lab packet');
   }
@@ -10077,7 +10077,7 @@ function _parseAiQuestions(text, subject){
     const s = String(text || '');
     const a = s.indexOf('['), b = s.lastIndexOf(']');
     if(a < 0 || b <= a) return [];
-    arr = JSON.parse(s.slice(a, b + 1));
+    arr = JSON.parse(s.slice(a, b + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch(_e){ return []; }
   if(!Array.isArray(arr)) return [];
   const out = [];
@@ -10720,7 +10720,7 @@ function rideCardFacts(){
     done: MISSIONS.filter(m => missionsDone[m.id]).map(m => m.name),
     total: MISSIONS.length,
     certDate: get('coaster_lab_certified'),
-    certChecks: (() => { try{ const t = JSON.parse(get('coaster_lab_certified_checks') || 'null'); return t && Number.isFinite(t.checks) ? t : null; }catch(_e){ return null; } })(),
+    certChecks: (() => { try{ const t = JSON.parse(get('coaster_lab_certified_checks') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); return t && Number.isFinite(t.checks) ? t : null; }catch(_e){ return null; } })(),
     best: get('coaster_lab_ride_best'),
     tele: lastTele,
     prediction: predictionEvidence(lastTele),
@@ -11766,7 +11766,7 @@ rootEl._lab = {
 
     try{
       const exportedPacket = exportLabPacket();
-      const parsedPacket = JSON.parse(exportedPacket);
+      const parsedPacket = JSON.parse(exportedPacket, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       const adaptivePacket = parsedPacket.guided && parsedPacket.guided.adaptive;
       const packetSignature = parsedPacket.evidence && parsedPacket.evidence.experimentSignature || '';
       importLabPacket(exportedPacket);

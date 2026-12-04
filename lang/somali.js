@@ -14725,7 +14725,16 @@
       "explanation": "Sharaxaad",
       "self_check_different": "Jawaabta saxda ahi waxay ahayd {answer}. Waxaad dooratay {choice}. Tan lama diiwaangelin.",
       "self_check_matched": "Jawaabtaadu waxay la mid ahayd jawaabta saxda ah. Lama diiwaangelin sababtoo ah macallinkaaga ma gaarin.",
-      "hp_valuetext": "{cur} ka mid ah {max} HP ({pct}%)"
+      "hp_valuetext": "{cur} ka mid ah {max} HP ({pct}%)",
+      "confidence_saved": "Kalsoonida waa la kaydiyay.",
+      "disputed_key_review": "Macallinkaagu wuxuu dib u eegayaa furaha jawaabtan.",
+      "boss_scoring_paused_result": "Dhibcaha dagaalka waa la hakiyay — caafimaadku ma isbeddelin.",
+      "team_scoreboard_aria": "Looxa dhibcaha kooxda",
+      "team_points": "{points} dhibcood",
+      "team_round_gain": "+{points} wareeggan",
+      "teacher_note_heading": "Fariinta macallinka ee fasalka",
+      "option_correct_sr": "Jawaab sax ah",
+      "option_needs_review_sr": "Waxay u baahan tahay eegis kale"
     },
     "title": "Qiimee",
     "mcq_count": "Tirada MCQ",
@@ -19393,7 +19402,9 @@
     "study_known": "La yaqaan",
     "study_needs_practice": "Wuxuu u baahan yahay tababar",
     "study_shuffle": "Isku qas",
-    "study_summary": "{visible} ka mid ah {total} la muujiyay · La yaqaan: {known} · Wuxuu u baahan yahay tababar: {practice}"
+    "study_summary": "{visible} ka mid ah {total} la muujiyay · La yaqaan: {known} · Wuxuu u baahan yahay tababar: {practice}",
+    "quiz_mode_on": "Is-imtixaan: Shidan",
+    "quiz_mode_off": "Is-imtixaan: Dansan"
   },
   "alignment": {
     "title": "Hubinta Manhajka",
@@ -22667,7 +22678,10 @@
     "words_shown": "erayo",
     "worksheet_building": "Xaashida shaqada waa la diyaarinayaa…",
     "worksheet_downloaded": "Waxaa la soo dejiyay {file}. Ku fur biraawsar kasta si aad u daabacdo.",
-    "worksheet_failed": "Xaashida shaqada ee hawsha lama diyaarin karin. Fadlan mar kale isku day."
+    "worksheet_failed": "Xaashida shaqada ee hawsha lama diyaarin karin. Fadlan mar kale isku day.",
+    "preview_teacher_preview_hint": "Hore u eeg ama ka wad hawsha ardayga qalabkan",
+    "preview_words_show_all": "Muuji dhammaan {count} eray",
+    "preview_words_show_fewer": "Muuji erayo yar"
   },
   "escape_room": {
     "save_config": "Kaydi Habaynta",
@@ -31639,7 +31653,12 @@
       "printingpress": "PrintingPress",
       "skyschool": "SkySchool",
       "swimlab": "SwimLab",
-      "writecraft": "WriteCraft"
+      "writecraft": "WriteCraft",
+      "perception_lab_description": "Baar khiyaaliyo aragti adigoo adeegsanaya lix tijaabo oo la hagaajin karo. Saadaali, isbarbardhig, muuji cabbirrada, oo sharrax sida macnaha guud u beddelo waxa aad aragto.",
+      "plugin_back_to_all_tools": "Ku noqo dhammaan qalabka Shaybaarka STEAM",
+      "plugin_load_error_suffix": " qalad soo-rarid",
+      "plugin_retry_loading_prefix": "Isku day mar kale soo rarista ",
+      "statslab_ap": "StatsLab AP"
     },
     "layers_slider": "Lakabyada",
     "surface_area": "Aagga korka",
@@ -31876,7 +31895,8 @@
       "back": "Dib u noqo",
       "next": "Xiga",
       "finish": "Waan fahmay!",
-      "replay_aria": "Muuji casharka"
+      "replay_aria": "Muuji casharka",
+      "replay": "Talooyin"
     }
   },
   "behavior_lens": {
@@ -50004,7 +50024,9 @@
       "threshold": "Waxa beddeli kara maskaxdayda:",
       "why_fit": "Sababta caqabaddani ugu habboon tahay:",
       "workspace": "Goobta xallinta dhibaatada ee ardayga",
-      "writing_space": "Goobta qoraalka"
+      "writing_space": "Goobta qoraalka",
+      "download_html": "📄 Soo degso nuqul HTML ah",
+      "html_downloaded": "Faylka HTML ee faylka shaqada Tartanka La Dhaqangeliyay waa la soo dejiyay."
     },
     "family": {
       "decide": {

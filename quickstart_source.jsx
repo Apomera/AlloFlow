@@ -413,6 +413,7 @@ function QuickStartDuplicateChoice({ info, onChoose, text }) {
     const buttons = () => Array.from(dialog.querySelectorAll('button:not([disabled])'));
     (buttons()[0] || dialog).focus();
     const keydown = (event) => {
+      if (event.defaultPrevented) return;
       if (event.target?.closest && event.target.closest('[data-allo-reading-settings]')) return;
       const topTrap = stack[stack.length - 1];
       if (topTrap && (topTrap.root || topTrap) !== dialog) return;

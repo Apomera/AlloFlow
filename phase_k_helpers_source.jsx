@@ -25,7 +25,7 @@ const _alloStudentFileId = (nickname, adopt) => {
     const k = 'n' + h.toString(36);
     const mem = (window.__alloStudentFileIds = window.__alloStudentFileIds || {});
     let map = {};
-    try { map = JSON.parse(localStorage.getItem('allo_student_file_ids') || '{}') || {}; } catch (_) {}
+    try { map = JSON.parse(localStorage.getItem('allo_student_file_ids') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {}; } catch (_) {}
     if (valid(adopt)) map[k] = adopt;
     else if (!valid(map[k])) map[k] = valid(mem[k]) ? mem[k] : ((window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : 'sf-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
     mem[k] = map[k];
@@ -204,7 +204,7 @@ const _pkGetPlaybackRuntime = (playbackSessionRef) => {
 
 const _pkReadTtsConfig = () => {
     try {
-        const config = JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}');
+        const config = JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         return {
             provider: String(config.ttsProvider || '').trim().toLowerCase(),
             piperOutputLanguages: config.piperOutputLanguages,
@@ -2643,7 +2643,7 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
           try {
               const cryptoApi = window.AlloModules && window.AlloModules.AlloCrypto;
               if (typeof cryptoApi?.encryptJSON !== 'function') throw new Error('Encryption is unavailable');
-              const _env = await cryptoApi.encryptJSON(JSON.parse(dataStr), deps.saveEncryptPassword);
+              const _env = await cryptoApi.encryptJSON(JSON.parse(dataStr, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), deps.saveEncryptPassword);
               dataStr = JSON.stringify(_env);
               if (!/\.enc(\.|$)/i.test(outName)) {
                   const _d = outName.lastIndexOf('.');
@@ -3060,7 +3060,7 @@ ${(typeof window !== 'undefined' && typeof window.formatToolCatalogForPrompt ===
             BRAINSTORM STEP MODES: on a brainstorm resourcePlan row, "activityMode" is OPTIONAL — "ideas" (default: quick activity ideas), "discussion" (a runnable class discussion kit; set activityConfig.protocol to "think-pair-share" | "socratic-seminar" | "fishbowl" | "gallery-walk"), or "jigsaw" (cooperative expert groups; set activityConfig.groupSize 2-6). Prefer "discussion" when the text has multiple defensible readings, "jigsaw" when it splits naturally into interdependent sections. Omit the field for simple idea generation.
         `;
         const result = await callGemini(prompt, true, false, null, null, generationSignal || null);
-        const config = JSON.parse(cleanJson(result));
+        const config = JSON.parse(cleanJson(result), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         const normalizePlanItem = (item) => {
             if (typeof item === 'string') return { tool: item, directive: "" };
             if (!item || typeof item !== 'object') return null;
@@ -3167,7 +3167,7 @@ const translateResourceItem = async (item, targetLanguage, deps) => {
               // The requested report is already available, but its source passage
               // may be in another language. Request only that missing companion.
               try {
-                  const result = JSON.parse(cleanJson(await requestTranslation(`Translate the source passage into ${target}. Do not analyze, correct, or simplify it.\n${companionInstruction}\nReturn ONLY JSON: {"sourceTranslation": <string or null>}.`, true)));
+                  const result = JSON.parse(cleanJson(await requestTranslation(`Translate the source passage into ${target}. Do not analyze, correct, or simplify it.\n${companionInstruction}\nReturn ONLY JSON: {"sourceTranslation": <string or null>}.`, true)), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                   if (!result || typeof result !== 'object' || Array.isArray(result)
                       || (result.sourceTranslation !== null && (typeof result.sourceTranslation !== 'string' || !result.sourceTranslation.trim()))) {
                       throw new Error('The source translation reply was not usable.');
@@ -3207,7 +3207,7 @@ Rules:
 - Return ONLY JSON: {"report": <the same report shape>, "sourceTranslation": <string or null>}.
 ${companionInstruction}`;
           try {
-              const result = JSON.parse(cleanJson(await requestTranslation(prompt, true)));
+              const result = JSON.parse(cleanJson(await requestTranslation(prompt, true)), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
               const translated = result && result.report;
               if (!translated || typeof translated !== 'object' || Array.isArray(translated)) throw new Error('The analysis translation reply was not usable.');
               const translateField = (value, template) => {
@@ -3525,7 +3525,7 @@ Input Text: ${JSON.stringify(newData)}`, companionTerms, false);
               }
           } else {
               const result = await requestTranslation(prompt, true);
-              const reply = JSON.parse(cleanJson(result));
+              const reply = JSON.parse(cleanJson(result), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
               const wrapped = item.type !== 'directions' && reply && Object.hasOwn(reply, 'translatedTitle') && Object.hasOwn(reply, 'translatedData');
               if (wrapped) translatedTitle = cleanTitle(reply.translatedTitle);
               newData = restoreMedia(wrapped ? reply.translatedData : reply, primaryData);
@@ -4051,7 +4051,7 @@ const handleSaveReflection = async (deps) => {
                       : (typeof candidate.content === 'string' ? candidate.content : null);
               }
               if (typeof candidate !== 'string' || !candidate.trim()) return null;
-              return JSON.parse(cleanJson(candidate));
+              return JSON.parse(cleanJson(candidate), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           };
           let grading = null;
           try {
@@ -4706,7 +4706,7 @@ const handleSocraticTeachBackCheck = async (explanationText, deps, opts = {}) =>
       } else {
           const text = typeof raw === 'string' ? raw : String(raw?.text || '');
           const cleaned = typeof cleanJson === 'function' ? cleanJson(text) : text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
-          try { parsed = JSON.parse(cleaned); } catch (_) { parsed = {}; }
+          try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = {}; }
       }
       const normalized = rigorApi.normalizeTeachBackResult(parsed, {
           explanationText: cleanExplanation,

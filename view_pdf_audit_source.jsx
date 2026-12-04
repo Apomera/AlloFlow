@@ -1411,7 +1411,7 @@ function _htmlToStructuredText(html, markdown) {
     const chosen = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o)) || null;
     return chosen ? String(chosen.textContent || chosen.value || '').replace(/\s+/g, ' ').trim() : '';
   };
-  const _chromeSel = '.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status';
+  const _chromeSel = '.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status';
   const doc = new DOMParser().parseFromString(html || '', 'text/html');
   doc.querySelectorAll('.alloflow-venn-activity').forEach((act) => {
     if (act.querySelector('.alloflow-venn-card')) {
@@ -1441,7 +1441,12 @@ function _htmlToStructuredText(html, markdown) {
     doc.querySelectorAll(_teacherSel).forEach((el) => el.remove());
   }
   doc.querySelectorAll('button.alloflow-inline-term').forEach((btn) => btn.replaceWith(doc.createTextNode(btn.textContent || '')));
-  doc.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,.alloflow-glossary-card-actions,.alloflow-glossary-card-controls,.alloflow-glossary-progress,.alloflow-quiz-feedback,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,details.allo-chart-data > summary,details.allo-image-desc > summary,button,[hidden],[aria-hidden="true"],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _chromeSel).forEach((el) => el.remove());
+  doc.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+      btn.replaceWith(doc.createTextNode((idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim()));
+    });
+  });
+  doc.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,.alloflow-glossary-card-actions,.alloflow-glossary-card-controls,.alloflow-glossary-progress,.alloflow-quiz-feedback,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,details.allo-chart-data > summary,details.allo-image-desc > summary,details.alloflow-glossary-cell > summary,button,[hidden],[aria-hidden="true"],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _chromeSel).forEach((el) => el.remove());
   const _cleanSp = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const _mathAtom = (s) => (/^[A-Za-z0-9.]+$/.test(s) ? s : '(' + s + ')');
   const _mathScript = (s) => (/^-?[A-Za-z0-9]+$/.test(s) ? s : '(' + s + ')');
@@ -1644,7 +1649,15 @@ function _htmlToDocxSpec(html) {
   const SKIP = { SCRIPT: 1, STYLE: 1, BUTTON: 1, AUDIO: 1, VIDEO: 1, TEMPLATE: 1, NOSCRIPT: 1, IFRAME: 1, CANVAS: 1 };
   const _INLINE_TERM_RE = /\balloflow-inline-term\b/;
   const _isInlineTermBtn = (el) => !!(el && el.tagName === 'BUTTON' && _INLINE_TERM_RE.test((el.className && String(el.className)) || (el.getAttribute && el.getAttribute('class')) || ''));
-  const _CHROME_CLS_RE = /allo-block-controls|allo-block-remove|allo-img-controls|allo-file-btn|alloflow-reading-tools-shell|alloflow-hud-bar|alloflow-step-pager|alloflow-term-popover|alloflow-export-prompt-overlay|alloflow-save-bar|alloflow-turnin-bar|alloflow-keycap|alloflow-quiz-feedback|alloflow-quiz-check-btn|alloflow-save-status|alloflow-cloze-controls|alloflow-venn-controls|alloflow-venn-status|alloflow-venn-place-button|alloflow-venn-screen-instructions|alloflow-cs-controls|alloflow-cs-actions|alloflow-tl-controls|alloflow-tl-arrows|alloflow-glossary-controls|alloflow-glossary-card-controls|alloflow-glossary-card-actions|alloflow-glossary-card-status|alloflow-gm-controls|alloflow-gm-status|alloflow-faq-controls|alloflow-dir-controls|alloflow-cornell-controls|alloflow-ws-controls|alloflow-math-symbolbar|alloflow-math-symbar|alloflow-math-controls|alloflow-dbq-evidence-tracker|alloflow-export-save-tools/;
+  doc.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+      const span = doc.createElement('span');
+      span.className = 'alloflow-ws-word-text';
+      span.textContent = (idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim();
+      btn.replaceWith(span);
+    });
+  });
+  const _CHROME_CLS_RE = /allo-block-controls|allo-block-remove|allo-img-controls|allo-file-btn|alloflow-reading-tools-shell|alloflow-hud-bar|alloflow-step-pager|alloflow-term-popover|alloflow-export-prompt-overlay|alloflow-save-bar|alloflow-turnin-bar|alloflow-keycap|alloflow-quiz-feedback|alloflow-quiz-check-btn|alloflow-save-status|alloflow-cloze-controls|alloflow-venn-controls|alloflow-venn-status|alloflow-venn-place-button|alloflow-venn-screen-instructions|alloflow-cs-controls|alloflow-cs-actions|alloflow-tl-controls|alloflow-tl-arrows|alloflow-glossary-controls|alloflow-glossary-card-controls|alloflow-glossary-card-actions|alloflow-glossary-card-status|alloflow-glossary-progress|alloflow-glossary-progress-bar|alloflow-glossary-mastered|alloflow-glossary-empty-filter|alloflow-glossary-screen-instructions|alloflow-glossary-selftest-progress|alloflow-gm-controls|alloflow-gm-status|alloflow-faq-controls|alloflow-dir-controls|alloflow-cornell-controls|alloflow-ws-controls|alloflow-ws-toolbar|alloflow-ws-reset|alloflow-ws-progress|alloflow-math-symbolbar|alloflow-math-symbar|alloflow-math-controls|alloflow-dbq-evidence-tracker|alloflow-export-save-tools/;
   // Self-contained inside _htmlToDocxSpec (extracted standalone by wave7_10 / wave11_14 tests).
   const _readSelectedOptionText = (sel) => {
     if (!sel) return '';
@@ -1658,6 +1671,7 @@ function _htmlToDocxSpec(html) {
     if (_isInlineTermBtn(el)) return false;
     if (el && el.id === 'alloflow-term-popover') return true;
     const upperTag = String(el.tagName || '').toUpperCase();
+    if (upperTag === 'SUMMARY' && el.parentElement && el.parentElement.classList && el.parentElement.classList.contains('alloflow-glossary-cell')) return true;
     if (upperTag === 'ANNOTATION' || upperTag === 'ANNOTATION-XML') return true;
     if ((upperTag === 'DEL' && el.hasAttribute && el.hasAttribute('data-allo-change-id')) || (el.getAttribute && el.getAttribute('data-allo-change-kind') === 'structure-delete')) return true;
     if (upperTag === 'SELECT' && typeof el.matches === 'function' && el.matches('select.alloflow-cs-response, select.alloflow-venn-response')) return false;
@@ -2739,7 +2753,7 @@ function _moClock(sec) {
   const s = (typeof sec === 'number' && isFinite(sec) && sec > 0) ? sec : 0;
   return (Math.round(s * 1000) / 1000) + 's';
 }
-const _ALLO_INTERACTIVE_CHROME_SEL = '.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status';
+const _ALLO_INTERACTIVE_CHROME_SEL = '.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status';
 function _alloTeacherOnlySel() {
   return typeof _ALLO_TEACHER_ONLY_SEL === 'string'
     ? _ALLO_TEACHER_ONLY_SEL
@@ -2810,6 +2824,14 @@ function _alloUnwrapInlineTermsToSpan(doc, root) {
     });
     span.textContent = btn.textContent || '';
     btn.replaceWith(span);
+  });
+  root.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+      const span = doc.createElement('span');
+      span.className = 'alloflow-ws-word-text';
+      span.textContent = (idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim();
+      btn.replaceWith(span);
+    });
   });
 }
 function _alloDedupeVennActivityDom(root) {
@@ -3245,6 +3267,12 @@ function _altFmtXhtmlFromHtml(html, opts) {
     d.querySelectorAll('ins[data-allo-change-id]').forEach((ins) => { const p = ins.parentNode; if (p) { while (ins.firstChild) p.insertBefore(ins.firstChild, ins); p.removeChild(ins); } });
     _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true);
     _alloUnwrapInlineTermsToSpan(d, d);
+    d.querySelectorAll('button.alloflow-ws-cell').forEach((btn) => {
+      const span = d.createElement('span');
+      span.className = 'alloflow-ws-static-cell';
+      span.textContent = btn.textContent || '';
+      btn.replaceWith(span);
+    });
     d.querySelectorAll('button,select,input,textarea').forEach((el) => el.remove());
     d.querySelectorAll('*').forEach((el) => {
       Array.from(el.attributes || []).forEach((attr) => {
@@ -3490,6 +3518,11 @@ function _buildDaisyPackageFiles(html, opts) {
 // every inline tag, and its greedy &[^;]+; could swallow real text across newlines.
 function _alloPrepAltFmtPlainDom(d, opts) {
   d.querySelectorAll('button.alloflow-inline-term').forEach((btn) => { try { btn.replaceWith(d.createTextNode(btn.textContent || '')); } catch (_) {} });
+  d.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+      try { btn.replaceWith(d.createTextNode((idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim())); } catch (_) {}
+    });
+  });
   if (!(opts && opts.includeTeacherOnly)) {
     d.querySelectorAll(_alloTeacherOnlySel()).forEach((el) => { try { el.remove(); } catch (_) {} });
   }
@@ -4747,6 +4780,14 @@ function _narrationPrepareDocument(doc, options) {
     if (btn.lang) span.lang = btn.lang;
     span.textContent = btn.textContent || '';
     btn.replaceWith(span);
+  });
+  doc.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+      const span = doc.createElement('span');
+      span.className = 'alloflow-ws-word-text';
+      span.textContent = (idx > 0 ? ', ' : ' ') + (btn.textContent || '').trim();
+      btn.replaceWith(span);
+    });
   });
   doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach(node=>node.remove());
   doc.querySelectorAll('[style]').forEach(node=>{if(node.style.display==='none'||node.style.visibility==='hidden')node.remove();});
@@ -10692,7 +10733,7 @@ function PdfAuditView(props) {
 
                             const win = window.open('', '_blank'); if (win) { try { win.opener = null; } catch (_) {} }
                             if (!win) { addToast(t('toasts.pop_up_blocked'), 'error'); return; }
-                            win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Accessibility Review Dashboard</title>
+                            const _dashHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Accessibility Review Dashboard</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
@@ -10724,7 +10765,7 @@ tr:hover{background:#1e293b50}
 </style></head><body>
 <div class="header">
   <div><h1>♿ Accessibility Review Dashboard</h1><div class="date">${date} · ${queue.length} documents analyzed · AlloFlow Pipeline · automated checks only, not a certification of conformance</div></div>
-  <button type="button" onclick="window.print()" style="background:white;color:#4f46e5;border:none;padding:8px 16px;border-radius:8px;font-weight:bold;cursor:pointer">🖨️ Print</button>
+  <button type="button" data-pdf-audit-print-btn="true" style="background:white;color:#4f46e5;border:none;padding:8px 16px;border-radius:8px;font-weight:bold;cursor:pointer">🖨️ Print</button>
 </div>
 
 <div class="grid">
@@ -10803,10 +10844,14 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
 </div>
 
 <div class="footer">
-  Generated by AlloFlow Accessibility Pipeline · ${date} · <a href="https://github.com/Apomera/AlloFlow" style="color:#6366f1">AlloFlow</a>
+  Generated by AlloFlow Accessibility Pipeline · ${esc(date)} · <a href="https://github.com/Apomera/AlloFlow" style="color:#6366f1">AlloFlow</a>
 </div>
-</body></html>`);
-                            win.document.close();
+</body></html>`;
+                            const _dashParsed = new DOMParser().parseFromString(_dashHtml, 'text/html');
+                            _dashParsed.querySelectorAll('script').forEach(s => s.remove());
+                            const _dashImported = win.document.importNode(_dashParsed.documentElement, true);
+                            win.document.replaceChild(_dashImported, win.document.documentElement);
+                            try { const pBtn = win.document.querySelector('[data-pdf-audit-print-btn="true"]'); if (pBtn) pBtn.addEventListener('click', () => { try { win.focus(); win.print(); } catch (_) {} }); } catch (_) {}
                             addToast(t('toasts.dashboard_opened'), 'success');
                           }} data-help-key="pdf_audit_view_batch_dashboard_btn" className="px-4 py-3 bg-gradient-to-r from-violet-700 to-indigo-700 text-white rounded-xl text-sm font-bold hover:from-violet-700 hover:to-indigo-700 transition-all shadow-lg flex items-center gap-2">{__t("pdf_audit.ui.dashboard", "📊 Dashboard")}</button>
                         </>
@@ -19268,11 +19313,12 @@ Return ONLY the plain-language summary.`, false));
                                 const _safeLang = _escSum(lang);
                                 const _safeGradeLabel = _escSum(gradeLabel);
                                 const _safeName = _escSum(pendingPdfFile?.name || 'document');
-                                const _summaryDocHtml = `<!DOCTYPE html><html${_langAttr} dir="${dir}"><head><meta charset="UTF-8"><title>Plain Language Summary: ${_safeLang}</title><style>body{font-family:'Lexend',system-ui,sans-serif;max-width:600px;margin:2rem auto;padding:0 1.5rem;line-height:1.8;color:#1e293b;font-size:${level === '3' ? '18' : '16'}px;direction:${dir}}h1{color:#4f46e5;font-size:1.4rem;border-bottom:3px solid #6366f1;padding-bottom:0.5rem}h2{color:#4f46e5;font-size:1.1rem;margin-top:1.5rem}li{margin-bottom:0.5rem}p{margin-bottom:1rem}.badge{display:inline-flex;gap:6px;align-items:center;background:#e0e7ff;color:#4338ca;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:1rem}.footer{margin-top:2rem;padding-top:1rem;border-top:2px solid #e2e8f0;font-size:12px;color:#475569}@media print{body{font-size:14px;max-width:100%}.no-print{display:none!important}}</style></head><body><main><div class="badge">📖 ${_safeLang} · ${_safeGradeLabel}</div><h1>${lang === 'English' ? 'Easy-to-Read Summary' : 'Summary'}</h1>${_summaryHtml}</main><footer class="footer"><p>Source: ${_safeName} · Generated ${new Date().toLocaleDateString()} by AlloFlow</p><button type="button" class="no-print" onclick="window.print()" style="margin-top:8px;padding:8px 16px;background:#4f46e5;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer">🖨️ Print</button></footer></body></html>`;
+                                const _summaryDocHtml = `<!DOCTYPE html><html${_langAttr} dir="${dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Plain Language Summary: ${_safeLang}</title><style>body{font-family:'Lexend',system-ui,sans-serif;max-width:600px;margin:2rem auto;padding:0 1.5rem;line-height:1.8;color:#1e293b;font-size:${level === '3' ? '18' : '16'}px;direction:${dir}}h1{color:#4f46e5;font-size:1.4rem;border-bottom:3px solid #6366f1;padding-bottom:0.5rem}h2{color:#4f46e5;font-size:1.1rem;margin-top:1.5rem}li{margin-bottom:0.5rem}p{margin-bottom:1rem}.badge{display:inline-flex;gap:6px;align-items:center;background:#e0e7ff;color:#4338ca;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:1rem}.footer{margin-top:2rem;padding-top:1rem;border-top:2px solid #e2e8f0;font-size:12px;color:#475569}@media print{body{font-size:14px;max-width:100%}.no-print{display:none!important}}</style></head><body><main><div class="badge">📖 ${_safeLang} · ${_safeGradeLabel}</div><h1>${lang === 'English' ? 'Easy-to-Read Summary' : 'Summary'}</h1>${_summaryHtml}</main><footer class="footer"><p>Source: ${_safeName} · Generated ${new Date().toLocaleDateString()} by AlloFlow</p><button type="button" class="no-print" data-pdf-summary-print-btn="true" title="Print (Ctrl+P / Cmd+P)" style="margin-top:8px;padding:8px 16px;background:#4f46e5;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer">🖨️ Print</button></footer></body></html>`;
                                 const win = window.open('', '_blank'); if (win) { try { win.opener = null; } catch (_) {} }
                                 if (win) {
                                   win.document.write(_summaryDocHtml);
                                   win.document.close();
+                                  try { const sBtn = win.document.querySelector('[data-pdf-summary-print-btn="true"]'); if (sBtn) sBtn.addEventListener('click', () => { try { win.focus(); win.print(); } catch (_) {} }); } catch (_) {}
                                   _toastForRemediationOperation(_easyReadOperation, `📖 ${lang} summary generated!`, 'success');
                                 } else {
                                   const blob = new Blob([_summaryDocHtml], { type: 'text/html;charset=utf-8' });

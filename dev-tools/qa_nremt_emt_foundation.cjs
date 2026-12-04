@@ -25,6 +25,8 @@ const {
 } = require('./nremt_emt_blueprint.cjs');
 const { EMT_ITEMS_AIRWAY_CARD_TRAUMA } = require('./nremt_emt_items_airway_card_trauma.cjs');
 const { EMT_ITEMS_MED_OPS } = require('./nremt_emt_items_med_ops.cjs');
+const { EMT_WAVE2_AIRWAY_CARD_TRAUMA } = require('./nremt_emt_items_wave2_airway_card_trauma.cjs');
+const { EMT_WAVE2_MED_OPS } = require('./nremt_emt_items_wave2_med_ops.cjs');
 
 const root = path.resolve(__dirname, '..');
 const preMirrorMode = process.argv.includes('--pre-mirror');
@@ -47,9 +49,9 @@ const expectedUnitCounts = Object.fromEntries(EMT_UNITS.map((u) => [u.id, u.targ
 const expectedPractices = EMT_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
-  ['asset-identity', 'Pack/library identity, workforce-vocational category, version, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 5 NREMT EMT cognitive domains (Airway=45, Cardiology=45, Trauma=45, Med/OB=50, Ops=35; 220 items), 44 banks, 20 topics, and 4 practices.'],
-  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
+  ['asset-identity', 'Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.'],
+  ['blueprint-and-unit-coverage', 'All 5 NREMT EMT cognitive domains (Airway=65, Cardiology=65, Trauma=65, Med/OB=75, Ops=50; 320 items), 64 banks, 20 topics, and 4 practices.'],
+  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and practice.'],
   ['library-inventory', 'All native study layers (5 ch, 20 sec, 20 KCs, 20 cards, 5 aids, 5 diagrams, 5 quickRef, 30 glossary, 6 playbooks, 4 workshops, 20 routes, 10 sessions, 5 spaced, 5 unit routes, 3 ladders, 3 forms) match exact counts.'],
@@ -60,7 +62,7 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['quantitative-verification', 'Programmatic Node verification of >= 45 NREMT EMT O2-tank/Rule-of-Nines/GCS/Apgar/CPR/START/Shock routines passes 100%.'],
+  ['quantitative-verification', 'Programmatic Node verification of >= 90 NREMT EMT O2-tank/Rule-of-Nines/GCS/Apgar/CPR/START/Shock routines passes 100%.'],
   ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within NREMT EMT AND zero overlaps with NCLEX-RN, ATI TEAS 7, MCAT, DAT, AP Bio.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
@@ -177,6 +179,7 @@ function main() {
   if (pack.learningLibraryUrl !== './test_prep/nremt_emt_foundation_pilot_learning_library.json') addFinding('asset-identity', 'hard', 'Unexpected learningLibraryUrl');
   if (pack.nativeQaUrl !== './test_prep/nremt_emt_foundation_pilot_qa.json') addFinding('asset-identity', 'hard', 'Unexpected nativeQaUrl');
   if (pack.status !== 'preview' || pack.released !== false || pack.releaseEligible !== false) addFinding('asset-identity', 'hard', 'Internal preview flags must stay closed');
+  if (pack.batchSize !== 5) addFinding('asset-identity', 'hard', `Expected batchSize=5, got ${pack.batchSize}`);
 
   // 2. Blueprint & 5 domains (20 topics)
   const domainIds = (pack.domains || []).map((d) => d.id);
@@ -184,9 +187,9 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 220) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 220 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 44) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 44 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 320) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 320 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 64) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 64 five-item banks, got ${(pack.sections || []).length}`);
   }
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const [uid, exp] of Object.entries(expectedUnitCounts)) {
@@ -249,8 +252,8 @@ function main() {
       addFinding('accessibility-boundary', 'hard', `${it.id} missing handsFreeContentCompatible=true or essentialVisual=false`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([55, 55, 55, 55])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [55,55,55,55] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([80, 80, 80, 80])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [80,80,80,80] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -408,9 +411,9 @@ function main() {
     addFinding('text-hygiene', 'hard', `Doubled word in ${h.asset} ${h.path}: ${h.match}`);
   }
 
-  // 14. Programmatic verification of >= 45 NREMT EMT routines directly in Node
+  // 14. Programmatic verification of >= 90 NREMT EMT routines directly in Node
   let verifiedRoutineCount = verifyEmtCoreRoutines().length;
-  for (const raw of [...EMT_ITEMS_AIRWAY_CARD_TRAUMA, ...EMT_ITEMS_MED_OPS]) {
+  for (const raw of [...EMT_ITEMS_AIRWAY_CARD_TRAUMA, ...EMT_ITEMS_MED_OPS, ...EMT_WAVE2_AIRWAY_CARD_TRAUMA, ...EMT_WAVE2_MED_OPS]) {
     if (typeof raw.mathCheck === 'function') {
       try {
         raw.mathCheck();
@@ -420,8 +423,8 @@ function main() {
       }
     }
   }
-  if (verifiedRoutineCount < 45) {
-    addFinding('quantitative-verification', 'hard', `Expected >= 45 verified NREMT EMT routines, got ${verifiedRoutineCount}`);
+  if (verifiedRoutineCount < 90) {
+    addFinding('quantitative-verification', 'hard', `Expected >= 90 verified NREMT EMT routines, got ${verifiedRoutineCount}`);
   }
 
   // 15. Prompt originality within NREMT EMT AND vs Healthcare / Pre-Med / AP Bio siblings
@@ -544,8 +547,10 @@ function main() {
   }
 
   process.stdout.write(
-    `NREMT EMT QA PASSED: ${items.length} items (Airway=45, Cardiology=45, Trauma=45, Med/OB=50, Ops=35), ` +
-    `20/20 topics, 44 banks, ${kcTotal} KCs (${(kcTiedRate * 100).toFixed(1)}% tied), ` +
+    `NREMT EMT QA PASSED: ${items.length} items ` +
+    `(Airway=${unitCounts['emt-d1-airway'] || 0}, Cardiology=${unitCounts['emt-d2-cardiology'] || 0}, ` +
+    `Trauma=${unitCounts['emt-d3-trauma'] || 0}, Med/OB=${unitCounts['emt-d4-medical-ob'] || 0}, Ops=${unitCounts['emt-d5-operations'] || 0}), ` +
+    `${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ${pack.sections.length} banks, ${kcTotal} KCs (${(kcTiedRate * 100).toFixed(1)}% tied), ` +
     `${verifiedRoutineCount} verified routines, ${crossPackOverlaps} cross-pack overlaps, 0 hard findings.\n` +
     `Deployment parity: ${parity.map((p) => `${p.asset}:${p.status}`).join(', ')}\n`
   );

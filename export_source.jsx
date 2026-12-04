@@ -2253,13 +2253,35 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         } else {            const rawData = generatedContent && generatedContent.data;
             const rawCards = (Array.isArray(rawData) ? rawData : (Array.isArray(rawData?.terms) ? rawData.terms : (Array.isArray(rawData?.entries) ? rawData.entries : (Array.isArray(rawData?.words) ? rawData.words : (Array.isArray(rawData?.cards) ? rawData.cards : (Array.isArray(rawData?.items) ? rawData.items : [])))))).filter((c) => c && c.isSelected !== false && c.selected !== false);
             const dialogs = rawCards.map((card, index) => {
-                const front = plain(type === 'glossary' ? (card?.term ?? card?.word ?? card?.phrase) : (card?.front ?? card?.term ?? card?.question));
-                const back = plain(type === 'glossary' ? (card?.def ?? card?.definition ?? card?.meaning) : (card?.back ?? card?.definition ?? card?.answer));
+                const rawFront = type === 'glossary' ? (card?.term ?? card?.word ?? card?.phrase) : (card?.front ?? card?.term ?? card?.question);
+                const rawBack = type === 'glossary' ? (card?.def ?? card?.definition ?? card?.meaning) : (card?.back ?? card?.definition ?? card?.answer);
+                const front = plain(type === 'glossary' ? _glossaryPlainText(rawFront) : rawFront);
+                const back = plain(type === 'glossary' ? _glossaryPlainText(rawBack) : rawBack);
                 if (!front || !back) {
                     omitted += 1;
                     return null;
                 }
-                const dialog = { text: richText(front), answer: richText(back), tips: { front: '', back: '' } };
+                let frontTip = '';
+                let backTip = '';
+                if (type === 'glossary') {
+                    const pos = plain(_glossaryPlainText(card?.partOfSpeech || card?.pos || ''));
+                    const exampleTxt = plain(_glossaryPlainText(card?.example || card?.contextSentence || ''));
+                    const hintParts = [];
+                    if (pos) hintParts.push(`(${pos})`);
+                    if (exampleTxt) hintParts.push(exampleTxt);
+                    if (hintParts.length) frontTip = richText(hintParts.join(' '));
+                    const trObj = card?.translations;
+                    if (trObj && typeof trObj === 'object' && !Array.isArray(trObj)) {
+                        const trLines = Object.keys(trObj).map((lang) => {
+                            const norm = _flashcardTranslation(card, lang);
+                            if (!norm.usable) return '';
+                            const lbl = _glossaryLanguageLabel(lang) || lang;
+                            return `${lbl}: ${norm.spoken}`;
+                        }).filter(Boolean);
+                        if (trLines.length) backTip = richText(trLines.join('\n'));
+                    }
+                }
+                const dialog = { text: richText(front), answer: richText(back), tips: { front: frontTip, back: backTip } };
                 const imageValue = card?.image ?? card?.imageUrl ?? card?.png;
                 const image = addEmbeddedAsset(imageValue, 'image', index);
                 if (image) {
@@ -2706,6 +2728,8 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 <head>
                     <meta charset="UTF-8">
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; base-uri 'none'; form-action 'none';">
+                    <meta name="referrer" content="no-referrer">
                     <title>${titleXml}</title>
                     <script type="application/json" id="alloflow-interactive-object-profile">${_jsonForHtmlScript(resourceProfile)}</script>
                     <style>
@@ -3113,21 +3137,28 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         }).filter(Boolean);
                         const labels = new Map();
                         translations.forEach(({ label }) => labels.set(label, (labels.get(label) || 0) + 1));
+                        const cleanTerm = _glossaryPlainText(entry.term || entry.word || '').trim();
+                        const cleanDef = _glossaryPlainText(entry.def || entry.definition || entry.meaning || '').trim();
+                        const cleanExample = _glossaryPlainText(entry.example || entry.contextSentence || '').trim();
+                        const defWithExample = cleanExample
+                            ? `${cleanDef}\n${(t('glossary.example_label') && t('glossary.example_label') !== 'glossary.example_label' ? t('glossary.example_label') : 'Example')}: ${cleanExample}`
+                            : cleanDef;
                         return {
-                            term: entry.term || entry.word || '', definition: entry.def || entry.definition || entry.meaning || '',
+                            term: cleanTerm,
+                            definition: defWithExample,
                             translations: translations.map(({ language, label, text }) => (label ? label + (labels.get(label) > 1 ? ' (' + language + ')' : '') + ': ' : '') + text).join('\n')
                         };
                     });
                     const hasTrans = glossaryRows.some((entry) => !!entry.translations);
                     const header = hasTrans
                         ? [
-                            { text: t('export.term_col'), options: { bold: true, fill: "F1F5F9", color: darkText } },
-                            { text: t('export.def_col'), options: { bold: true, fill: "F1F5F9", color: darkText } },
-                            { text: t('export.trans_col'), options: { bold: true, fill: "F1F5F9", color: darkText } }
+                            { text: t('export.term_col'), options: { bold: true, fill: "ECFDF5", color: "065F46" } },
+                            { text: t('export.def_col'), options: { bold: true, fill: "ECFDF5", color: "065F46" } },
+                            { text: t('export.trans_col'), options: { bold: true, fill: "ECFDF5", color: "065F46" } }
                           ]
                         : [
-                            { text: t('export.term_col'), options: { bold: true, fill: "F1F5F9", color: darkText } },
-                            { text: t('export.def_col'), options: { bold: true, fill: "F1F5F9", color: darkText } }
+                            { text: t('export.term_col'), options: { bold: true, fill: "ECFDF5", color: "065F46" } },
+                            { text: t('export.def_col'), options: { bold: true, fill: "ECFDF5", color: "065F46" } }
                           ];
                     const pages = [];
                     let page = [], pageLines = 0;
@@ -4740,6 +4771,8 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
               <head>
                   <meta charset="UTF-8">
                   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; base-uri 'none'; form-action 'none';">
+                  <meta name="referrer" content="no-referrer">
                   <title>${safePageTitle}</title>
                   <style>
                       body { font-family: 'Georgia', serif; line-height: 1.8; color: #2c3e50; max-width: 800px; margin: 0 auto; padding: 40px; background: #fffdf5; }
@@ -5292,6 +5325,21 @@ function flashcardExportImageAlt(item) {
         const fcPracticeLabel = uiText('flashcards.study_needs_practice', 'Needs Practice');
         const fcKnownLabel = uiText('flashcards.study_known', 'Known');
         const fcSummaryTpl = uiText('flashcards.study_summary', '{visible} of {total} shown \u00b7 Known: {known} \u00b7 Needs practice: {practice}');
+        const fcFocusStudyLabel = uiText('flashcards.study_focus_mode', 'Focus Study');
+        const fcExitFocusLabel = uiText('flashcards.study_exit_focus', 'Sheet View');
+        const fcPrevLabel = uiText('common.previous', 'Previous');
+        const fcNextLabel = uiText('common.next', 'Next');
+        const fcCounterTpl = uiText('flashcards.study_card_counter', 'Card {current} of {total}');
+        const fcAllMasteredTpl = uiText('flashcards.study_all_mastered', 'All {total} cards mastered!');
+        const fcEmptyKnownMsg = uiText('flashcards.study_empty_known', 'No cards marked Known yet. Mark cards as Known while studying.');
+        const fcEmptyPracticeMsg = uiText('flashcards.study_empty_practice', 'Every card is mastered — none need practice!');
+        const fcShowAllLabel = uiText('flashcards.study_show_all_cards', 'Show all cards');
+        const fcThemeLightLabel = uiText('flashcards.theme_light', 'Light');
+        const fcThemeWarmLabel = uiText('flashcards.theme_warm', 'Warm');
+        const fcThemeDarkLabel = uiText('flashcards.theme_dark', 'Dark');
+        const fcThemePrefix = uiText('flashcards.theme_label', 'Theme');
+        const fcShortcutsHint = uiText('flashcards.study_shortcuts_hint', 'Keys: Space flip · ←/→ navigate · 1 Known · 2 Needs practice · Esc exit');
+        const fcShortcutsHintAudio = uiText('flashcards.study_shortcuts_hint_audio', 'Keys: Space flip · ←/→ navigate · 1 Known · 2 Needs practice · P audio · Esc exit');
         const renderCardDetails = (item) => {
             if (!item || typeof item !== 'object') return '';
             const bits = [];
@@ -5327,24 +5375,41 @@ function flashcardExportImageAlt(item) {
         ].filter(item => item.show);
         const startBlackAndWhite = audioOptions.blackAndWhite === true;
         let htmlBody = `
-            <div class="no-print" data-flashcard-toolbar data-fc-flip-label="${_escapeExportText(fcFlipLabel)}" data-fc-practice-label="${_escapeExportText(fcPracticeLabel)}" data-fc-known-label="${_escapeExportText(fcKnownLabel)}" data-fc-summary-tpl="${_escapeExportText(fcSummaryTpl)}" style="background: #eef2ff; padding: 20px; border-radius: 8px; margin-bottom: 30px; text-align: center; border: 1px solid #c7d2fe;">
-                <h1${titleLabel.attrs} style="margin-top:0; color: #3730a3; font-family: sans-serif;">${_escapeExportText(titleLabel.text)}</h1>
-                <p${instructionsLabel.attrs} style="color: #4338ca; font-family: sans-serif;">${_escapeExportText(instructionsLabel.text)}</p>
-                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; font-family: sans-serif;">
-                    <button type="button"${printLabel.attrs} onclick="window.print()" style="background: #4f46e5; color: white; border: none; padding: 8px 16px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer;">${_escapeExportText(printLabel.text)}</button>
-                    <button type="button" data-fc-action="toggle-bw" aria-pressed="${startBlackAndWhite ? 'true' : 'false'}" style="background: ${startBlackAndWhite ? '#0f172a' : '#fff'}; color: ${startBlackAndWhite ? '#fff' : '#0f172a'}; border: 1px solid #334155; padding: 8px 14px; font-size: 14px; font-weight: 600; border-radius: 6px; cursor: pointer;">${_escapeExportText(uiText('flashcards.black_and_white', 'Black & White'))}</button>
-                    <button type="button" data-fc-action="shuffle" style="background: #fff; color: #3730a3; border: 1px solid #818cf8; padding: 8px 14px; font-size: 14px; font-weight: 600; border-radius: 6px; cursor: pointer;">${_escapeExportText(uiText('flashcards.study_shuffle', 'Shuffle'))}</button>
-                    <button type="button" data-fc-action="flip-all" aria-pressed="false" style="background: #fff; color: #3730a3; border: 1px solid #818cf8; padding: 8px 14px; font-size: 14px; font-weight: 600; border-radius: 6px; cursor: pointer;">${_escapeExportText(uiText('flashcards.study_flip_all', 'Flip All'))}</button>
-                    <button type="button" data-fc-action="hide-backs" aria-pressed="false" style="background: #fff; color: #3730a3; border: 1px solid #818cf8; padding: 8px 14px; font-size: 14px; font-weight: 600; border-radius: 6px; cursor: pointer;">${_escapeExportText(uiText('flashcards.study_hide_backs', 'Hide Backs'))}</button>
-                    <button type="button" data-fc-filter="all" aria-pressed="true" style="background: #3730a3; color: #fff; border: 1px solid #3730a3; padding: 8px 12px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer;">${_escapeExportText(uiText('flashcards.study_filter_all', 'All'))}</button>
-                    <button type="button" data-fc-filter="needs-practice" aria-pressed="false" style="background: #fff; color: #92400e; border: 1px solid #f59e0b; padding: 8px 12px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer;">${_escapeExportText(uiText('flashcards.study_needs_practice', 'Needs Practice'))}</button>
-                    <button type="button" data-fc-filter="known" aria-pressed="false" style="background: #fff; color: #065f46; border: 1px solid #10b981; padding: 8px 12px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer;">${_escapeExportText(uiText('flashcards.study_known', 'Known'))}</button>
+            <div class="no-print fc-toolbar" data-flashcard-toolbar data-fc-flip-label="${_escapeExportText(fcFlipLabel)}" data-fc-practice-label="${_escapeExportText(fcPracticeLabel)}" data-fc-known-label="${_escapeExportText(fcKnownLabel)}" data-fc-summary-tpl="${_escapeExportText(fcSummaryTpl)}" data-fc-counter-tpl="${_escapeExportText(fcCounterTpl)}" data-fc-mastered-tpl="${_escapeExportText(fcAllMasteredTpl)}" data-fc-empty-known="${_escapeExportText(fcEmptyKnownMsg)}" data-fc-empty-practice="${_escapeExportText(fcEmptyPracticeMsg)}" data-fc-theme-prefix="${_escapeExportText(fcThemePrefix)}" data-fc-theme-light="${_escapeExportText(fcThemeLightLabel)}" data-fc-theme-warm="${_escapeExportText(fcThemeWarmLabel)}" data-fc-theme-dark="${_escapeExportText(fcThemeDarkLabel)}" data-fc-focus-label="${_escapeExportText(fcFocusStudyLabel)}" data-fc-exit-focus-label="${_escapeExportText(fcExitFocusLabel)}">
+                <h1${titleLabel.attrs}>${_escapeExportText(titleLabel.text)}</h1>
+                <p${instructionsLabel.attrs}>${_escapeExportText(instructionsLabel.text)}</p>
+                <div class="fc-toolbar-row">
+                    <button type="button"${printLabel.attrs} class="fc-btn fc-btn-primary" onclick="window.print()">${_escapeExportText(printLabel.text)}</button>
+                    <button type="button" class="fc-btn fc-btn-focus" data-fc-action="study-mode" aria-pressed="false">${_escapeExportText(fcFocusStudyLabel)}</button>
+                    <button type="button" class="fc-btn" data-fc-action="cycle-theme" data-fc-theme-btn="true" aria-label="${_escapeExportText(fcThemePrefix + ': ' + fcThemeLightLabel)}">${_escapeExportText(fcThemePrefix + ': ' + fcThemeLightLabel)}</button>
+                    <button type="button" class="fc-btn fc-btn-bw" data-fc-action="toggle-bw" aria-pressed="${startBlackAndWhite ? 'true' : 'false'}">${_escapeExportText(uiText('flashcards.black_and_white', 'Black & White'))}</button>
+                    <button type="button" class="fc-btn" data-fc-action="shuffle">${_escapeExportText(uiText('flashcards.study_shuffle', 'Shuffle'))}</button>
+                    <button type="button" class="fc-btn" data-fc-action="flip-all" aria-pressed="false">${_escapeExportText(uiText('flashcards.study_flip_all', 'Flip All'))}</button>
+                    <button type="button" class="fc-btn" data-fc-action="hide-backs" aria-pressed="false">${_escapeExportText(uiText('flashcards.study_hide_backs', 'Hide Backs'))}</button>
+                    <button type="button" class="fc-btn fc-filter-btn" data-fc-filter="all" aria-pressed="true">${_escapeExportText(uiText('flashcards.study_filter_all', 'All'))}</button>
+                    <button type="button" class="fc-btn fc-filter-btn fc-filter-practice" data-fc-filter="needs-practice" aria-pressed="false">${_escapeExportText(uiText('flashcards.study_needs_practice', 'Needs Practice'))}</button>
+                    <button type="button" class="fc-btn fc-filter-btn fc-filter-known" data-fc-filter="known" aria-pressed="false">${_escapeExportText(uiText('flashcards.study_known', 'Known'))}</button>
                 </div>
-                <div data-fc-fields-bar role="group" aria-label="${_escapeExportText(uiText('flashcards.show_on_cards', 'Show on cards'))}" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #c7d2fe; font-family: sans-serif;">
-                    <span style="font-size: 12px; font-weight: 700; color: #3730a3; margin-inline-end: 4px;">${_escapeExportText(uiText('flashcards.show_on_cards', 'Show on cards:'))}</span>
-                    ${fieldToggles.map(ft => `<button type="button" class="fc-field-toggle" data-fc-toggle-field="${ft.id}" aria-pressed="true" style="background: #3730a3; color: #fff; border: 1px solid #3730a3; padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 999px; cursor: pointer;">✓ ${_escapeExportText(ft.label)}</button>`).join('')}
+                <div class="fc-focus-nav" data-fc-focus-bar hidden>
+                    <button type="button" class="fc-btn" data-fc-nav="prev"><span aria-hidden="true">← </span>${_escapeExportText(fcPrevLabel)}</button>
+                    <span class="fc-focus-counter" data-fc-counter role="status" aria-live="polite"></span>
+                    <button type="button" class="fc-btn" data-fc-nav="next">${_escapeExportText(fcNextLabel)}<span aria-hidden="true"> →</span></button>
+                    <button type="button" class="fc-btn" data-fc-action="exit-study">${_escapeExportText(fcExitFocusLabel)}</button>
+                    <div class="fc-focus-shortcuts" data-fc-shortcuts data-fc-shortcuts-audio="${_escapeExportText(fcShortcutsHintAudio)}">${_escapeExportText(fcShortcutsHint)}</div>
                 </div>
-                <div data-fc-summary role="status" aria-live="polite" style="margin-top: 8px; font-size: 12px; color: #4338ca; font-family: sans-serif;"></div>
+                <div class="fc-fields-bar" data-fc-fields-bar role="group" aria-label="${_escapeExportText(uiText('flashcards.show_on_cards', 'Show on cards'))}">
+                    <span class="fc-fields-label">${_escapeExportText(uiText('flashcards.show_on_cards', 'Show on cards:'))}</span>
+                    ${fieldToggles.map(ft => `<button type="button" class="fc-field-toggle" data-fc-toggle-field="${ft.id}" aria-pressed="true">✓ ${_escapeExportText(ft.label)}</button>`).join('')}
+                </div>
+                <div class="fc-summary" data-fc-summary role="status" aria-live="polite"></div>
+                <div class="fc-progress-wrap">
+                    <div class="fc-progress" data-fc-progress role="progressbar" aria-label="${_escapeExportText(uiText('flashcards.study_mastery_progress', 'Mastery progress'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fc-progress-fill" data-fc-progress-fill></div></div>
+                </div>
+                <div class="fc-complete-banner" data-fc-complete role="status" aria-live="polite" hidden></div>
+            </div>
+            <div class="no-print fc-empty-filter" data-fc-empty role="status" aria-live="polite" hidden>
+                <div class="fc-empty-msg" data-fc-empty-msg></div>
+                <button type="button" class="fc-btn fc-btn-primary" data-fc-reset-filter="true">${_escapeExportText(fcShowAllLabel)}</button>
             </div>
         `;
         const allLanguages = new Set();
@@ -5541,14 +5606,103 @@ function flashcardExportImageAlt(item) {
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; base-uri 'none'; form-action 'none';">
+                <meta name="referrer" content="no-referrer">
                 ${titleText ? `<title ${titleAttrs}>${titleText}</title>` : `<title${titleLabel.attrs}>${_escapeExportText(titleLabel.text)} - ${_escapeExportText(new Date().toLocaleDateString())}</title>`}
                 <style>
-                    body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; color: #1e293b; }
+                    :root {
+                        --fc-bg: #f8fafc;
+                        --fc-surface: #ffffff;
+                        --fc-surface-muted: #f1f5f9;
+                        --fc-toolbar-bg: #eef2ff;
+                        --fc-toolbar-border: #c7d2fe;
+                        --fc-fg: #1e293b;
+                        --fc-muted: #475569;
+                        --fc-border: #cbd5e1;
+                        --fc-accent: #4f46e5;
+                        --fc-accent-strong: #3730a3;
+                        --fc-accent-soft: #e0e7ff;
+                        --fc-ok: #047857;
+                        --fc-ok-soft: #ecfdf5;
+                        --fc-warn: #b45309;
+                        --fc-warn-soft: #fffbeb;
+                        --fc-focus: #1e1b4b;
+                    }
+                    body[data-fc-theme="warm"] {
+                        --fc-bg: #fff1e6;
+                        --fc-surface: #fffaf5;
+                        --fc-surface-muted: #f6dcc9;
+                        --fc-toolbar-bg: #f6dcc9;
+                        --fc-toolbar-border: #a85b2f;
+                        --fc-fg: #432714;
+                        --fc-muted: #6f4d3a;
+                        --fc-border: #c58b63;
+                        --fc-accent: #9a3412;
+                        --fc-accent-strong: #7c2d12;
+                        --fc-accent-soft: #fde8d7;
+                        --fc-ok: #126836;
+                        --fc-ok-soft: #e9f7ee;
+                        --fc-warn: #9a3412;
+                        --fc-warn-soft: #ffedd5;
+                        --fc-focus: #1d4ed8;
+                    }
+                    body[data-fc-theme="dark"] {
+                        --fc-bg: #111827;
+                        --fc-surface: #1e293b;
+                        --fc-surface-muted: #273449;
+                        --fc-toolbar-bg: #1e293b;
+                        --fc-toolbar-border: #475569;
+                        --fc-fg: #f1f5f9;
+                        --fc-muted: #cbd5e1;
+                        --fc-border: #475569;
+                        --fc-accent: #818cf8;
+                        --fc-accent-strong: #4f46e5;
+                        --fc-accent-soft: #312e81;
+                        --fc-ok: #34d399;
+                        --fc-ok-soft: #064e3b;
+                        --fc-warn: #fbbf24;
+                        --fc-warn-soft: #451a03;
+                        --fc-focus: #fbbf24;
+                    }
+                    body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: var(--fc-bg); color: var(--fc-fg); }
                     @page { margin: 12mm; }
                     * { box-sizing: border-box; }
-                    .card-container.fc-front-hidden .front { display: none; }
-                    .card-container.fc-back-hidden .back { display: none; }
-                    .card-container[data-fc-filtered="1"] { display: none; }
+                    .fc-toolbar { background: var(--fc-toolbar-bg); padding: 18px 16px; border-radius: 12px; margin-bottom: 24px; text-align: center; border: 1px solid var(--fc-toolbar-border); }
+                    .fc-toolbar h1 { margin: 0 0 6px; font-size: 1.5rem; color: var(--fc-accent-strong); overflow-wrap: anywhere; }
+                    body[data-fc-theme="dark"] .fc-toolbar h1 { color: var(--fc-fg); }
+                    .fc-toolbar > p { margin: 0 0 12px; font-size: 0.9375rem; color: var(--fc-muted); overflow-wrap: anywhere; }
+                    .fc-toolbar-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+                    .fc-btn { min-height: 44px; min-width: 44px; max-width: 100%; padding: 8px 14px; font-size: 0.875rem; font-weight: 600; border-radius: 8px; border: 1px solid var(--fc-border); background: var(--fc-surface); color: var(--fc-fg); cursor: pointer; overflow-wrap: anywhere; white-space: normal; }
+                    .fc-btn:hover { background: var(--fc-surface-muted); }
+                    .fc-btn-primary { background: var(--fc-accent); color: #ffffff; border-color: var(--fc-accent); font-weight: 700; }
+                    body[data-fc-theme="dark"] .fc-btn-primary { background: var(--fc-accent-strong); border-color: var(--fc-accent-strong); }
+                    .fc-btn-primary:hover { background: var(--fc-accent-strong); border-color: var(--fc-accent-strong); }
+                    .fc-btn-focus[aria-pressed="true"], .fc-btn[data-fc-action="flip-all"][aria-pressed="true"], .fc-btn[data-fc-action="hide-backs"][aria-pressed="true"], .fc-filter-btn[aria-pressed="true"] { background: var(--fc-accent-strong); color: #ffffff; border-color: var(--fc-accent-strong); }
+                    .fc-btn-bw[aria-pressed="true"] { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+                    .fc-filter-btn { font-size: 0.8125rem; }
+                    .fc-filter-practice { border-color: var(--fc-warn); color: var(--fc-warn); }
+                    .fc-filter-practice[aria-pressed="true"] { background: var(--fc-warn); color: #ffffff; border-color: var(--fc-warn); }
+                    body[data-fc-theme="dark"] .fc-filter-practice[aria-pressed="true"] { color: #111827; }
+                    .fc-filter-known { border-color: var(--fc-ok); color: var(--fc-ok); }
+                    .fc-filter-known[aria-pressed="true"] { background: var(--fc-ok); color: #ffffff; border-color: var(--fc-ok); }
+                    body[data-fc-theme="dark"] .fc-filter-known[aria-pressed="true"] { color: #111827; }
+                    .fc-focus-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--fc-toolbar-border); }
+                    .fc-focus-nav[hidden] { display: none; }
+                    .fc-focus-counter { font-size: 0.875rem; font-weight: 700; color: var(--fc-fg); padding: 0 8px; }
+                    .fc-focus-shortcuts { flex: 1 0 100%; font-size: 0.75rem; color: var(--fc-muted); margin-top: 2px; overflow-wrap: anywhere; }
+                    .fc-fields-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--fc-toolbar-border); }
+                    .fc-fields-label { font-size: 0.75rem; font-weight: 700; color: var(--fc-fg); margin-inline-end: 4px; }
+                    .fc-field-toggle { min-height: 44px; min-width: 44px; max-width: 100%; padding: 6px 12px; font-size: 0.75rem; font-weight: 600; border-radius: 999px; border: 1px solid var(--fc-border); background: var(--fc-surface); color: var(--fc-muted); cursor: pointer; overflow-wrap: anywhere; white-space: normal; }
+                    .fc-field-toggle[aria-pressed="true"] { background: var(--fc-accent-strong); color: #ffffff; border-color: var(--fc-accent-strong); }
+                    .fc-summary { margin-top: 10px; font-size: 0.8125rem; font-weight: 600; color: var(--fc-fg); }
+                    .fc-progress-wrap { max-width: 420px; margin: 8px auto 0; }
+                    .fc-progress { height: 8px; width: 100%; border-radius: 999px; background: var(--fc-surface-muted); border: 1px solid var(--fc-border); overflow: hidden; }
+                    .fc-progress-fill { height: 100%; width: 0%; background: var(--fc-ok); transition: width 0.25s ease; }
+                    .fc-complete-banner { margin-top: 10px; padding: 8px 14px; border-radius: 8px; background: var(--fc-ok-soft); border: 1px solid var(--fc-ok); color: var(--fc-ok); font-size: 0.875rem; font-weight: 700; }
+                    .fc-complete-banner[hidden] { display: none; }
+                    .fc-empty-filter { margin: 24px auto; padding: 24px 16px; border-radius: 12px; background: var(--fc-surface); border: 2px dashed var(--fc-border); text-align: center; }
+                    .fc-empty-filter[hidden] { display: none; }
+                    .fc-empty-msg { font-size: 0.9375rem; font-weight: 600; color: var(--fc-fg); margin-bottom: 12px; }
                     body.fc-hide-image .fc-field-image, body.fc-hide-image [data-picture-credits] { display: none !important; }
                     body.fc-hide-def .fc-field-def { display: none !important; }
                     body.fc-hide-details .fc-field-details { display: none !important; }
@@ -5557,7 +5711,7 @@ function flashcardExportImageAlt(item) {
                     body.fc-hide-context .fc-field-context { display: none !important; }
                     body.fc-hide-etymology .fc-field-etymology { display: none !important; }
                     body.fc-bw { background: #fff !important; color: #000 !important; }
-                    body.fc-bw .card-container { background: #fff !important; border-color: #000 !important; box-shadow: none !important; }
+                    body.fc-bw .card-container { background: #fff !important; border-color: #000 !important; border-inline-start-width: 2px !important; box-shadow: none !important; }
                     body.fc-bw .front { border-color: #000 !important; }
                     body.fc-bw .set-header { background: #fff !important; color: #000 !important; border: 2px solid #000 !important; }
                     body.fc-bw .card-side *, body.fc-bw .cut-guide, body.fc-bw .language-alias { color: #000 !important; }
@@ -5566,38 +5720,86 @@ function flashcardExportImageAlt(item) {
                     body.fc-bw .card-picture img { filter: grayscale(100%) contrast(1.15) !important; }
                     body.fc-bw .card-study-controls { background: #fff !important; border-color: #000 !important; }
                     body.fc-bw .card-audio { border-color: #000 !important; color: #000 !important; }
-                    .card-study-controls { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px 8px; border-top: 1px dashed #cbd5e1; background: #f8fafc; font-family: sans-serif; }
+                    .card-study-controls { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px; border-top: 1px dashed var(--fc-border); background: var(--fc-surface-muted); }
                     [data-flashcard-toolbar] button { min-height: 44px; min-width: 44px; }
-                    .card-study-btn { min-height: 44px; min-width: 44px; border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 5px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
-                    .card-study-btn[aria-pressed="true"] { background: #e0e7ff; border-color: #4f46e5; color: #1e1b4b; }
-                    [data-flashcard-toolbar] button:focus-visible, .card-study-btn:focus-visible { outline: 3px solid #1e1b4b; outline-offset: 2px; }
+                    .card-study-btn { min-height: 44px; min-width: 44px; border: 1px solid var(--fc-border); background: var(--fc-surface); color: var(--fc-fg); border-radius: 6px; padding: 6px 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+                    .card-study-btn[aria-pressed="true"] { background: var(--fc-accent-soft); border-color: var(--fc-accent); color: var(--fc-fg); font-weight: 700; }
+                    .card-study-btn[data-card-study="known"][aria-pressed="true"] { background: var(--fc-ok-soft); border-color: var(--fc-ok); color: var(--fc-ok); }
+                    .card-study-btn[data-card-study="needs-practice"][aria-pressed="true"] { background: var(--fc-warn-soft); border-color: var(--fc-warn); color: var(--fc-warn); }
+                    [data-flashcard-toolbar] button:focus-visible, .card-study-btn:focus-visible, .fc-empty-filter button:focus-visible { outline: 3px solid var(--fc-focus); outline-offset: 2px; }
+                    @media (prefers-reduced-motion: reduce) { .fc-progress-fill { transition: none; } }
+                    ${cardStyle}
+                    @media screen {
+                        .card-container.fc-front-hidden .front { display: none; }
+                        .card-container.fc-back-hidden .back { display: none; }
+                        .card-container[data-fc-filtered="1"] { display: none; }
+                        .card-container { background: var(--fc-surface); border-color: var(--fc-border); }
+                        .card-container[data-fc-status="known"] { border-inline-start: 5px solid var(--fc-ok); }
+                        .card-container[data-fc-status="needs-practice"] { border-inline-start: 5px solid var(--fc-warn); }
+                        .front { border-inline-end-color: var(--fc-border); }
+                        .cut-guide { background: var(--fc-surface); color: var(--fc-muted); }
+                        .primary-text { color: var(--fc-fg); }
+                        .secondary-text { color: var(--fc-accent); }
+                        .lang-label, .card-details, .def-text, .def-trans, .etym-text, .etym-related, .card-picture figcaption, .language-alias { color: var(--fc-muted); }
+                        body[data-fc-theme="dark"] .def-text, body[data-fc-theme="dark"] .def-trans, body[data-fc-theme="dark"] .etym-text, body[data-fc-theme="dark"] .card-details .syl-stress { color: var(--fc-fg); }
+                        body[data-fc-theme="dark"] .card-details .card-phonetic { color: #6ee7b7; }
+                        .def-trans, .etym-text { border-top-color: var(--fc-border); }
+                        .root-chip { background: var(--fc-accent-soft); border-color: var(--fc-border); color: var(--fc-fg); }
+                        .root-language { color: var(--fc-accent); }
+                        body[data-fc-theme="dark"] .root-language { color: #c7d2fe; }
+                        .set-header { background: var(--fc-surface-muted); color: var(--fc-fg); border-color: var(--fc-border); }
+                        body.fc-focus-mode .set-header { display: none; }
+                        body.fc-focus-mode .card-container:not(.fc-active) { display: none; }
+                        body.fc-focus-mode .card-container.fc-active { flex-direction: column; min-height: 280px; box-shadow: 0 10px 28px rgba(15,23,42,0.14); }
+                        body.fc-focus-mode .card-container.fc-active .front { border-inline-end: 0; border-bottom: 0; }
+                        body.fc-focus-mode .card-container.fc-active .cut-guide { display: none; }
+                        body.fc-focus-mode .card-container.fc-active .card-side { padding: 28px 24px; cursor: pointer; }
+                    }
                     @media print {
-                        body { padding: 0; margin: 0; max-width: 100%; }
+                        body { background: #fff !important; color: #000 !important; padding: 0; margin: 0; max-width: 100%; }
                         .no-print { display: none !important; }
-                        .card-container { break-inside: avoid; display: flex !important; }
-                        .card-container .front, .card-container .back { display: block !important; }
+                        .card-container { break-inside: avoid; background: #fff !important; border-inline-start-width: 2px !important; }
                         .card-container, .front { border-color: #777 !important; }
                         .card-side * { color: #000 !important; }
+                        .set-header { background: #f1f5f9 !important; color: #000 !important; border-color: #777 !important; }
                         body.fc-bw .card-picture img { filter: grayscale(100%) contrast(1.15) !important; }
-                    }
-                    ${cardStyle}${audioIds.size ? `
-                    .card-audio { min-width: 44px; min-height: 44px; margin: 8px 0; border: 2px solid #4f46e5; border-radius: 999px; background: #fff; color: #3730a3; font-size: 1.25rem; cursor: pointer; }
-                    .card-audio:focus-visible { outline: 3px solid #1e1b4b; outline-offset: 2px; }` : ''}
+                    }${audioIds.size ? `
+                    .card-audio { min-width: 44px; min-height: 44px; margin: 8px 0; border: 2px solid var(--fc-accent); border-radius: 999px; background: var(--fc-surface); color: var(--fc-accent); font-size: 1.25rem; cursor: pointer; }
+                    .card-audio[data-audio-playing="true"] { background: var(--fc-accent-soft); box-shadow: 0 0 0 3px var(--fc-accent-soft); }
+                    .card-audio:focus-visible { outline: 3px solid var(--fc-focus); outline-offset: 2px; }` : ''}
                 </style>${readerSettings ? _FLASHCARD_READER_SLOT : ''}
             </head>
             <body${startBlackAndWhite ? ' class="fc-bw"' : ''}>
                 ${(readerSettings && (readerSettings.bionic || readerSettings.syllables) && typeof window !== 'undefined' && typeof window.__alloBionicHtml === 'function') ? window.__alloBionicHtml(htmlBody, { bionic: !!readerSettings.bionic, syllables: !!readerSettings.syllables }) : htmlBody}
                 ${htmlBody.includes('data-ci-src=') ? `<script>(function(){var c=document.querySelectorAll('img[data-ci-src]');for(var i=0;i<c.length;i++){var s=document.querySelector('img[data-ci="'+c[i].getAttribute('data-ci-src')+'"]');if(s)c[i].setAttribute('src',s.getAttribute('src'));}})();</script>` : ''}${audioIds.size ? `
-                <script type="application/json" id="card-audio-data">${_jsonForHtmlScript(audioData)}</script><script>(function(){var d=JSON.parse(document.getElementById('card-audio-data').textContent||'{}'),p=null;document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-card-audio]'):null,s=b&&d[b.getAttribute('data-card-audio')];if(!s)return;if(p)p.pause();p=new Audio(s);var r=p.play();if(r&&r.catch)r.catch(function(){});});})();</script>` : ''}
+                <script type="application/json" id="card-audio-data">${_jsonForHtmlScript(audioData)}</script><script>(function(){var d=JSON.parse(document.getElementById('card-audio-data').textContent||'{}'),p=null,activeBtn=null;function clearActive(){if(activeBtn){activeBtn.removeAttribute('data-audio-playing');activeBtn.setAttribute('aria-pressed','false');activeBtn=null;}}document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-card-audio]'):null,s=b&&d[b.getAttribute('data-card-audio')];if(!s)return;if(activeBtn===b&&p&&!p.paused){p.pause();clearActive();return;}if(p)p.pause();clearActive();p=new Audio(s);activeBtn=b;b.setAttribute('data-audio-playing','true');b.setAttribute('aria-pressed','true');if(typeof p.addEventListener==='function'){p.addEventListener('ended',clearActive);p.addEventListener('error',clearActive);}var r=p.play();if(r&&r.catch)r.catch(function(){clearActive();});});})();</script>` : ''}
                 <script data-flashcard-study>(function(){
                   var filter = 'all';
                   var flippedAll = false;
                   var hideBacksAll = false;
+                  var focusMode = false;
+                  var focusIndex = 0;
+                  var themes = ['light', 'warm', 'dark'];
+                  var themeIdx = 0;
                   var tb = document.querySelector('[data-flashcard-toolbar]');
                   var lblFlip = (tb && tb.getAttribute('data-fc-flip-label')) || 'Flip';
                   var lblPractice = (tb && tb.getAttribute('data-fc-practice-label')) || 'Needs Practice';
                   var lblKnown = (tb && tb.getAttribute('data-fc-known-label')) || 'Known';
                   var summaryTpl = (tb && tb.getAttribute('data-fc-summary-tpl')) || '{visible} of {total} shown \u00b7 Known: {known} \u00b7 Needs practice: {practice}';
+                  var counterTpl = (tb && tb.getAttribute('data-fc-counter-tpl')) || 'Card {current} of {total}';
+                  var masteredTpl = (tb && tb.getAttribute('data-fc-mastered-tpl')) || 'All {total} cards mastered!';
+                  var emptyKnownMsg = (tb && tb.getAttribute('data-fc-empty-known')) || 'No cards marked Known yet.';
+                  var emptyPracticeMsg = (tb && tb.getAttribute('data-fc-empty-practice')) || 'Every card is mastered — none need practice!';
+                  var themePrefix = (tb && tb.getAttribute('data-fc-theme-prefix')) || 'Theme';
+                  var themeLabels = {
+                    light: (tb && tb.getAttribute('data-fc-theme-light')) || 'Light',
+                    warm: (tb && tb.getAttribute('data-fc-theme-warm')) || 'Warm',
+                    dark: (tb && tb.getAttribute('data-fc-theme-dark')) || 'Dark'
+                  };
+                  var lblFocus = (tb && tb.getAttribute('data-fc-focus-label')) || 'Focus Study';
+                  var lblExitFocus = (tb && tb.getAttribute('data-fc-exit-focus-label')) || 'Sheet View';${audioIds.size ? `
+                  var scEl = document.querySelector('[data-fc-shortcuts]');
+                  if (scEl && scEl.getAttribute('data-fc-shortcuts-audio')) scEl.textContent = scEl.getAttribute('data-fc-shortcuts-audio');` : ''}
                   var cards = Array.prototype.slice.call(document.querySelectorAll('.card-container'));
                   cards.forEach(function(card, idx){
                     card.setAttribute('data-fc-status', 'needs-practice');
@@ -5619,7 +5821,79 @@ function flashcardExportImageAlt(item) {
                     bar.appendChild(flipBtn); bar.appendChild(pracBtn); bar.appendChild(knownBtn);
                     card.appendChild(bar);
                   });
-                  function refresh(){
+                  function matchingCards(){
+                    var all = Array.prototype.slice.call(document.querySelectorAll('.card-container'));
+                    return all.filter(function(c){ return c.getAttribute('data-fc-filtered') !== '1'; });
+                  }
+                  function setFocusCardFace(card, showBack){
+                    if (!card) return;
+                    card.classList.toggle('fc-front-hidden', !!showBack);
+                    card.classList.toggle('fc-back-hidden', !showBack);
+                    var fb = card.querySelector('[data-card-study="flip"]');
+                    if (fb) fb.setAttribute('aria-pressed', showBack ? 'true' : 'false');
+                  }
+                  function flipCard(card){
+                    if (!card) return;
+                    var cardBtn = card.querySelector('[data-card-study="flip"]');
+                    if (focusMode || card.classList.contains('fc-back-hidden')){
+                      if (card.classList.contains('fc-back-hidden')){
+                        card.classList.remove('fc-back-hidden');
+                        card.classList.add('fc-front-hidden');
+                        if (cardBtn) cardBtn.setAttribute('aria-pressed', 'true');
+                      } else {
+                        card.classList.remove('fc-front-hidden');
+                        card.classList.add('fc-back-hidden');
+                        if (cardBtn) cardBtn.setAttribute('aria-pressed', 'false');
+                      }
+                    } else if (hideBacksAll && card.classList.contains('fc-front-hidden')){
+                      card.classList.remove('fc-front-hidden');
+                      card.classList.add('fc-back-hidden');
+                      if (cardBtn) cardBtn.setAttribute('aria-pressed', 'false');
+                    } else {
+                      var nextFlip = !card.classList.contains('fc-front-hidden');
+                      card.classList.toggle('fc-front-hidden', nextFlip);
+                      if (cardBtn) cardBtn.setAttribute('aria-pressed', nextFlip ? 'true' : 'false');
+                    }
+                  }
+                  function syncFocusView(resetFace){
+                    var visible = matchingCards();
+                    var all = document.querySelectorAll('.card-container');
+                    for (var i = 0; i < all.length; i++) all[i].classList.remove('fc-active');
+                    var bar = document.querySelector('[data-fc-focus-bar]');
+                    var counter = document.querySelector('[data-fc-counter]');
+                    var modeBtn = document.querySelector('[data-fc-action="study-mode"]');
+                    if (modeBtn){
+                      modeBtn.setAttribute('aria-pressed', focusMode ? 'true' : 'false');
+                      modeBtn.textContent = focusMode ? lblExitFocus : lblFocus;
+                    }
+                    document.body.classList.toggle('fc-focus-mode', focusMode);
+                    if (bar) bar.hidden = !focusMode;
+                    if (!focusMode) return;
+                    if (!visible.length){
+                      if (counter) counter.textContent = counterTpl.replace('{current}', '0').replace('{total}', '0');
+                      return;
+                    }
+                    if (focusIndex < 0) focusIndex = visible.length - 1;
+                    if (focusIndex >= visible.length) focusIndex = 0;
+                    var active = visible[focusIndex];
+                    active.classList.add('fc-active');
+                    if (resetFace) setFocusCardFace(active, false);
+                    if (counter) counter.textContent = counterTpl.replace('{current}', String(focusIndex + 1)).replace('{total}', String(visible.length));
+                  }
+                  function exitFocusMode(){
+                    if (!focusMode) return;
+                    focusMode = false;
+                    var all = document.querySelectorAll('.card-container');
+                    for (var i = 0; i < all.length; i++){
+                      all[i].classList.remove('fc-active');
+                      all[i].classList.toggle('fc-back-hidden', hideBacksAll);
+                      all[i].classList.toggle('fc-front-hidden', !hideBacksAll && flippedAll);
+                      var fb = all[i].querySelector('[data-card-study="flip"]');
+                      if (fb) fb.setAttribute('aria-pressed', (!hideBacksAll && flippedAll) ? 'true' : 'false');
+                    }
+                    syncFocusView(false);
+                  }
+                  function refresh(resetFocusFace){
                     var knownCount = 0, practiceCount = 0, visibleCount = 0;
                     var allCards = document.querySelectorAll('.card-container');
                     for (var i = 0; i < allCards.length; i++){
@@ -5634,14 +5908,75 @@ function flashcardExportImageAlt(item) {
                       if (kb) kb.setAttribute('aria-pressed', st === 'known' ? 'true' : 'false');
                       if (pb) pb.setAttribute('aria-pressed', st !== 'known' ? 'true' : 'false');
                     }
+                    var total = allCards.length;
+                    var pct = total ? Math.round((knownCount / total) * 100) : 0;
                     var sum = document.querySelector('[data-fc-summary]');
                     if (sum) sum.textContent = summaryTpl
                       .replace('{visible}', String(visibleCount))
-                      .replace('{total}', String(allCards.length))
+                      .replace('{total}', String(total))
                       .replace('{known}', String(knownCount))
                       .replace('{practice}', String(practiceCount));
+                    var prog = document.querySelector('[data-fc-progress]');
+                    var fill = document.querySelector('[data-fc-progress-fill]');
+                    if (prog) prog.setAttribute('aria-valuenow', String(pct));
+                    if (fill) fill.style.width = pct + '%';
+                    var done = document.querySelector('[data-fc-complete]');
+                    if (done){
+                      if (total > 0 && knownCount === total){
+                        done.textContent = '\uD83C\uDF89 ' + masteredTpl.replace('{total}', String(total));
+                        done.hidden = false;
+                      } else {
+                        done.hidden = true;
+                      }
+                    }
+                    var emptyBox = document.querySelector('[data-fc-empty]');
+                    var emptyMsg = document.querySelector('[data-fc-empty-msg]');
+                    if (emptyBox && emptyMsg){
+                      if (visibleCount === 0 && total > 0){
+                        emptyMsg.textContent = filter === 'needs-practice' ? emptyPracticeMsg : emptyKnownMsg;
+                        emptyBox.hidden = false;
+                      } else {
+                        emptyBox.hidden = true;
+                      }
+                    }
+                    syncFocusView(!!resetFocusFace);
                   }
+                  function applyFilter(nextFilter){
+                    filter = nextFilter || 'all';
+                    focusIndex = 0;
+                    var fBtns = document.querySelectorAll('[data-fc-filter]');
+                    for (var fi = 0; fi < fBtns.length; fi++){
+                      var active = fBtns[fi].getAttribute('data-fc-filter') === filter;
+                      fBtns[fi].setAttribute('aria-pressed', active ? 'true' : 'false');
+                    }
+                    refresh(true);
+                  }
+                  function stepFocus(delta){
+                    if (!focusMode) return;
+                    var visible = matchingCards();
+                    if (!visible.length) return;
+                    focusIndex = (focusIndex + delta + visible.length) % visible.length;
+                    syncFocusView(true);
+                  }${audioIds.size ? `
+                  function playActiveAudio(){
+                    var visible = matchingCards();
+                    var card = focusMode ? visible[focusIndex] : null;
+                    if (!card) return;
+                    var side = card.classList.contains('fc-front-hidden') ? card.querySelector('.back') : card.querySelector('.front');
+                    var btn = (side && side.querySelector('[data-card-audio]')) || card.querySelector('[data-card-audio]');
+                    if (btn) btn.click();
+                  }` : ''}
                   document.addEventListener('click', function(e){
+                    var resetFilterBtn = e.target && e.target.closest ? e.target.closest('[data-fc-reset-filter]') : null;
+                    if (resetFilterBtn){
+                      applyFilter('all');
+                      return;
+                    }
+                    var navBtn = e.target && e.target.closest ? e.target.closest('[data-fc-nav]') : null;
+                    if (navBtn){
+                      stepFocus(navBtn.getAttribute('data-fc-nav') === 'prev' ? -1 : 1);
+                      return;
+                    }
                     var fieldBtn = e.target && e.target.closest ? e.target.closest('[data-fc-toggle-field]') : null;
                     if (fieldBtn){
                       var fname = fieldBtn.getAttribute('data-fc-toggle-field');
@@ -5650,9 +5985,6 @@ function flashcardExportImageAlt(item) {
                         var nowHidden = document.body.classList.toggle(cls);
                         var showing = !nowHidden;
                         fieldBtn.setAttribute('aria-pressed', showing ? 'true' : 'false');
-                        fieldBtn.style.background = showing ? '#3730a3' : '#fff';
-                        fieldBtn.style.color = showing ? '#fff' : '#475569';
-                        fieldBtn.style.borderColor = showing ? '#3730a3' : '#cbd5e1';
                         var rawLabel = fieldBtn.textContent.replace(/^[✓✕]\s*/, '');
                         fieldBtn.textContent = (showing ? '✓ ' : '✕ ') + rawLabel;
                       }
@@ -5661,12 +5993,33 @@ function flashcardExportImageAlt(item) {
                     var actBtn = e.target && e.target.closest ? e.target.closest('[data-fc-action]') : null;
                     if (actBtn){
                       var act = actBtn.getAttribute('data-fc-action');
-                      if (act === 'toggle-bw'){
+                      if (act === 'study-mode'){
+                        if (focusMode) exitFocusMode();
+                        else {
+                          focusMode = true; focusIndex = 0; syncFocusView(true);
+                          var firstActive = document.querySelector('.card-container.fc-active');
+                          if (firstActive){ firstActive.setAttribute('tabindex', '-1'); firstActive.focus({ preventScroll: true }); }
+                        }
+                      } else if (act === 'exit-study'){
+                        exitFocusMode();
+                      } else if (act === 'cycle-theme'){
+                        themeIdx = (themeIdx + 1) % themes.length;
+                        var nextTheme = themes[themeIdx];
+                        if (nextTheme === 'light') document.body.removeAttribute('data-fc-theme');
+                        else document.body.setAttribute('data-fc-theme', nextTheme);
+                        if (nextTheme !== 'light' && document.body.classList.contains('fc-bw')){
+                          document.body.classList.remove('fc-bw');
+                          var bwBtn = document.querySelector('[data-fc-action="toggle-bw"]');
+                          if (bwBtn) bwBtn.setAttribute('aria-pressed', 'false');
+                        }
+                        var tText = themePrefix + ': ' + (themeLabels[nextTheme] || nextTheme);
+                        actBtn.textContent = tText;
+                        actBtn.setAttribute('aria-label', tText);
+                      } else if (act === 'toggle-bw'){
                         var isBw = document.body.classList.toggle('fc-bw');
                         actBtn.setAttribute('aria-pressed', isBw ? 'true' : 'false');
-                        actBtn.style.background = isBw ? '#0f172a' : '#fff';
-                        actBtn.style.color = isBw ? '#fff' : '#0f172a';
                       } else if (act === 'hide-backs'){
+                        if (focusMode) exitFocusMode();
                         hideBacksAll = !hideBacksAll;
                         if (hideBacksAll && flippedAll){
                           flippedAll = false;
@@ -5674,8 +6027,6 @@ function flashcardExportImageAlt(item) {
                           if (fa) fa.setAttribute('aria-pressed', 'false');
                         }
                         actBtn.setAttribute('aria-pressed', hideBacksAll ? 'true' : 'false');
-                        actBtn.style.background = hideBacksAll ? '#3730a3' : '#fff';
-                        actBtn.style.color = hideBacksAll ? '#fff' : '#3730a3';
                         var bList = document.querySelectorAll('.card-container');
                         for (var bi = 0; bi < bList.length; bi++){
                           if (hideBacksAll) bList[bi].classList.remove('fc-front-hidden');
@@ -5684,11 +6035,12 @@ function flashcardExportImageAlt(item) {
                           if (fbb) fbb.setAttribute('aria-pressed', 'false');
                         }
                       } else if (act === 'flip-all'){
+                        if (focusMode) exitFocusMode();
                         flippedAll = !flippedAll;
                         if (flippedAll && hideBacksAll){
                           hideBacksAll = false;
                           var hb = document.querySelector('[data-fc-action="hide-backs"]');
-                          if (hb) { hb.setAttribute('aria-pressed', 'false'); hb.style.background = '#fff'; hb.style.color = '#3730a3'; }
+                          if (hb) hb.setAttribute('aria-pressed', 'false');
                         }
                         actBtn.setAttribute('aria-pressed', flippedAll ? 'true' : 'false');
                         var list = document.querySelectorAll('.card-container');
@@ -5721,20 +6073,13 @@ function flashcardExportImageAlt(item) {
                             all.forEach(function(node){ parent.appendChild(node); });
                           }
                         }
+                        if (focusMode){ focusIndex = 0; syncFocusView(true); }
                       }
                       return;
                     }
                     var fBtn = e.target && e.target.closest ? e.target.closest('[data-fc-filter]') : null;
                     if (fBtn){
-                      filter = fBtn.getAttribute('data-fc-filter') || 'all';
-                      var fBtns = document.querySelectorAll('[data-fc-filter]');
-                      for (var fi = 0; fi < fBtns.length; fi++){
-                        var active = fBtns[fi] === fBtn;
-                        fBtns[fi].setAttribute('aria-pressed', active ? 'true' : 'false');
-                        fBtns[fi].style.background = active ? '#3730a3' : '#fff';
-                        fBtns[fi].style.color = active ? '#fff' : '';
-                      }
-                      refresh();
+                      applyFilter(fBtn.getAttribute('data-fc-filter') || 'all');
                       return;
                     }
                     var cardBtn = e.target && e.target.closest ? e.target.closest('[data-card-study]') : null;
@@ -5743,26 +6088,54 @@ function flashcardExportImageAlt(item) {
                       if (!card) return;
                       var op = cardBtn.getAttribute('data-card-study');
                       if (op === 'flip'){
-                        if (card.classList.contains('fc-back-hidden')){
-                          card.classList.remove('fc-back-hidden');
-                          card.classList.add('fc-front-hidden');
-                          cardBtn.setAttribute('aria-pressed', 'true');
-                        } else if (hideBacksAll && card.classList.contains('fc-front-hidden')){
-                          card.classList.remove('fc-front-hidden');
-                          card.classList.add('fc-back-hidden');
-                          cardBtn.setAttribute('aria-pressed', 'false');
-                        } else {
-                          var nextFlip = !card.classList.contains('fc-front-hidden');
-                          card.classList.toggle('fc-front-hidden', nextFlip);
-                          cardBtn.setAttribute('aria-pressed', nextFlip ? 'true' : 'false');
-                        }
+                        flipCard(card);
                       } else if (op === 'known' || op === 'needs-practice'){
                         card.setAttribute('data-fc-status', op);
-                        refresh();
+                        refresh(false);
+                      }
+                      return;
+                    }
+                    if (focusMode && !(e.target && e.target.closest && e.target.closest('button,a,input,select,textarea'))){
+                      var sideEl = e.target && e.target.closest ? e.target.closest('.card-side') : null;
+                      if (sideEl){
+                        var sideCard = sideEl.closest('.card-container.fc-active');
+                        if (sideCard) flipCard(sideCard);
                       }
                     }
                   });
-                  refresh();
+                  document.addEventListener('keydown', function(e){
+                    if (e.defaultPrevented || !focusMode || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                    var t = e.target;
+                    var tag = t && t.tagName ? String(t.tagName).toLowerCase() : '';
+                    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable)) return;
+                    var rtl = document.documentElement.dir === 'rtl';
+                    if (e.key === 'Escape'){
+                      e.preventDefault();
+                      exitFocusMode();
+                    } else if (e.key === ' ' || e.key === 'Spacebar'){
+                      if (tag === 'button') return;
+                      var visible = matchingCards();
+                      if (visible[focusIndex]){ e.preventDefault(); flipCard(visible[focusIndex]); }
+                    } else if (e.key === 'ArrowRight'){
+                      e.preventDefault();
+                      stepFocus(rtl ? -1 : 1);
+                    } else if (e.key === 'ArrowLeft'){
+                      e.preventDefault();
+                      stepFocus(rtl ? 1 : -1);
+                    } else if (e.key === '1' || e.key === '2'){
+                      var list = matchingCards();
+                      var cur = list[focusIndex];
+                      if (cur){
+                        e.preventDefault();
+                        cur.setAttribute('data-fc-status', e.key === '1' ? 'known' : 'needs-practice');
+                        refresh(false);
+                      }
+                    }${audioIds.size ? ` else if (e.key === 'p' || e.key === 'P'){
+                      e.preventDefault();
+                      playActiveAudio();
+                    }` : ''}
+                  });
+                  refresh(false);
                 })();</script>
             </body>
             </html>
@@ -6095,10 +6468,55 @@ function flashcardExportImageAlt(item) {
         + '.agx-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'
         + '.agx-btn{min-height:44px;padding:8px 14px;border:1px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font:inherit;font-weight:700;cursor:pointer}'
         + '.agx-btn-primary{border-color:#4338ca;background:#4338ca;color:#fff}'
+        + '.agx-btn:hover:not(:disabled){background:#f1f5f9}.agx-btn-primary:hover:not(:disabled){background:#3730a3;border-color:#3730a3;color:#fff}'
+        + '.agx-sample-headword{font-style:normal;font-weight:800;color:#0f172a}'
         + '.agx-btn:disabled,.agx-btn[aria-disabled="true"]{border-color:#94a3b8;background:#e2e8f0;color:#475569;cursor:not-allowed}'
         + '.agx-dialog :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}'
         + '.agx-dialog :focus-visible{outline:3px solid #4338ca;outline-offset:2px}'
         + '@media (forced-colors:active){.agx-dialog{border:1px solid CanvasText!important}.agx-format[data-selected="true"]{border-color:Highlight}.agx-btn:disabled{color:GrayText}.agx-dialog :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))){color-scheme:normal}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) .agx-dialog{background:var(--allo-rt-surface-raised,#ffffff);color:var(--allo-rt-fg,#0f172a);border:2px solid var(--allo-rt-border,#cbd5e1)}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) .agx-dialog fieldset{border-color:var(--allo-rt-border,#94a3b8)}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) .agx-format[data-selected="true"]{border-color:var(--allo-rt-link,#4338ca);background:var(--allo-rt-surface-muted,#eef2ff);color:var(--allo-rt-fg,#0f172a)}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) .agx-dialog :is(select,textarea){background:var(--allo-rt-surface-muted,#f8fafc);color:var(--allo-rt-fg,#0f172a);border-color:var(--allo-rt-border,#64748b)}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) :is(.agx-note,.agx-status,.agx-sample dd){color:var(--allo-rt-muted,var(--allo-rt-fg,#334155))}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) .agx-sample-headword{color:var(--allo-rt-fg,#0f172a)}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) :is(.agx-preview,.agx-sample,.agx-review-words){background:var(--allo-rt-surface-muted,#f8fafc);border-color:var(--allo-rt-border,#cbd5e1);color:var(--allo-rt-fg,#0f172a)}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) .agx-sample dl>div+div{border-top-color:var(--allo-rt-border,#cbd5e1)}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) .agx-btn{background:var(--allo-rt-surface-muted,#f8fafc);color:var(--allo-rt-fg,#0f172a);border-color:var(--allo-rt-border,#64748b)}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) .agx-btn:hover:not(:disabled){background:var(--allo-rt-surface-hover,#e2e8f0);color:var(--allo-rt-fg,#0f172a)}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) .agx-btn-primary{background:var(--allo-rt-link,#4338ca);border-color:var(--allo-rt-link,#4338ca);color:var(--allo-rt-surface-raised,#ffffff)}'
+        + ':is([data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) .agx-overlay,.agx-overlay[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"]))) .agx-dialog :focus-visible{outline-color:var(--allo-rt-focus,#4338ca)}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay,.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]){color-scheme:dark}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-dialog,.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-dialog{background:#1e293b;color:#f8fafc;border:1px solid #475569}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-dialog fieldset,.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-dialog fieldset{border-color:#475569}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-format[data-selected="true"],.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-format[data-selected="true"]{border-color:#818cf8;background:#312e81;color:#f8fafc}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-dialog :is(select,textarea),.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-dialog :is(select,textarea){background:#0f172a;color:#f8fafc;border-color:#64748b}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay :is(.agx-note,.agx-status,.agx-sample dd),.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) :is(.agx-note,.agx-status,.agx-sample dd){color:#cbd5e1}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-sample-headword,.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-sample-headword{color:#f8fafc}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay :is(.agx-preview,.agx-sample,.agx-review-words),.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) :is(.agx-preview,.agx-sample,.agx-review-words){background:#0f172a;border-color:#475569;color:#f8fafc}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-preview[data-empty="true"],.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-preview[data-empty="true"]{border-color:#f59e0b;background:#451a03;color:#fde68a}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-sample dl>div+div,.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-sample dl>div+div{border-top-color:#334155}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-btn,.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-btn{background:#0f172a;color:#f8fafc;border-color:#64748b}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-btn:hover:not(:disabled),.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-btn:hover:not(:disabled){background:#334155;color:#ffffff}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-btn-primary,.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-btn-primary{background:#4f46e5;border-color:#818cf8;color:#ffffff}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-btn-primary:hover:not(:disabled),.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-btn-primary:hover:not(:disabled){background:#4338ca;color:#ffffff}'
+        + ':is([data-reading-theme="dark"],html.dark,.theme-dark) .agx-overlay .agx-btn:is(:disabled,[aria-disabled="true"]),.agx-overlay:is([data-reading-theme="dark"],[data-agx-app-theme="dark"]) .agx-btn:is(:disabled,[aria-disabled="true"]){background:#334155;border-color:#475569;color:#cbd5e1}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay,.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]){color-scheme:dark}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-dialog,.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-dialog{background:#000000;color:#ffff00;border:3px solid #ffff00}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-dialog fieldset,.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-dialog fieldset{border:2px solid #ffff00}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-format[data-selected="true"],.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-format[data-selected="true"]{border:2px solid #ffff00;background:#ffff00;color:#000000}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-dialog :is(select,textarea),.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-dialog :is(select,textarea){background:#000000;color:#ffff00;border:2px solid #ffff00}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay :is(.agx-note,.agx-status,.agx-sample dd,.agx-sample-headword),.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) :is(.agx-note,.agx-status,.agx-sample dd,.agx-sample-headword){color:#ffff00}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay :is(.agx-preview,.agx-sample,.agx-review-words),.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) :is(.agx-preview,.agx-sample,.agx-review-words){background:#000000;border:2px solid #ffff00;color:#ffff00}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-sample dl>div+div,.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-sample dl>div+div{border-top-color:#ffff00}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-preview[data-empty="true"],.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-preview[data-empty="true"]{border:2px dashed #ffff00;background:#000000;color:#ffff00}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-btn,.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-btn{background:#000000;color:#ffff00;border:2px solid #ffff00}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-btn:hover:not(:disabled),.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-btn:hover:not(:disabled){background:#ffff00;color:#000000}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-btn-primary,.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-btn-primary{background:#ffff00;border:2px solid #ffff00;color:#000000}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-btn-primary:hover:not(:disabled),.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-btn-primary:hover:not(:disabled){background:#ffffff;border-color:#ffff00;color:#000000}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-btn:is(:disabled,[aria-disabled="true"]),.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-btn:is(:disabled,[aria-disabled="true"]){background:#000000;border:2px dashed #cccccc;color:#cccccc}'
+        + ':is([data-reading-theme="highContrast"],.theme-contrast) .agx-overlay .agx-dialog :focus-visible,.agx-overlay:is([data-reading-theme="highContrast"],[data-agx-app-theme="contrast"]) .agx-dialog :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}'
         + '@media (prefers-reduced-motion:reduce){.agx-overlay,.agx-overlay *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}';
     let _gxActive = null;
     // In-page dialog built here (Canvas blocks window.confirm): focus trap,
@@ -6115,6 +6533,25 @@ function flashcardExportImageAlt(item) {
         }
         const overlay = doc.createElement('div');
         overlay.className = 'agx-overlay';
+        // Mirror active workspace Reading Theme or App Theme (.theme-dark / .theme-contrast)
+        // onto the body-portaled overlay so modals stay styled outside the React theme wrapper.
+        try {
+            const themeAnchor = (returnTo && returnTo.nodeType === 1 ? returnTo : null)
+                || (typeof doc.querySelector === 'function' ? doc.querySelector('[data-glossary-view]') : null)
+                || doc.body || doc.documentElement;
+            const rtSelector = '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"])';
+            const rtSource = (themeAnchor && typeof themeAnchor.closest === 'function' ? themeAnchor.closest(rtSelector) : null)
+                || (typeof doc.querySelector === 'function' ? doc.querySelector(rtSelector) : null);
+            const hasRt = !!(rtSource && String(rtSource.getAttribute('data-reading-theme') || '').trim());
+            const activeRt = rtSource && rtSource !== doc.documentElement ? String(rtSource.getAttribute('data-reading-theme') || '').trim() : '';
+            if (activeRt) overlay.setAttribute('data-reading-theme', activeRt);
+            const hasContrast = !!((themeAnchor && typeof themeAnchor.closest === 'function' && themeAnchor.closest('.theme-contrast'))
+                || (typeof doc.querySelector === 'function' && doc.querySelector('.theme-contrast')));
+            const hasDark = !hasContrast && !hasRt && !!((themeAnchor && typeof themeAnchor.closest === 'function' && themeAnchor.closest('.theme-dark'))
+                || (typeof doc.querySelector === 'function' && doc.querySelector('.theme-dark')));
+            if (hasContrast) overlay.setAttribute('data-agx-app-theme', 'contrast');
+            else if (hasDark) overlay.setAttribute('data-agx-app-theme', 'dark');
+        } catch (_) {}
         const dialog = doc.createElement('section');
         const uid = 'agx-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
         dialog.className = 'agx-dialog';
@@ -6280,15 +6717,22 @@ function flashcardExportImageAlt(item) {
         const list = ui.el('dl', '', '', preview);
         exportOptions.preview.forEach(pair => {
             const row = ui.el('div', '', '', list);
-            const part = (tag, value, language) => {
-                const node = ui.el(tag, '', value, row), info = _glossaryLanguageInfo(language);
+            const isTranslatedBack = !!(exportOptions.back && exportOptions.back !== 'definition');
+            const part = (tag, value, language, formatHeadword) => {
+                const raw = String(value || '');
+                const sep = formatHeadword ? raw.search(/[:：]/) : -1;
+                const node = ui.el(tag, '', (sep > 0 && sep < raw.length - 1) ? '' : raw, row), info = _glossaryLanguageInfo(language);
+                if (sep > 0 && sep < raw.length - 1) {
+                    ui.el('strong', 'agx-sample-headword', raw.slice(0, sep), node);
+                    node.appendChild(document.createTextNode(raw.slice(sep)));
+                }
                 // An empty lang explicitly marks unknown text rather than
                 // inheriting the interface language and mispronouncing it.
                 node.setAttribute('lang', info.tag || '');
                 node.setAttribute('dir', info.dir);
             };
-            part('dt', pair.front, pair.frontLanguage);
-            part('dd', pair.back, pair.backLanguage);
+            part('dt', pair.front, pair.frontLanguage, false);
+            part('dd', pair.back, pair.backLanguage, isTranslatedBack);
         });
         ui.dialog.appendChild(raw);
         const footer = ui.el('div', 'agx-actions', '', ui.dialog);

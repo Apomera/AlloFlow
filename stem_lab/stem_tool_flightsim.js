@@ -4095,7 +4095,7 @@ function getFlightLightningPulse(time) {
       if (line.indexOf('  var ') !== 0 || line.charAt(line.length - 1) !== ';') return;
       var equals = line.indexOf(' = ');
       var name = equals > 6 ? line.slice(6, equals) : '';
-      if (names.indexOf(name) !== -1) geo[name] = JSON.parse(line.slice(equals + 3, -1));
+      if (names.indexOf(name) !== -1) geo[name] = JSON.parse(line.slice(equals + 3, -1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     });
     names.forEach(function(name) {
       if (geo[name] == null) throw new Error('SkySchool geography data is missing ' + name + ' (' + url.href + ')');
@@ -5508,7 +5508,7 @@ async function flightCityReadJson(response, signal, limit) {
     throw new Error('This browser cannot safely stream city details.');
   }
   if (signal && signal.aborted) throw flightCityAbortError();
-  try { return JSON.parse(text); } catch (_) { throw new Error('City service returned unreadable data.'); }
+  try { return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw new Error('City service returned unreadable data.'); }
 }
 function flightCityRequest(fetcher, url, externalSignal, limit, timeoutMs) {
   var controller = new AbortController(), timer, aborted;

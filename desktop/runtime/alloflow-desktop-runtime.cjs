@@ -52,7 +52,7 @@ function resolveWordSoundsSymbolsDir(resourcesPath = process.resourcesPath, isDe
 const STATIC_APP_DIR = resolveStaticAppDir();
 function readDesktopRuntimeVersion() {
   try {
-    const pkg = JSON.parse(fs.readFileSync(path.join(DESKTOP_ROOT, 'package.json'), 'utf8'));
+    const pkg = JSON.parse(fs.readFileSync(path.join(DESKTOP_ROOT, 'package.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return pkg && pkg.version ? String(pkg.version) : '0.0.0-local';
   } catch (_) {
     return '0.0.0-local';
@@ -1133,7 +1133,7 @@ function readConfig() {
   const configPath = getConfigPath();
   try {
     const text = fs.readFileSync(configPath, 'utf8');
-    const merged = deepMerge(DEFAULT_CONFIG, JSON.parse(text));
+    const merged = deepMerge(DEFAULT_CONFIG, JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
     const secretsNormalized = normalizeSecretsForStorage(merged);
     const modeNormalized = normalizeLiveSessionModeForStorage(secretsNormalized.config);
     const normalized = { config: modeNormalized.config, changed: secretsNormalized.changed || modeNormalized.changed };
@@ -2100,7 +2100,7 @@ function verifyLanParticipantToken(token, expectedCode) {
   }
   let payload;
   try {
-    payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch (_) {
     return null;
   }
@@ -3306,7 +3306,7 @@ function createDesktopLocalImageService(options = {}) {
   };
   const catalog = () => {
     const manifestPath = path.join(path.dirname(paths().composeFile), 'flux-server', 'model-manifest.json');
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return Object.entries(manifest.models || {}).filter(([, item]) => item.backend === 'sana-sprint'
       && item.managed_download === true && /^[a-f0-9]{40}$/.test(item.revision)
       && Number.isSafeInteger(item.download_bytes) && item.download_bytes > 0
@@ -3324,7 +3324,7 @@ function createDesktopLocalImageService(options = {}) {
     if (process.env.DOCKER_HOST || process.env.DOCKER_CONTEXT) return false;
     const result = await execute('docker', ['context', 'inspect', '--format', '{{json .Endpoints.docker.Host}}']);
     if (result.code !== 0) return false;
-    let endpoint; try { endpoint = JSON.parse(result.stdout.trim()); } catch (_) { return false; }
+    let endpoint; try { endpoint = JSON.parse(result.stdout.trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return false; }
     return typeof endpoint === 'string' && (endpoint.startsWith('unix:///') || endpoint.startsWith('npipe:////./pipe/'));
   }
   let hardwarePending = null, hardwareCache = null, hardwareUntil = 0;
@@ -3338,7 +3338,7 @@ function createDesktopLocalImageService(options = {}) {
         execute('docker', ['compose', 'version']),
         execute('nvidia-smi', ['--query-gpu=name', '--format=csv,noheader']),
       ]);
-      let details = {}; try { details = JSON.parse(info.stdout); } catch (_) {}
+      let details = {}; try { details = JSON.parse(info.stdout, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
       const arch = ['amd64', 'x86_64'].includes(details.Architecture) ? 'amd64' : String(details.Architecture || '');
       const localNvidia = gpu.code === 0 && Boolean(gpu.stdout.trim());
       // Docker Desktop's WSL GPU path need not list the nvidia runtime.
@@ -3359,7 +3359,7 @@ function createDesktopLocalImageService(options = {}) {
     if (rows.length !== 1) return false;
     const inspection = await execute('docker', ['container', 'inspect', 'alloflow-flux', '--format', '{{json .Config.Labels}}']);
     if (inspection.code !== 0) return false;
-    let labels; try { labels = JSON.parse(inspection.stdout); } catch (_) { return false; }
+    let labels; try { labels = JSON.parse(inspection.stdout, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return false; }
     return labels?.['com.docker.compose.project'] === targetPaths.projectName && labels?.['com.docker.compose.service'] === 'flux';
   }
   async function requireStopped() {
@@ -3386,7 +3386,7 @@ function createDesktopLocalImageService(options = {}) {
   const probe = options.probe || (async (setup) => {
     if (!setup.config.tokenConfigured || !setup.config.originConfigured || !setup.config.offline) throw new Error('Image setup not prepared.');
     const inspection = await execute('docker', ['container', 'inspect', 'alloflow-flux', '--format', '{{json .}}']);
-    let container; try { container = JSON.parse(inspection.stdout); } catch (_) { throw new Error('Image container unavailable.'); }
+    let container; try { container = JSON.parse(inspection.stdout, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw new Error('Image container unavailable.'); }
     const bindings = container?.NetworkSettings?.Ports?.['7860/tcp'];
     if (inspection.code !== 0 || container?.State?.Running !== true || !Array.isArray(bindings)
       || bindings.length !== 1 || bindings[0].HostIp !== '127.0.0.1' || bindings[0].HostPort !== '7860'
@@ -3408,7 +3408,7 @@ function createDesktopLocalImageService(options = {}) {
         length += value.byteLength; if (length > 16384) { await reader.cancel(); throw new Error('Image health response too large.'); }
         chunks.push(Buffer.from(value));
       }
-      return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      return JSON.parse(Buffer.concat(chunks).toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } finally { clearTimeout(timer); }
   });
   const manager = createLocalImageManager({
@@ -4639,16 +4639,16 @@ function cleanEngineProbeJson(text) {
 
 function parseEngineProbeJson(text) {
   const cleaned = cleanEngineProbeJson(text);
-  try { return JSON.parse(cleaned); } catch (_) {}
+  try { return JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
   const firstObj = cleaned.indexOf('{');
   const lastObj = cleaned.lastIndexOf('}');
   if (firstObj >= 0 && lastObj > firstObj) {
-    try { return JSON.parse(cleaned.slice(firstObj, lastObj + 1)); } catch (_) {}
+    try { return JSON.parse(cleaned.slice(firstObj, lastObj + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
   }
   const firstArr = cleaned.indexOf('[');
   const lastArr = cleaned.lastIndexOf(']');
   if (firstArr >= 0 && lastArr > firstArr) {
-    try { return JSON.parse(cleaned.slice(firstArr, lastArr + 1)); } catch (_) {}
+    try { return JSON.parse(cleaned.slice(firstArr, lastArr + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
   }
   return null;
 }
@@ -4665,7 +4665,7 @@ async function fetchEngineJson(url, body, timeoutMs = 25000) {
     });
     const text = await response.text();
     let data = null;
-    try { data = JSON.parse(text); } catch (_) {}
+    try { data = JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
     if (!response.ok) {
       const message = data && data.error
         ? (typeof data.error === 'string' ? data.error : data.error.message || JSON.stringify(data.error))
@@ -5465,7 +5465,7 @@ async function readRequestJson(req, maxBytes = MAX_REQUEST_BODY_BYTES) {
   if (chunks.length === 0) return {};
   let parsed;
   try {
-    parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch (_) {
     const err = new Error('Invalid JSON request body.');
     err.statusCode = 400;
@@ -5494,7 +5494,7 @@ function readLocalImageJson(req, maxBytes = 4096) {
       bytes.copy(storage, used); used += bytes.length;
     };
     const onEnd = () => {
-      try { finish(null, JSON.parse(storage.subarray(0, used).toString('utf8'))); }
+      try { finish(null, JSON.parse(storage.subarray(0, used).toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); }
       catch (_) { finish(new ImageProxyError('invalid-json', 'The image request is invalid.', 400)); }
     };
     const onError = () => finish(new ImageProxyError('disconnected', 'Image request disconnected.', 400));
@@ -5616,7 +5616,7 @@ async function probeProvider(provider) {
         text = await response.text();
         if (text.length > 1024 * 1024) throw new Error('Provider models response exceeded 1 MiB limit.');
       }
-      const data = JSON.parse(text);
+      const data = JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (provider.protocol === 'ollama-native') {
         models = (data.models || []).map((model) => model.name).filter(Boolean);
       } else {

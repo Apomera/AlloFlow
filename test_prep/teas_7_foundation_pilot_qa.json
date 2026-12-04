@@ -5,17 +5,17 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 220,
+    "itemCount": 320,
     "unitCount": 4,
     "unitCounts": {
-      "teas7-d1-reading": 55,
-      "teas7-d2-mathematics": 55,
-      "teas7-d3-science": 70,
-      "teas7-d4-english": 40
+      "teas7-d1-reading": 80,
+      "teas7-d2-mathematics": 80,
+      "teas7-d3-science": 100,
+      "teas7-d4-english": 60
     },
     "officialTopicCount": 20,
     "coveredTopicCount": 20,
-    "bankCount": 44,
+    "bankCount": 64,
     "chapterCount": 4,
     "sectionCount": 20,
     "knowledgeCheckCount": 20,
@@ -29,53 +29,53 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 20,
     "workshopCount": 4,
-    "verifiedQuantitativeRoutineCount": 93,
+    "verifiedQuantitativeRoutineCount": 137,
     "crossPackOverlapCount": 0,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      80,
+      80,
+      80,
+      80
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "201999aeab1dc7538bf87b5d804efd16edd3e6950228ea74250f17bea35731ca",
-    "librarySha256": "b709e8091809a6e5cf4993a1aa6ace23a7bf6725307b84919155134733915ac6"
+    "packSha256": "fe1b495503637720ab50f60b2cc3703213f4d79aeccd89b916c9ad30d737dcc9",
+    "librarySha256": "00b0926724305b8cf7a2afd8f738f03574eefe6fc734c5895fc2a3015ae08bd6"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "201999aeab1dc7538bf87b5d804efd16edd3e6950228ea74250f17bea35731ca",
-      "deploySha256": "201999aeab1dc7538bf87b5d804efd16edd3e6950228ea74250f17bea35731ca"
+      "sourceSha256": "fe1b495503637720ab50f60b2cc3703213f4d79aeccd89b916c9ad30d737dcc9",
+      "deploySha256": "fe1b495503637720ab50f60b2cc3703213f4d79aeccd89b916c9ad30d737dcc9"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "b709e8091809a6e5cf4993a1aa6ace23a7bf6725307b84919155134733915ac6",
-      "deploySha256": "b709e8091809a6e5cf4993a1aa6ace23a7bf6725307b84919155134733915ac6"
+      "sourceSha256": "00b0926724305b8cf7a2afd8f738f03574eefe6fc734c5895fc2a3015ae08bd6",
+      "deploySha256": "00b0926724305b8cf7a2afd8f738f03574eefe6fc734c5895fc2a3015ae08bd6"
     }
   ],
   "signals": [
     {
       "id": "asset-identity",
-      "description": "Pack/library identity, workforce-vocational category, version, and companion cross-links are consistent.",
+      "description": "Pack/library identity, batchSize=5, workforce-vocational category, version, and companion cross-links are consistent.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 4 ATI TEAS 7 sections (Reading=55, Math=55, Science=70, English=40; 220 items), 44 banks, 20 topics, and 4 practices.",
+      "description": "All 4 ATI TEAS 7 sections (Reading=80, Math=80, Science=100, English=60; 320 items), 64 banks, 20 topics, and 4 practices.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -141,7 +141,7 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic Node verification of >= 50 TEAS 7 math/science routines passes 100%.",
+      "description": "Programmatic Node verification of >= 135 TEAS 7 math/science routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },

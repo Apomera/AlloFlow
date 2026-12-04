@@ -34788,7 +34788,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
                   try {
                     var jsonMatch = resp.match(/\{[\s\S]*\}/);
                     if (jsonMatch) {
-                      var parsed = JSON.parse(jsonMatch[0]);
+                      var parsed = JSON.parse(jsonMatch[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                       upd({ aiScenario: parsed, aiScenarioLoading: false, scenarioIdx: scenarios.length });
                     } else {
                       upd('aiScenarioLoading', false);

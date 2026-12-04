@@ -2453,7 +2453,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
         const objEnd = cleaned.lastIndexOf('}');
         if (objStart >= 0 && objEnd > objStart) attempts.push(cleaned.slice(objStart, objEnd + 1));
         for (const candidate of attempts) {
-            try { JSON.parse(candidate); return true; } catch (_) { /* try the next slice */ }
+            try { JSON.parse(candidate, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); return true; } catch (_) { /* try the next slice */ }
         }
         return false;
     }
@@ -2682,7 +2682,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
             if (!payload || payload === '[DONE]') return '';
         }
         try {
-            const obj = JSON.parse(payload);
+            const obj = JSON.parse(payload, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (!obj) return '';
             if (isOllama) return obj.done_reason || '';
             const choice = obj.choices && obj.choices[0];
@@ -2695,7 +2695,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
     // Returns the incremental content string ('' when the line carries none).
     _parseOllamaStreamLine(line) {
         try {
-            const obj = JSON.parse(line);
+            const obj = JSON.parse(line, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (obj && obj.message && typeof obj.message.content === 'string') return obj.message.content;
         } catch (_) { /* keep-alive / partial line — skip */ }
         return '';
@@ -2708,7 +2708,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
         if (!line) return '';
         if (line === '[DONE]') return STREAM_DONE;
         try {
-            const obj = JSON.parse(line);
+            const obj = JSON.parse(line, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             const delta = obj && obj.choices && obj.choices[0] && obj.choices[0].delta;
             if (delta && typeof delta.content === 'string') return delta.content;
         } catch (_) { /* comment / partial line — skip */ }
@@ -2724,7 +2724,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
             if (!payload || payload === '[DONE]') return '';
         }
         try {
-            const obj = JSON.parse(payload);
+            const obj = JSON.parse(payload, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (!obj) return '';
             if (isOllama) {
                 return (obj.message && typeof obj.message.thinking === 'string') ? obj.message.thinking : '';

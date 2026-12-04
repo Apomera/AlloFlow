@@ -127,7 +127,7 @@ const createGeminiAPI = (deps) => {
             if (typeof localStorage === 'undefined') return '';
             // The host merges a key unlocked for this tab; it no longer rests in plaintext.
             const hostRead = typeof window !== 'undefined' ? window.__alloReadStoredAiConfig : null;
-            const cfg = (typeof hostRead === 'function' ? hostRead() : JSON.parse(localStorage.getItem('alloflow_ai_config') || 'null')) || {};
+            const cfg = (typeof hostRead === 'function' ? hostRead() : JSON.parse(localStorage.getItem('alloflow_ai_config') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) || {};
             if (String(cfg.backend || 'gemini') !== 'gemini') return '';
             return String(cfg.apiKey || '');
         } catch (_) { return ''; }
@@ -757,7 +757,7 @@ const createGeminiAPI = (deps) => {
     const _readLocalFallbackConfig = () => {
       if (_isCanvasEnv || typeof window === 'undefined' || typeof localStorage === 'undefined') return null;
       try {
-        const cfg = JSON.parse(localStorage.getItem('alloflow_ai_config') || 'null');
+        const cfg = JSON.parse(localStorage.getItem('alloflow_ai_config') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         const fallback = cfg && cfg.localFallback;
         if (!fallback || !fallback.enabled || fallback.backend !== 'alloflow-local') return null;
         return fallback;
@@ -1014,7 +1014,7 @@ const createGeminiAPI = (deps) => {
           throw new Error('Empty response body from Gemini (transient; the retry layer handles this)');
         }
         let data;
-        try { data = JSON.parse(_rawBody); }
+        try { data = JSON.parse(_rawBody, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
         catch (e) {
           _emitResponseMeta(_innerTelemetry, { model: _modelUsed, bodyBytes: _rawBody.length, finishReason: null, malformed: true });
           throw new Error('Truncated/invalid JSON response body from Gemini (transient; the retry layer handles this): ' + (e && e.message));
@@ -1440,7 +1440,7 @@ const _abortError = () => { const error = new Error('AI request cancelled.'); er
         _throwIfVisionAborted();
         let data;
         try {
-          data = JSON.parse(rawText);
+          data = JSON.parse(rawText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           _recordModelServed(modelUsed, data && data.modelVersion);
           {
             const _vCand0 = data && Array.isArray(data.candidates) ? data.candidates[0] : null;

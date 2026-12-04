@@ -289,7 +289,7 @@ Return ONLY JSON:
 {"title":"short plan name","summary":"what this path will build","rationale":"why this path fits","stepIds":["supported-id"],"stepReasons":{"supported-id":"short reason"},"estimatedMinutes":30,"deliverySetting":"take-home|print|live|lms","deliveryPriority":"accessible|editable|assessment|interactive|low-connectivity","assumptions":["short assumption"]}`;
     try {
       const raw = await callGemini(prompt, true);
-      const parsed = JSON.parse(cleanJson(String(raw || '')));
+      const parsed = JSON.parse(cleanJson(String(raw || '')), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       return normalizePlan(parsed, 'ai');
     } catch (error) {
       warnLog('Guided AI planner used the local fallback:', error?.message || error);

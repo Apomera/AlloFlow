@@ -129,7 +129,7 @@ function removeTrailingCommas(input) {
 }
 
 function parseJsonc(raw) {
-  return JSON.parse(removeTrailingCommas(stripJsonComments(raw)));
+  return JSON.parse(removeTrailingCommas(stripJsonComments(raw)), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 }
 
 function isExactChatGptRedirectUri(value) {

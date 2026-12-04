@@ -313,7 +313,7 @@ window.SelHub = window.SelHub || {
     var text = typeof resp === 'string' ? resp : (resp && typeof resp.text === 'string' ? resp.text : '');
     var a = text.indexOf('{'), b = text.lastIndexOf('}');
     if (a < 0 || b <= a) return null;
-    try { var o = JSON.parse(text.slice(a, b + 1)); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; }
+    try { var o = JSON.parse(text.slice(a, b + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; }
   }
 
   // ── Badges ──
@@ -923,7 +923,7 @@ window.SelHub = window.SelHub || {
           try {
             var cleaned = resp.trim();
             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-            var data = JSON.parse(cleaned);
+            var data = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             var newExplored = exploredCultures.indexOf(culture) < 0 ? exploredCultures.concat([culture]) : exploredCultures;
             updMulti({ cultureData: data, aiLoading: false, explored: newExplored, greeting: data.greeting, questionsAsked: questionsAsked + 1 });
             if (announceToSR) announceToSR('Culture exploration ready for ' + culture + '.');
@@ -1032,7 +1032,7 @@ window.SelHub = window.SelHub || {
           try {
             var cleaned = resp.trim();
             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-            var result = JSON.parse(cleaned);
+            var result = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             var newCount = comparisonsCompleted + 1;
             updMulti({ compResult: result, aiLoading: false, comparisonsCompleted: newCount });
             ctx.awardXP(10);

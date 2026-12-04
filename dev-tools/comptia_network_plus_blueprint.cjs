@@ -2,7 +2,7 @@
 'use strict';
 
 // Public CompTIA Network+ (N10-009) Foundation Pilot blueprint metadata:
-// 5 Official N10-009 Domains (50 + 45 + 40 + 35 + 50 = 220 items), 20 Topics (4 per domain),
+// 5 Official N10-009 Domains (70 + 65 + 60 + 50 + 75 = 320 items), 20 Topics (4 per domain),
 // 5 Core Operational Skills (NET1-NET5), and reputable public HTTPS networking standards.
 // 100% original study framework; zero copyrighted CompTIA questions, dumps, or exam text.
 
@@ -37,7 +37,7 @@ const NETPLUS_UNITS = [
     label: 'Domain 1 (1.0): Networking Concepts',
     shortLabel: '1.0 Networking Concepts',
     examWeightRange: '23% of N10-009 (OSI/TCP-IP, ports, switching/routing/NAT, IPv4/IPv6 VLSM, cloud/SD-WAN, copper/fiber)',
-    weight: 50 / 220,
+    weight: 70 / 320,
     topics: [
       'N1.1 OSI and TCP/IP Encapsulation, Frames, and Segments',
       'N1.2 Switching, Routing, NAT/PAT, Load Balancing, and Ports',
@@ -53,7 +53,7 @@ const NETPLUS_UNITS = [
     label: 'Domain 2 (2.0): Network Implementation',
     shortLabel: '2.0 Network Implementation',
     examWeightRange: '20% of N10-009 (VLANs/802.1Q/STP/LACP, OSPF/BGP/AD, Wi-Fi 6/6E/7 RF, MDF/IDF/PoE)',
-    weight: 45 / 220,
+    weight: 65 / 320,
     topics: [
       'N2.1 VLANs, 802.1Q Trunking, STP Root Election, and LACP',
       'N2.2 Dynamic Routing: OSPF, BGP, Administrative Distance, and Metrics',
@@ -69,7 +69,7 @@ const NETPLUS_UNITS = [
     label: 'Domain 3 (3.0): Network Operations',
     shortLabel: '3.0 Network Operations',
     examWeightRange: '19% of N10-009 (SNMP/Syslog/NetFlow, IPAM/diagrams, HA/VRRP/HSRP/DR, DNS/DHCP/NTP)',
-    weight: 40 / 220,
+    weight: 60 / 320,
     topics: [
       'N3.1 Monitoring and Telemetry: SNMPv3, Syslog, NetFlow, and Baselines',
       'N3.2 Network Diagrams, IPAM, Change Control, and Life-Cycle SOPs',
@@ -85,7 +85,7 @@ const NETPLUS_UNITS = [
     label: 'Domain 4 (4.0): Network Security',
     shortLabel: '4.0 Network Security',
     examWeightRange: '14% of N10-009 (NAC/802.1X, L2 attacks/DAI/snooping, ACLs/IPsec/WireGuard, Zero Trust)',
-    weight: 35 / 220,
+    weight: 50 / 320,
     topics: [
       'N4.1 Network Access Control (NAC), 802.1X, RADIUS, and TACACS+',
       'N4.2 Layer 2 Attacks and Defenses: ARP, VLAN Hopping, and DHCP Snooping',
@@ -101,7 +101,7 @@ const NETPLUS_UNITS = [
     label: 'Domain 5 (5.0): Network Troubleshooting',
     shortLabel: '5.0 Network Troubleshooting',
     examWeightRange: '24% of N10-009 (7-step method, physical/fiber/RF faults, IP/VLAN/routing/DNS faults, CLI tools)',
-    weight: 50 / 220,
+    weight: 75 / 320,
     topics: [
       'N5.1 Structured Troubleshooting Methodology and Layer Isolation',
       'N5.2 Physical Media, Fiber Loss Budget, Transceiver, and RF Faults',

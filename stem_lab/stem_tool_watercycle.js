@@ -1927,7 +1927,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     function normalizeSession(session) {
       if (!session || (session.kind !== 'quiz' && session.kind !== 'myth') || typeof session.key !== 'string' || session.key.indexOf(session.kind + ':') !== 0 || typeof session.questionText !== 'string' || !get(session.destinationKey) || !Array.isArray(session.choices) || session.choices.length < 2 || !session.choices.every(function(value) { return typeof value === (session.kind === 'myth' ? 'boolean' : 'string'); }) || session.choices.indexOf(session.originalAnswer) === -1) return null;
       var payload;
-      try { payload = JSON.parse(session.key.slice(session.kind.length + 1)); } catch (error) { return null; }
+      try { payload = JSON.parse(session.key.slice(session.kind.length + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (error) { return null; }
       if (!Array.isArray(payload)) return null;
       var question = session.kind === 'quiz' ? { q: payload[0], a: payload[1], opts: payload[2], chosen: payload[3], answered: true } : { s: payload[0], t: payload[1], chosen: payload[2], answered: true };
       if (key(session.kind, question) !== session.key || payload[0] !== session.questionText || question.chosen !== session.originalAnswer || JSON.stringify(session.choices) !== JSON.stringify(session.kind === 'quiz' ? question.opts : [true, false])) return null;
@@ -5720,7 +5720,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     if (!wcPilotNotebookAvailable(storage)) return null;
     try {
       var raw = storage.getItem(WC_PILOT_NOTEBOOK_KEY);
-      return raw ? wcPilotNotebookNormalizeRecord(JSON.parse(raw)) : null;
+      return raw ? wcPilotNotebookNormalizeRecord(JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) : null;
     } catch (error) {
       return null;
     }
@@ -43234,7 +43234,7 @@ React.createElement("div", {
                   callGemini(prompt, true, false, 0.7).then(function(resp) {
                     try {
                       var clean = (typeof resp === 'string' ? resp : '').replace(/```json?\n?/g, '').replace(/```/g, '').trim();
-                      var parsed = JSON.parse(clean);
+                      var parsed = JSON.parse(clean, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                       if (parsed.question && parsed.correct && parsed.distractors && parsed.distractors.length >= 3) {
                         // Fisher-Yates, not sort(() => Math.random() - 0.5): an
                         // inconsistent comparator gives a non-uniform order.

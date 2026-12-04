@@ -1422,7 +1422,7 @@ function prunableIdempotencyRows_(book, cutoff) {
     var at = String(cell_(rows[i][3]));
     if (!at || at >= cutoff) continue;
     var raw = String(cell_(rows[i][2])), journal = null;
-    try { journal = JSON.parse(raw); } catch (_) { journal = null; }
+    try { journal = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { journal = null; }
     // Class-link commit provenance remains with immutable historical snapshots.
     if (journal && journal.journalVersion === 1 && journal.kind === 'class_links') continue;
     // Keep anything still in flight: recovery needs it.
@@ -2629,7 +2629,7 @@ function storePrintRecipe_(modelId, recipeJson) { var file = printFolder_().crea
 function loadPrintRecipe_(model) {
   if (!model.originalFileId) throw srError_('asset_missing', 'The private recipe asset is unavailable.');
   var file = assertPrivateStorage_(DriveApp.getFileById(model.originalFileId));
-  try { return JSON.parse(file.getBlob().getDataAsString('UTF-8')); } catch (_) { throw srError_('asset_invalid', 'The private recipe asset could not be read.'); }
+  try { return JSON.parse(file.getBlob().getDataAsString('UTF-8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw srError_('asset_invalid', 'The private recipe asset could not be read.'); }
 }
 
 function printAssetFolder_() { var props = PropertiesService.getScriptProperties(), id = props.getProperty('SR_PRINT_ASSET_FOLDER_ID'); if (id) return assertPrivateStorage_(DriveApp.getFolderById(id)); var folder = printFolder_().createFolder('Imported Assets - Private Review'); setPrivate_(folder); props.setProperty('SR_PRINT_ASSET_FOLDER_ID', folder.getId()); return folder; }
@@ -3104,7 +3104,7 @@ function assertMailDeliverySignature_(delivery) {
   var secret = mailDeliverySecret_(false);
   if (!secret || !delivery.payloadHash || !secureTextEqual_(delivery.payloadHash, mailOutboxSignature_(delivery, secret))) throw srError_('mail_integrity', 'The mail delivery signature is missing or invalid.');
   try {
-    var parsed = JSON.parse(delivery.payloadJson);
+    var parsed = JSON.parse(delivery.payloadJson, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (stableJson_(parsed) !== delivery.payloadJson) throw new Error('noncanonical');
   } catch (_) { throw srError_('mail_integrity', 'The mail delivery payload is invalid.'); }
 }
@@ -3228,7 +3228,7 @@ function saveMailTriggerRegistration_(propertyName, trigger, handler, target) {
 function readMailTriggerRegistration_(propertyName, expectedHandler) {
   var raw = String(PropertiesService.getScriptProperties().getProperty(propertyName) || ''), registration, secret = mailDeliverySecret_(false);
   if (!raw || !secret) throw srError_('denied', 'A valid installed project trigger is required for non-interactive mail handling.');
-  try { registration = JSON.parse(raw); } catch (_) { throw srError_('denied', 'A valid installed project trigger is required for non-interactive mail handling.'); }
+  try { registration = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw srError_('denied', 'A valid installed project trigger is required for non-interactive mail handling.'); }
   if (!registration || registration.handler !== expectedHandler || !registration.uid || !registration.target || !registration.signature ||
       !secureTextEqual_(registration.signature, mailTriggerRegistrationSignature_(registration, secret))) {
     throw srError_('denied', 'A valid installed project trigger is required for non-interactive mail handling.');
@@ -3305,7 +3305,7 @@ function mailCandidateManifestJson_(book, kind, requestedLimit) {
 }
 function mailCandidateManifest_(run) {
   var value;
-  try { value = JSON.parse(String(run.cursorKey || '')); }
+  try { value = JSON.parse(String(run.cursorKey || ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
   catch (_) { throw srError_('mail_integrity', 'The signed mail candidate manifest is invalid.'); }
   if (!value || value.v !== 1 || !Array.isArray(value.c) || value.c.length > SR_MAX_BATCH ||
       !isFinite(value.i) || Math.floor(value.i) !== value.i || value.i < 0 || value.i > value.c.length ||
@@ -3391,7 +3391,7 @@ function resolveCurrentMailRecipient_(book, delivery) {
 }
 function mailMessageForDelivery_(book, delivery, recipient) {
   assertMailDeliverySignature_(delivery);
-  var payload = JSON.parse(delivery.payloadJson), config = configMap_(book);
+  var payload = JSON.parse(delivery.payloadJson, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), config = configMap_(book);
   if (delivery.kind === 'STUDENT_STATEMENT') {
     var availability = { balance: payload.balance, reservedPoints: payload.reservedPoints, availableBalance: payload.availableBalance };
     recipient.student.language = studentLanguage_(book, recipient.student.id);
@@ -3604,7 +3604,7 @@ function prepareNextMailDelivery_(runId) {
 }
 function projectMailDelivery_(book, delivery, legacyRecipientHash) {
   var payload;
-  try { payload = JSON.parse(delivery.payloadJson); } catch (_) { return; }
+  try { payload = JSON.parse(delivery.payloadJson, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return; }
   if (delivery.kind === 'STUDENT_STATEMENT') {
     upsert_(sheet_(book, 'Statements'), 7, delivery.id, safeRow_([
       delivery.id, delivery.studentId, delivery.periodKey, number_(payload.balance), delivery.status,
@@ -3682,7 +3682,7 @@ function acquireMailWorkerLease_(runId) {
     var secret = mailDeliverySecret_(false), current = null, nowMs = new Date().getTime();
     if (!secret) throw srError_('mail_integrity', 'The mail worker signing secret is unavailable.');
     if (raw) {
-      try { current = JSON.parse(raw); } catch (_) { throw srError_('mail_worker_lease_invalid', 'The mail worker lease is corrupt.'); }
+      try { current = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw srError_('mail_worker_lease_invalid', 'The mail worker lease is corrupt.'); }
       if (!current.signature || !secureTextEqual_(current.signature, mailWorkerLeaseSignature_(current, secret))) throw srError_('mail_worker_lease_invalid', 'The mail worker lease signature is invalid.');
       if (Number(current.expiresAt) > nowMs) return '';
     }
@@ -3698,7 +3698,7 @@ function releaseMailWorkerLease_(token) {
     var props = PropertiesService.getScriptProperties(), raw = String(props.getProperty('SR_MAIL_WORKER_LEASE') || '');
     if (!raw) return;
     var current;
-    try { current = JSON.parse(raw); } catch (_) { return; }
+    try { current = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return; }
     var secret = mailDeliverySecret_(false);
     if (!secret || !current.signature || !secureTextEqual_(current.signature, mailWorkerLeaseSignature_(current, secret))) return;
     if (secureTextEqual_(current.token, token)) props.setProperty('SR_MAIL_WORKER_LEASE', '');
@@ -3849,7 +3849,7 @@ function appendAuditOnce_(value, actor) {
 }
 function idemKey_(value) { var key = text_(value, 120, ''); if (!/^[A-Za-z0-9:_-]{8,120}$/.test(key)) throw srError_('bad_idempotency_key', 'The request was missing its safety key. Reload the page and try again.'); return key; }
 function idemRecords_(book, key) { return rows_(sheet_(book, 'Idempotency'), 4).filter(function(row) { return String(row[0]) === key; }); }
-function parseIdemPayload_(value) { try { return JSON.parse(String(value || '{}')); } catch (_) { throw srError_('idempotency_corrupt', 'The saved request record is not valid JSON. Review the integrity report.'); } }
+function parseIdemPayload_(value) { try { return JSON.parse(String(value || '{}'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw srError_('idempotency_corrupt', 'The saved request record is not valid JSON. Review the integrity report.'); } }
 function idemResult_(key, operation) {
   var records = idemRecords_(book_(), key);
   if (records.length > 1) throw srError_('idempotency_corrupt', 'That request key appears more than once. Review the integrity report.');
@@ -4091,7 +4091,7 @@ function pendingCoreJournals_(book) {
   var pending = [];
   rows_(sheet_(book, 'Idempotency'), 4).forEach(function(row) {
     var saved;
-    try { saved = JSON.parse(String(row[2] || '{}')); } catch (_) { return; }
+    try { saved = JSON.parse(String(row[2] || '{}'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return; }
     if (saved && saved.journalVersion === 1 && saved.state !== 'COMPLETED') pending.push({ key: String(row[0]), operation: String(row[1]), state: String(saved.state || ''), kind: String(saved.kind || ''), createdAt: cell_(saved.createdAt), updatedAt: cell_(saved.updatedAt) });
   });
   return pending;
@@ -4481,7 +4481,7 @@ function buildSchoolRewardsIntegrityReport_(book, holdAgeDays, pendingAgeMinutes
   var movementIntentLinks = {};
   idempotencyRows.forEach(function(row) {
     var saved;
-    try { saved = JSON.parse(String(row[2] || '{}')); } catch (_) { return; }
+    try { saved = JSON.parse(String(row[2] || '{}'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return; }
     if (!saved || saved.journalVersion !== 1 || !saved.intent || !Array.isArray(saved.intent.inventoryMovements)) return;
     try { assertCoreJournalSignature_(String(row[0] || ''), String(row[1] || ''), saved); } catch (_) { return; }
     saved.intent.inventoryMovements.forEach(function(movement) {
@@ -4651,7 +4651,7 @@ function buildSchoolRewardsIntegrityReport_(book, holdAgeDays, pendingAgeMinutes
   var pendingOperations = 0;
   idempotencyRows.forEach(function(row) {
     var key = String(row[0] || ''), saved;
-    try { saved = JSON.parse(String(row[2] || '{}')); }
+    try { saved = JSON.parse(String(row[2] || '{}'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
     catch (_) { issue('ERROR', 'IDEMPOTENCY_JSON_INVALID', 'idempotency', key, 'Saved request result is not valid JSON.'); return; }
     if ((saved && saved.printRemixVersion != null) || (String(row[1] || '').indexOf('print_model_remix:') === 0 && !(saved && saved.ok === true && saved.model && !saved.intent && !saved.state))) {
       if (!saved || saved.state !== 'COMPLETED') {
@@ -4838,7 +4838,7 @@ function adminConfigureSchoolRewardsClassLinks(request) {
     var after = classLinkConfig_(book, false); return { ok: true, enabled: after.enabled, repositoryId: after.repositoryId, yearKey: after.yearKey };
   });
 }
-function classLinkParse_(text) { try { return JSON.parse(String(text)); } catch (_) { classLinkFail_('integrity', 'Class-link storage contains malformed data. No identities were resolved.'); } }
+function classLinkParse_(text) { try { return JSON.parse(String(text), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { classLinkFail_('integrity', 'Class-link storage contains malformed data. No identities were resolved.'); } }
 function classLinkVersion_(book, versionId, versionRows) {
   var rows = versionRows || rows_(classLinkSheet_(book, 'AlloFlowClassVersions', false), 3 + SR_CLASS_LINK_CHUNKS), matches = rows.filter(function(r) { return String(r[0]) === versionId; });
   if (rows.length > 10000 || matches.length !== 1) classLinkFail_('integrity', 'The class-link snapshot is missing, duplicated, or exceeds storage limits.');
@@ -4860,7 +4860,7 @@ function classLinkVersion_(book, versionId, versionRows) {
 function classLinkVerifyHead_(book, head, versionRows, journalRows) {
   var relevant = [];
   journalRows.forEach(function(row) {
-    var journal; try { journal = JSON.parse(String(row[2])); } catch (_) { return; }
+    var journal; try { journal = JSON.parse(String(row[2]), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return; }
     if (!journal || journal.journalVersion !== 1 || journal.kind !== 'class_links' || !journal.intent || journal.intent.classId !== head.classId) return;
     if (['INTENT', 'MUTATIONS_APPLIED', 'COMPLETED'].indexOf(journal.state) < 0) classLinkFail_('integrity', 'A class-link provenance journal has an invalid state.');
     assertCoreJournalSignature_(String(row[0]), String(row[1]), journal);

@@ -86,7 +86,7 @@ describe('AlloHaven breathing pacer voice cue', () => {
     const callTTS = vi.fn(realCallTTS());
     const speaker = M.createBreathCueSpeaker(() => ({ callTTS, voice: 'Kore', rate: 0.85 }));
     await speaker.speak('Breathe out');
-    expect(callTTS).toHaveBeenCalled();
+    expect(callTTS).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
     expect(audios).toHaveLength(0);
     expect(synth.speak).toHaveBeenCalledTimes(1);
@@ -107,6 +107,7 @@ describe('AlloHaven breathing pacer voice cue', () => {
     await M.createBreathCueSpeaker(() => ({ callTTS: none })).speak('Hold');
     expect(synth.speak).not.toHaveBeenCalled();
     localStorage.clear();
+    delete window.__alloStudentAiDisabled;
     let release;
     const slow = vi.fn(() => new Promise((r) => { release = r; }));
     const speaker = M.createBreathCueSpeaker(() => ({ callTTS: slow }));
@@ -130,15 +131,34 @@ describe('AlloHaven breathing pacer voice cue', () => {
         isOpen: true, onClose: () => {}, callTTS, selectedVoice: 'Kore', addToast: () => {}, disableAnimations: true,
       }));
     });
-    const btn = host.querySelector('[aria-label="Open breathing pacer for self-care"]');
+    const btn = host.querySelector('[aria-label*="Open breathing pacer for self-care"]');
     expect(btn).toBeTruthy();
     await act(async () => { btn.click(); await flush(); });
-    expect(callTTS).toHaveBeenCalledWith('Breathe in', 'Kore', 0.85);
-    expect(typeof callTTS.mock.calls[0][1]).toBe('string');
+    expect(callTTS).not.toHaveBeenCalled();
     expect(spoken.map((u) => u.text)).toEqual(['Breathe in']);
     const cancelsBefore = synth.cancel.mock.calls.length;
     await act(async () => { root.unmount(); });
     expect(synth.cancel.mock.calls.length).toBeGreaterThan(cancelsBefore);
+    host.remove();
+  });
+
+  it('the mounted pacer passes a string voice name to callTTS when AI voice is allowed', async () => {
+    installSpeech(); installAudio();
+    const callTTS = vi.fn(async () => 'blob:breathe-in');
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = ReactDOM.createRoot(host);
+    await act(async () => {
+      root.render(React.createElement(window.AlloModules.AlloHaven, {
+        isOpen: true, onClose: () => {}, callTTS, selectedVoice: 'Kore', addToast: () => {}, disableAnimations: true,
+      }));
+    });
+    const btn = host.querySelector('[aria-label*="Open breathing pacer for self-care"]');
+    expect(btn).toBeTruthy();
+    await act(async () => { btn.click(); await flush(); });
+    expect(callTTS).toHaveBeenCalledWith('Breathe in', 'Kore', 0.85);
+    expect(typeof callTTS.mock.calls[0][1]).toBe('string');
+    await act(async () => { root.unmount(); });
     host.remove();
   });
 });

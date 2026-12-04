@@ -3494,7 +3494,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var key = el.dataset.probes || '[]';
           if (key !== probeCache.key) {
             var list = [];
-            try { list = JSON.parse(key); } catch (e) { list = []; }
+            try { list = JSON.parse(key, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { list = []; }
             probeCache = { key: key, list: Array.isArray(list) ? list : [] };
           }
           return probeCache.list;

@@ -2399,7 +2399,7 @@ window.StemLab = window.StemLab || {
                 moneyAiFn(prompt, { temperature: 0.9, maxTokens: 500 }).then(function (resp) {
                   try {
                     var cleaned = (resp || '').replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
-                    var parsed = JSON.parse(cleaned);
+                    var parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     upd('wpProblem', parsed); upd('wpLoading', false);
                   } catch (e) { upd('wpLoading', false); if (typeof addToast === 'function') addToast('Could not parse word problem. Try again!', 'warning'); }
                 }).catch(function () { upd('wpLoading', false); if (typeof addToast === 'function') addToast('AI unavailable \u2014 try again later.', 'error'); });

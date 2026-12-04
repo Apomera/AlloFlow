@@ -675,7 +675,9 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
   function restorePending(room, attemptId, raw) {
     if (typeof raw !== "string" || raw.length > 1500) return null;
     try {
-      const request = JSON.parse(raw);
+      const request = JSON.parse(raw, function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       return validRequest(request, attemptId) && room?.nodes?.some((node) => node.id === request.nodeId) ? request : null;
     } catch (_) {
       return null;
@@ -804,7 +806,9 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
     try {
       const raw = storage?.getItem(key);
       if (!raw) return { text: "", status: "empty" };
-      const data = JSON.parse(raw);
+      const data = JSON.parse(raw, function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       if (data.version !== 1 || typeof data.text !== "string" || data.text.length > 4e3) return { text: "", status: "unavailable" };
       return { text: data.text, status: "saved" };
     } catch (_) {

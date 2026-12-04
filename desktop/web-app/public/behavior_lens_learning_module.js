@@ -70,7 +70,7 @@
         const raw = String(text || '').trim();
         const match = raw.match(/\{[\s\S]*\}/);
         if (!match) return null;
-        try { return JSON.parse(match[0]); } catch (_) { return null; }
+        try { return JSON.parse(match[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return null; }
     };
     const InfoTooltip = (props) => {
         const Comp = getLearningHelpers().InfoTooltip;
@@ -289,7 +289,7 @@ Generate ${entryCount} entries and ${observationCount} observations. Include a m
                 let data;
                 try {
                     const obj = parseJsonBlobFromText(raw);
-                    data = obj || JSON.parse(raw);
+                    data = obj || JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 } catch (parseErr) {
                     throw new Error('Could not parse AI response as JSON');
                 }
@@ -613,7 +613,7 @@ Rules:
                             let data;
                             try {
                                 const obj = parseJsonBlobFromText(raw);
-                                data = obj || JSON.parse(raw);
+                                data = obj || JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                             } catch (parseErr) {
                                 throw new Error('Could not parse AI response as JSON');
                             }
@@ -1238,7 +1238,7 @@ Keep it encouraging and professional. Under 300 words.`;
         // The practitioner's progress, kept on this device like the skill tracker's (it
         // reset every time the panel opened, so the certificate could never be earned).
         // When ephemeralOnly is true (Learn & Practice door), stay strictly in React memory.
-        const [completedModules, setCompletedModules] = useState(() => { if (ephemeralOnly) return []; try { const v = JSON.parse(localStorage.getItem('bl_pd_learning_path') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } });
+        const [completedModules, setCompletedModules] = useState(() => { if (ephemeralOnly) return []; try { const v = JSON.parse(localStorage.getItem('bl_pd_learning_path') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); return Array.isArray(v) ? v : []; } catch { return []; } });
         useEffect(() => { if (ephemeralOnly) return; try { localStorage.setItem('bl_pd_learning_path', JSON.stringify(completedModules)); } catch {} }, [completedModules, ephemeralOnly]);
         const [activeModule, setActiveModule] = useState(null);
         const [quizAnswers, setQuizAnswers] = useState({});

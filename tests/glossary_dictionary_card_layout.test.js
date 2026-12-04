@@ -142,7 +142,8 @@ describe('glossary structured dictionary card layout and typography', () => {
     expect(css).toContain('container-type:inline-size');
     expect(css).toContain('@container (min-width:40rem)');
     expect(css).toContain('@container (min-width:54rem)');
-    expect(css).toContain('@media print{[data-glossary-word-list] tbody>tr{break-inside:avoid;page-break-inside:avoid;}}');
+    expect(css).toContain('@media print{[data-glossary-word-list] tbody>tr{break-inside:avoid;page-break-inside:avoid;}');
+    expect(css).toContain('[data-glossary-word-list] thead{display:table-header-group !important;}');
     expect(css).toContain('var(--allo-rt-surface-hover)');
     expect(css).toContain('[data-glossary-tier-badge]');
     expect(css).toContain('button[data-glossary-image-zoom]');
@@ -404,6 +405,296 @@ describe('glossary structured dictionary card layout and typography', () => {
     } finally {
       errSpy.mockRestore();
       warnSpy.mockRestore();
+    }
+  });
+
+  it('prevents Self-test spoiler leaks on Word roots, collapses view-mode thead, aligns RTL translation rows, and themes Phonics popups', () => {
+    const withRoots = [
+      {
+        ...sampleData[0],
+        etymology: 'From Latin processus, meaning forward movement.',
+        roots: [{ root: 'pro-', lang: 'Latin', meaning: 'forward' }],
+      },
+      sampleData[1],
+    ];
+    const c = mount({
+      generatedContent: { id: 'g-edge', type: 'glossary', config: { language: 'Spanish' }, data: withRoots },
+      filteredGlossaryData: withRoots.map((item, i) => ({ ...item, _originalIdx: i })),
+      displayLanguages: ['English', 'Arabic'],
+      selectedLanguages: ['English', 'Arabic'],
+      phonicsData: {
+        word: 'photosynthesis',
+        x: 100,
+        y: 100,
+        data: { phoneticSpelling: 'foh-toh-SIN-thuh-sis', ipa: '/ˌfoʊ.toʊˈsɪn.θə.sɪs/', syllables: ['pho', 'to', 'syn', 'the', 'sis'] },
+      },
+    });
+
+    // View-mode thead is marked collapsed on screen; Phonics popup has solid-surface marker.
+    expect(c.querySelector('thead').getAttribute('data-glossary-thead-visible')).toBe('false');
+    expect(c.querySelector('[data-glossary-phonics-popup="true"]')).not.toBeNull();
+    expect(c.querySelectorAll('[data-glossary-phonics-popup="true"] [data-phonics-panel="true"]').length).toBeGreaterThanOrEqual(3);
+
+    // Arabic translation flex wrapper uses dir="rtl" so text starts flush right and audio sits at logical end.
+    const transCells = [...c.querySelectorAll('tr[data-glossary-entry-key="entry:proceso"] td[data-glossary-translation]')];
+    expect(transCells[0].querySelector('[data-glossary-translation-text]').parentElement.getAttribute('dir')).toBe('ltr');
+    expect(transCells[1].querySelector('[data-glossary-translation-text]').parentElement.getAttribute('dir')).toBe('rtl');
+
+    // Definition Word roots disclosure is visible before Self-test, hidden while unrevealed, and returns after reveal.
+    expect(c.querySelector('[data-help-key="glossary_etymology_info"]')).not.toBeNull();
+    act(() => c.querySelector('[data-glossary-inline-study]').click());
+    expect(c.querySelector('[data-help-key="glossary_etymology_info"]')).toBeNull();
+    act(() => c.querySelector('[data-glossary-reveal-term="entry:proceso"]').click());
+    expect(c.querySelector('[data-help-key="glossary_etymology_info"]')).not.toBeNull();
+
+    // Edit mode keeps thead visible for the bulk-select checkbox.
+    const editC = mount({ isEditingGlossary: true, canEditGlossary: true });
+    expect(editC.querySelector('thead').getAttribute('data-glossary-thead-visible')).toBe('true');
+
+    // CSS includes Phonics/image-dialog solid surfaces, collapsed view thead, and dimmed quiz contrast.
+    const css = document.getElementById('allo-glossary-hover-styles')?.textContent || '';
+    expect(css).toContain('[data-glossary-phonics-popup="true"]');
+    expect(css).toContain('dialog[data-glossary-image-dialog="true"]');
+    expect(css).toContain('thead[data-glossary-thead-visible="false"]');
+    expect(css).toContain('[data-flashcard-quiz-state="dimmed"]{opacity:0.72 !important;}');
+  });
+
+  it('formats bold translated headwords, RTL direction, and print row guards in offline Study Sheet HTML without spoiling Self-Quiz HTML', () => {
+    const studyHtml = window.AlloModules.GlossaryView.helpers.glossaryBuildStudySheetHtml({
+      title: 'Bilingual Study Sheet',
+      items: sampleData,
+      selfCheck: false,
+    });
+    expect(studyHtml).toContain("default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';");
+    expect(studyHtml).toContain('tr{break-inside:avoid;page-break-inside:avoid}');
+    expect(studyHtml).toContain('<strong>process:</strong>');
+    expect(studyHtml).toContain('dir="rtl"');
+    expect(studyHtml).toContain('<strong>عملية:</strong>');
+    expect(studyHtml).not.toContain('<strong>https:</strong>');
+
+    const quizHtml = window.AlloModules.GlossaryView.helpers.glossaryBuildStudySheetHtml({
+      title: 'Bilingual Self-Quiz',
+      items: sampleData,
+      selfCheck: true,
+    });
+    expect(quizHtml).toContain('Spoiler-Free Self-Quiz');
+    expect(quizHtml).not.toContain('A series of actions');
+    expect(quizHtml).not.toContain('عملية');
+  });
+
+  it('supports Flashcard Shuffle, P audio shortcut, Round Summary mastery meter, and Self-test mastery celebration', () => {
+    vi.useFakeTimers();
+    try {
+      const setFlashcardIndex = vi.fn();
+      const handleCardAudioSequence = vi.fn();
+      const launchInteractiveFlashcards = vi.fn();
+
+      // 1. Flashcard Shuffle & P shortcut
+      const fc = mount({
+        isInteractiveFlashcards: true,
+        flashcardIndex: 0,
+        flashcardMode: 'standard',
+        setFlashcardIndex,
+        handleCardAudioSequence,
+        setIsFlashcardFlipped: vi.fn(),
+        setQuizSelectedOption: vi.fn(),
+        setFlashcardFeedback: vi.fn(),
+        setFlashcardScore: vi.fn(),
+        setFlashcardOptions: vi.fn(),
+        setIsFlashcardQuizMode: vi.fn(),
+        setStandardDeckLang: vi.fn(),
+      });
+      const shuffleBtn = fc.querySelector('[data-flashcard-shuffle="true"]');
+      expect(shuffleBtn).not.toBeNull();
+      expect(shuffleBtn.getAttribute('aria-pressed')).toBe('false');
+      act(() => shuffleBtn.click());
+      expect(shuffleBtn.getAttribute('aria-pressed')).toBe('true');
+      expect(setFlashcardIndex).toHaveBeenCalledWith(1);
+      act(() => shuffleBtn.click());
+      expect(shuffleBtn.getAttribute('aria-pressed')).toBe('false');
+      expect(setFlashcardIndex).toHaveBeenCalledWith(0);
+
+      const dialog = fc.querySelector('[data-glossary-flashcard-dialog="true"]');
+      act(() => {
+        dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true, cancelable: true }));
+      });
+      expect(handleCardAudioSequence).toHaveBeenCalledTimes(1);
+
+      // 2. Round Summary mastery progress bar & 100% mastered badge
+      const summaryView = mount({
+        isInteractiveFlashcards: true,
+        flashcardIndex: 1,
+        flashcardMode: 'standard',
+        setFlashcardIndex: vi.fn(),
+        setIsFlashcardFlipped: vi.fn(),
+        setQuizSelectedOption: vi.fn(),
+        setFlashcardFeedback: vi.fn(),
+        setFlashcardScore: vi.fn(),
+        setFlashcardOptions: vi.fn(),
+        setIsFlashcardQuizMode: vi.fn(),
+        setStandardDeckLang: vi.fn(),
+      });
+      act(() => summaryView.querySelector('[data-help-key="flashcard_next"]').click());
+      const summaryBar = summaryView.querySelector('[data-flashcard-summary-progress="true"] [role="progressbar"]');
+      expect(summaryBar).not.toBeNull();
+      expect(summaryBar.getAttribute('aria-valuemax')).toBe('2');
+      expect(summaryView.querySelectorAll('[data-flashcard-summary-stat]')).toHaveLength(3);
+
+      // 3. Self-test mastery celebration banner & Flashcards handoff
+      const st = mount({ launchInteractiveFlashcards });
+      act(() => st.querySelector('[data-glossary-inline-study]').click());
+      act(() => st.querySelector('[data-glossary-reveal-all]').click());
+      act(() => st.querySelector('[data-glossary-mark-got-it="entry:proceso"]').click());
+      expect(st.querySelector('[data-glossary-study-complete="true"]')).toBeNull();
+      act(() => st.querySelector('[data-glossary-mark-got-it="entry:hipotesis"]').click());
+      const complete = st.querySelector('[data-glossary-study-complete="true"]');
+      expect(complete).not.toBeNull();
+      expect(complete.textContent).toContain('All 2 words mastered!');
+      act(() => complete.querySelector('[data-glossary-study-launch-flashcards="true"]').click());
+      expect(launchInteractiveFlashcards).toHaveBeenCalledWith('standard');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('themes inline Word Search grid cells and shows progress bar + completion banner when solved', () => {
+    const wsData = {
+      grid: [
+        ['C', 'A', 'T'],
+        ['X', 'Y', 'Z'],
+      ],
+      words: ['CAT'],
+      wordLocations: { CAT: ['0-0', '0-1', '0-2'] },
+      solutions: ['0-0', '0-1', '0-2'],
+      isRtl: false,
+    };
+    const c = mount({ gameMode: 'wordsearch', gameData: wsData });
+    const ws = c.querySelector('[data-glossary-word-search="true"]');
+    expect(ws).not.toBeNull();
+    expect(ws.querySelector('[data-ws-progress="true"][role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('0');
+    expect(ws.querySelector('[data-ws-complete="true"]')).toBeNull();
+    expect(ws.querySelector('#word-search-cell-0-0').getAttribute('data-ws-state')).toBe('idle');
+
+    // Click first and last letter of CAT to solve it.
+    act(() => ws.querySelector('#word-search-cell-0-0').click());
+    expect(ws.querySelector('#word-search-cell-0-0').getAttribute('data-ws-state')).toBe('path');
+    act(() => ws.querySelector('#word-search-cell-0-2').click());
+    expect(ws.querySelector('#word-search-cell-0-0').getAttribute('data-ws-state')).toBe('found');
+    expect(ws.querySelector('[data-ws-word-found="true"]')?.textContent).toContain('CAT');
+    expect(ws.querySelector('[data-ws-complete="true"]')?.textContent).toContain('All 1 words found!');
+
+    const css = document.getElementById('allo-glossary-hover-styles')?.textContent || '';
+    expect(css).toContain('[data-glossary-word-search="true"] [data-ws-state="found"]');
+    expect(css).toContain('[data-glossary-word-list] [role="toolbar"]');
+  });
+
+  it('supports / quick search focus, Copy word list, Flashcard 1/2 and Quiz 1-4 shortcuts, Lightbox def audio + example, and smart Self-test empty states', async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn(() => Promise.resolve());
+    const origClipboard = navigator.clipboard;
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    try {
+      const withExample = [
+        { ...sampleData[0], example: 'El proceso de fotosíntesis produce oxígeno.' },
+        sampleData[1],
+      ];
+      const handleSpeak = vi.fn();
+      const c = mount({
+        generatedContent: { id: 'g-w6', type: 'glossary', config: { language: 'Spanish' }, data: withExample },
+        filteredGlossaryData: withExample.map((item, i) => ({ ...item, _originalIdx: i })),
+        handleSpeak,
+      });
+
+      // 1. Pressing '/' focuses the glossary search input cleanly.
+      const searchInput = c.querySelector('input[type="search"]');
+      expect(document.activeElement).not.toBe(searchInput);
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+      });
+      expect(document.activeElement).toBe(searchInput);
+
+      // 2. Copy word list inside Tools/Practice panel copies formatted bilingual plain text.
+      act(() => c.querySelector('[data-glossary-tools-toggle]').click());
+      const copyBtn = c.querySelector('[data-glossary-copy-list="true"]');
+      expect(copyBtn).not.toBeNull();
+      await act(async () => { copyBtn.click(); });
+      expect(writeText).toHaveBeenCalledTimes(1);
+      const copied = writeText.mock.calls[0][0];
+      expect(copied).toContain('proceso — Una serie de pasos');
+      expect(copied).toContain('El proceso de fotosíntesis produce oxígeno.');
+      expect(copied).toContain('English: process: A series of actions');
+      expect(c.querySelector('[data-glossary-copy-status="true"]')?.textContent).toContain('Copied 2 words');
+
+      // 3. Lightbox shows definition audio button and example sentence.
+      act(() => c.querySelector('[data-glossary-image-zoom="entry:proceso"]').click());
+      const lb = c.querySelector('[data-glossary-image-lightbox="true"]');
+      expect(lb.querySelector('[data-glossary-lightbox-example]')?.textContent).toContain('El proceso de fotosíntesis');
+      const lbDefSpeak = lb.querySelector('[data-glossary-lightbox-speak-def]');
+      expect(lbDefSpeak).not.toBeNull();
+      act(() => lbDefSpeak.click());
+      expect(handleSpeak).toHaveBeenCalled();
+      act(() => lb.querySelector('button[aria-label="common.close"]').click());
+
+      // 4. Smart Self-test empty filter message when all words are mastered and Review again is selected.
+      act(() => c.querySelector('[data-glossary-inline-study]').click());
+      act(() => c.querySelector('[data-glossary-reveal-all]').click());
+      act(() => c.querySelector('[data-glossary-mark-got-it="entry:proceso"]').click());
+      act(() => c.querySelector('[data-glossary-mark-got-it="entry:hipotesis"]').click());
+      act(() => c.querySelector('[data-glossary-study-filter="review"]').click());
+      expect(c.querySelector('[data-glossary-study-empty="true"]')?.textContent).toContain('Every word is mastered');
+
+      // 5. Flashcard 1/2 rating in Flip mode & 1-4 selection in Quiz mode.
+      const setFlashcardIndex = vi.fn();
+      const fcFlip = mount({
+        isInteractiveFlashcards: true,
+        flashcardIndex: 0,
+        flashcardMode: 'standard',
+        setFlashcardIndex,
+        setIsFlashcardFlipped: vi.fn(),
+        setQuizSelectedOption: vi.fn(),
+        setFlashcardFeedback: vi.fn(),
+        setFlashcardScore: vi.fn(),
+        setFlashcardOptions: vi.fn(),
+        setIsFlashcardQuizMode: vi.fn(),
+        setStandardDeckLang: vi.fn(),
+      });
+      act(() => {
+        fcFlip.querySelector('[data-glossary-flashcard-dialog="true"]').dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true, cancelable: true }));
+      });
+      act(() => { vi.advanceTimersByTime(200); });
+      expect(setFlashcardIndex).toHaveBeenCalledWith(1);
+
+      const handleQuizOptionClick = vi.fn();
+      const fcQuiz = mount({
+        isInteractiveFlashcards: true,
+        isFlashcardQuizMode: true,
+        isFlashcardFlipped: true,
+        flashcardIndex: 0,
+        flashcardOptions: [sampleData[0].def, sampleData[1].def],
+        flashcardCorrectAnswer: (item) => item.def,
+        handleQuizOptionClick,
+        setFlashcardIndex: vi.fn(),
+        setIsFlashcardFlipped: vi.fn(),
+        setQuizSelectedOption: vi.fn(),
+        setFlashcardFeedback: vi.fn(),
+        setFlashcardScore: vi.fn(),
+        setFlashcardOptions: vi.fn(),
+        setIsFlashcardQuizMode: vi.fn(),
+        setStandardDeckLang: vi.fn(),
+      });
+      act(() => {
+        fcQuiz.querySelector('[data-glossary-flashcard-dialog="true"]').dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true, cancelable: true }));
+      });
+      expect(handleQuizOptionClick).toHaveBeenCalledTimes(1);
+      expect(handleQuizOptionClick.mock.calls[0][1]).toBe(sampleData[1].def);
+
+      // 6. Health Check & Edit panels override light gradients cleanly in Reading Themes and Dark mode.
+      const css = document.getElementById('allo-glossary-hover-styles')?.textContent || '';
+      expect(css).toContain('[data-help-key="glossary_health_check"]');
+      expect(css).toContain('background-image:none !important');
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', { value: origClipboard, configurable: true });
+      vi.useRealTimers();
     }
   });
 });

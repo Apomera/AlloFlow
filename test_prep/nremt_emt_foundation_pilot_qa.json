@@ -5,18 +5,18 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 220,
+    "itemCount": 320,
     "unitCount": 5,
     "unitCounts": {
-      "emt-d1-airway": 45,
-      "emt-d2-cardiology": 45,
-      "emt-d3-trauma": 45,
-      "emt-d4-medical-ob": 50,
-      "emt-d5-operations": 35
+      "emt-d1-airway": 65,
+      "emt-d2-cardiology": 65,
+      "emt-d3-trauma": 65,
+      "emt-d4-medical-ob": 75,
+      "emt-d5-operations": 50
     },
     "officialTopicCount": 20,
     "coveredTopicCount": 20,
-    "bankCount": 44,
+    "bankCount": 64,
     "chapterCount": 5,
     "sectionCount": 20,
     "knowledgeCheckCount": 20,
@@ -30,53 +30,53 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 20,
     "workshopCount": 4,
-    "verifiedQuantitativeRoutineCount": 55,
+    "verifiedQuantitativeRoutineCount": 99,
     "crossPackOverlapCount": 0,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      80,
+      80,
+      80,
+      80
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "808bece551cf5a5e24d5a3a846da5ac10f49118f6bd0ffb228bec4b510b35188",
-    "librarySha256": "03a962561327cd118e28d09a00cff8419bce63b47aa5fd016b6d2ee9e5244200"
+    "packSha256": "7459fbb8453b3f5319485f61ae3a39f0c10a3952206e2cb5e526cbf2266a7831",
+    "librarySha256": "f39256eba28f2de8f61910e43e445d5636500c0ffd0c1e46ee898dd4d0cf4458"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "808bece551cf5a5e24d5a3a846da5ac10f49118f6bd0ffb228bec4b510b35188",
-      "deploySha256": "808bece551cf5a5e24d5a3a846da5ac10f49118f6bd0ffb228bec4b510b35188"
+      "sourceSha256": "7459fbb8453b3f5319485f61ae3a39f0c10a3952206e2cb5e526cbf2266a7831",
+      "deploySha256": "7459fbb8453b3f5319485f61ae3a39f0c10a3952206e2cb5e526cbf2266a7831"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "03a962561327cd118e28d09a00cff8419bce63b47aa5fd016b6d2ee9e5244200",
-      "deploySha256": "03a962561327cd118e28d09a00cff8419bce63b47aa5fd016b6d2ee9e5244200"
+      "sourceSha256": "f39256eba28f2de8f61910e43e445d5636500c0ffd0c1e46ee898dd4d0cf4458",
+      "deploySha256": "f39256eba28f2de8f61910e43e445d5636500c0ffd0c1e46ee898dd4d0cf4458"
     }
   ],
   "signals": [
     {
       "id": "asset-identity",
-      "description": "Pack/library identity, workforce-vocational category, version, and companion cross-links are consistent.",
+      "description": "Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 5 NREMT EMT cognitive domains (Airway=45, Cardiology=45, Trauma=45, Med/OB=50, Ops=35; 220 items), 44 banks, 20 topics, and 4 practices.",
+      "description": "All 5 NREMT EMT cognitive domains (Airway=65, Cardiology=65, Trauma=65, Med/OB=75, Ops=50; 320 items), 64 banks, 20 topics, and 4 practices.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -142,7 +142,7 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic Node verification of >= 45 NREMT EMT O2-tank/Rule-of-Nines/GCS/Apgar/CPR/START/Shock routines passes 100%.",
+      "description": "Programmatic Node verification of >= 90 NREMT EMT O2-tank/Rule-of-Nines/GCS/Apgar/CPR/START/Shock routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },

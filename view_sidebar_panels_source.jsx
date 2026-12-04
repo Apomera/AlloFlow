@@ -735,7 +735,32 @@ function ToolCatalogControls(props) {
         </div>
         <div className="relative mt-1">
           <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" />
-          <input id="tool-catalog-search" type="search" value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder={translate('sidebar.tool_finder_search_placeholder') || 'Search glossary, visuals, assessment...'} className="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2 ps-9 pe-3 text-base text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 sm:text-sm" />
+          <input
+            id="tool-catalog-search"
+            type="search"
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+              if (event.key === 'Escape' && query) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
+                onQueryChange('');
+              }
+            }}
+            placeholder={translate('sidebar.tool_finder_search_placeholder') || 'Search glossary, visuals, assessment...'}
+            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2 ps-9 pe-11 text-base text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 sm:text-sm"
+          />
+          {query && (
+            <button
+              type="button"
+              data-tool-catalog-search-clear
+              onClick={() => { onQueryChange(''); try { document.getElementById('tool-catalog-search')?.focus(); } catch (_) {} }}
+              aria-label={translate('sidebar.tool_finder_clear_search') || 'Clear tool search'}
+              className="absolute end-0 top-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-e-xl text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            ><span aria-hidden="true">✕</span></button>
+          )}
         </div>
         <div role="group" aria-label={translate('sidebar.tool_finder_group_aria') || 'Narrow the tool list by purpose'} className="mt-3 flex flex-wrap gap-2">
           {TOOL_CATALOG_PURPOSE_FILTERS.map(([id, label]) => (

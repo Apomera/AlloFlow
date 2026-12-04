@@ -1079,13 +1079,24 @@ describe('class work on private documents', () => {
     expect(lanDoc.data.collaborativeMemoryPalace.participants['kid-1']).toBeUndefined();
   });
 
-  it('older hosts without the SDK keep the session document', async () => {
+  it('older hosts without the SDK or Firestore db keep the session document', async () => {
     delete window.__alloFirebase;
+    fb.db = null;
     const doc = makeSessionDoc();
     const { student } = await startRealm(doc);
     await fillRealmPlay(student, ['reason']);
     await click(student.button('Send to your teacher'));
     expect(Object.keys(doc.data.realmBuilder.submissions)).toHaveLength(1);
+  });
+
+  it('partial Firestore hosts without window.__alloFirebase fail closed instead of leaking to the session document', async () => {
+    delete window.__alloFirebase;
+    const doc = makeSessionDoc();
+    const { student } = await startRealm(doc);
+    expect(student.el.querySelector('[data-class-notice="transport"]')).toBeTruthy();
+    await fillRealmPlay(student, ['reason']);
+    expect(student.button('Send to your teacher').disabled).toBe(true);
+    expect(doc.data.realmBuilder.submissions).toBeUndefined();
   });
 });
 

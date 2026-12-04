@@ -256,6 +256,35 @@ function _alloE2T(key, fallback, params) {
     }
   }
 
+  async function downloadLessonHtmlFile(parsed, entry) {
+    var env = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.LessonFileEnvelope) || null;
+    if (!env && typeof window !== 'undefined' && typeof window.__alloEnsureLazyModule === 'function') {
+      try { env = await window.__alloEnsureLazyModule('LessonFileEnvelope'); } catch (_) { env = null; }
+      if (!env && window.AlloModules && window.AlloModules.LessonFileEnvelope) env = window.AlloModules.LessonFileEnvelope;
+    }
+    var baseName = (entry && entry.slug) || (parsed && parsed.allopack && parsed.allopack.title) || 'alloflow-lesson';
+    if (!env || typeof env.build !== 'function') {
+      downloadJsonFile(parsed, baseName);
+      return { format: 'json' };
+    }
+    var title = (entry && entry.title) || (parsed && parsed.allopack && parsed.allopack.title) || 'AlloFlow Lesson';
+    var appUrl = typeof env.resolveCurrentAppUrl === 'function' ? env.resolveCurrentAppUrl() : 'https://alloflow.dev/app/';
+    var html = env.build(JSON.stringify(parsed), { title: title, kind: 'lesson', appUrl: appUrl });
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = slugify(baseName) + '.html';
+    try {
+      document.body.appendChild(a);
+      a.click();
+    } finally {
+      try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    }
+    return { format: 'html' };
+  }
+
   // Single-shot deep-link flag: the Educator-Hub "Professional Development" card
   // sets window.__alloPdIntent (and a localStorage fallback) before opening this
   // modal, so we can open straight to the PD tab WITHOUT a new prop from the host.
@@ -1086,13 +1115,20 @@ function _alloE2T(key, fallback, params) {
           // hosts may return undefined; keep their preview open in that case.
           if (mountedRef.current && (result === true || (result && (result.success === true || result.ok === true)))) addToast && addToast(_alloE2T("catalog.ui.loaded", "Loaded \"") + entry.title + _alloE2T("catalog.ui.into_alloflow", "\" into AlloFlow."), 'success');
           if (mountedRef.current && (result === true || (result && (result.success === true || result.ok === true))) && typeof props.onLessonImported === 'function') props.onLessonImported();
+        } else if (kind === 'download-html') {
+          var dlRes = await downloadLessonHtmlFile(lesson, entry);
+          if (dlRes && dlRes.format === 'html') {
+            addToast && addToast(_alloE2T("catalog.ui.downloaded_html", "Downloaded \"") + entry.title + _alloE2T("catalog.ui.double_click_to_open_html", ".html\" — double-click it anytime to open in AlloFlow."), 'success');
+          } else {
+            addToast && addToast(_alloE2T("catalog.ui.downloaded", "Downloaded \"") + entry.title + _alloE2T("catalog.ui.use_load_project_to_open_it", "\". Use Load Project to open it in AlloFlow."), 'info');
+          }
         } else {
           downloadJsonFile(lesson, entry.slug);
           addToast && addToast(_alloE2T("catalog.ui.downloaded", "Downloaded \"") + entry.title + _alloE2T("catalog.ui.use_load_project_to_open_it", "\". Use Load Project to open it in AlloFlow."), 'info');
         }
       } catch (err) {
         if (!controller.signal.aborted && mountedRef.current) {
-          var message = (kind === 'download' ? 'Download failed: ' : 'Could not open lesson: ') + (err && err.message || String(err));
+          var message = ((kind === 'download' || kind === 'download-html') ? 'Download failed: ' : 'Could not open lesson: ') + (err && err.message || String(err));
           setActionError((entry.title || 'Lesson') + ': ' + message);
           addToast && addToast(message, 'error');
         }
@@ -1161,7 +1197,8 @@ function _alloE2T(key, fallback, params) {
           ),
           e('div', { className: 'flex flex-wrap gap-3 items-start' },
             e(LessonLinkButton, { entry: preview.entry, addToast: addToast }),
-            preview.lesson && e('button', { type: 'button', disabled: !!activeAction || isPrinting, className: 'min-h-11 px-3 py-2 border rounded text-indigo-700 font-semibold', onClick: function () { runEntryAction(preview.entry, 'download', preview.lesson); } }, 'Download JSON'),
+            preview.lesson && e('button', { type: 'button', disabled: !!activeAction || isPrinting, className: 'min-h-11 px-3 py-2 border border-indigo-600 rounded text-indigo-700 font-semibold hover:bg-indigo-50', onClick: function () { runEntryAction(preview.entry, 'download-html', preview.lesson); } }, activeAction && activeAction.path === preview.entry.path && activeAction.kind === 'download-html' ? tr('catalog_downloading', 'Downloading…') : 'Download HTML'),
+            preview.lesson && e('button', { type: 'button', disabled: !!activeAction || isPrinting, className: 'min-h-11 px-3 py-2 border rounded text-slate-700 font-semibold', onClick: function () { runEntryAction(preview.entry, 'download', preview.lesson); } }, 'Download JSON'),
             preview.lesson && e('button', { type: 'button', disabled: !!activeAction || isPrinting || preview.status !== 'ready', className: 'min-h-11 px-3 py-2 border rounded text-indigo-700 font-semibold', onClick: printPreview }, isPrinting ? 'Preparing print…' : 'Print / Save PDF'),
             printOptions.teachers.length > 0 && e('button', { type: 'button', disabled: !!activeAction || isPrinting || preview.status !== 'ready', className: 'min-h-11 px-3 py-2 border rounded text-indigo-700 font-semibold', onClick: function () { printPreview('teacher'); } }, printOptions.teachers.length === 1 ? 'Print teacher guide' : 'Print teacher guides'),
             preview.lesson && loadProjectFromJson && e('button', { type: 'button', disabled: !!activeAction || isPrinting, className: 'min-h-11 px-3 py-2 rounded bg-indigo-600 text-white font-semibold', onClick: function () { runEntryAction(preview.entry, 'load', preview.lesson); } }, activeAction ? 'Opening…' : 'Load in AlloFlow')
@@ -1248,9 +1285,9 @@ function _alloE2T(key, fallback, params) {
             e('div', { className: 'flex gap-2 mt-auto pt-2' },
               e('button', {
                 type: 'button', disabled: !!activeAction,
-                onClick: function () { runEntryAction(entry, 'download'); },
+                onClick: function () { runEntryAction(entry, 'download-html'); },
                 className: 'flex-1 px-3 py-1.5 text-xs font-semibold border border-indigo-600 text-indigo-700 rounded hover:bg-indigo-50',
-              }, activeAction && activeAction.path === entry.path && activeAction.kind === 'download' ? tr('catalog_downloading', 'Downloading…') : 'Download JSON'),
+              }, activeAction && activeAction.path === entry.path && activeAction.kind === 'download-html' ? tr('catalog_downloading', 'Downloading…') : 'Download HTML'),
               e('button', {
                 type: 'button', disabled: !!activeAction,
                 onClick: function () { runEntryAction(entry, 'load'); },

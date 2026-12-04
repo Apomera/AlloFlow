@@ -3242,7 +3242,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             var raw = canvas.dataset.elementsJson || '[]';
             if (raw !== cachedElsJson) {
               cachedElsJson = raw;
-              try { cachedEls = JSON.parse(raw); } catch (e) { cachedEls = []; }
+              try { cachedEls = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { cachedEls = []; }
               if (!Array.isArray(cachedEls)) cachedEls = [];
             }
             return cachedEls;

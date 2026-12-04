@@ -42,9 +42,15 @@ var SI_I18N_KEY = "allo_submissioninbox_ui_i18n_v1";
 var LANG_CTX = typeof window !== "undefined" && window.AlloLanguageContext || (typeof window !== "undefined" && window.React ? window.React.createContext(null) : null);
 var STR_REG = {};
 var LL_CUR = { lang: "English", cache: {} };
+function siSafeJsonReviver(k, v) {
+  return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+}
+function siSafeJsonParse(rawText) {
+  return JSON.parse(rawText, siSafeJsonReviver);
+}
 function llLoad() {
   try {
-    return JSON.parse(localStorage.getItem(SI_I18N_KEY)) || {};
+    return siSafeJsonParse(localStorage.getItem(SI_I18N_KEY)) || {};
   } catch (e) {
     return {};
   }
@@ -1178,7 +1184,7 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
       var submittedIds = null;
       if (/^\s*\[/.test(raw)) {
         try {
-          submittedIds = JSON.parse(raw);
+          submittedIds = siSafeJsonParse(raw);
         } catch (e) {
           submittedIds = null;
         }
@@ -1332,7 +1338,7 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
       var parsed = null;
       if (/^\s*\[/.test(raw)) {
         try {
-          parsed = JSON.parse(raw);
+          parsed = siSafeJsonParse(raw);
         } catch (e) {
           parsed = null;
         }
@@ -2540,7 +2546,7 @@ function siDisplayResponseValue(rawText, valueLabels) {
   var selected = null;
   if (/^\s*\[/.test(raw)) {
     try {
-      selected = JSON.parse(raw);
+      selected = siSafeJsonParse(raw);
     } catch (e) {
       selected = null;
     }
@@ -2665,7 +2671,7 @@ function siAssessmentSnapshot(value) {
   var v = value;
   if (typeof v === "string") {
     try {
-      v = JSON.parse(v);
+      v = siSafeJsonParse(v);
     } catch (e) {
       return null;
     }
@@ -4050,6 +4056,55 @@ function siBuildGradebookSummary(entries, groupByStudent) {
   });
   return { averages, students };
 }
+function siBuildGradebookSummaryHtml(entries, opts) {
+  function escHtml(value) {
+    return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function badgeStyle(score) {
+    if (typeof score !== "number" || !Number.isFinite(score)) return "background:#f1f5f9;color:#475569;";
+    if (score >= 85) return "background:#dcfce7;color:#166534;";
+    if (score >= 70) return "background:#fef3c7;color:#92400e;";
+    if (score >= 40) return "background:#fed7aa;color:#9a3412;";
+    return "background:#fee2e2;color:#991b1b;";
+  }
+  const safeEntries = Array.isArray(entries) ? entries.filter((e) => e && typeof e === "object") : [];
+  const safeOpts = opts && typeof opts === "object" ? opts : {};
+  const groupBy = safeOpts.groupBy === "student" ? "student" : "submission";
+  const classFilter = String(safeOpts.classFilter || "").trim();
+  const searchQuery = String(safeOpts.searchQuery || "").trim();
+  const title = String(safeOpts.title || "AlloFlow Gradebook Summary").trim() || "AlloFlow Gradebook Summary";
+  const exportedAt = String(safeOpts.exportedAt || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)).trim();
+  const summary = siBuildGradebookSummary(safeEntries, true);
+  const scoredAvgs = safeEntries.map((e) => summary.averages.get(e)).filter((v) => typeof v === "number");
+  const classAvg = scoredAvgs.length ? Math.round(scoredAvgs.reduce((a, b) => a + b, 0) / scoredAvgs.length) : null;
+  const reviewedCount = safeEntries.filter((e) => e && e.review && e.review.state === "reviewed").length;
+  const needsSupportCount = safeEntries.filter((e) => {
+    const a = summary.averages.get(e);
+    return typeof a === "number" && a < 70;
+  }).length;
+  const tableHead = groupBy === "student" ? "<tr><th>Student</th><th>Class</th><th>Submissions</th><th>Avg of Avgs</th><th>Support Check</th><th>Last Graded</th></tr>" : "<tr><th>Student</th><th>Class</th><th>Assignment</th><th>Avg Score</th><th>Items Scored</th><th>Review State</th><th>Graded</th></tr>";
+  const tableRows = safeEntries.length === 0 ? '<tr><td colspan="' + (groupBy === "student" ? "6" : "7") + '" class="empty">No saved gradebook entries in this view.</td></tr>' : groupBy === "student" ? summary.students.map((s) => {
+    const avg = s.avgOfAvgs;
+    const avgCell = typeof avg === "number" ? '<span class="pill" style="' + badgeStyle(avg) + '">' + escHtml(avg + "/100") + "</span>" : "\u2014";
+    const supportCell = typeof avg === "number" && avg < 70 ? '<span class="pill" style="background:#fee2e2;color:#991b1b;">Needs support</span>' : typeof avg === "number" ? '<span class="pill" style="background:#dcfce7;color:#166534;">On track</span>' : "\u2014";
+    const dateText = s.lastGraded ? String(s.lastGraded).slice(0, 10) : "\u2014";
+    return "<tr><td><strong>" + escHtml(s.nickname || "Unknown") + "</strong></td><td>" + escHtml(s.className || "\u2014") + "</td><td>" + escHtml(String(s.entries.length)) + "</td><td>" + avgCell + "</td><td>" + supportCell + "</td><td>" + escHtml(dateText) + "</td></tr>";
+  }).join("") : safeEntries.map((entry) => {
+    const avg = summary.averages.get(entry);
+    const avgCell = typeof avg === "number" ? '<span class="pill" style="' + badgeStyle(avg) + '">' + escHtml(avg + "/100") + "</span>" : "\u2014";
+    const scoredCount = Object.keys(entry.grades || {}).length;
+    const revState = entry.review && entry.review.state === "reviewed" ? "Human reviewed" : "Pending review";
+    const revStyle = revState === "Human reviewed" ? "background:#dcfce7;color:#166534;" : "background:#fef3c7;color:#92400e;";
+    const dateText = entry.gradedAt ? String(entry.gradedAt).slice(0, 10) : "\u2014";
+    return "<tr><td><strong>" + escHtml(entry.nickname || "Unknown") + "</strong></td><td>" + escHtml(entry.className || "\u2014") + "</td><td>" + escHtml(entry.docTitle || "Untitled") + "</td><td>" + avgCell + "</td><td>" + escHtml(String(scoredCount)) + '</td><td><span class="pill" style="' + revStyle + '">' + escHtml(revState) + "</span></td><td>" + escHtml(dateText) + "</td></tr>";
+  }).join("");
+  const filterChips = [
+    classFilter ? "Class: " + classFilter : "",
+    searchQuery ? 'Filter: "' + searchQuery + '"' : "",
+    "View: " + (groupBy === "student" ? "By student" : "By submission")
+  ].filter(Boolean).join(" \xB7 ");
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>` + escHtml(title) + "</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45;color:#0f172a;background:#f8fafc;max-width:960px;margin:0 auto;padding:24px;}header{background:#ffffff;border:1px solid #bbf7d0;border-radius:12px;padding:16px 18px;margin-bottom:16px;}h1{margin:0 0 4px;font-size:1.35rem;color:#14532d;}.sub{margin:0;color:#475569;font-size:0.88rem;}.privacy{margin:8px 0 0;font-size:0.8rem;color:#166534;font-weight:600;}.kpis{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;}.kpi{flex:1 1 140px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;}.kpi-val{display:block;font-size:1.2rem;font-weight:800;color:#0f172a;}.kpi-lbl{font-size:0.76rem;color:#475569;font-weight:600;}table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;font-size:0.86rem;}th{background:#f0fdf4;color:#166534;text-align:left;padding:9px 10px;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid #bbf7d0;}td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:top;}tr{break-inside:avoid;}.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:700;font-size:0.76rem;white-space:nowrap;}.empty{text-align:center;color:#475569;font-style:italic;padding:18px;}@media print{body{background:#fff;padding:10px;}}</style></head><body><header><h1>" + escHtml(title) + '</h1><p class="sub">Exported: ' + escHtml(exportedAt) + (filterChips ? " &nbsp;\xB7&nbsp; " + escHtml(filterChips) : "") + '</p><p class="privacy">Offline local gradebook snapshot \u2014 print or save as PDF directly from your browser. AlloFlow does not upload these records.</p></header><main><section class="kpis" aria-label="Gradebook summary metrics"><div class="kpi"><span class="kpi-val">' + escHtml(String(safeEntries.length)) + '</span><span class="kpi-lbl">Saved Submissions</span></div><div class="kpi"><span class="kpi-val">' + escHtml(String(summary.students.length)) + '</span><span class="kpi-lbl">Learners</span></div><div class="kpi"><span class="kpi-val">' + escHtml(classAvg !== null ? classAvg + "/100" : "\u2014") + '</span><span class="kpi-lbl">Class Average</span></div><div class="kpi"><span class="kpi-val">' + escHtml(reviewedCount + " / " + safeEntries.length) + '</span><span class="kpi-lbl">Human Reviewed</span></div><div class="kpi"><span class="kpi-val">' + escHtml(String(needsSupportCount)) + '</span><span class="kpi-lbl">Needs Support (&lt;70)</span></div></section><table><thead>' + tableHead + "</thead><tbody>" + tableRows + "</tbody></table></main></body></html>";
+}
 function siCsvCell(s) {
   const raw = s == null ? "" : String(s);
   const trimmed = raw.replace(/[\r\n]+/g, " ").trim();
@@ -4296,7 +4351,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       }).then(function(raw) {
         var pack = null;
         try {
-          pack = llSanitize(JSON.parse(llCleanJson(raw)), list);
+          pack = llSanitize(siSafeJsonParse(llCleanJson(raw)), list);
         } catch (_) {
         }
         if (pack) {
@@ -4358,6 +4413,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   const [queueSearch, setQueueSearch] = useState("");
   const [queueStatusFilter, setQueueStatusFilter] = useState("all");
   const [gradebookClassFilter, setGradebookClassFilter] = useState("all");
+  const [gradebookSearch, setGradebookSearch] = useState("");
   const bulkCancelRef = useRef(false);
   React.useEffect(() => () => {
     bulkCancelRef.current = true;
@@ -4390,7 +4446,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   const presetsLoadedRef = useRef(false);
   const gradebookEntries = React.useMemo(() => {
     try {
-      const raw = JSON.parse(localStorage.getItem("alloflow_offline_grades") || "{}");
+      const raw = siSafeJsonParse(localStorage.getItem("alloflow_offline_grades") || "{}");
       return Object.entries(raw).map(([key, entry]) => ({ key, ...entry }));
     } catch (e) {
       return [];
@@ -4500,7 +4556,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     try {
       const raw = localStorage.getItem("alloflow_inbox_session");
       if (!raw) return;
-      const saved = JSON.parse(raw);
+      const saved = siSafeJsonParse(raw);
       if (saved && typeof saved === "object") {
         if (saved.globalRubric && (saved.globalRubric.rubric || saved.globalRubric.context)) {
           setGlobalRubric({
@@ -4545,7 +4601,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     try {
       const raw = localStorage.getItem("alloflow_rubric_presets");
       if (!raw) return;
-      const parsed = JSON.parse(raw);
+      const parsed = siSafeJsonParse(raw);
       if (parsed && typeof parsed === "object") setRubricPresets(parsed);
     } catch (e) {
     }
@@ -4734,7 +4790,6 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     await importSubmissionFiles(files, null);
   };
   const SI_MAX_SUBMISSION_FILE_BYTES = 25 * 1024 * 1024;
-  const siSafeJsonParse = (rawText) => JSON.parse(rawText, (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v);
   const importSubmissionFiles = async (files, source) => {
     const newRows = [];
     const okNames = [];
@@ -5422,7 +5477,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     if (Object.keys(rowGrades).length === 0) return { ok: false, reason: tr("no grades") };
     let existing = {};
     try {
-      const parsed = JSON.parse(localStorage.getItem("alloflow_offline_grades") || "{}");
+      const parsed = siSafeJsonParse(localStorage.getItem("alloflow_offline_grades") || "{}");
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) existing = parsed;
     } catch (_) {
       existing = {};
@@ -5647,7 +5702,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     try {
       let existing = {};
       try {
-        const parsed = JSON.parse(localStorage.getItem("alloflow_offline_grades") || "{}");
+        const parsed = siSafeJsonParse(localStorage.getItem("alloflow_offline_grades") || "{}");
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) existing = parsed;
       } catch (_) {
         existing = {};
@@ -5701,9 +5756,14 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     return names.sort((a, b) => a.localeCompare(b));
   }, [gradebookEntries]);
   const filteredGradebookEntries = React.useMemo(() => {
-    if (gradebookClassFilter === "all") return gradebookEntries;
-    return gradebookEntries.filter((e) => String(e && e.className || "").trim() === gradebookClassFilter);
-  }, [gradebookEntries, gradebookClassFilter]);
+    const qText = String(gradebookSearch || "").trim().toLowerCase();
+    return gradebookEntries.filter((e) => {
+      if (gradebookClassFilter !== "all" && String(e && e.className || "").trim() !== gradebookClassFilter) return false;
+      if (!qText) return true;
+      const hay = [e && e.nickname, e && e.docTitle, e && e.className, e && e.source].map((v) => String(v || "").toLowerCase()).join(" ");
+      return hay.indexOf(qText) !== -1;
+    });
+  }, [gradebookEntries, gradebookClassFilter, gradebookSearch]);
   const exportGradebookSummaryCsv = () => {
     if (filteredGradebookEntries.length === 0) {
       addToast && addToast(tr("Gradebook is empty."), "warn");
@@ -5724,6 +5784,38 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       if (a.parentNode) a.parentNode.removeChild(a);
     }, 200);
     addToast && addToast(tr("Downloaded {preset} summary CSV ({n} submissions).", { preset: built.preset, n: built.rowCount }), "success");
+  };
+  const exportGradebookSummaryHtml = () => {
+    if (filteredGradebookEntries.length === 0) {
+      addToast && addToast(tr("Gradebook is empty."), "warn");
+      return;
+    }
+    if (typeof Blob === "undefined" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function" || typeof document === "undefined" || !document.body) {
+      addToast && addToast(tr("HTML download is unavailable in this environment."), "warn");
+      return;
+    }
+    const html = siBuildGradebookSummaryHtml(filteredGradebookEntries, {
+      classFilter: gradebookClassFilter !== "all" ? gradebookClassFilter : "",
+      searchQuery: String(gradebookSearch || "").trim(),
+      groupBy: gradebookGroupBy
+    });
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateStr = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    const classSlug = gradebookClassFilter !== "all" ? "_" + gradebookClassFilter.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) : "";
+    a.href = url;
+    a.download = "alloflow_gradebook_summary" + classSlug + "_" + dateStr + ".html";
+    document.body.appendChild(a);
+    a.click();
+    Promise.resolve().then(() => {
+      try {
+        if (typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(url);
+      } catch (_) {
+      }
+      if (a.parentNode) a.parentNode.removeChild(a);
+    });
+    addToast && addToast(tr("Downloaded printable gradebook summary HTML ({n} submissions).", { n: filteredGradebookEntries.length }), "success");
   };
   const gradebookSummary = React.useMemo(
     () => gradebookOpen ? siBuildGradebookSummary(filteredGradebookEntries, gradebookGroupBy === "student") : null,
@@ -7078,7 +7170,14 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                   onClick: exportGradebookSummaryCsv,
                   title: tr("Download a 1-row-per-student LMS summary CSV with item score columns"),
                   style: { minHeight: 44, padding: "6px 12px", background: "white", color: "#166534", border: "1px solid #86efac", borderRadius: 6, fontWeight: 600, cursor: "pointer", fontSize: "0.8rem" }
-                }, tr("\u2B07 Summary CSV"))
+                }, tr("\u2B07 Summary CSV")),
+                /* @__PURE__ */ React.createElement("button", {
+                  type: "button",
+                  onClick: exportGradebookSummaryHtml,
+                  "data-si-export-gradebook-html": "true",
+                  title: tr("Download a printable offline HTML gradebook summary"),
+                  style: { minHeight: 44, padding: "6px 12px", background: "white", color: "#166534", border: "1px solid #86efac", borderRadius: 6, fontWeight: 600, cursor: "pointer", fontSize: "0.8rem" }
+                }, tr("\u{1F4C4} Summary HTML"))
               )
             ),
             gradebookOpen && /* @__PURE__ */ React.createElement(
@@ -7091,6 +7190,43 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
               ) : /* @__PURE__ */ React.createElement(
                 "div",
                 null,
+                /* @__PURE__ */ React.createElement(
+                  "div",
+                  { style: { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 10 } },
+                  /* @__PURE__ */ React.createElement("input", {
+                    type: "search",
+                    "data-si-gradebook-search": "true",
+                    "aria-label": tr("Search saved gradebook by student or assignment"),
+                    value: gradebookSearch,
+                    onChange: (e) => setGradebookSearch(e.target.value),
+                    onKeyDown: (e) => {
+                      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                      if (e.key === "Escape" && gradebookSearch) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setGradebookSearch("");
+                      }
+                    },
+                    placeholder: tr("Search student or assignment\u2026"),
+                    style: { flex: "1 1 200px", minHeight: 44, padding: "8px 12px", border: "1px solid #86efac", borderRadius: 8, fontSize: "0.84rem", background: "white" }
+                  }),
+                  (Boolean(String(gradebookSearch || "").trim()) || gradebookClassFilter !== "all") && /* @__PURE__ */ React.createElement("button", {
+                    type: "button",
+                    "data-si-gradebook-reset-filters": "true",
+                    onClick: () => {
+                      setGradebookSearch("");
+                      setGradebookClassFilter("all");
+                    },
+                    style: { minHeight: 44, padding: "8px 12px", border: "1px solid #86efac", borderRadius: 8, background: "white", color: "#166534", fontSize: "0.8rem", fontWeight: 700, cursor: "pointer" }
+                  }, tr("Reset filters"))
+                ),
+                (Boolean(String(gradebookSearch || "").trim()) || gradebookClassFilter !== "all") && /* @__PURE__ */ React.createElement("div", {
+                  role: "status",
+                  "aria-live": "polite",
+                  "aria-atomic": "true",
+                  "data-si-gradebook-filter-count": "true",
+                  style: { marginBottom: 8, fontSize: "0.78rem", fontWeight: 600, color: "#166534" }
+                }, _alloS2T("submission_inbox.ui.showing", "Showing") + " " + filteredGradebookEntries.length + " of " + gradebookEntries.length + " saved grades"),
                 /* @__PURE__ */ React.createElement(
                   "div",
                   {
@@ -7118,7 +7254,15 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                     /* @__PURE__ */ React.createElement(
                       "tbody",
                       null,
-                      gradebookGroupBy === "student" ? (() => {
+                      filteredGradebookEntries.length === 0 ? /* @__PURE__ */ React.createElement(
+                        "tr",
+                        null,
+                        /* @__PURE__ */ React.createElement(
+                          "td",
+                          { colSpan: 5, style: { padding: "16px 12px", textAlign: "center", color: "#475569", fontSize: "0.84rem" } },
+                          tr("No saved grades match the current filter.")
+                        )
+                      ) : gradebookGroupBy === "student" ? (() => {
                         return gradebookSummary.students.map((s, i) => {
                           const { avgOfAvgs, lastGraded } = s;
                           const sc = typeof avgOfAvgs === "number" ? scoreColor(avgOfAvgs) : { bg: "#f1f5f9", color: "#475569" };
@@ -7549,8 +7693,22 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
               ))
             );
           })() : (() => {
-            const filteredQueue = queue.map((row, idx) => ({ row, idx })).filter(({ row }) => {
-              if (queueStatusFilter !== "all" && row.status !== queueStatusFilter) return false;
+            const filteredQueue = queue.map((row, idx) => ({ row, idx })).filter(({ row, idx }) => {
+              if (queueStatusFilter === "needs-grading") {
+                if (row.status !== "decrypted") return false;
+                const summary = rowGradeSummary(idx);
+                if (Object.keys(grades[idx] || {}).length > 0 && summary.total > 0 && summary.scored >= summary.total) return false;
+              } else if (queueStatusFilter === "graded") {
+                if (row.status !== "decrypted" || Object.keys(grades[idx] || {}).length === 0) return false;
+              } else if (queueStatusFilter === "flagged") {
+                const match = row.nickname !== "?" ? rosterMatch(row.nickname) : null;
+                const unconfirmedFuzzy = Boolean(match && match.kind === "fuzzy" && confirmedLearnerMatches[idx] !== match.name);
+                const gradedUnreviewed = row.status === "decrypted" && Object.keys(grades[idx] || {}).length > 0 && !isRowReviewCurrent(idx);
+                const isFlagged = row.status === "error" || Boolean(row.outerNicknameMismatch) || unconfirmedFuzzy || gradedUnreviewed;
+                if (!isFlagged) return false;
+              } else if (queueStatusFilter !== "all" && row.status !== queueStatusFilter) {
+                return false;
+              }
               const qText = String(queueSearch || "").trim().toLowerCase();
               if (!qText) return true;
               const hay = [row.nickname, row.docTitle, row.fileName].map((v) => String(v || "").toLowerCase()).join(" ");
@@ -7592,7 +7750,10 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                   /* @__PURE__ */ React.createElement("option", { value: "all" }, tr("All statuses")),
                   /* @__PURE__ */ React.createElement("option", { value: "decrypted" }, tr("Decrypted")),
                   /* @__PURE__ */ React.createElement("option", { value: "pending" }, tr("Pending")),
-                  /* @__PURE__ */ React.createElement("option", { value: "error" }, tr("Error"))
+                  /* @__PURE__ */ React.createElement("option", { value: "error" }, tr("Error")),
+                  /* @__PURE__ */ React.createElement("option", { value: "needs-grading" }, tr("Needs grading")),
+                  /* @__PURE__ */ React.createElement("option", { value: "graded" }, tr("Graded")),
+                  /* @__PURE__ */ React.createElement("option", { value: "flagged" }, tr("Needs attention"))
                 ),
                 queueFiltered && /* @__PURE__ */ React.createElement("button", {
                   type: "button",
@@ -8481,6 +8642,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       studentCopyOnlyGrades: siStudentCopyOnlyGrades,
       buildStudentFeedbackHtml: siBuildStudentFeedbackHtml,
       buildBatchFeedbackHtml: siBuildBatchFeedbackHtml,
+      buildGradebookSummaryHtml: siBuildGradebookSummaryHtml,
       lookupTrustedHistoryPrompt: siLookupTrustedHistoryPrompt,
       calibrationSamplesForKey: siCalibrationSamplesForKey,
       responseResourcePrefix: siResponseResourcePrefix,

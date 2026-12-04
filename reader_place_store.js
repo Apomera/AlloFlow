@@ -58,7 +58,7 @@ function createReadingPlaceStore(options) {
     try {
       var storage = options.getStorage(), raw = storage.getItem(storageKey);
       if (raw && raw.length > maxChars) return { rows: {}, reason: 'too-large', problem: { kind: 'store-size', length: raw.length, limit: maxChars } };
-      var all = raw == null ? {} : JSON.parse(raw);
+      var all = raw == null ? {} : JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!object(all)) return { rows: {}, reason: 'corrupt-store' };
       // A damaged row blocks only the reader it belongs to (see problemFor); it
       // stays byte-for-byte for repair, and other learners keep saving.
@@ -358,7 +358,7 @@ function createReadingPlaceStore(options) {
     if (!scope.learner) return null;
     var entry = entryFor(scope);
     try {
-      var raw = options.getStorage().getItem(storageKey), all = raw == null ? {} : JSON.parse(raw);
+      var raw = options.getStorage().getItem(storageKey), all = raw == null ? {} : JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!object(all)) { fail(entry, 'corrupt-store'); return null; }
       var key = keyOf(scope);
       if (!Object.prototype.hasOwnProperty.call(all, key)) return null;
@@ -408,7 +408,7 @@ function createReadingPlaceStore(options) {
       return Promise.resolve(locks.request(storageKey, function () {
         var fresh = inspectSaved(scope);
         if (!fresh || fresh.token !== reviewed.token || fresh.draftToken !== reviewed.draftToken) return fail(entry, 'review-changed');
-        var storage = options.getStorage(), all = JSON.parse(storage.getItem(storageKey)), key = keyOf(scope);
+        var storage = options.getStorage(), all = JSON.parse(storage.getItem(storageKey), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), key = keyOf(scope);
         // The second read also protects against a legacy writer not using locks.
         if (!object(all) || JSON.stringify(all[key]) !== reviewed.token) return fail(entry, 'review-changed');
         var next = fresh.place || { responses: {} };

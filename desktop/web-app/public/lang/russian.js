@@ -9729,7 +9729,10 @@
     "words_shown": "слов",
     "worksheet_building": "Подготовка рабочего листа…",
     "worksheet_downloaded": "Файл {file} скачан. Откройте его в любом браузере для печати.",
-    "worksheet_failed": "Не удалось подготовить рабочий лист задания. Попробуйте снова."
+    "worksheet_failed": "Не удалось подготовить рабочий лист задания. Попробуйте снова.",
+    "preview_teacher_preview_hint": "Просмотрите или запустите задание ученика на этом устройстве",
+    "preview_words_show_all": "Показать все слова ({count})",
+    "preview_words_show_fewer": "Показать меньше слов"
   },
   "common": {
     "audio_device_voice_no_file": "Голос устройства читает вслух, но его нельзя сохранить в файл. Чтобы скачать аудио, выберите облачный или локальный голос в настройках рассказчика.",
@@ -14699,7 +14702,9 @@
     "study_known": "Изучено",
     "study_needs_practice": "Нужна практика",
     "study_shuffle": "Перемешать",
-    "study_summary": "Показано {visible} из {total} · Изучено: {known} · Нужна практика: {practice}"
+    "study_summary": "Показано {visible} из {total} · Изучено: {known} · Нужна практика: {practice}",
+    "quiz_mode_on": "Самопроверка: вкл.",
+    "quiz_mode_off": "Самопроверка: выкл."
   },
   "language_selector": {
     "search_placeholder": "Введите язык...",
@@ -16655,7 +16660,16 @@
       "explanation": "Объяснение",
       "self_check_different": "Правильный ответ: {answer}. Вы выбрали: {choice}. Это не записано.",
       "self_check_matched": "Ваш ответ совпал с правильным. Он не записан, потому что не дошёл до вашего учителя.",
-      "hp_valuetext": "{cur} из {max} HP ({pct}%)"
+      "hp_valuetext": "{cur} из {max} HP ({pct}%)",
+      "confidence_saved": "Уверенность сохранена.",
+      "disputed_key_review": "Ваш учитель проверяет этот ключ ответов.",
+      "boss_scoring_paused_result": "Подсчёт очков в битве приостановлен — здоровье не изменилось.",
+      "team_scoreboard_aria": "Таблица результатов команды",
+      "team_points": "{points} очк.",
+      "team_round_gain": "+{points} за этот раунд",
+      "teacher_note_heading": "Заметка учителя для класса",
+      "option_correct_sr": "Правильный ответ",
+      "option_needs_review_sr": "Стоит перепроверить"
     },
     "title": "Оценить",
     "mcq_count": "Количество MCQ",
@@ -30352,7 +30366,12 @@
       "printingpress": "PrintingPress",
       "skyschool": "SkySchool",
       "swimlab": "SwimLab",
-      "writecraft": "WriteCraft"
+      "writecraft": "WriteCraft",
+      "perception_lab_description": "Исследуйте оптические иллюзии в шести настраиваемых экспериментах. Прогнозируйте, сравнивайте, открывайте измерения и объясняйте, как контекст меняет то, что вы видите.",
+      "plugin_back_to_all_tools": "Назад ко всем инструментам STEAM Lab",
+      "plugin_load_error_suffix": " — ошибка загрузки",
+      "plugin_retry_loading_prefix": "Повторить загрузку: ",
+      "statslab_ap": "StatsLab AP"
     },
     "layers_slider": "Слои",
     "surface_area": "Площадь поверхности",
@@ -49818,7 +49837,9 @@
       "threshold": "Что могло бы изменить моё мнение:",
       "why_fit": "Почему эта задача подходит:",
       "workspace": "Рабочее пространство ученика для решения задач",
-      "writing_space": "Поле для записи"
+      "writing_space": "Поле для записи",
+      "download_html": "📄 Скачать копию HTML",
+      "html_downloaded": "HTML-портфолио прикладного задания загружено."
     },
     "family": {
       "decide": {

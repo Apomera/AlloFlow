@@ -805,7 +805,7 @@ function handleNotification(msg) {
 async function handleMessage(line) {
   if (!line.trim()) return;
   let msg;
-  try { msg = JSON.parse(line); }
+  try { msg = JSON.parse(line, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
   catch (_) { sendError(null, -32700, 'Parse error'); return; }
   if (!isPlainObject(msg) || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string' || !msg.method || msg.method.length > 128 || Object.keys(msg).some(key => !['jsonrpc', 'id', 'method', 'params'].includes(key)) || (Object.prototype.hasOwnProperty.call(msg, 'id') && !validId(msg.id)) || (msg.params !== undefined && !isPlainObject(msg.params))) {
     sendError(validId(msg && msg.id) ? msg.id : null, -32600, 'Invalid request'); return;

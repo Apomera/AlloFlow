@@ -27,6 +27,8 @@ const {
 } = require('./azure_fundamentals_blueprint.cjs');
 const { AZURE_ITEMS_CONCEPTS_ARCH } = require('./azure_fundamentals_items_concepts_arch.cjs');
 const { AZURE_ITEMS_MGMT_GOV } = require('./azure_fundamentals_items_mgmt_gov.cjs');
+const { AZURE_WAVE2_CONCEPTS_ARCH } = require('./azure_fundamentals_items_wave2_concepts_arch.cjs');
+const { AZURE_WAVE2_STORAGE_GOV } = require('./azure_fundamentals_items_wave2_storage_gov.cjs');
 
 const root = path.resolve(__dirname, '..');
 const preMirrorMode = process.argv.includes('--pre-mirror');
@@ -51,9 +53,9 @@ const expectedUnitCounts = Object.fromEntries(AZURE_UNITS.map((u) => [u.id, u.ta
 const expectedPractices = AZURE_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
-  ['asset-identity', 'Pack/library identity, workforce-vocational category, version, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 4 Azure study domains mapping Cloud Concepts=60, Architecture & Services=90 (45+45), Management & Governance=70 (220 items), 44 banks, 16 topics, and 4 practices.'],
-  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
+  ['asset-identity', 'Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.'],
+  ['blueprint-and-unit-coverage', 'All 4 Azure study domains mapping Cloud Concepts=85, Architecture & Services=135 (68+67), Management & Governance=100 (320 items), 64 banks, 16 topics, and 4 practices.'],
+  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and practice.'],
   ['library-inventory', 'All native study layers (4 ch, 16 sec, 16 KCs, 16 cards, 4 aids, 4 diagrams, 4 quickRef, 30 glossary, 6 playbooks, 4 workshops, 16 routes, 8 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms) match exact counts.'],
@@ -64,7 +66,7 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['quantitative-verification', 'Programmatic Node verification of >= 45 Azure SLA/CIDR/Storage/Cost/Governance routines passes 100%.'],
+  ['quantitative-verification', 'Programmatic Node verification of >= 90 Azure SLA/CIDR/Storage/Cost/Governance routines passes 100%.'],
   ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within AZ-900 AND zero overlaps with AWS CLF-C02, CompTIA, PMI, and AP CS sibling packs.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
@@ -181,6 +183,7 @@ function main() {
   if (pack.learningLibraryUrl !== './test_prep/azure_fundamentals_foundation_pilot_learning_library.json') addFinding('asset-identity', 'hard', 'Unexpected learningLibraryUrl');
   if (pack.nativeQaUrl !== './test_prep/azure_fundamentals_foundation_pilot_qa.json') addFinding('asset-identity', 'hard', 'Unexpected nativeQaUrl');
   if (pack.status !== 'preview' || pack.released !== false || pack.releaseEligible !== false) addFinding('asset-identity', 'hard', 'Internal preview flags must stay closed');
+  if (pack.batchSize !== 5) addFinding('asset-identity', 'hard', `Expected batchSize=5, got ${pack.batchSize}`);
 
   // 2. Blueprint & 4 domains (16 topics)
   const domainIds = (pack.domains || []).map((d) => d.id);
@@ -188,9 +191,9 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 220) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 220 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 44) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 44 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 320) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 320 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 64) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 64 five-item banks, got ${(pack.sections || []).length}`);
   }
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const [uid, exp] of Object.entries(expectedUnitCounts)) {
@@ -253,8 +256,8 @@ function main() {
       addFinding('accessibility-boundary', 'hard', `${it.id} missing handsFreeContentCompatible=true or essentialVisual=false`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([55, 55, 55, 55])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [55,55,55,55] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([80, 80, 80, 80])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [80,80,80,80] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -413,9 +416,9 @@ function main() {
     addFinding('text-hygiene', 'hard', `Doubled word in ${h.asset} ${h.path}: ${h.match}`);
   }
 
-  // 14. Programmatic verification of >= 45 Azure AZ-900 routines directly in Node
+  // 14. Programmatic verification of >= 90 Azure AZ-900 routines directly in Node
   let verifiedRoutineCount = verifyAzureCoreRoutines().length;
-  for (const raw of [...AZURE_ITEMS_CONCEPTS_ARCH, ...AZURE_ITEMS_MGMT_GOV]) {
+  for (const raw of [...AZURE_ITEMS_CONCEPTS_ARCH, ...AZURE_ITEMS_MGMT_GOV, ...AZURE_WAVE2_CONCEPTS_ARCH, ...AZURE_WAVE2_STORAGE_GOV]) {
     if (typeof raw.mathCheck === 'function') {
       try {
         raw.mathCheck();
@@ -425,8 +428,8 @@ function main() {
       }
     }
   }
-  if (verifiedRoutineCount < 45) {
-    addFinding('quantitative-verification', 'hard', `Expected >= 45 verified Azure AZ-900 routines, got ${verifiedRoutineCount}`);
+  if (verifiedRoutineCount < 90) {
+    addFinding('quantitative-verification', 'hard', `Expected >= 90 verified Azure AZ-900 routines, got ${verifiedRoutineCount}`);
   }
 
   // 15. Prompt originality within AZ-900 AND vs Cloud / CompTIA / PMI / AP CS siblings
@@ -548,9 +551,13 @@ function main() {
     process.exit(1);
   }
 
+  const ccCount = unitCounts['az900-d1-cloud-concepts'] || 0;
+  const a1Count = unitCounts['az900-d2-arch-compute-net'] || 0;
+  const a2Count = unitCounts['az900-d3-arch-storage-identity'] || 0;
+  const mgCount = unitCounts['az900-d4-mgmt-governance'] || 0;
   process.stdout.write(
-    `Azure AZ-900 QA PASSED: ${items.length} items (CloudConcepts=60, ArchServices=90 [45+45], MgmtGov=70), ` +
-    `16/16 topics, 44 banks, ${kcTotal} KCs (${(kcTiedRate * 100).toFixed(1)}% tied), ` +
+    `Azure AZ-900 QA PASSED: ${items.length} items (CloudConcepts=${ccCount}, ArchServices=${a1Count + a2Count} [${a1Count}+${a2Count}], MgmtGov=${mgCount}), ` +
+    `${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ${pack.sections.length} banks, ${kcTotal} KCs (${(kcTiedRate * 100).toFixed(1)}% tied), ` +
     `${verifiedRoutineCount} verified routines, ${crossPackOverlaps} cross-pack overlaps, 0 hard findings.\n`
   );
 }

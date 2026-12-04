@@ -38,7 +38,7 @@ const KNOWN_EDITIONS = ['desktop', 'admin', 'remediation'];
 function readInstallMarker() {
   try {
     const markerPath = path.join(app.getPath('userData'), 'desktop-edition.json');
-    return JSON.parse(fs.readFileSync(markerPath, 'utf8')) || {};
+    return JSON.parse(fs.readFileSync(markerPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {};
   } catch (_) {
     return {};
   }
@@ -914,7 +914,7 @@ function startCoachWindowTracker(handle, requestEpoch) {
   const acceptLine = (line) => {
     if (coachWindowTracker !== child) return;
     let event;
-    try { event = JSON.parse(String(line || '').trim()); } catch (_) { return; }
+    try { event = JSON.parse(String(line || '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return; }
     if (event.closed) {
       settle(null);
       if (coachWindowTracker === child) closeCoachOverlay();

@@ -191,7 +191,7 @@ if (typeof window === 'undefined') return;
     try {
       var raw = localStorage.getItem(STORAGE_ACTIVE_WORKSPACE) || '';
       if (!raw) return '';
-      try { var parsed = JSON.parse(raw); return typeof parsed === 'string' ? parsed : raw; } catch (e) { return raw; }
+      try { var parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); return typeof parsed === 'string' ? parsed : raw; } catch (e) { return raw; }
     } catch (e) { return ''; }
   }
 

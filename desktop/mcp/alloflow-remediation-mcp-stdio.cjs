@@ -962,7 +962,7 @@ function readCheckpointCandidate(candidatePath, expected, pointer) {
     const compressedSha256 = sha256Bytes(compressed);
     const json = zlib.gunzipSync(compressed, { maxOutputLength: CHECKPOINT_MAX_JSON_BYTES });
     if (!json.length || json.length > CHECKPOINT_MAX_JSON_BYTES) return null;
-    const envelope = validateCheckpointEnvelope(JSON.parse(json.toString('utf8')), expected);
+    const envelope = validateCheckpointEnvelope(JSON.parse(json.toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), expected);
     if (!envelope) return null;
     if (
       pointer && pointer.sequence === envelope.sequence &&
@@ -1622,7 +1622,7 @@ function loadAgentJournal(id) {
   // and end the torn line first so the next answer is not appended onto it (and lost with it).
   if (raw.length && !raw.endsWith('\n')) { try { fs.appendFileSync(agentJournalPath(id), '\n'); } catch (_) {} }
   for (const line of raw.split('\n')) {
-    let row; try { row = JSON.parse(line); } catch (_) { continue; }
+    let row; try { row = JSON.parse(line, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { continue; }
     if (row && /^[a-f0-9]{64}$/.test(row.k) && typeof row.t === 'string' && row.t.length && row.t.length <= 3000000) journal.set(row.k, row.t);
   }
   return journal;
@@ -1654,7 +1654,7 @@ function sweepAgentJournals() {
 }
 function readAgentRecord(id) {
   const file = agentRecordPath(id);let record;
-  try { if(fs.statSync(file).size > 8*1024*1024)throw Error('too large');record=JSON.parse(fs.readFileSync(file,'utf8')); }
+  try { if(fs.statSync(file).size > 8*1024*1024)throw Error('too large');record=JSON.parse(fs.readFileSync(file,'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
   catch (_) {throw invalidParams('No saved agent run with that run_id');}
   if(!Number.isFinite(Date.parse(record.startedAt)) || record.schema !== 1 || record.runId !== id || !record.workflow || !Array.isArray(record.workflow.files)
     || record.workflow.files.length < 1 || record.workflow.files.length > 200 || !record.options
@@ -2092,7 +2092,7 @@ function readPriorScoreboards(outDir) {
   for (const n of names) {
     if (!n.startsWith(SCOREBOARD_STEM) || !n.endsWith('.json')) continue;
     try {
-      const prev = JSON.parse(authorizedReadFileSync(path.join(outDir, n), 'utf8'));
+      const prev = JSON.parse(authorizedReadFileSync(path.join(outDir, n), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       for (const row of (prev && prev.files) || []) {
         if (row && row.file && row.ok) seen.set(row.file, row);
       }
@@ -2192,7 +2192,7 @@ function loadScoreboard(args) {
   }
 
   let board;
-  try { board = JSON.parse(authorizedReadFileSync(scoreboardPath, 'utf8')); }
+  try { board = JSON.parse(authorizedReadFileSync(scoreboardPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
   catch (e) { throw invalidParams('Could not read that scoreboard as JSON (' + ((e && e.message) || e) + '): ' + scoreboardPath); }
   if (!board || typeof board !== 'object' || !Array.isArray(board.files)) {
     throw invalidParams('That file is not an AlloFlow audit scoreboard (no `files` array): ' + scoreboardPath);
@@ -2442,7 +2442,7 @@ function rehydrateArtifactRuns() {
   for (const n of names) {
     if (!/^rjob-.*\.json$/.test(n)) continue;
     try {
-      const rec = JSON.parse(fs.readFileSync(path.join(STATE_DIR, n), 'utf8'));
+      const rec = JSON.parse(fs.readFileSync(path.join(STATE_DIR, n), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (rec && rec.result && rec.result.files) records.push(rec);
     } catch (_) {}
   }
@@ -2507,7 +2507,7 @@ async function validateCompletionManifest(manifestPath, filePath, outDir, compat
     enforceAllowedRoot(outDir, 'output directory');
     const manifestStat = fs.statSync(manifestPath);
     if (!manifestStat.isFile() || manifestStat.size <= 0 || manifestStat.size > 2 * 1024 * 1024) return null;
-    const manifest = JSON.parse(authorizedReadFileSync(manifestPath, 'utf8'));
+    const manifest = JSON.parse(authorizedReadFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (
       !hasExactKeys(manifest, [
         'schema', 'kind', 'source', 'compatibility', 'attempt', 'completedAt', 'artifacts',
@@ -2567,7 +2567,7 @@ async function validateCompletionManifest(manifestPath, filePath, outDir, compat
     }
     const reportPath = artifacts.get('report');
     if (!reportPath || !verifiedReportBytes) return null;
-    const summary = JSON.parse(verifiedReportBytes.toString('utf8'));
+    const summary = JSON.parse(verifiedReportBytes.toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (!isPlainObject(summary) || !sameResolvedPath(summary.input || '', filePath) ||
       !isPlainObject(summary.files) ||
       !sameResolvedPath(summary.files.report || '', reportPath) ||
@@ -2720,7 +2720,7 @@ function _readBoundedJsonFileSync(filePath, maxBytes, useAuthorized) {
   if (ls.isSymbolicLink() || !ls.isFile()) throw new Error('Expected a regular JSON file');
   if (ls.size > maxBytes) throw new Error('JSON file exceeds size limit (' + maxBytes + ' bytes)');
   const raw = useAuthorized ? authorizedReadFileSync(filePath, 'utf8') : fs.readFileSync(filePath, 'utf8');
-  return JSON.parse(raw);
+  return JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 }
 
 function _claimExplicitOutputPath(rawPath, fieldName) {
@@ -2942,7 +2942,7 @@ function loadScanReading(readingPath, sourceSha256) {
   try { st = fs.statSync(readingPath); } catch (_) { return null; }
   if (!st.isFile() || st.size > SCAN_READING_MAX_BYTES) return { error: 'it is not a file under 100 MB' };
   let raw, j;
-  try { raw = authorizedReadFileSync(readingPath, 'utf8'); j = JSON.parse(raw); } catch (_) { return { error: 'it could not be read as JSON' }; }
+  try { raw = authorizedReadFileSync(readingPath, 'utf8'); j = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return { error: 'it could not be read as JSON' }; }
   if (!isPlainObject(j) || j.kind !== 'scan-reading' || j.version !== 1 || !Array.isArray(j.pages) || !j.pages.length || j.pages.length > 5000) return { error: 'it is not a scan reading AlloFlow wrote' };
   if (j.sourceSha256 !== sourceSha256) return { error: 'it belongs to a different PDF than file_path' };
   const num = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -4369,7 +4369,7 @@ const TOOL_HANDLERS = {
     if (!/\.html?$/i.test(requestedOutput)) throw invalidParams('arguments.output_path must end in .html or .htm');
 
     let payload;
-    try { payload = JSON.parse(authorizedReadFileSync(inputPath, 'utf8').replace(/^\uFEFF/, '')); }
+    try { payload = JSON.parse(authorizedReadFileSync(inputPath, 'utf8').replace(/^\uFEFF/, ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
     catch (e) { throw invalidParams('arguments.resource_pack_json is not readable JSON: ' + ((e && e.message) || e)); }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw invalidParams('resource-pack JSON must be an object');
     assertAllowedKeys(payload, ['items', 'topic', 'isWorksheet', 'responses', 'config'], 'resource-pack JSON');
@@ -5090,7 +5090,7 @@ const TOOL_HANDLERS = {
       }
       const reportPath = enforceAllowedRoot(path.resolve(args.report_path), 'arguments.report_path');
       let report = null;
-      try { if (fs.statSync(reportPath).size <= 8 * 1024 * 1024) report = JSON.parse(authorizedReadFileSync(reportPath, 'utf8')); } catch (_) { report = null; }
+      try { if (fs.statSync(reportPath).size <= 8 * 1024 * 1024) report = JSON.parse(authorizedReadFileSync(reportPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { report = null; }
       if (!isPlainObject(report)) throw invalidParams('That report could not be read: ' + reportPath);
       // (2026-11-09) Adding comments changes the file, so a marked-up copy never has the run's hash. It is accepted here
       // (this tool only reads) and checked below against the scan reading: same page count, same page sizes.
@@ -5306,7 +5306,7 @@ const TOOL_HANDLERS = {
     const reportPath = enforceAllowedRoot(path.resolve(args.report_path), 'report');
     if (!fs.existsSync(reportPath) || fs.statSync(reportPath).size > 8 * 1024 * 1024) return refuse('report-unreadable', 'The report could not be read.');
     let report;
-    try { report = JSON.parse(authorizedReadFileSync(reportPath, 'utf8')); } catch (_) { return refuse('report-unreadable', 'The report could not be read.'); }
+    try { report = JSON.parse(authorizedReadFileSync(reportPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return refuse('report-unreadable', 'The report could not be read.'); }
     if (!isPlainObject(report) || !isPlainObject(report.files) || !sameResolvedPath(String(report.files.report || ''), reportPath)) return refuse('report-changed', 'This is not the report the run wrote.');
     const status = (r) => ({ verdict: r.verdict, deliveryStatus: r.deliveryStatus, deliveryExplanation: r.deliveryExplanation });
     const done = report.contentCoverage && report.contentCoverage.personConfirmation;
@@ -5363,7 +5363,7 @@ const TOOL_HANDLERS = {
       }
       const reportPath = enforceAllowedRoot(path.resolve(args.report_path), 'arguments.report_path');
       let report = null;
-      try { if (fs.statSync(reportPath).size <= 8 * 1024 * 1024) report = JSON.parse(authorizedReadFileSync(reportPath, 'utf8')); } catch (_) { report = null; }
+      try { if (fs.statSync(reportPath).size <= 8 * 1024 * 1024) report = JSON.parse(authorizedReadFileSync(reportPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { report = null; }
       if (!isPlainObject(report)) throw invalidParams('That report could not be read: ' + reportPath);
       if (!report.contentCoverage || report.contentCoverage.sourceSha256 !== sourceSha256) {
         throw invalidParams('That report belongs to a different PDF than file_path (the original does not match what the run read). If file_path is a copy with comments added, give the original PDF the run read.');
@@ -6121,7 +6121,7 @@ function handleMessage(line) {
   if (!line.trim()) return;
   if (line.length > MAX_LINE_CHARS) { sendError(null, -32600, 'Message too large'); return; }
   let msg;
-  try { msg = JSON.parse(line); } catch (_) { sendError(null, -32700, 'Parse error'); return; }
+  try { msg = JSON.parse(line, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { sendError(null, -32700, 'Parse error'); return; }
   if (!msg || typeof msg !== 'object' || Array.isArray(msg) || msg.jsonrpc !== '2.0') { sendError(null, -32600, 'Invalid request'); return; }
   if (!isValidRpcId(msg.id)) { sendError(null, -32600, 'Invalid request id'); return; }
   if (typeof msg.id === 'string' && msg.id.startsWith(HTTP_ID_PREFIX)) {
@@ -6320,7 +6320,7 @@ function startHttpTransport(port) {
       if (tooLarge) return;
       try {
         let parsed;
-        try { parsed = JSON.parse(body); } catch (_) { if (!res.writableEnded && !res.destroyed) { res.writeHead(400, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' }); res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })); } return; }
+        try { parsed = JSON.parse(body, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { if (!res.writableEnded && !res.destroyed) { res.writeHead(400, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' }); res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })); } return; }
         const batch = Array.isArray(parsed);
         if (batch && (parsed.length < 1 || parsed.length > 64)) { if (!res.writableEnded && !res.destroyed) { res.writeHead(400, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' }); res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid batch size' } })); } return; }
         const messages = batch ? parsed : [parsed];

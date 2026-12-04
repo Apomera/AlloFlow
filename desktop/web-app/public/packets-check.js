@@ -132,7 +132,11 @@
   }
   function recall() {
     var fresh = defaults(), saved = null;
-    try { saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null'); } catch (_) { saved = null; }
+    try {
+      saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null', function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) { saved = null; }
     if (!saved || saved.v !== 1) {
       hadSavedMakerState = false;
       return fresh;
@@ -1556,6 +1560,9 @@
       '.paper-key li{display:flex;gap:2mm;padding:0.5mm 0;border-bottom:0.2mm solid #808080;break-inside:avoid;page-break-inside:avoid}',
       '.kn{flex:0 0 15mm;font-weight:700}.kw{flex:1 1 auto}.ka{flex:0 0 auto;font-weight:700}',
       '.paper-caution{margin:0;padding:2mm 3mm;border:0.4mm solid #000000;font-weight:700;break-inside:avoid}',
+      'a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #000000;outline-offset:2px}',
+      '@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}',
+      '@media(forced-colors:active){.paper-fill,.ps-op,.ps-b,.pdv-in,.pblank,.pp,.paper-key li,.paper-caution{border-color:CanvasText}}',
     ].join('\n');
 
     var sections = [];

@@ -81,6 +81,11 @@
     hints: 'Worked hint',
     hint_shown: 'Worked hint',
     workedExample: 'Worked example',
+    workedexample: 'Worked example',
+    worked_example: 'Worked example',
+    planningTip: 'Planning tip',
+    planTip: 'Planning tip',
+    choicePlan: 'Planning tip',
     adaptiveHint: 'Step-by-step hint',
     picture: 'Picture support',
     pictureHint: 'Picture support',
@@ -88,6 +93,8 @@
     slowAudio: 'Slower playback',
     syllables: 'Syllable breakdown',
     bilingual: 'Home-language support',
+    bilingualBridge: 'Bilingual bridge',
+    bilingual_bridge: 'Bilingual bridge',
     bilingual_dir: 'Home-language directions',
     homeLang: 'Home-language support',
     home_lang_dir: 'Home-language directions',
@@ -2756,8 +2763,38 @@
     }
     grid.appendChild(focusPanel);
 
+    var famNote = cb && cb.familyNote && typeof cb.familyNote === 'object' ? cb.familyNote : null;
+    var famPanel = null;
+    if (famNote && famNote.heading) {
+      famPanel = domEl(doc, 'div', 'progress-block progress-family-note');
+      famPanel.setAttribute('data-progress-family-note', '1');
+      if (famNote.lang) famPanel.setAttribute('lang', String(famNote.lang));
+      if (famNote.dir === 'rtl' || famNote.dir === 'ltr') famPanel.setAttribute('dir', famNote.dir);
+      famPanel.appendChild(domEl(doc, 'p', 'progress-block-title', String(famNote.heading)));
+      var introTxt = String(famNote.aboutLabel || '') + String(famNote.aboutText || '')
+        + (famNote.celebrateText ? ' ' + String(famNote.celebrateText) : '');
+      if (introTxt.trim()) famPanel.appendChild(domEl(doc, 'p', 'progress-text', introTxt.trim()));
+      var supListArr = Array.isArray(famNote.supportLabels) ? famNote.supportLabels.filter(Boolean) : [];
+      var hasSupCallout = !!(famNote.supportsLabel && (famNote.hasWorkedExample || supListArr.length));
+      if (hasSupCallout) {
+        var supP = domEl(doc, 'p', 'progress-text progress-family-supports');
+        supP.setAttribute('data-progress-family-supports', '1');
+        supP.appendChild(domEl(doc, 'strong', '', String(famNote.supportsLabel)));
+        if (famNote.hasWorkedExample && famNote.workedExampleNote) {
+          supP.appendChild(doc.createTextNode(String(famNote.workedExampleNote)));
+        }
+        if (supListArr.length) {
+          if (famNote.hasWorkedExample && famNote.workedExampleNote) supP.appendChild(doc.createTextNode(' \u00B7 '));
+          var toolsSpan = domEl(doc, 'span', '', supListArr.join(', '));
+          if (famNote.dir === 'rtl') toolsSpan.setAttribute('dir', 'ltr');
+          supP.appendChild(toolsSpan);
+        }
+        famPanel.appendChild(supP);
+      }
+    }
+
     var foot = domEl(doc, 'p', 'progress-foot', summary.honestNote + ' Prepared locally on this device.');
-    domAdd(sheet, metaLine, grid, foot);
+    domAdd(sheet, metaLine, grid, famPanel, foot);
     domAdd(fold, foldSummary, sheet);
     return domAdd(section, header, fold);
   }

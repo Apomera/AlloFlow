@@ -1322,6 +1322,47 @@ module.exports = {
     if (showSyl || showPos || showBold || showDef || tapMode === 'speak' || tapMode === 'sounds') { paint(); if (showSyl) use('syllables'); if (showPos) use('partsOfSpeech'); if (showBold) use('boldStart'); if (showDef) use('wordMeanings'); }
     else if (hasPos) applyPosTheme();
     applyChunkView();
+    var raIsCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
+    if (!raIsCheck) {
+      var raExText = (typeof item.workedExample === 'string' && item.workedExample.trim())
+        ? item.workedExample.trim()
+        : ((Array.isArray(item.questions) && item.questions.length)
+            ? 'Parallel example: Read or listen to each sentence, underline or tap one key detail in the passage, then answer check-in questions by pointing back to that exact sentence ("The text explains that...").'
+            : 'Parallel example: Read or listen one sentence at a time. When you reach an unfamiliar word, read the full sentence before and after it, break it into syllables, and check any picture or glossary support.');
+      var raExOpen = false, raExLogged = false;
+      var raExBox = ctx.el('div', {
+        class: 'muted',
+        'data-ra-example': '',
+        role: 'status',
+        'aria-live': 'polite',
+        hidden: true,
+        style: 'margin:8px 0 10px;padding:8px 12px;border-inline-start:4px solid var(--accent);background:var(--soft);border-radius:8px;font-size:.95rem;line-height:1.45',
+      }, [
+        ctx.el('strong', { text: 'Worked example: ' }),
+        ctx.el('span', { text: raExText }),
+      ]);
+      var raExBtn = ctx.el('button', {
+        type: 'button',
+        'data-ra-example-btn': '1',
+        'aria-expanded': 'false',
+        style: 'min-height:44px',
+        on: { click: function () {
+          raExOpen = !raExOpen;
+          raExBox.hidden = !raExOpen;
+          raExBtn.setAttribute('aria-expanded', raExOpen ? 'true' : 'false');
+          raExBtn.textContent = raExOpen ? 'Hide worked example' : 'See worked example';
+          if (raExOpen) {
+            if (!raExLogged) {
+              raExLogged = true;
+              if (typeof ctx.support === 'function') ctx.support('workedExample');
+            }
+            if (typeof ctx.announce === 'function') ctx.announce('Worked example: ' + raExText);
+          }
+        } },
+      }, ['See worked example']);
+      ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin:6px 0' }, [raExBtn]));
+      ctx.root.appendChild(raExBox);
+    }
     if (Array.isArray(item.questions) && item.questions.length) {
       var keepNote = typeof ctx.checkNote === 'function';
       var helpPlan = ctx.helpPlan && typeof ctx.helpPlan === 'object' ? ctx.helpPlan : null;

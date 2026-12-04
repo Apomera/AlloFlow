@@ -10129,7 +10129,7 @@ var EXTENDED_REFLECTION_PROMPTS = [
                       callGemini(prompt, true).then(function(r) {
                         try {
                           var clean = (r || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim().replace(/^[^{]*/, '').replace(/[^}]*$/, '');
-                          var parsed = JSON.parse(clean);
+                          var parsed = JSON.parse(clean, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                           // Validate shape — bail to error rather than render half-broken scenario.
                           if (!parsed || !parsed.setup || !Array.isArray(parsed.choices) || parsed.choices.length !== 4) {
                             throw new Error('shape mismatch');
@@ -10342,7 +10342,7 @@ var EXTENDED_REFLECTION_PROMPTS = [
               callGemini(prompt, true).then(function(r) {
                 try {
                   var clean = (r || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim().replace(/^[^{]*/, '').replace(/[^}]*$/, '');
-                  var parsed = JSON.parse(clean);
+                  var parsed = JSON.parse(clean, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                   if (!parsed || !parsed.scene || !parsed.opener) throw new Error('shape');
                   upd({
                     rpScene: String(parsed.scene).trim(),

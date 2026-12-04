@@ -1029,11 +1029,25 @@
     "credibility": "This is ASPPB's current official candidate handbook and primary source for Part 1 item counts, scoring direction, navigation tools, and test-day rules.",
     "metadataSource": "pack-authored"
   },
+  "https://attack.mitre.org/": {
+    "title": "MITRE ATT&CK Enterprise Adversarial Tactics, Techniques and Procedures Knowledge Base",
+    "organization": "The MITRE Corporation (Public Cybersecurity Framework)",
+    "summary": "This open global threat-modeling knowledge base catalogs adversary tactics, techniques, mitigations, and detection data sources used by SOC analysts and threat hunters worldwide.",
+    "credibility": "Developed and maintained openly by The MITRE Corporation with broad industry and government cybersecurity review as the standard adversarial behavior taxonomy.",
+    "metadataSource": "explicit-override"
+  },
   "https://aws.amazon.com/certification/certified-cloud-practitioner/": {
     "title": "AWS Certified Cloud Practitioner (CLF-C02) Certification Overview",
     "organization": "Amazon Web Services (AWS)",
     "summary": "This official AWS certification page details the four CLF-C02 exam domains covering Cloud Concepts, Security and Compliance, Cloud Technology and Services, and Billing, Pricing, and Support.",
     "credibility": "Published by Amazon Web Services as the primary public reference for CLF-C02 scope; AlloFlow study packs are independently authored, unofficial, and unaffiliated with AWS.",
+    "metadataSource": "explicit-override"
+  },
+  "https://aws.amazon.com/certification/certified-solutions-architect-associate/": {
+    "title": "AWS Certified Solutions Architect — Associate (SAA-C03) Certification Overview",
+    "organization": "Amazon Web Services, Inc. (Public Certification Guide)",
+    "summary": "This official public AWS certification page outlines the SAA-C03 exam domains across Design Secure Architectures, Design Resilient Architectures, Design High-Performing Architectures, and Design Cost-Optimized Architectures.",
+    "credibility": "Published directly by Amazon Web Services as the public SAA-C03 blueprint reference; AlloFlow study packs are independently authored, unofficial, and unaffiliated with AWS.",
     "metadataSource": "explicit-override"
   },
   "https://aws.amazon.com/compliance/shared-responsibility-model/": {
@@ -1155,6 +1169,27 @@
     "credibility": "Published by HHS Chemical Hazards Emergency Medical Management (CHEMM) as an authoritative federal disaster-triage reference.",
     "metadataSource": "explicit-override"
   },
+  "https://clep.collegeboard.org/about-clep/clep-scoring": {
+    "title": "About CLEP Scoring — 20-80 Scale and ACE Credit Recommendations",
+    "organization": "College Board (Public CLEP Information)",
+    "summary": "This official public CLEP scoring guide explains the 20-80 scaled score range, the American Council on Education (ACE) credit-granting benchmark of 50, and institutional credit-policy verification.",
+    "credibility": "Published directly by College Board as the authoritative public guide to CLEP score reporting and college credit recommendations.",
+    "metadataSource": "explicit-override"
+  },
+  "https://clep.collegeboard.org/clep-exams/college-composition": {
+    "title": "CLEP College Composition Exam Overview and Skills Blueprint",
+    "organization": "College Board (Public CLEP Information)",
+    "summary": "This official public CLEP exam overview details the College Composition conventions, analysis, revision, source synthesis, MLA/APA citation skills, and two timed essay tasks tested for college writing credit.",
+    "credibility": "Published directly by College Board as the public CLEP exam outline; AlloFlow study packs are independently authored, unofficial, and unaffiliated with College Board.",
+    "metadataSource": "explicit-override"
+  },
+  "https://clep.collegeboard.org/clep-exams/college-mathematics": {
+    "title": "CLEP College Mathematics Exam Overview and Content Weights",
+    "organization": "College Board (Public CLEP Information)",
+    "summary": "This official public CLEP exam overview specifies weighted College Mathematics domains across Algebra and Functions, Counting and Probability, Data Analysis and Statistics, Financial Mathematics, Logic, Sets, and Numbers.",
+    "credibility": "Published directly by College Board as the public CLEP exam outline; zero secure or proprietary CLEP questions are reproduced.",
+    "metadataSource": "explicit-override"
+  },
   "https://clep.collegeboard.org/for-educators/for-colleges/clep-scores/understanding-scores/reliability-and-validity": {
     "url": "https://clep.collegeboard.org/for-educators/for-colleges/clep-scores/understanding-scores/reliability-and-validity",
     "title": "Reliability and Validity: Understanding CLEP Scores",
@@ -1162,6 +1197,27 @@
     "summary": "College Board explains that the standard error of measurement is inversely related to a reliability coefficient and approaches zero as reliability approaches perfect score consistency.",
     "credibility": "College Board develops and scores large-scale standardized assessments; this technical explanation directly states the inverse relationship used in the revised comparison item.",
     "metadataSource": "pack-authored"
+  },
+  "https://cloud.google.com/architecture/framework": {
+    "title": "Google Cloud Architecture Framework — Operational, Security, Reliability, Cost and Performance Pillars",
+    "organization": "Google Cloud (Architecture Center)",
+    "summary": "This official public architecture guide defines Google Cloud best practices across system design, operational excellence, security and compliance, reliability engineering, cost optimization (FinOps), and performance efficiency.",
+    "credibility": "Published and maintained directly by Google Cloud Architecture Center engineers as the authoritative public design framework for Google Cloud workloads.",
+    "metadataSource": "explicit-override"
+  },
+  "https://cloud.google.com/learn/certification/cloud-digital-leader": {
+    "title": "Google Cloud Digital Leader Certification Overview and Exam Guide",
+    "organization": "Google Cloud (Public Certification Guide)",
+    "summary": "This official public Google Cloud certification overview details the Cloud Digital Leader exam domains spanning Digital Transformation, Data Transformation, Google Cloud AI Innovation, Infrastructure Modernization, and Trust/Security/Operations.",
+    "credibility": "Published directly by Google LLC as the public Cloud Digital Leader blueprint; AlloFlow study packs are independently authored, unofficial, and unaffiliated with Google LLC.",
+    "metadataSource": "explicit-override"
+  },
+  "https://cloud.google.com/storage/docs/storage-classes": {
+    "title": "Google Cloud Storage Classes — Standard, Nearline, Coldline, Archive and Autoclass",
+    "organization": "Google Cloud (Official Documentation)",
+    "summary": "This official Google Cloud documentation details Cloud Storage availability tiers, minimum storage durations (30/90/365 days), early deletion rules, retrieval pricing, dual-region/multi-region replication, and Autoclass lifecycle management.",
+    "credibility": "Published directly by Google Cloud engineering documentation teams as the authoritative public reference on Cloud Storage classes and cost economics.",
+    "metadataSource": "explicit-override"
   },
   "https://consensus.nih.gov/2000/2000phenylketonuria113html.htm": {
     "title": "2000phenylketonuria113html",
@@ -1180,7 +1236,7 @@
   "https://crisp.org.uiowa.edu/volume-5-issue-20-september-26-2000": {
     "title": "Volume 5, Issue 20, September 26, 2000",
     "organization": "crisp.org.uiowa.edu",
-    "summary": "Volume 5, Number 20Submitted: August 25, 2000Resubmitted: September 23, 2000Accepted:.......................",
+    "summary": "Volume 5, Number 20Submitted: August 25, 2000Resubmitted: September 23, 2000Accepted:.............................",
     "credibility": "crisp.org.uiowa.edu is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -1210,6 +1266,13 @@
     "organization": "National Institute of Standards and Technology (NIST)",
     "summary": "This federal incident-response standard defines the structured four-phase incident lifecycle: Preparation, Detection and Analysis, Containment/Eradication/Recovery, and Post-Incident Activity.",
     "credibility": "Published by NIST as the foundational public reference for enterprise incident response playbooks, log triage, and forensic preservation.",
+    "metadataSource": "explicit-override"
+  },
+  "https://csrc.nist.gov/publications/detail/sp/800-92/final": {
+    "title": "NIST SP 800-92 — Guide to Computer Security Log Management",
+    "organization": "National Institute of Standards and Technology (NIST)",
+    "summary": "This official federal cybersecurity publication defines log generation, secure log transport, centralized SIEM retention, time synchronization, and enterprise audit-log analysis practices.",
+    "credibility": "Published directly by the NIST Computer Security Resource Center as the authoritative U.S. federal technical standard for security log management.",
     "metadataSource": "explicit-override"
   },
   "https://csrc.nist.gov/publications/sp": {
@@ -1702,6 +1765,27 @@
     "organization": "National Institute of Standards and Technology (NIST)",
     "summary": "This authoritative federal mathematical reference documents exact identities, series expansions, convergence regions, trigonometric and inverse functions, and special-function properties used for AP Precalculus and AP Calculus BC verification.",
     "credibility": "Published and peer reviewed by the National Institute of Standards and Technology, the DLMF is the definitive public U.S. government reference for verified mathematical formulas and series identities.",
+    "metadataSource": "explicit-override"
+  },
+  "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html": {
+    "title": "Amazon Relational Database Service (Amazon RDS) User Guide",
+    "organization": "Amazon Web Services, Inc. (AWS Documentation)",
+    "summary": "This official AWS technical guide covers managed relational engines, Multi-AZ failover deployments, Read Replicas, automated backups, RDS Proxy connection pooling, KMS encryption, and Aurora architectural patterns.",
+    "credibility": "Published and continuously maintained directly by Amazon Web Services documentation teams as the authoritative public technical guide for Amazon RDS.",
+    "metadataSource": "explicit-override"
+  },
+  "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html": {
+    "title": "Amazon Simple Storage Service (Amazon S3) User Guide",
+    "organization": "Amazon Web Services, Inc. (AWS Documentation)",
+    "summary": "This official AWS technical reference documents Amazon S3 storage classes, lifecycle transitions, replication, encryption (SSE-S3/KMS/C), bucket policies, Object Lock, and access-point architecture.",
+    "credibility": "Published and continuously maintained directly by Amazon Web Services engineering documentation teams as the authoritative public reference for Amazon S3.",
+    "metadataSource": "explicit-override"
+  },
+  "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html": {
+    "title": "Amazon EC2 Auto Scaling User Guide — Dynamic, Predictive and Scheduled Scaling",
+    "organization": "Amazon Web Services, Inc. (AWS Documentation)",
+    "summary": "This official AWS documentation explains Auto Scaling groups, Launch Templates, target-tracking and step scaling policies, health-check replacement, mixed On-Demand/Spot fleets, and multi-AZ capacity balancing.",
+    "credibility": "Published directly by Amazon Web Services as the authoritative public engineering reference on elastic EC2 fleet scaling and high availability.",
     "metadataSource": "explicit-override"
   },
   "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html": {
@@ -4239,12 +4323,26 @@
     "credibility": "europepmc.org is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
     "metadataSource": "page-metadata"
   },
+  "https://evolve.elsevier.com/education/hesi/hesi-admission-assessment-exam/": {
+    "title": "Elsevier HESI Admission Assessment (A2) Exam Public Overview",
+    "organization": "Elsevier / Evolve (Public Exam Overview)",
+    "summary": "This official public exam overview introduces the HESI A2 nursing-entrance domains spanning Mathematics, Reading Comprehension, Vocabulary and Grammar, Anatomy and Physiology, Biology, and Chemistry.",
+    "credibility": "Published directly by Elsevier Evolve as the public HESI A2 exam overview; AlloFlow study packs are independently authored, unofficial, and unaffiliated with Elsevier.",
+    "metadataSource": "explicit-override"
+  },
   "https://exceptionalchildren.org/standards/initial-practice-based-professional-preparation-standards-special-educators": {
     "title": "Initial Practice-Based Professional Preparation Standards for Special Educators",
     "organization": "Council for Exceptional Children (CEC)",
     "summary": "Council for Exceptional Children (CEC) is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
     "credibility": "Council for Exceptional Children (CEC) is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
     "metadataSource": "pack-authored"
+  },
+  "https://fasb.org/standards": {
+    "title": "FASB Accounting Standards Codification (ASC) and U.S. GAAP Public Standards",
+    "organization": "Financial Accounting Standards Board (FASB)",
+    "summary": "This official public accounting-standards portal outlines U.S. GAAP financial reporting rules including revenue recognition (ASC 606), leases (ASC 842), financial statements, and fair-value measurement.",
+    "credibility": "Published directly by the Financial Accounting Standards Board, the designated private-sector standard setter for U.S. Generally Accepted Accounting Principles.",
+    "metadataSource": "explicit-override"
   },
   "https://files.eric.ed.gov/fulltext/ED429112.pdf": {
     "title": "Classroom Assessment: Linking Instruction and Assessment (ERIC ED429112)",
@@ -4272,6 +4370,13 @@
     "organization": "Bibliothèque nationale de France (BnF)",
     "summary": "This national digital library provides open public access to millions of digitized Francophone books, historical periodicals, architectural archives, literary manuscripts, and cultural heritage records.",
     "credibility": "Maintained by the Bibliothèque nationale de France, France's national public library and primary archival institution for Francophone literature and cultural history.",
+    "metadataSource": "explicit-override"
+  },
+  "https://gasb.org/standards": {
+    "title": "GASB Governmental Accounting and Financial Reporting Standards",
+    "organization": "Governmental Accounting Standards Board (GASB)",
+    "summary": "This official public standards resource outlines state and local governmental fund accounting, modified-accrual vs. full-accrual measurement focus, and government-wide financial statements.",
+    "credibility": "Published directly by the Governmental Accounting Standards Board, the authoritative U.S. standard setter for state and local governmental financial reporting.",
     "metadataSource": "explicit-override"
   },
   "https://hdr.undp.org/": {
@@ -4563,6 +4668,13 @@
     "credibility": "Deutsche Welle is Germany's public international broadcaster producing editorially vetted German-language journalism and open educational language resources.",
     "metadataSource": "explicit-override"
   },
+  "https://learningnetwork.cisco.com/s/ccna-exam-topics": {
+    "title": "Cisco CCNA (200-301 v1.1) Public Exam Topics Blueprint",
+    "organization": "Cisco Learning Network",
+    "summary": "This official Cisco Learning Network blueprint details the six weighted CCNA 200-301 v1.1 domains including VLANs, Rapid PVST+, OSPFv2, NAT/NTP/QoS, ACLs, wireless security, and REST APIs/automation.",
+    "credibility": "Published directly by Cisco Learning Network as the official public CCNA 200-301 v1.1 topic outline; zero proprietary or secure Cisco exam questions are reproduced.",
+    "metadataSource": "explicit-override"
+  },
   "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=43.92": {
     "title": "California Civil Code section 43.92",
     "organization": "California Legislative Information",
@@ -4633,12 +4745,26 @@
     "credibility": "medlineplus.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
   },
+  "https://medlineplus.gov/medicalwords.html": {
+    "title": "MedlinePlus Understanding Medical Words Tutorial and Reference",
+    "organization": "National Library of Medicine (NIH)",
+    "summary": "This public NIH clinical terminology guide breaks down Greek and Latin medical roots, prefixes, suffixes, and anatomical word-building rules essential for nursing entrance and allied-health literacy.",
+    "credibility": "Curated and published by the U.S. National Library of Medicine at the National Institutes of Health for evidence-based public health and clinical education.",
+    "metadataSource": "explicit-override"
+  },
   "https://mocacognition.com/faq/": {
     "title": "Mocacognition.Com Resource",
     "organization": "mocacognition.com",
     "summary": "This mocacognition.com resource addresses Mocacognition.Com Resource. Open the source to review its complete scope, definitions, recommendations, examples, publication date, and stated limitations.",
     "credibility": "mocacognition.com is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
     "metadataSource": "page-metadata"
+  },
+  "https://nasba.org/exams/cpaexam/": {
+    "title": "NASBA Uniform CPA Examination Administration and Candidate Portal",
+    "organization": "National Association of State Boards of Accountancy (NASBA)",
+    "summary": "This official public licensing-administration resource details CPA Exam jurisdiction eligibility, Notice to Schedule (NTS) rules, credit-window policies, and score release procedures.",
+    "credibility": "Published directly by NASBA, the national coordinating body for state boards of accountancy; AlloFlow study packs are independently authored and unaffiliated with NASBA.",
+    "metadataSource": "explicit-override"
   },
   "https://ncbi.nlm.nih.gov/books/NBK556005/": {
     "title": "Stages of Change Theory",
@@ -4689,6 +4815,13 @@
     "credibility": "Published by the Smithsonian Institution National Museum of African American History and Culture, an authoritative national public museum and historical research archive.",
     "metadataSource": "explicit-override"
   },
+  "https://nvd.nist.gov/vuln-metrics/cvss": {
+    "title": "NVD Common Vulnerability Scoring System (CVSS) Metrics and Calculator",
+    "organization": "National Institute of Standards and Technology (NIST NVD)",
+    "summary": "This official federal vulnerability-scoring resource explains CVSS Base, Temporal, and Environmental metric vectors, severity ratings, and prioritization workflows for security analysts.",
+    "credibility": "Maintained directly by the NIST National Vulnerability Database as the public U.S. government reference for standardized vulnerability severity scoring.",
+    "metadataSource": "explicit-override"
+  },
   "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf": {
     "title": "NIST Cybersecurity Framework (CSF) 2.0",
     "organization": "National Institute of Standards and Technology (NIST)",
@@ -4725,8 +4858,8 @@
     "metadataSource": "pack-authored"
   },
   "https://openstax.org/books/biology-2e/pages/4-introduction": {
-    "title": "Biology 2e: The Study of Life",
-    "organization": "OpenStax, Rice University",
+    "title": "Biology 2e: Cell Structure, Energetics, Genetics, and Ecological Systems",
+    "organization": "OpenStax (Rice University)",
     "summary": "OpenStax chapter used for factual cross-checking of introductory biological principles; no prose, figures, or assessment content are reproduced.",
     "credibility": "OpenStax chapter used for factual cross-checking of introductory biological principles; no prose, figures, or assessment content are reproduced.",
     "metadataSource": "pack-authored"
@@ -4734,9 +4867,16 @@
   "https://openstax.org/books/biology/pages/35-2-how-neurons-communicate": {
     "title": "35.2 How Neurons Communicate - Biology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "For the nervous system to function, neurons must be able to send and receive signals. These signals are possible because each neuron has a charged cellu.......................",
+    "summary": "For the nervous system to function, neurons must be able to send and receive signals. These signals are possible because each neuron has a charged cellu.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
+  },
+  "https://openstax.org/books/elementary-algebra-2e/pages/1-introduction": {
+    "title": "Elementary Algebra 2e: Foundations, Linear Models, Functions, and Quadratics",
+    "organization": "OpenStax, Rice University",
+    "summary": "This openly licensed peer-reviewed textbook provides foundational coverage of real numbers, linear equations and inequalities, graphing, systems, polynomials, factoring, and quadratic functions aligned with GED math readiness.",
+    "credibility": "OpenStax is a nonprofit educational initiative at Rice University publishing faculty-authored, peer-reviewed open college and foundational mathematics textbooks.",
+    "metadataSource": "explicit-override"
   },
   "https://openstax.org/books/fundamentals-nursing/pages/38-2-specific-developmental-theories": {
     "url": "https://openstax.org/books/fundamentals-nursing/pages/38-2-specific-developmental-theories",
@@ -4756,7 +4896,7 @@
   "https://openstax.org/books/introduction-behavioral-neuroscience/pages/3-1-general-neurochemistry-principles": {
     "title": "3.1 General Neurochemistry Principles - Introduction to Behavioral Neuroscience | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Neurotransmitters are produced inside neurons. Their production depends upon the neuron obtaining an adequate supply of precursors from the blood. This .......................",
+    "summary": "Neurotransmitters are produced inside neurons. Their production depends upon the neuron obtaining an adequate supply of precursors from the blood. This .............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -4791,7 +4931,7 @@
   "https://openstax.org/books/introductory-statistics-2e/pages/6-1-the-standard-normal-distribution": {
     "title": "6.1 The Standard Normal Distribution - Introductory Statistics 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "The z-score tells you how many standard deviations the value x is above (to the right of) or below (to the left of) the mean, μ. Values of x that are la.......................",
+    "summary": "The z-score tells you how many standard deviations the value x is above (to the right of) or below (to the left of) the mean, μ. Values of x that are la.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -4820,7 +4960,7 @@
   "https://openstax.org/books/lifespan-development/pages/7-2-cognition-in-middle-childhood": {
     "title": "7.2 Cognition in Middle Childhood - Lifespan Development | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "During middle childhood, children make impressive gains in cognitive development. Their ability to think logically and flexibly and remember information.......................",
+    "summary": "During middle childhood, children make impressive gains in cognitive development. Their ability to think logically and flexibly and remember information.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -4849,7 +4989,7 @@
   "https://openstax.org/books/psychology-2e/pages/1-introduction": {
     "title": "Psychology 2e",
     "organization": "OpenStax, Rice University",
-    "summary": "Clive Wearing is an accomplished musician who lost his ability to form new memories when he became sick at the age of 46. While he can remember how to p.......................",
+    "summary": "Clive Wearing is an accomplished musician who lost his ability to form new memories when he became sick at the age of 46. While he can remember how to p.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -4879,14 +5019,14 @@
   "https://openstax.org/books/psychology-2e/pages/11-8-cultural-understandings-of-personality": {
     "title": "11.8 Cultural Understandings of Personality - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Individualist cultures and collectivist cultures place emphasis on different basic values. People who live in individualist cultures tend to believe tha.......................",
+    "summary": "Individualist cultures and collectivist cultures place emphasis on different basic values. People who live in individualist cultures tend to believe tha.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
   "https://openstax.org/books/psychology-2e/pages/11-introduction": {
     "title": "Ch. 11 Introduction - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Three months before William Jefferson Blythe III was born, his father died in a car accident. He was raised by his mother, Virginia Dell, and grandparen.......................",
+    "summary": "Three months before William Jefferson Blythe III was born, his father died in a car accident. He was raised by his mother, Virginia Dell, and grandparen.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -4978,7 +5118,7 @@
   "https://openstax.org/books/psychology-2e/pages/2-2-approaches-to-research": {
     "title": "2.2 Approaches to Research - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "In 2011, the New York Times published a feature story on Krista and Tatiana Hogan, Canadian twin girls. These particular twins are unique because Krista.......................",
+    "summary": "In 2011, the New York Times published a feature story on Krista and Tatiana Hogan, Canadian twin girls. These particular twins are unique because Krista.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5021,14 +5161,14 @@
   "https://openstax.org/books/psychology-2e/pages/3-introduction": {
     "title": "Ch. 3 Introduction - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Have you ever taken a device apart to find out how it works? Many of us have done so, whether to attempt a repair or simply to satisfy our curiosity. A .......................",
+    "summary": "Have you ever taken a device apart to find out how it works? Many of us have done so, whether to attempt a repair or simply to satisfy our curiosity. A .............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
   "https://openstax.org/books/psychology-2e/pages/4-3-stages-of-sleep": {
     "title": "4.3 Stages of Sleep - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "As we begin to fall asleep, we enter NREM sleep, and brain wave patterns decrease in frequency and increase in amplitude. The first stage of NREM sleep .......................",
+    "summary": "As we begin to fall asleep, we enter NREM sleep, and brain wave patterns decrease in frequency and increase in amplitude. The first stage of NREM sleep .............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5063,7 +5203,7 @@
   "https://openstax.org/books/psychology-2e/pages/6-4-observational-learning-modeling": {
     "title": "6.4 Observational Learning (Modeling) - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Of course, we don’t learn a behavior simply by observing a model. Bandura described specific steps in the process of modeling that must be followed if l.......................",
+    "summary": "Of course, we don’t learn a behavior simply by observing a model. Bandura described specific steps in the process of modeling that must be followed if l.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5085,7 +5225,7 @@
   "https://openstax.org/books/psychology-2e/pages/7-5-measures-of-intelligence": {
     "title": "7.5 Measures of Intelligence - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "It seems that the human understanding of intelligence is somewhat limited when we focus on traditional or academic-type intelligence. How then, can inte.......................",
+    "summary": "It seems that the human understanding of intelligence is somewhat limited when we focus on traditional or academic-type intelligence. How then, can inte.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5123,7 +5263,7 @@
   "https://openstax.org/books/psychology-2e/pages/9-4-death-and-dying": {
     "title": "9.4 Death and Dying - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Every story has an ending. Death marks the end of your life story (Figure 9.21). Our culture and individual backgrounds influence how we view death. In .......................",
+    "summary": "Every story has an ending. Death marks the end of your life story (Figure 9.21). Our culture and individual backgrounds influence how we view death. In .............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5145,7 +5285,7 @@
   "https://openstax.org/books/psychology/pages/6-3-operant-conditioning": {
     "title": "6.3 Operant Conditioning - Psychology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "The most effective way to teach a person or animal a new behavior is with positive reinforcement. In positive reinforcement, a desirable stimulus is add.......................",
+    "summary": "The most effective way to teach a person or animal a new behavior is with positive reinforcement. In positive reinforcement, a desirable stimulus is add.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5159,7 +5299,7 @@
   "https://openstax.org/books/psychology/pages/9-1-what-is-lifespan-development": {
     "title": "9.1 What Is Lifespan Development? - Psychology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "There are many different theoretical approaches regarding human development. As we evaluate them in this chapter, recall that developmental psychology f.......................",
+    "summary": "There are many different theoretical approaches regarding human development. As we evaluate them in this chapter, recall that developmental psychology f.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5320,7 +5460,7 @@
   "https://openstax.org/books/writing-guide/pages/13-introduction": {
     "title": "Ch. 13 Introduction - Writing Guide with Handbook | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "In every field, any claim you make about a debatable subject must be supported by evidence. To identify an unknown rock, for example, you scrape it with.......................",
+    "summary": "In every field, any claim you make about a debatable subject must be supported by evidence. To identify an unknown rock, for example, you scrape it with.............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5392,6 +5532,13 @@
     "organization": "OpenStax, Rice University",
     "summary": "This peer-reviewed open textbook covers algebra-based thermodynamics, electrostatics, circuits, magnetism, optics, waves, sound, and modern physics and is used as an independent factual cross-check for AP Physics 2 content rather than as a source of exam questions.",
     "credibility": "OpenStax textbooks are peer reviewed and openly licensed by Rice University, which makes them a citable secondary source for subject content. They are not published by College Board and do not define the AP framework or exam.",
+    "metadataSource": "explicit-override"
+  },
+  "https://openstax.org/details/books/contemporary-mathematics": {
+    "title": "Contemporary Mathematics (OpenStax Open Textbook — Logic, Sets, Probability and Finance)",
+    "organization": "OpenStax, Rice University",
+    "summary": "This peer-reviewed open college mathematics textbook covers set theory, symbolic logic and truth tables, combinatorics, probability distributions, descriptive statistics, and compound/continuous financial mathematics.",
+    "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks undergo faculty authorship, formal peer review, and transparent errata tracking.",
     "metadataSource": "explicit-override"
   },
   "https://openstax.org/details/books/introduction-computer-science": {
@@ -5569,6 +5716,13 @@
     "credibility": "Published by Purdue University Writing Lab, Purdue OWL is an established open academic reference maintained by literature and writing faculty.",
     "metadataSource": "explicit-override"
   },
+  "https://pcaobus.org/oversight/standards/auditing-standards": {
+    "title": "PCAOB Auditing Standards for Public Company Audits and ICFR",
+    "organization": "Public Company Accounting Oversight Board (PCAOB)",
+    "summary": "This official regulatory standards portal details PCAOB auditing standards governing audit risk, internal control over financial reporting (ICFR), audit evidence, and auditor reporting for issuers.",
+    "credibility": "Published directly by the Public Company Accounting Oversight Board under Sarbanes-Oxley oversight authority for U.S. public-company audits.",
+    "metadataSource": "explicit-override"
+  },
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC10016625/": {
     "title": "The Family of Single-Case Experimental Designs",
     "organization": "Perspectives on Behavior Science / PubMed Central",
@@ -5600,7 +5754,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC10976622/": {
     "title": "Functional analysis: what have we learned in 85 years? - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Even though the term “functional analysis” (FA) is prevalent in the current behavioral literature, the concept and process have roots in the early days of basic research in behavior analysis. Furthermore, the methodology developed in the field of FA .......................",
+    "summary": "Even though the term “functional analysis” (FA) is prevalent in the current behavioral literature, the concept and process have roots in the early days of basic research in behavior analysis. Furthermore, the methodology developed in the field of FA .............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -5779,7 +5933,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC2846651/": {
     "title": "Temperament-Based Intervention: Re-examining Goodness of Fit - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The purpose of this paper is to discuss how recent advances in the temperament field have contributed to the scientific foundation of temperament-based intervention. A presentation of the historical origins of temperament-based intervention is .......................",
+    "summary": "The purpose of this paper is to discuss how recent advances in the temperament field have contributed to the scientific foundation of temperament-based intervention. A presentation of the historical origins of temperament-based intervention is .............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -5973,7 +6127,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4152423/": {
     "title": "The Flynn Effect: A Meta-analysis - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The “Flynn effect” refers to the observed rise in IQ scores over time, resulting in norms obsolescence. Although the Flynn effect is widely accepted, most approaches to estimating it have relied upon “scorecard” approaches that make estimates of its .......................",
+    "summary": "The “Flynn effect” refers to the observed rise in IQ scores over time, resulting in norms obsolescence. Although the Flynn effect is widely accepted, most approaches to estimating it have relied upon “scorecard” approaches that make estimates of its .............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6009,7 +6163,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4321742/": {
     "title": "THE EMERGENCE OF THE DISORGANIZED/DISORIENTED (D) ATTACHMENT CLASSIFICATION, 1979–1982 - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "This article examines the emergence of the concept of infant disorganized/disoriented attachment, drawing on published and archival texts and interviews. Since this new classification was put forward by Main and Solomon (1986), .......................",
+    "summary": "This article examines the emergence of the concept of infant disorganized/disoriented attachment, drawing on published and archival texts and interviews. Since this new classification was put forward by Main and Solomon (1986), .............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6073,7 +6227,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4795959/": {
     "title": "Flashbulb Memories - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "We review and analyze the key theories, debates, findings, and omissions of the existing literature on flashbulb memories (FBMs), including what factors affect their formation, retention, and degree of confidence. We argue that FBMs do not require .......................",
+    "summary": "We review and analyze the key theories, debates, findings, and omissions of the existing literature on flashbulb memories (FBMs), including what factors affect their formation, retention, and degree of confidence. We argue that FBMs do not require .............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6101,7 +6255,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4975285/": {
     "title": "Measures of Diagnostic Accuracy: Basic Definitions - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Diagnostic accuracy relates to the ability of a test to discriminate between the target condition and health. This discriminative potential can be quantified by the measures of diagnostic accuracy such as sensitivity and specificity, predictive .......................",
+    "summary": "Diagnostic accuracy relates to the ability of a test to discriminate between the target condition and health. This discriminative potential can be quantified by the measures of diagnostic accuracy such as sensitivity and specificity, predictive .............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
   },
@@ -6158,7 +6312,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC5628077/": {
     "title": "Collaborative meta-analysis finds no evidence of a strong interaction between stress and 5-HTTLPR genotype contributing to the development of depression - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The hypothesis that the S allele of the 5-HTTLPR serotonin transporter promoter region is associated with increased risk of depression, but only in individuals exposed to stressful situations, has generated much interest, research, and controversy .......................",
+    "summary": "The hypothesis that the S allele of the 5-HTTLPR serotonin transporter promoter region is associated with increased risk of depression, but only in individuals exposed to stressful situations, has generated much interest, research, and controversy .............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6236,7 +6390,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC6479931/": {
     "title": "Effectiveness of Structural–Strategic Family Therapy in the Treatment of Adolescents with Mental Health Problems and Their Families - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Mental health problems during adolescence constitute a major public health concern today for both families and stakeholders. Accordingly, different family-based interventions have emerged as an effective treatment for adolescents with certain .......................",
+    "summary": "Mental health problems during adolescence constitute a major public health concern today for both families and stakeholders. Accordingly, different family-based interventions have emerged as an effective treatment for adolescents with certain .............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6335,7 +6489,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7314895/": {
     "title": "Procedures and Accuracy of Discontinuous Measurement of Problem Behavior in Common Practice of Applied Behavior Analysis - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Discontinuous measurement involves dividing an observation into intervals and recording whether a behavior occurred during some or all of each interval (i.e., interval recording) or at the exact time of observation (i.e., momentary time sampling; .......................",
+    "summary": "Discontinuous measurement involves dividing an observation into intervals and recording whether a behavior occurred during some or all of each interval (i.e., interval recording) or at the exact time of observation (i.e., momentary time sampling; .............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6475,7 +6629,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC9461296/": {
     "title": "Paper 1: a systematic synthesis of narrative therapy treatment components for the treatment of eating disorders - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "There are presently a number of eating disorder treatment interventions that have a research-evidence base to support their effectiveness. However, rates of attrition and treatment outcomes demonstrate that there is no one-size fits all for the .......................",
+    "summary": "There are presently a number of eating disorder treatment interventions that have a research-evidence base to support their effectiveness. However, rates of attrition and treatment outcomes demonstrate that there is no one-size fits all for the .............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -7808,14 +7962,14 @@
   "https://sites.ed.gov/idea/regs/b/a/300.17": {
     "title": "Sec. 300.17 Free appropriate public education - Individuals with Disabilities Education Act",
     "organization": "Office of Special Education Programs, U.S. Department of Education",
-    "summary": "300.17 Free appropriate public education. Free appropriate public education or FAPE means special education and related services that— (a) Are provided at public expense, under public supervision and direction, and without charge; (b) Meet the standards of the SEA, including the requirements of this part; (c) Include an appropriate preschool, elementary school, or secondary school.......................",
+    "summary": "300.17 Free appropriate public education. Free appropriate public education or FAPE means special education and related services that— (a) Are provided at public expense, under public supervision and direction, and without charge; (b) Meet the standards of the SEA, including the requirements of this part; (c) Include an appropriate preschool, elementary school, or secondary school.............................",
     "credibility": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
   "https://sites.ed.gov/idea/regs/b/b/300.101/c": {
     "title": "Sec. 300.101 (c) - Individuals with Disabilities Education Act",
     "organization": "Office of Special Education Programs, U.S. Department of Education",
-    "summary": "(c) Children advancing from grade to grade. (1) Each State must ensure that FAPE is available to any individual child with a disability who needs special education and related services, even though the child has not failed or been retained in a course or grade, and is advancing from grade to grade. (2) The determination.......................",
+    "summary": "(c) Children advancing from grade to grade. (1) Each State must ensure that FAPE is available to any individual child with a disability who needs special education and related services, even though the child has not failed or been retained in a course or grade, and is advancing from grade to grade. (2) The determination.............................",
     "credibility": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -7913,9 +8067,16 @@
   "https://sites.ed.gov/idea/regs/c/f/303.521": {
     "title": "Sec. 303.521 System of payments and fees - Individuals with Disabilities Education Act",
     "organization": "Office of Special Education Programs, U.S. Department of Education",
-    "summary": "303.521 System of payments and fees. (a) General. If a State elects to adopt a system of payments in §303.500(b), the State’s system of payments policies must be in writing and specify which functions or services, if any, are subject to the system of payments (including any fees charged to the family as a result.......................",
+    "summary": "303.521 System of payments and fees. (a) General. If a State elects to adopt a system of payments in §303.500(b), the State’s system of payments policies must be in writing and specify which functions or services, if any, are subject to the system of payments (including any fees charged to the family as a result.............................",
     "credibility": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
+  },
+  "https://sre.google/sre-book/service-level-objectives/": {
+    "title": "Site Reliability Engineering (Google SRE Book) — Service Level Indicators, Objectives and Error Budgets",
+    "organization": "Google Site Reliability Engineering (Public Book)",
+    "summary": "This widely cited public Google SRE engineering chapter defines SLIs, SLOs, SLAs, availability calculations, error budgets, toil reduction, and reliability-vs-velocity trade-offs in modern cloud operations.",
+    "credibility": "Published openly by Google Site Reliability Engineering practitioners as the foundational public industry reference on cloud reliability engineering and SLO governance.",
+    "metadataSource": "explicit-override"
   },
   "https://standards.aasl.org/": {
     "title": "Home - National School Library Standards",
@@ -8085,6 +8246,13 @@
     "credibility": "AAIDD's professional explanatory resource clarifies the roles of adaptive functioning, developmental onset, context, measurement, strengths, and individualized supports.",
     "metadataSource": "pack-authored"
   },
+  "https://www.aapc.com/certifications/cpc": {
+    "title": "AAPC Certified Professional Coder (CPC) Certification Overview and Exam Blueprint",
+    "organization": "AAPC (Public Certification Overview)",
+    "summary": "This official public certification page summarizes the CPC exam scope across ICD-10-CM diagnosis guidelines, CPT E/M, Anesthesia, Surgical sections, Radiology, Pathology, Medicine, HCPCS Level II, and coding compliance.",
+    "credibility": "Published directly by AAPC as the public CPC certification overview; AlloFlow study packs are independently authored, unofficial, and unaffiliated with AAPC, AMA, or CMS.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.aapl.org/docs/pdf/Competence%20to%20Stand%20Trial.pdf": {
     "title": "AAPL Practice Guideline for the Forensic Psychiatric Evaluation of Competence to Stand Trial",
     "organization": "American Academy of Psychiatry and the Law; Journal of the American Academy of Psychiatry and the Law",
@@ -8167,6 +8335,13 @@
     "organization": "Agency for Healthcare Research and Quality (AHRQ)",
     "summary": "This federal healthcare-quality portal provides evidence-based toolkits covering fall prevention, SBAR handoff communication, medication reconciliation, root-cause analysis, and safe delegation.",
     "credibility": "Published by the U.S. Department of Health and Human Services Agency for Healthcare Research and Quality as a national patient-safety standard.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.aicpa-cima.com/resources/landing/cpa-exam": {
+    "title": "AICPA & CIMA Uniform CPA Examination Public Overview and Core Blueprints",
+    "organization": "AICPA & CIMA (Public Exam Overview)",
+    "summary": "This official public exam portal introduces the CPA Evolution model spanning the three Core sections—Financial Accounting and Reporting (FAR), Auditing and Attestation (AUD), and Taxation and Regulation (REG)—plus Discipline sections.",
+    "credibility": "Published directly by AICPA & CIMA as the public CPA Examination overview; AlloFlow study packs are independently authored, unofficial, and unaffiliated with AICPA or NASBA.",
     "metadataSource": "explicit-override"
   },
   "https://www.ala.org/advocacy/intfreedom/librarybill": {
@@ -8575,6 +8750,13 @@
     "credibility": "This APA practice resource directly addresses professional-liability risk, documentation, competence, consent, consultation, and the distinction between risk management and legal conclusions.",
     "metadataSource": "pack-authored"
   },
+  "https://www.archives.gov/founding-docs/constitution": {
+    "title": "America Founding Documents: The Constitution of the United States",
+    "organization": "U.S. National Archives and Records Administration (NARA)",
+    "summary": "This official federal archival portal presents the full transcript, historical background, separation of powers, federalism provisions, and Bill of Rights and later amendments of the U.S. Constitution.",
+    "credibility": "Maintained directly by the U.S. National Archives and Records Administration, the official federal custodian of America's founding constitutional records.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.archives.gov/research/catalog": {
     "title": "National Archives Catalog",
     "organization": "U.S. National Archives and Records Administration (NARA)",
@@ -8898,6 +9080,13 @@
     "credibility": "Current federal public-health guidance on multifactorial birth-defect risk and prevention without inferring a diagnosis from exposure alone.",
     "metadataSource": "pack-authored"
   },
+  "https://www.cdc.gov/clia/about/index.html": {
+    "title": "CDC Clinical Laboratory Improvement Amendments (CLIA) Program Overview",
+    "organization": "Centers for Disease Control and Prevention (CDC)",
+    "summary": "This official federal laboratory-regulation guide outlines CLIA test-complexity tiers (waived, moderate, high), quality-control documentation, proficiency testing, and pre-analytical specimen-integrity standards.",
+    "credibility": "Published directly by the CDC Division of Laboratory Systems in partnership with CMS and FDA as the authoritative federal clinical laboratory quality reference.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.cdc.gov/evaluation/php/evaluation-framework/index.html": {
     "title": "CDC Program Evaluation Framework",
     "organization": "Centers for Disease Control and Prevention",
@@ -8925,6 +9114,13 @@
     "summary": "Centers for Disease Control and Prevention (CDC) is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "credibility": "Centers for Disease Control and Prevention (CDC) is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html": {
+    "title": "CDC Standard Precautions for All Patient Care — Infection Control Basics",
+    "organization": "Centers for Disease Control and Prevention (CDC)",
+    "summary": "This official federal infection-control guide defines hand hygiene, PPE donning and doffing sequence, respiratory hygiene, sharps safety, and environmental disinfection across clinical blood-collection settings.",
+    "credibility": "Published directly by the U.S. Centers for Disease Control and Prevention as the authoritative national clinical infection-prevention standard.",
+    "metadataSource": "explicit-override"
   },
   "https://www.cdc.gov/infection-control/hcp/isolation-precautions/index.html": {
     "title": "CDC Guideline for Isolation Precautions: Preventing Transmission of Infectious Agents",
@@ -9024,12 +9220,47 @@
     "credibility": "Child Welfare Information Gateway is the federal Children's Bureau information service. Its state-statute summaries document that reporter categories, thresholds, timing, and procedures are jurisdiction-specific and require current verification.",
     "metadataSource": "pack-authored"
   },
+  "https://www.cisa.gov/known-exploited-vulnerabilities-catalog": {
+    "title": "CISA Known Exploited Vulnerabilities (KEV) Catalog",
+    "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
+    "summary": "This official federal catalog tracks vulnerabilities confirmed to be actively exploited in the wild along with remediation due dates to drive risk-based vulnerability management.",
+    "credibility": "Published and actively maintained by the U.S. Department of Homeland Security Cybersecurity and Infrastructure Security Agency as the authoritative federal exploitation tracker.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.cisa.gov/resources-tools/resources/report-protecting-our-future": {
     "title": "Protecting Our Future: Cybersecurity for K-12 | CISA",
     "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
     "summary": "Cybersecurity and Infrastructure Security Agency (CISA) is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "credibility": "Cybersecurity and Infrastructure Security Agency (CISA) is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html": {
+    "title": "Cisco Certified Network Associate (CCNA 200-301) Certification Overview",
+    "organization": "Cisco Systems",
+    "summary": "This official public Cisco certification overview describes the CCNA 200-301 v1.1 scope across Network Fundamentals, Network Access, IP Connectivity, IP Services, Security Fundamentals, and Automation and Programmability.",
+    "credibility": "Published directly by Cisco as the authoritative public overview of CCNA certification; AlloFlow study packs are independently authored, unofficial, and unaffiliated with Cisco.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system": {
+    "title": "CMS Healthcare Common Procedure Coding System (HCPCS) Level II Public Overview",
+    "organization": "Centers for Medicare & Medicaid Services (CMS)",
+    "summary": "This official federal coding portal explains HCPCS Level II alpha-numeric codes (A-V series) for parenteral drugs, durable medical equipment, supplies, Medicare G-codes, anatomical modifiers, and JW/JZ wastage reporting.",
+    "credibility": "Published directly by the Centers for Medicare & Medicaid Services as the authoritative federal standard governing HCPCS Level II coding and billing.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.cms.gov/medicare/coding-billing/icd-10-codes": {
+    "title": "CMS ICD-10-CM Official Guidelines for Coding and Reporting",
+    "organization": "Centers for Medicare & Medicaid Services (CMS)",
+    "summary": "This official federal coding portal provides annual ICD-10-CM diagnosis code sets, structural conventions, 7th-character placeholder rules, Excludes1/Excludes2 instructions, and outpatient/inpatient sequencing guidelines.",
+    "credibility": "Published directly by the Centers for Medicare & Medicaid Services as the authoritative U.S. federal standard for HIPAA-compliant ICD-10-CM diagnosis reporting.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.cms.gov/medicare/coding-billing/ncci-medicare": {
+    "title": "CMS National Correct Coding Initiative (NCCI) — PTP Edits, MUE Limits and Policy Manual",
+    "organization": "Centers for Medicare & Medicaid Services (CMS)",
+    "summary": "This official federal coding-integrity reference documents NCCI Procedure-to-Procedure (PTP) bundling pairs, Correct Coding Modifier Indicators (0/1), Medically Unlikely Edits (MUE), and annual policy manual rules.",
+    "credibility": "Published directly by the Centers for Medicare & Medicaid Services as the authoritative federal payment-integrity standard preventing improper code unbundling.",
+    "metadataSource": "explicit-override"
   },
   "https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-08": {
     "title": "Cochrane Handbook Chapter 8: Assessing risk of bias in a randomized trial",
@@ -9066,6 +9297,20 @@
     "credibility": "CompTIA publishes the public A+ certification framework; AlloFlow foundation items and labs are independently written, unofficial, and unaffiliated with CompTIA.",
     "metadataSource": "explicit-override"
   },
+  "https://www.comptia.org/certifications/cybersecurity-analyst": {
+    "title": "CompTIA CySA+ (CS0-003) Cybersecurity Analyst Certification Overview and Exam Blueprint",
+    "organization": "CompTIA, Inc. (Public Certification Overview)",
+    "summary": "This official public certification page outlines the CompTIA CySA+ (CS0-003) domains covering Security Operations, Vulnerability Management, Incident Response and Management, and Reporting and Communication.",
+    "credibility": "Published directly by CompTIA as the public CySA+ certification overview; AlloFlow study packs are independently authored, unofficial, and unaffiliated with CompTIA, Inc.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.comptia.org/certifications/data": {
+    "title": "CompTIA Data+ (DA0-001) Certification Overview and Data Analytics Exam Blueprint",
+    "organization": "CompTIA, Inc. (Public Certification Overview)",
+    "summary": "This official public certification page outlines the CompTIA Data+ exam domains spanning Data Concepts and Environments, Data Mining, Data Analysis, Visualization, and Data Governance, Quality and Controls.",
+    "credibility": "Published directly by CompTIA as the public Data+ certification overview; AlloFlow study packs are independently authored, unofficial, and unaffiliated with CompTIA, Inc.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.comptia.org/certifications/network": {
     "title": "CompTIA Network+ (N10-009) Certification Overview",
     "organization": "CompTIA",
@@ -9085,6 +9330,20 @@
     "organization": "CompTIA",
     "summary": "This public CompTIA resource provides exam domain weights and topic blueprints across IT support, networking, and cybersecurity certification tracks.",
     "credibility": "Published directly by CompTIA as the official public exam-blueprint directory; zero proprietary CompTIA questions are reproduced in AlloFlow.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.consumerfinance.gov/compliance/compliance-resources/mortgage-resources/tila-respa-integrated-disclosures/": {
+    "title": "CFPB TILA-RESPA Integrated Disclosures (TRID) Compliance Guide",
+    "organization": "Consumer Financial Protection Bureau (CFPB)",
+    "summary": "This official federal mortgage-compliance guide explains the 3-business-day Loan Estimate, Closing Disclosure delivery rules, fee tolerance buckets, and RESPA Section 8 anti-kickback prohibitions.",
+    "credibility": "Published directly by the Consumer Financial Protection Bureau as the authoritative U.S. federal rulemaking and supervision reference for residential mortgage disclosures.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.consumerfinance.gov/owning-a-home/closing-disclosure/": {
+    "title": "CFPB Closing Disclosure Explainer — Settlement Credits, Debits and Prorations",
+    "organization": "Consumer Financial Protection Bureau (CFPB)",
+    "summary": "This official consumer and practitioner guide walks through the 5-page Closing Disclosure, APR/finance-charge verification, buyer-seller closing statement prorations, and cash-to-close calculations.",
+    "credibility": "Published directly by the Consumer Financial Protection Bureau to promote transparent, accurate residential real estate settlement statements.",
     "metadataSource": "explicit-override"
   },
   "https://www.copyright.gov/circs/circ21.pdf": {
@@ -9113,6 +9372,27 @@
     "organization": "DailyMed, U.S. National Library of Medicine / FDA",
     "summary": "Official FDA structured product labeling for fluoxetine (SSRI), detailing clinical indications, pharmacokinetics (long active-metabolite half-life of norfluoxetine), boxed warnings, serotonin-syndrome risks, and MAOI washout intervals.",
     "credibility": "DailyMed is maintained by the U.S. National Library of Medicine as the official public repository of FDA-submitted drug labeling. Verify current label revisions before clinical decision-making.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.deadiversion.usdoj.gov/schedules/schedules.html": {
+    "title": "DEA Controlled Substance Schedules (Schedules I through V)",
+    "organization": "U.S. Drug Enforcement Administration (DEA)",
+    "summary": "This official federal regulatory reference defines Controlled Substances Act Schedules I–V criteria, examples, refill restrictions, inventory standards, and prescription recordkeeping mandates.",
+    "credibility": "Published by the U.S. Department of Justice Drug Enforcement Administration Diversion Control Division as the primary federal controlled-substance reference.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.dol.gov/agencies/whd/flsa": {
+    "title": "U.S. Department of Labor (WHD) — Fair Labor Standards Act (FLSA) Wages, Exemptions and Overtime",
+    "organization": "U.S. Department of Labor — Wage and Hour Division",
+    "summary": "This official federal statutory portal explains federal minimum wage, nonexempt overtime regular-rate calculations including nondiscretionary bonuses, white-collar exemption tests, child labor rules, and recordkeeping.",
+    "credibility": "Published directly by the U.S. Department of Labor Wage and Hour Division, the federal government agency charged with administering and enforcing the FLSA.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.dol.gov/agencies/whd/fmla": {
+    "title": "U.S. Department of Labor (WHD) — Family and Medical Leave Act (FMLA) Eligibility and Protections",
+    "organization": "U.S. Department of Labor — Wage and Hour Division",
+    "summary": "This official federal compliance guide details FMLA covered employers (50+ employees), employee eligibility (12 months, 1,250 hours worked, 75-mile radius), 12-week/26-week job-protected leave, health benefit continuation, and notice timelines.",
+    "credibility": "Published directly by the U.S. Department of Labor Wage and Hour Division as the official federal enforcement reference for the Family and Medical Leave Act.",
     "metadataSource": "explicit-override"
   },
   "https://www.duden.de/": {
@@ -9178,6 +9458,13 @@
     "credibility": "U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
   },
+  "https://www.eeoc.gov/statutes/title-vii-civil-rights-act-1964": {
+    "title": "U.S. Equal Employment Opportunity Commission — Title VII of the Civil Rights Act of 1964",
+    "organization": "U.S. Equal Employment Opportunity Commission (EEOC)",
+    "summary": "This official federal statutory resource presents Title VII protections against employment discrimination based on race, color, religion, sex, and national origin, disparate treatment vs. disparate impact standards, and retaliation bans.",
+    "credibility": "Published directly by the U.S. Equal Employment Opportunity Commission, the primary federal agency responsible for enforcing federal workplace anti-discrimination laws.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.eia.gov/energyexplained/": {
     "title": "EIA Energy Explained",
     "organization": "U.S. Energy Information Administration (EIA)",
@@ -9198,6 +9485,13 @@
     "summary": "Federal environmental science and regulatory agency public reference.",
     "credibility": "Federal environmental science and regulatory agency public reference.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.epa.gov/lead/real-estate-disclosures-about-potential-lead-hazards": {
+    "title": "EPA & HUD Real Estate Disclosures About Potential Lead-Based Paint Hazards",
+    "organization": "U.S. Environmental Protection Agency (EPA)",
+    "summary": "This official federal environmental compliance guide details mandatory pre-1978 residential lead-based paint pamphlets, known-hazard disclosures, 10-day buyer inspection rights, and 3-year retention rules.",
+    "credibility": "Published directly by the U.S. Environmental Protection Agency in partnership with HUD as the legally binding federal lead disclosure standard.",
+    "metadataSource": "explicit-override"
   },
   "https://www.ets.org/content/dam/ets-india/pdfs/gre/gre-reliability-standard-error-measurement.pdf": {
     "title": "Reliability and Standard Error of Measurement",
@@ -9311,6 +9605,13 @@
     "credibility": "fda.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
+  "https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-and-ismp-lists-look-alike-drug-names-recommended-tall-man-letters": {
+    "title": "FDA and ISMP Lists of Look-Alike Drug Names with Recommended Tall Man Letters",
+    "organization": "U.S. Food and Drug Administration (FDA)",
+    "summary": "This federal medication-safety reference standardizes mixed-case Tall Man lettering pairs to differentiate look-alike/sound-alike drug names and prevent dispensing selection errors.",
+    "credibility": "Published jointly by the U.S. Food and Drug Administration (CDER) and ISMP as the national clinical benchmark for LASA medication-name differentiation.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.fda.gov/drugs/risk-evaluation-and-mitigation-strategies-rems/frequently-asked-questions-clozapine-rems-modification": {
     "title": "Frequently Asked Questions | Clozapine REMS Modification",
     "organization": "fda.gov",
@@ -9346,6 +9647,27 @@
     "credibility": "Published directly by the U.S. central bank, this portal is the primary public reference for modern U.S. monetary policy mechanics.",
     "metadataSource": "explicit-override"
   },
+  "https://www.fincen.gov/resources/statutes-regulations/bank-secrecy-act": {
+    "title": "FinCEN Bank Secrecy Act (BSA) Anti-Money Laundering, CTR and SAR Requirements",
+    "organization": "Financial Crimes Enforcement Network (FinCEN)",
+    "summary": "This federal Treasury reference outlines Bank Secrecy Act anti-money laundering pillars, Customer Identification Programs (CIP), Currency Transaction Reports (CTRs >$10,000), Suspicious Activity Reports (SARs >=$5,000), and Travel Rule records.",
+    "credibility": "Published by the U.S. Department of the Treasury Financial Crimes Enforcement Network (FinCEN), the federal administrator of the Bank Secrecy Act.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam": {
+    "title": "FINRA Securities Industry Essentials (SIE) Exam Overview and Content Outline",
+    "organization": "Financial Industry Regulatory Authority (FINRA)",
+    "summary": "This official public FINRA page details the four weighted SIE exam sections: Knowledge of Capital Markets (16%), Understanding Products and Their Risks (44%), Trading, Accounts and Prohibited Activities (31%), and Regulatory Framework (9%).",
+    "credibility": "Published directly by FINRA as the primary public SIE exam blueprint; AlloFlow study packs are independently authored, unofficial, and unaffiliated with FINRA.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.finra.org/rules-guidance/rulebooks/finra-rules": {
+    "title": "FINRA Rules and Regulatory Guidance Directory",
+    "organization": "Financial Industry Regulatory Authority (FINRA)",
+    "summary": "This official FINRA rulebook index provides member broker-dealer rules governing registration, continuing education, margin (Rule 4210), communications (Rule 2210), best execution, OBA/PST, gifts, AML, and arbitration.",
+    "credibility": "Published directly by FINRA, the primary U.S. securities self-regulatory organization overseeing registered broker-dealers and associated persons.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.freud.org.uk/schools/resources/what-is-psychoanalysis-part-4-the-ego-the-id-and-the-superego/": {
     "title": "What is Psychoanalysis? – The Ego, the Id and the Superego",
     "organization": "Freud Museum London educational resources",
@@ -9366,6 +9688,27 @@
     "summary": "The Federal Trade Commission is the United States consumer-protection authority; this official tool identifies privacy, security, health-information, and consumer-protection duties that may apply to mobile health apps.",
     "credibility": "The Federal Trade Commission is the United States consumer-protection authority; this official tool identifies privacy, security, health-information, and consumer-protection duties that may apply to mobile health apps.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.ftc.gov/business-guidance/resources/mortgage-acts-practices-advertising-rule": {
+    "title": "FTC Mortgage Acts and Practices (MAP) Advertising Rule and Truth-in-Advertising Guidance",
+    "organization": "Federal Trade Commission (FTC)",
+    "summary": "This official federal consumer-protection resource details Truth in Lending (Reg Z) trigger-term advertising disclosures, prohibited deceptive mortgage claims, and commercial email/marketing compliance.",
+    "credibility": "Published directly by the U.S. Federal Trade Commission as authoritative federal guidance preventing deceptive real estate and mortgage advertising.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.ged.com/about_test/test_subjects/": {
+    "title": "GED Test Subjects Overview: RLA, Mathematical Reasoning, Science, and Social Studies",
+    "organization": "GED Testing Service",
+    "summary": "This official public GED Testing Service portal outlines the four GED credential subjects, timing structures, question formats, and 100-200 passing (145), College Ready (165), and College Ready + Credit (175) score levels.",
+    "credibility": "Published directly by GED Testing Service as the authoritative public exam overview; AlloFlow study packs are independently authored, unofficial, and unaffiliated with GED Testing Service.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.ged.com/educators-admins/teaching/classroom_materials/study_guides/": {
+    "title": "GED Classroom Study Guides and High-Impact Assessment Targets",
+    "organization": "GED Testing Service",
+    "summary": "This official public GED educator study-guide portal details high-impact reasoning indicators across RLA reading/editing/extended response, quantitative and algebraic math, scientific practices, and civics/economics/history.",
+    "credibility": "Published directly by GED Testing Service for public educator and adult-learner alignment; zero secure or proprietary GED exam items are reproduced.",
+    "metadataSource": "explicit-override"
   },
   "https://www.genome.gov/genetics-glossary/Heritability": {
     "title": "NHGRI Talking Glossary of Genomic and Genetic Terms: Heritability",
@@ -9466,6 +9809,13 @@
     "credibility": "Developed jointly by the VA and DoD using systematic evidence reviews and GRADE ratings, representing an authoritative federal clinical guideline for PTSD management.",
     "metadataSource": "explicit-override"
   },
+  "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings": {
+    "title": "AHA Understanding Blood Pressure Readings and Clinical Classification Categories",
+    "organization": "American Heart Association (AHA)",
+    "summary": "This authoritative clinical cardiovascular guide defines adult blood pressure categories (Normal, Elevated, Stage 1/2 Hypertension, and Hypertensive Crisis) alongside accurate cuff-sizing and resting technique.",
+    "credibility": "Published by the American Heart Association as the leading U.S. evidence-based clinical standard for blood pressure measurement and classification.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.hhs.gov/guidance/sites/default/files/hhs-guidance-documents/AdvanceCarePlanning.pdf": {
     "title": "Advance Care Planning",
     "organization": "Centers for Medicare & Medicaid Services, U.S. Department of Health and Human Services",
@@ -9523,11 +9873,11 @@
     "metadataSource": "pack-authored"
   },
   "https://www.hhs.gov/hipaa/for-professionals/privacy/index.html": {
-    "title": "U.S. Department Of Health And Human Services Resource",
-    "organization": "U.S. Department of Health and Human Services",
-    "summary": "U.S. Department of Health and Human Services is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
-    "credibility": "U.S. Department of Health and Human Services is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
-    "metadataSource": "pack-authored"
+    "title": "HHS Summary of the HIPAA Privacy Rule for Healthcare Professionals",
+    "organization": "U.S. Department of Health and Human Services (HHS)",
+    "summary": "This official federal regulatory reference explains Protected Health Information (PHI), Treatment/Payment/Operations permitted disclosures, the Minimum Necessary standard, patient rights, and breach notification rules.",
+    "credibility": "Published directly by the U.S. Department of Health and Human Services Office for Civil Rights, the federal enforcement authority for HIPAA Privacy and Security Rules.",
+    "metadataSource": "explicit-override"
   },
   "https://www.hhs.gov/hipaa/for-professionals/privacy/laws-regulations/index.html": {
     "title": "Summary of the HIPAA Privacy Rule",
@@ -9579,6 +9929,13 @@
     "credibility": "U.S. Department of Health and Human Services is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
   },
+  "https://www.hud.gov/program_offices/fair_housing_equal_opp/fair_housing_act_overview": {
+    "title": "HUD Fair Housing Act Overview — Protected Classes, Prohibited Practices and Exemptions",
+    "organization": "U.S. Department of Housing and Urban Development (HUD)",
+    "summary": "This official federal civil-rights portal explains the seven Fair Housing Act protected classes, bans on steering, blockbusting, and redlining, reasonable accommodations, and statutory exemptions.",
+    "credibility": "Published directly by the U.S. Department of Housing and Urban Development Office of Fair Housing and Equal Opportunity, the primary federal enforcement agency.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.hup.harvard.edu/books/9780674292369": {
     "title": "Families and Family Therapy",
     "organization": "Harvard University Press",
@@ -9628,11 +9985,32 @@
     "credibility": "IPEC represents major United States health-professions education organizations; its consensus competencies address shared goals, role clarity, respectful communication, and effective teamwork.",
     "metadataSource": "pack-authored"
   },
+  "https://www.irs.gov/forms-instructions": {
+    "title": "IRS Federal Tax Forms, Schedules and Instructions Portal",
+    "organization": "Internal Revenue Service (IRS)",
+    "summary": "This official federal tax portal provides authoritative individual, partnership, S-corporation, and C-corporation tax forms, deduction worksheets, basis schedules, and statutory filing instructions.",
+    "credibility": "Published directly by the U.S. Department of the Treasury Internal Revenue Service as the official federal tax administration reference.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.irs.gov/tax-professionals/circular-230-tax-professionals": {
+    "title": "IRS Treasury Department Circular 230 — Regulations Governing Practice Before the IRS",
+    "organization": "Internal Revenue Service (IRS Office of Professional Responsibility)",
+    "summary": "This official federal regulatory resource outlines ethical duties, written tax advice standards, due diligence, conflict-of-interest rules, and disciplinary provisions governing CPAs and tax practitioners.",
+    "credibility": "Published directly by the U.S. Department of the Treasury and IRS Office of Professional Responsibility as binding federal practitioner ethics rules.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.ismp.org/recommendations/high-alert-medications-acute-list": {
     "title": "ISMP List of High-Alert Medications in Acute Care Settings",
     "organization": "Institute for Safe Medication Practices (ISMP)",
     "summary": "This clinical medication-safety standard identifies high-alert drug classes—including insulin, anticoagulants, opioids, concentrated electrolytes, and neuromuscular blockers—requiring heightened safeguards.",
     "credibility": "Published by the Institute for Safe Medication Practices as an internationally recognized benchmark for acute-care medication safety.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.ismp.org/recommendations/high-alert-medications-community-ambulatory-list": {
+    "title": "ISMP List of High-Alert Medications in Community and Ambulatory Healthcare",
+    "organization": "Institute for Safe Medication Practices (ISMP)",
+    "summary": "This medication-safety standard identifies high-alert outpatient drug classes—including insulins, anticoagulants, opioids, sulfonylureas, and weekly oral methotrexate—requiring heightened dispensing safeguards.",
+    "credibility": "Published by the Institute for Safe Medication Practices as an internationally recognized benchmark for community and ambulatory pharmacy safety.",
     "metadataSource": "explicit-override"
   },
   "https://www.istat.it/": {
@@ -9643,7 +10021,7 @@
     "metadataSource": "explicit-override"
   },
   "https://www.itl.nist.gov/div898/handbook/": {
-    "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+    "title": "NIST/SEMATECH e-Handbook of Statistical Methods — Exploratory Data Analysis & Hypothesis Testing",
     "organization": "National Institute of Standards and Technology, Statistical Engineering Division, and SEMATECH",
     "summary": "NIST is the U.S. federal measurement-science agency. Its technically edited statistical handbook provides authoritative definitions, methods, assumptions, and examples for distributions, estimation, testing, regression, and experimental design.",
     "credibility": "NIST is the U.S. federal measurement-science agency. Its technically edited statistical handbook provides authoritative definitions, methods, assumptions, and examples for distributions, estimation, testing, regression, and experimental design.",
@@ -10097,6 +10475,13 @@
     "summary": "This official Max Planck Institute author bibliography identifies Baltes and Baltes's foundational model chapter and its original successful-aging context.",
     "credibility": "This official Max Planck Institute author bibliography identifies Baltes and Baltes's foundational model chapter and its original successful-aging context.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.msrb.org/Rules-and-Interpretations/MSRB-Rules": {
+    "title": "MSRB Municipal Securities Rulemaking Board Rules and Interpretations",
+    "organization": "Municipal Securities Rulemaking Board (MSRB)",
+    "summary": "This official MSRB rulebook directory publishes standards governing municipal bond underwriting, fair dealing, Official Statement disclosures, 529 municipal fund securities, and Rule G-37 political contribution limits.",
+    "credibility": "Published directly by the MSRB, the congressionally chartered self-regulatory organization establishing rules for the U.S. municipal securities market.",
+    "metadataSource": "explicit-override"
   },
   "https://www.naeyc.org/resources/position-statements/dap/principles": {
     "title": "Principles of Child Development and Learning and Implications That Inform Practice",
@@ -10627,6 +11012,20 @@
     "credibility": "Published by the National Gallery of Art, a U.S. national public art museum providing vetted curatorial and art-education reference materials.",
     "metadataSource": "explicit-override"
   },
+  "https://www.nhanow.com/certification/nha-certifications": {
+    "title": "National Healthcareer Association (NHA) Certifications Overview — CPT Phlebotomy Technician",
+    "organization": "National Healthcareer Association (NHA)",
+    "summary": "This official public credentialing portal outlines NHA allied-health certifications including the Certified Phlebotomy Technician (CPT) domains covering Safety, Patient Preparation, Routine and Special Collections, and Processing.",
+    "credibility": "Published directly by NHA as the public certification overview; AlloFlow study packs are independently authored, unofficial, and unaffiliated with NHA.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.nhanow.com/certification/nha-certifications/certified-clinical-medical-assistant-(ccma)": {
+    "title": "NHA Certified Clinical Medical Assistant (CCMA) Certification Overview",
+    "organization": "National Healthcareer Association (NHA)",
+    "summary": "This official public certification overview outlines the NHA CCMA exam domains spanning foundational knowledge, clinical patient care, phlebotomy, EKG testing, care coordination, communication, law, and administration.",
+    "credibility": "Published directly by NHA as the primary public CCMA certification reference; AlloFlow study packs are independently authored, unofficial, and unaffiliated with NHA.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.nhlbi.nih.gov/health/insomnia/diagnosis": {
     "title": "Insomnia - Diagnosis",
     "organization": "National Heart, Lung, and Blood Institute, National Institutes of Health",
@@ -11034,12 +11433,33 @@
     "credibility": "Published by the National Institute of Standards and Technology as the authoritative U.S. federal standard for metric and SI measurements.",
     "metadataSource": "explicit-override"
   },
+  "https://www.nist.gov/pml/owm/metric-si/unit-conversion": {
+    "title": "NIST Metric (SI) System and Clinical Unit Conversion Reference",
+    "organization": "National Institute of Standards and Technology (NIST)",
+    "summary": "This official U.S. federal metrology reference specifies exact SI metric prefixes, mass/volume/length conversion factors, and dimensional-analysis calculation standards used in healthcare and laboratory math.",
+    "credibility": "Published directly by the U.S. Department of Commerce National Institute of Standards and Technology as the authoritative national measurement standard.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.nist.gov/privacy-framework": {
+    "title": "NIST Privacy Framework — A Tool for Improving Privacy Through Enterprise Risk Management",
+    "organization": "National Institute of Standards and Technology (NIST)",
+    "summary": "This official federal framework guides organizations through data governance, PII minimization, de-identification, access controls, and privacy risk management across analytical data lifecycles.",
+    "credibility": "Published directly by the National Institute of Standards and Technology with public stakeholder review as a leading U.S. enterprise privacy governance framework.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.nlm.nih.gov/oet/ed/stats/02-400.html": {
     "title": "Finding and Using Health Statistics: Causation and Association",
     "organization": "United States National Library of Medicine",
     "summary": "The National Library of Medicine is a United States federal scientific information authority; this educational resource explains why an observed correlation does not by itself establish causation.",
     "credibility": "The National Library of Medicine is a United States federal scientific information authority; this educational resource explains why an observed correlation does not by itself establish causation.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.nlrb.gov/guidance/key-reference-materials/national-labor-relations-act": {
+    "title": "National Labor Relations Board — National Labor Relations Act (NLRA) Section 7 and Section 8 Rights",
+    "organization": "National Labor Relations Board (NLRB)",
+    "summary": "This official federal labor-law reference details NLRA Section 7 protected concerted activity for union and non-union workers, Section 8 unfair labor practices, Weingarten investigatory rights, and collective bargaining duties.",
+    "credibility": "Published directly by the National Labor Relations Board, the independent federal agency administering and enforcing the National Labor Relations Act.",
+    "metadataSource": "explicit-override"
   },
   "https://www.noaa.gov/education/resource-collections": {
     "title": "NOAA Climate, Ocean, and Atmospheric Resource Collections",
@@ -11069,6 +11489,20 @@
     "credibility": "Published directly by NREMT as the primary public EMT blueprint reference; AlloFlow materials are independent, unofficial, and unaffiliated with NREMT.",
     "metadataSource": "explicit-override"
   },
+  "https://www.officialasvab.com/applicants/scores/": {
+    "title": "Official ASVAB Program — AFQT Composite and Military Career Line Scores",
+    "organization": "U.S. Department of Defense / Official ASVAB Program",
+    "summary": "This official public scoring guide explains how the AFQT percentile score (1-99) is derived from Verbal Expression (2xVE), Arithmetic Reasoning, and Mathematics Knowledge alongside branch-specific technical line scores.",
+    "credibility": "Published directly by the U.S. Department of Defense Official ASVAB Program as the authoritative public reference on ASVAB score reporting and qualification categories.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.officialasvab.com/applicants/subtests/": {
+    "title": "Official ASVAB Program — Subtest Descriptions and Content Scope",
+    "organization": "U.S. Department of Defense / Official ASVAB Program",
+    "summary": "This official public ASVAB applicant portal outlines the core AFQT subtests (Arithmetic Reasoning, Mathematics Knowledge, Word Knowledge, Paragraph Comprehension) and technical subtests (GS, EI, AS, MC).",
+    "credibility": "Published directly by the U.S. Department of Defense Official ASVAB Program; AlloFlow study packs are independently authored, unofficial, and unaffiliated with DoD.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.opm.gov/policy-data-oversight/performance-management/": {
     "title": "Performance Management",
     "organization": "U.S. Office of Personnel Management",
@@ -11076,12 +11510,61 @@
     "credibility": "This official federal resource directly addresses job-related performance standards, feedback, documentation, and appraisal-system implementation rather than endorsing one rating device universally.",
     "metadataSource": "pack-authored"
   },
+  "https://www.osha.gov/bloodborne-pathogens": {
+    "title": "OSHA Bloodborne Pathogens Standard (29 CFR 1910.1030) Overview",
+    "organization": "Occupational Safety and Health Administration (OSHA)",
+    "summary": "This official federal workplace-safety guide details Universal Precautions, Exposure Control Plans, engineering sharps-injury controls, HBV vaccination requirements, and post-exposure evaluation protocols.",
+    "credibility": "Published directly by the U.S. Department of Labor Occupational Safety and Health Administration as the legally binding federal standard for healthcare bloodborne pathogen safety.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.osha.gov/fall-protection": {
+    "title": "OSHA Fall Protection Standards, Guardrails, Personal Fall Arrest Systems and Ladders",
+    "organization": "Occupational Safety and Health Administration (OSHA)",
+    "summary": "This official federal safety portal summarizes OSHA fall-protection trigger heights (4/6/10/15 ft), guardrail strength/dimensions, 5,000-lb PFAS anchorages, fall clearance planning, and ladder setup rules.",
+    "credibility": "Published by OSHA (U.S. DOL) as the authoritative federal technical guidance portal for preventing workplace fall fatalities.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.osha.gov/hazcom": {
+    "title": "OSHA Hazard Communication Standard (29 CFR 1910.1200) — GHS Labels and 16-Section SDS",
+    "organization": "Occupational Safety and Health Administration (OSHA)",
+    "summary": "This official federal HazCom portal outlines the GHS-aligned Right to Understand framework, including six mandatory shipped chemical label elements, signal words (Danger vs. Warning), pictograms, and 16-section Safety Data Sheets.",
+    "credibility": "Published by OSHA (U.S. DOL) as the legally binding federal standard and guidance hub for workplace chemical hazard communication.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.osha.gov/laws-regs/regulations/standardnumber/1910": {
+    "title": "OSHA General Industry Occupational Safety and Health Standards (29 CFR Part 1910)",
+    "organization": "Occupational Safety and Health Administration (OSHA)",
+    "summary": "This official federal regulatory index contains 29 CFR Part 1910 standards governing walking-working surfaces, means of egress, EAPs, noise, respiratory protection, LOTO, machine guarding, forklifts, and HazCom.",
+    "credibility": "Published by the U.S. Department of Labor Occupational Safety and Health Administration as the legally binding federal Code of Federal Regulations for general industry.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.osha.gov/laws-regs/regulations/standardnumber/1926": {
+    "title": "OSHA Construction Industry Safety and Health Regulations (29 CFR Part 1926)",
+    "organization": "Occupational Safety and Health Administration (OSHA)",
+    "summary": "This official federal regulatory index contains 29 CFR Part 1926 standards governing construction fall protection, ladders, excavations, electrical GFCIs, scaffolding, cranes/rigging, silica, and confined spaces.",
+    "credibility": "Published by the U.S. Department of Labor Occupational Safety and Health Administration as the legally binding federal Code of Federal Regulations for U.S. construction.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.osha.gov/noise/hearing-programs": {
     "title": "Occupational Noise Exposure - Hearing Conservation Program | Occupational Safety and Health Administration",
     "organization": "Occupational Safety and Health Administration (OSHA)",
     "summary": "Occupational Safety and Health Administration (OSHA) is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "credibility": "Occupational Safety and Health Administration (OSHA) is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.osha.gov/training/outreach": {
+    "title": "OSHA Outreach Training Program (10-Hour & 30-Hour Construction and General Industry)",
+    "organization": "Occupational Safety and Health Administration (OSHA)",
+    "summary": "This official U.S. Department of Labor resource describes the OSHA 10-Hour and 30-Hour Outreach Training Program curricula covering workers' rights, Focus Four hazards, PPE, industrial hygiene, and job-site safety management.",
+    "credibility": "Published directly by OSHA (U.S. DOL) as the authoritative public overview of OSHA Outreach training; AlloFlow study packs are unofficial educational resources that do not issue DOL completion cards.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.osha.gov/trenching-excavation": {
+    "title": "OSHA Trenching and Excavation Safety Standards, Soil Types and Protective Systems",
+    "organization": "Occupational Safety and Health Administration (OSHA)",
+    "summary": "This official federal excavation safety guide details 29 CFR 1926 Subpart P cave-in thresholds (4-ft egress, 5-ft protective systems, 2-ft spoil setbacks, >20-ft PE designs) and Soil Types A, B, and C sloping rules.",
+    "credibility": "Published by OSHA (U.S. DOL) as the authoritative federal regulatory guidance portal for trenching and excavation hazard abatement.",
+    "metadataSource": "explicit-override"
   },
   "https://www.parinc.com/products/NEO-PI-3": {
     "title": "NEO Personality Inventory-3™ (Normative Update) | NEO-PI-3 (Normative Update) | PAR",
@@ -11386,6 +11869,13 @@
     "credibility": "Published directly by PMI as the authoritative public overview of global project management standards and principles.",
     "metadataSource": "explicit-override"
   },
+  "https://www.postgresql.org/docs/current/queries.html": {
+    "title": "PostgreSQL Official Documentation — SQL Queries, Joins, Grouping and Window Functions",
+    "organization": "PostgreSQL Global Development Group (Official Documentation)",
+    "summary": "This authoritative open-source SQL reference covers relational joins, set operators (UNION/UNION ALL), WHERE vs. HAVING evaluation, NULL semantics, CTEs, and analytical window functions.",
+    "credibility": "Maintained directly by the PostgreSQL Global Development Group as one of the most rigorous public technical references for ANSI-aligned relational SQL.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.proedinc.com/Products/14470/sb5-stanfordbinet-intelligence-scales-fifth-edition.aspx": {
     "title": "Sb5 Stanfordbinet Intelligence Scales Fifth Edition",
     "organization": "proedinc.com",
@@ -11483,6 +11973,20 @@
     "summary": "This current regulator guidance directly addresses overlapping relationships in rural and other closely connected communities, including ethical decision making, necessity, consultation, and boundaries.",
     "credibility": "This current regulator guidance directly addresses overlapping relationships in rural and other closely connected communities, including ethical decision making, necessity, consultation, and boundaries.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.ptcb.org/credentials/certified-pharmacy-technician": {
+    "title": "PTCB Certified Pharmacy Technician (CPhT) Credential Overview",
+    "organization": "Pharmacy Technician Certification Board (PTCB)",
+    "summary": "This official public credential overview details eligibility pathways, renewal standards, and professional practice competencies for the Certified Pharmacy Technician (CPhT) examination.",
+    "credibility": "Published directly by PTCB as the authoritative public credentialing overview; AlloFlow study resources are independently authored, unofficial, and unaffiliated with PTCB.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.ptcb.org/guidebook/ptce-content-outline": {
+    "title": "PTCB Pharmacy Technician Certification Exam (PTCE) Content Outline",
+    "organization": "Pharmacy Technician Certification Board (PTCB)",
+    "summary": "This official public exam blueprint specifies the four PTCE domains—Medications (40%), Federal Requirements (12.5%), Patient Safety and Quality Assurance (26.25%), and Order Entry and Processing (21.25%).",
+    "credibility": "Published directly by PTCB as the official public PTCE content outline; zero proprietary or secure PTCB exam questions are reproduced.",
+    "metadataSource": "explicit-override"
   },
   "https://www.ptsd.va.gov/disaster_events/for_providers/providers_pe_invivo.asp": {
     "title": "For Mental Health Providers: In Vivo Exposures for Prolonged Exposure Therapy",
@@ -11647,6 +12151,13 @@
     "credibility": "ScienceDirect is Elsevier’s scholarly publishing platform and exposes the source book titles and chapter context for the clinical descriptions, allowing the claims to be traced to named academic references.",
     "metadataSource": "pack-authored"
   },
+  "https://www.sec.gov/about/what-we-do": {
+    "title": "U.S. Securities and Exchange Commission (SEC) Mission, Markets and Investor Protection",
+    "organization": "U.S. Securities and Exchange Commission (SEC)",
+    "summary": "This official federal agency overview explains SEC oversight of primary offerings, secondary markets, T+1 settlement (Rule 15c6-1), broker-dealers, investment companies, and federal securities enforcement.",
+    "credibility": "Published by the U.S. Securities and Exchange Commission, the primary federal statutory regulator of U.S. securities markets and investor protection.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.sfbta.org/Solution%20Focused%20Therapy%20Treatment%20Manual%20for%20Working%20with%20Individuals%20-3rd%20Edition-%20final.pdf": {
     "title": "Solution Focused Therapy Treatment Manual for Working with Individuals, Third Edition",
     "organization": "Solution Focused Brief Therapy Association",
@@ -11660,6 +12171,13 @@
     "summary": "SHAPE America is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
     "credibility": "SHAPE America is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.shrm.org/credentials/certification/shrm-cp": {
+    "title": "SHRM-CP Certification Overview and SHRM Body of Applied Skills and Knowledge (BASK)",
+    "organization": "Society for Human Resource Management (Public Overview)",
+    "summary": "This official public SHRM certification portal outlines the SHRM-CP eligibility criteria, behavioral competencies, and People, Organization, and Workplace technical domains tested for operational HR practitioners.",
+    "credibility": "Published directly by the Society for Human Resource Management (SHRM) as the public certification overview; AlloFlow study packs are independently authored, unofficial, and unaffiliated with SHRM.",
+    "metadataSource": "explicit-override"
   },
   "https://www.si.edu/": {
     "title": "Smithsonian Institution — Public Museums, Design & Cultural Collections",
@@ -11695,6 +12213,13 @@
     "summary": "This official professional standard directly addresses job analysis, criterion definition, selection validation, documentation, and appropriate use.",
     "credibility": "This official professional standard directly addresses job analysis, criterion definition, selection validation, documentation, and appropriate use.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.sipc.org/for-investors/what-sipc-protects": {
+    "title": "SIPC Investor Protection Coverage ($500,000 Total / $250,000 Cash Sub-Limit)",
+    "organization": "Securities Investor Protection Corporation (SIPC)",
+    "summary": "This official SIPC investor guide explains brokerage customer custody recovery up to $500,000 per separate capacity (including a $250,000 cash sub-limit) during a member broker-dealer liquidation and excludes market losses.",
+    "credibility": "Published directly by SIPC under the Securities Investor Protection Act of 1970 as the authoritative public reference on brokerage liquidation protection.",
+    "metadataSource": "explicit-override"
   },
   "https://www.soarworks.samhsa.gov/sites/default/files/harmreductionFS_Apr10.pdf": {
     "title": "SAMHSA SOAR Works Fact Sheet: Harm Reduction Approaches in Behavioral Health",
@@ -11817,6 +12342,13 @@
     "credibility": "Widely used by classics educators and students as an open plain-text classical Latin corpus derived from standard public-domain scholarly editions.",
     "metadataSource": "explicit-override"
   },
+  "https://www.todaysmilitary.com/joining-eligibility/asvab-test": {
+    "title": "Today's Military — Armed Services Vocational Aptitude Battery (ASVAB) Overview",
+    "organization": "U.S. Department of Defense (Today's Military)",
+    "summary": "This official U.S. Department of Defense recruitment-information guide explains ASVAB administration formats (CAT-ASVAB and P&P), enlistment eligibility basics, and how subtests map to military occupational specialties.",
+    "credibility": "Published directly by the U.S. Department of Defense Today's Military public portal as an official applicant orientation resource.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.treccani.it/": {
     "title": "Enciclopedia Treccani — Vocabolario, Cultura e Storia Italiana",
     "organization": "Istituto della Enciclopedia Italiana (Treccani)",
@@ -11873,11 +12405,25 @@
     "credibility": "Public U.S. government geospatial mapping, cartographic scale, remote sensing, and GIS reference.",
     "metadataSource": "pack-authored"
   },
+  "https://www.usp.org/compounding/general-chapter-797": {
+    "title": "USP General Chapter Pharmaceutical Compounding — Sterile Preparations",
+    "organization": "United States Pharmacopeia (USP)",
+    "summary": "This official public compounding standard outlines ISO Class 5/7/8 cleanroom engineering controls, aseptic garbing sequences, beyond-use dating categories, and sterility assurance for sterile preparations.",
+    "credibility": "Published by the United States Pharmacopeia, the independent nonprofit standards-setting body recognized across U.S. pharmacy law and state boards.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.w3.org/standards/": {
     "title": "W3C Open Web Standards",
     "organization": "World Wide Web Consortium (W3C)",
     "summary": "This international open-standards portal documents core World Wide Web technical specifications, data formats, HTTP/HTML architecture, and web accessibility guidelines.",
     "credibility": "The World Wide Web Consortium is the primary international open-standards organization governing World Wide Web specifications and accessibility standards.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.w3.org/WAI/standards-guidelines/wcag/": {
+    "title": "W3C Web Content Accessibility Guidelines (WCAG) 2.1 Overview — Contrast and Inclusive Design",
+    "organization": "World Wide Web Consortium (W3C WAI)",
+    "summary": "This official international accessibility standard specifies WCAG 2.1 AA contrast floors (4.5:1 normal text, 3.0:1 large text and chart graphics), non-color visual encoding, and screen-reader data accessibility.",
+    "credibility": "Published by the W3C Web Accessibility Initiative as the globally recognized international technical standard for accessible digital interfaces and data visualizations.",
     "metadataSource": "explicit-override"
   },
   "https://www.who.int/news-room/fact-sheets/detail/preterm-birth": {

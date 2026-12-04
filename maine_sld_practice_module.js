@@ -122,7 +122,7 @@
   function importWorksheet(value, data) {
     if (typeof value === 'string') {
       if (value.length > 1000000) throw new Error('The worksheet is too large. Choose a Case Lab worksheet under 1 MB.');
-      try { value = JSON.parse(value); } catch (_) { throw new Error('This file is not a readable JSON worksheet.'); }
+      try { value = JSON.parse(value, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw new Error('This file is not a readable JSON worksheet.'); }
     }
     value = object(value);
     if (value.format !== 'alloflow-maine-sld-practice' || value.schemaVersion !== 1) throw new Error('Choose a worksheet downloaded from the Maine SLD Case Lab.');
@@ -134,7 +134,7 @@
   }
   function loadSession(storage, data) {
     try {
-      var saved = JSON.parse(storage.getItem(SESSION_KEY) || 'null');
+      var saved = JSON.parse(storage.getItem(SESSION_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!saved) return createState(data);
       if (!compatibleVersion(saved.moduleVersion, data) || !Number.isFinite(saved.at) || Date.now() - saved.at > 43200000 || saved.at > Date.now() + 60000) {
         storage.removeItem(SESSION_KEY); return createState(data);
@@ -305,7 +305,7 @@
     return normalizeWorkspace({...workspace,byState:{...workspace.byState,[state]:{sources:getSources(workspace,state).filter(s=>s.id!==id),comparison}}});
   }
   function serializeWorkspace(workspace){return JSON.stringify(normalizeWorkspace(workspace),null,2);}
-  function parseWorkspace(text){if(typeof text!=='string'||text.length>LIMITS.json)throw new Error('Choose a State references JSON file smaller than 4 million characters.');try{return normalizeWorkspace(JSON.parse(text.replace(/^\uFEFF/,'')));}catch(error){if(error instanceof SyntaxError)throw new Error('The reference file is not valid JSON. Your current references are unchanged.');throw error;}}
+  function parseWorkspace(text){if(typeof text!=='string'||text.length>LIMITS.json)throw new Error('Choose a State references JSON file smaller than 4 million characters.');try{return normalizeWorkspace(JSON.parse(text.replace(/^\uFEFF/,''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));}catch(error){if(error instanceof SyntaxError)throw new Error('The reference file is not valid JSON. Your current references are unchanged.');throw error;}}
   function searchQuery(state){return stateName(state)+' department of education specific learning disability eligibility requirements official state rule';}
   function externalSearchUrl(state){return 'https://www.google.com/search?q='+encodeURIComponent(searchQuery(state));}
   function normalizeSearchResults(response){

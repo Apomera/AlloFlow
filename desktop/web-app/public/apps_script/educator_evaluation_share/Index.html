@@ -90,7 +90,7 @@
     var match = html.match(/<script\b[^>]*\bid=(['\"])allo-evaluation-packet\1[^>]*>([\s\S]*?)<\/script\s*>/i)
     if (!match) throw new Error('This is not an AlloFlow educator packet: the packet data block is missing.')
     var packet
-    try { packet = JSON.parse(String(match[2] || '').trim()) } catch (error) { throw new Error('The embedded packet data is damaged. Export a fresh packet from AlloFlow.') }
+    try { packet = JSON.parse(String(match[2] || '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) } catch (error) { throw new Error('The embedded packet data is damaged. Export a fresh packet from AlloFlow.') }
     if (!packet || packet.kind !== 'alloflow-educator-evaluation-packet' || Number(packet.version) !== 1 || packet.packetType !== 'educator') throw new Error('Only an AlloFlow educator packet, version 1, can be shared here.')
     if (!packet.packetId || !packet.teacherId || !Array.isArray(packet.teachers) || packet.teachers.length !== 1 || !packet.teachers[0]) throw new Error('The packet must contain exactly one educator profile.')
     var teacher = packet.teachers[0]

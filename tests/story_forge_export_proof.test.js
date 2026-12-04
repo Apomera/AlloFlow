@@ -25,7 +25,7 @@ describe('Story Forge comic export proofing', () => {
   it('surfaces proof status and page-jump actions in the composer', () => {
     expect(source).toContain('const comicExportProof = useMemo');
     expect(source).toContain('data-sf-comic-export-proof');
-    expect(source).toContain("aria-label={'Review export proof for page ' + row.page}");
+    expect(source).toMatch(/aria-label=\{(?:'Review export proof for page '|\(_alloE2T\([^,]+,\s*"Review export proof for page"\)\s*\+\s*" "\))\s*\+\s*row\.page\}/);
     expect(source).toContain('panelTargetsByIssue');
     expect(source).toContain('focusComicProofTarget');
     expect(source).toContain('data-sf-comic-panel-proof-target');

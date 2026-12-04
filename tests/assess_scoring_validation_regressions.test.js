@@ -47,7 +47,7 @@ describe('Assess uses the same partial-credit policy throughout teacher results'
     [{ type: 'multi-select', options: ['A', 'B', 'C', 'D', 'E'], correctAnswers: ['A', 'B', 'C', 'D'] }, { selectedIndices: [0] }, 0.25],
     [{ type: 'numeric-response', correctValue: 10, unit: 'cm', tolerance: 0 }, { numericValue: 10, unit: 'm' }, 0.5],
     [{ type: 'answer-evidence', answerOptions: ['A', 'B'], correctAnswer: 'A', evidenceOptions: ['E1', 'E2'], correctEvidence: 'E1' }, { answerIdx: 0, evidenceIdx: 1 }, 0.5],
-    [{ type: 'sequence-sense', items: ['Seed', 'Seedling', 'Plant'], presentedOrder: [0, 1, 2], orderingPrinciple: 'chronological', principleOptions: ['chronological', 'size'] }, { verifyAnswer: 'yes', orderAnswer: [0, 1, 2], principleAnswer: 'size' }, 0.75],
+    [{ type: 'sequence-sense', items: ['Seed', 'Seedling', 'Plant'], presentedOrder: [0, 2, 1], orderingPrinciple: 'chronological', principleOptions: ['chronological', 'size'] }, { verifyAnswer: 'no', clickedIdx: 0, principleAnswer: 'size' }, 0.5],
   ];
 
   it.each(cases)('preserves actual credit for $0.type and propagates all-or-nothing policy', (question, answer, fraction) => {
@@ -64,6 +64,14 @@ describe('Assess uses the same partial-credit policy throughout teacher results'
       expect(aggregators.aggregateLiveHeatmap(f.state, f.content, f.roster).bars[0].scorePercent).toBe(expected * 100);
       expect(aggregators.buildPrivacySafeQuizEvidenceSnapshot(f.state, f.content, f.roster).items[0].correctRate).toBe(expected * 100);
     }
+  });
+
+  it('treats sequence-sense orderingPrinciple as an optional +1 bonus without penalizing core mastery', () => {
+    const q = { type: 'sequence-sense', items: ['Seed', 'Seedling', 'Plant'], presentedOrder: [0, 1, 2], orderingPrinciple: 'chronological', principleOptions: ['chronological', 'size'] };
+    const missedBonus = aggregators.gradeResponseForItem({ itemType: q.type, answer: { verifyAnswer: 'yes', orderAnswer: [0, 1, 2], principleAnswer: 'size' } }, q);
+    expect(missedBonus).toMatchObject({ status: 'correct', scoreFraction: 1, bonusScore: 0 });
+    const earnedBonus = aggregators.gradeResponseForItem({ itemType: q.type, answer: { verifyAnswer: 'yes', orderAnswer: [0, 1, 2], principleAnswer: 'chronological' } }, q);
+    expect(earnedBonus).toMatchObject({ status: 'correct', scoreFraction: 1, bonusScore: 1 });
   });
 
   it('keeps an AI partial judgment partial, with bounded credit and teacher override precedence', () => {

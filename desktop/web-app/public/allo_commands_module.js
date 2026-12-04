@@ -4971,7 +4971,9 @@ function _voiceEnginePref() {
     }
     const raw = localStorage.getItem("alloflow_voice_pref");
     if (raw) {
-      const parsed = JSON.parse(raw);
+      const parsed = JSON.parse(raw, function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       const engine = String(parsed && parsed.engine || "auto").toLowerCase();
       if (engine === "best") return "whisper";
       if (engine === "fast") return "webspeech";
@@ -7122,7 +7124,9 @@ function _safeCommandId(value) {
 }
 function _readCommandFavorites() {
   try {
-    const saved = JSON.parse(localStorage.getItem(COMMAND_FAVORITES_KEY) || "[]");
+    const saved = JSON.parse(localStorage.getItem(COMMAND_FAVORITES_KEY) || "[]", function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    });
     return Array.isArray(saved) ? saved.map(_safeCommandId).filter(Boolean).slice(0, COMMAND_FAVORITES_LIMIT) : [];
   } catch (_) {
     return [];
@@ -7242,7 +7246,9 @@ const AlloCommandPalette = ({ ctx }) => {
   const [usageVersion, setUsageVersion] = useState(0);
   const [recentCommandIds, setRecentCommandIds] = useState(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(COMMAND_RECENTS_KEY) || "[]");
+      const saved = JSON.parse(sessionStorage.getItem(COMMAND_RECENTS_KEY) || "[]", function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       return Array.isArray(saved) ? saved.filter((id) => typeof id === "string").slice(0, COMMAND_RECENTS_LIMIT) : [];
     } catch (_) {
       return [];
@@ -7422,7 +7428,7 @@ const AlloCommandPalette = ({ ctx }) => {
       'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
     )).filter((node) => !node.hidden && node.getAttribute("aria-hidden") !== "true");
     const onDocumentKeyDown = (event) => {
-      if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();

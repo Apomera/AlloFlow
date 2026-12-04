@@ -5,7 +5,7 @@
  */
 const AllobotEvidence = (() => {
   const clean = (value, max = 200) => String(value || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
-  const config = () => { try { return JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}'); } catch (_) { return {}; } };
+  const config = () => { try { return JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return {}; } };
   const safeUrl = value => {
     try {
       const url = new URL(String(value || ''));

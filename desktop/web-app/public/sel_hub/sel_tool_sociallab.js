@@ -641,7 +641,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           if (!mountedRef.current || roleplayEpochRef.current !== epoch) return;
           if (result) {
             try {
-              var parsed = JSON.parse(result.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim().replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
+              var parsed = JSON.parse(result.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim().replace(/^[^{]*/, '').replace(/[^}]*$/, ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
               setChatHistory(function(prev) { return prev.concat([{ role: 'peer', text: parsed.text || result.trim(), mood: parsed.mood, gesture: parsed.gesture }]); });
               if (parsed.mood) setPeerMood(parsed.mood);
               if (parsed.gesture) setPeerGesture(parsed.gesture);
@@ -686,7 +686,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             + 'Match your feedback vocabulary to ' + gradeBand + ' level. Be encouraging!';
           var result = await callGemini(prompt, true);
           if (!mountedRef.current || roleplayEpochRef.current !== epoch) return;
-          var parsed = JSON.parse(result.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim().replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
+          var parsed = JSON.parse(result.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim().replace(/^[^{]*/, '').replace(/[^}]*$/, ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           setChatFeedback(parsed);
           var xp = parsed.rating === 'exemplary' ? 30 : parsed.rating === 'proficient' ? 20 : 10;
           if (awardXP) awardXP(xp);

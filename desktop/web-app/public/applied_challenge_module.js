@@ -348,7 +348,9 @@ function parseAppliedChallengeQualityReview(value, data) {
   if (typeof raw === "string") {
     const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
     try {
-      raw = JSON.parse(text);
+      raw = JSON.parse(text, function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
     } catch (_) {
       return null;
     }
@@ -1209,7 +1211,9 @@ function appliedChallengePromptContextSnapshot(value, options) {
   let validationCycles = [];
   if (opts.includeValidationCycles) {
     try {
-      validationCycles = JSON.parse(appliedChallengeValidationCyclesPromptSnapshot(data.validationCycles, data.family)).slice(-2).map((cycle) => ({
+      validationCycles = JSON.parse(appliedChallengeValidationCyclesPromptSnapshot(data.validationCycles, data.family), function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      }).slice(-2).map((cycle) => ({
         source: cycle.source,
         aiAdviceDisposition: cycle.aiAdviceDisposition,
         studentReasonForDisposition: _apsString(cycle.studentReasonForDisposition, 180),
@@ -1370,7 +1374,9 @@ function parseAppliedChallengeHint(value) {
   else if (text.startsWith(fence)) text = text.slice(3).trim();
   if (text.endsWith(fence)) text = text.slice(0, -3).trim();
   try {
-    const parsed = JSON.parse(text);
+    const parsed = JSON.parse(text, function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    });
     const extracted = extract(parsed);
     if (extracted) return extracted;
   } catch (_) {
@@ -1378,7 +1384,9 @@ function parseAppliedChallengeHint(value) {
     const end = text.lastIndexOf("}");
     if (start >= 0 && end > start) {
       try {
-        const extracted = extract(JSON.parse(text.slice(start, end + 1)));
+        const extracted = extract(JSON.parse(text.slice(start, end + 1), function(k, v) {
+          return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+        }));
         if (extracted) return extracted;
       } catch (_2) {
       }
@@ -1400,7 +1408,9 @@ function parseAppliedChallengeStressTest(value) {
   else if (text.startsWith(fence)) text = text.slice(3).trim();
   if (text.endsWith(fence)) text = text.slice(0, -3).trim();
   try {
-    const normalized = normalizeAppliedChallengeStressTest(JSON.parse(text));
+    const normalized = normalizeAppliedChallengeStressTest(JSON.parse(text, function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    }));
     if (useful(normalized)) return normalized;
   } catch (_) {
   }
@@ -1408,7 +1418,9 @@ function parseAppliedChallengeStressTest(value) {
   const end = text.lastIndexOf("}");
   if (start >= 0 && end > start) {
     try {
-      const normalized = normalizeAppliedChallengeStressTest(JSON.parse(text.slice(start, end + 1)));
+      const normalized = normalizeAppliedChallengeStressTest(JSON.parse(text.slice(start, end + 1), function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      }));
       if (useful(normalized)) return normalized;
     } catch (_) {
     }
@@ -1439,7 +1451,9 @@ function parseAppliedChallengeFeedback(value) {
   if (text.endsWith(fence)) text = text.slice(0, -3).trim();
   if (!text) return null;
   try {
-    const normalized = normalizeAppliedChallengeFeedback(JSON.parse(text));
+    const normalized = normalizeAppliedChallengeFeedback(JSON.parse(text, function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    }));
     return useful(normalized) ? normalized : null;
   } catch (_) {
   }
@@ -1447,7 +1461,9 @@ function parseAppliedChallengeFeedback(value) {
   const end = text.lastIndexOf("}");
   if (start >= 0 && end > start) {
     try {
-      const normalized = normalizeAppliedChallengeFeedback(JSON.parse(text.slice(start, end + 1)));
+      const normalized = normalizeAppliedChallengeFeedback(JSON.parse(text.slice(start, end + 1), function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      }));
       return useful(normalized) ? normalized : null;
     } catch (_) {
     }
@@ -2008,7 +2024,9 @@ function AppliedChallengeView(props) {
   const preferenceKey = "allo-applied-focus:" + JSON.stringify([props.activeProfileId || "session", generatedContent?.id]);
   const readPreference = () => {
     try {
-      const value = !props.previewMode && !isTeacherMode ? JSON.parse(sessionStorage.getItem(preferenceKey) || "{}") : {};
+      const value = !props.previewMode && !isTeacherMode ? JSON.parse(sessionStorage.getItem(preferenceKey) || "{}", function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      }) : {};
       return value && typeof value === "object" && !Array.isArray(value) ? value : {};
     } catch (_) {
       return {};
@@ -2860,7 +2878,7 @@ function AppliedChallengeView(props) {
     const dir = document.documentElement.dir === "rtl" ? "rtl" : "ltr";
     const title = [tx("applied_challenge.product_name", "Applied Problem Solving"), data.title].filter(Boolean).join(": ").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
     popup.document.open();
-    popup.document.write('<!doctype html><html lang="' + lang + '" dir="' + dir + `"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:;"><title>` + title + "</title></head><body>" + renderAppliedChallengePreset(data, preset, t) + "</body></html>");
+    popup.document.write('<!doctype html><html lang="' + lang + '" dir="' + dir + `"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>` + title + "</title></head><body>" + renderAppliedChallengePreset(data, preset, t) + "</body></html>");
     popup.document.close();
     try {
       popup.focus();
@@ -2949,7 +2967,7 @@ function buildAppliedChallengePortfolioHtml(rawData, opts) {
   const overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note) ? '<section style="background:#ecfdf5;border:2px solid #059669;border-radius:10px;padding:12px 14px;margin:0 0 16px"><strong>Teacher Final Grade:</strong> ' + esc(teacherOverride.score || teacherOverride.grade || "Reviewed") + (teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : "") + "</section>" : "";
   const studentHeader = studentName ? '<p style="font-family:system-ui,sans-serif;font-size:13px;color:#334155;margin:0 0 12px"><strong>Student:</strong> ' + esc(studentName) + " &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>" : "";
   const body = renderAppliedChallengePreset(data, preset, trFn);
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none';"><title>` + esc("Applied Problem Solving: " + (data.title || "")) + "</title></head><body>" + studentHeader + overrideHtml + body + "</body></html>";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>` + esc("Applied Problem Solving: " + (data.title || "")) + "</title></head><body>" + studentHeader + overrideHtml + body + "</body></html>";
 }
 AppliedChallengeView.helpers = {
   auditAppliedChallengeWork,

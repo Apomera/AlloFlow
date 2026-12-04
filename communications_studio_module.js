@@ -233,7 +233,7 @@ function csPrintHtml(title, pages, options) {
     o.disclosure ? '<p class="note">' + esc(CS_DISCLOSURE) + "</p>" : "",
     "</section>"
   ].join("")).join("");
-  return '<!DOCTYPE html><html lang="' + csPageLang() + '"><head><meta charset="utf-8"><title>' + esc(title || "Communication") + "</title><style>body{font:12pt/1.5 Georgia,serif;color:#000;margin:0}.page{padding:0.75in;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}.name{font-size:13pt;margin:0 0 18pt}.blank{display:inline-block;min-width:3.5in;border-bottom:1px solid #000}.label{font-size:9pt;color:#444;margin:0 0 6pt}.lang{font-weight:bold}.note{font-size:9pt;color:#444;margin-top:18pt}</style></head><body>" + body + "</body></html>";
+  return '<!DOCTYPE html><html lang="' + csPageLang() + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>` + esc(title || "Communication") + "</title><style>body{font:12pt/1.5 Georgia,serif;color:#000;margin:0}.page{padding:0.75in;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}.name{font-size:13pt;margin:0 0 18pt}.blank{display:inline-block;min-width:3.5in;border-bottom:1px solid #000}.label{font-size:9pt;color:#444;margin:0 0 6pt}.lang{font-weight:bold}.note{font-size:9pt;color:#444;margin-top:18pt}</style></head><body>" + body + "</body></html>";
 }
 function csLocalDate(d = /* @__PURE__ */ new Date()) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -393,10 +393,14 @@ function csParseBatch(raw) {
   const text = String(raw == null ? "" : raw).trim();
   const tryParse = (s) => {
     try {
-      return JSON.parse(s);
+      return JSON.parse(s, function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
     } catch (_) {
       try {
-        return JSON.parse(s.replace(/,\s*([\]}])/g, "$1"));
+        return JSON.parse(s.replace(/,\s*([\]}])/g, "$1"), function(k, v) {
+          return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+        });
       } catch (__) {
         return null;
       }
@@ -524,7 +528,9 @@ function csSummarizeDashboardStudent(student, commentTexts) {
 function csReadTeacherComments(rawJson) {
   const out = /* @__PURE__ */ Object.create(null);
   try {
-    const entries = JSON.parse(rawJson || "[]");
+    const entries = JSON.parse(rawJson || "[]", function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    });
     (Array.isArray(entries) ? entries : []).forEach((entry) => {
       if (!Array.isArray(entry) || typeof entry[0] !== "string") return;
       const studentId = entry[0].split(":")[0];
@@ -622,7 +628,9 @@ function CommunicationsStudioPanel(props) {
   };
   const prefs = (() => {
     try {
-      return JSON.parse(localStorage.getItem("alloflow_comms_studio_prefs") || "{}") || {};
+      return JSON.parse(localStorage.getItem("alloflow_comms_studio_prefs") || "{}", function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      }) || {};
     } catch (_) {
       return {};
     }

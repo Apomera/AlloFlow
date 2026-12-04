@@ -112,7 +112,7 @@ function assert(condition, message) {
         headers: { 'X-Allo-Desktop-Token': 'forged-by-isolated-frame' },
       }).then((response) => response.status);
       let liveConfig = null;
-      try { liveConfig = JSON.parse(localStorage.getItem('alloflow_live_session_config') || 'null'); } catch (_) {}
+      try { liveConfig = JSON.parse(localStorage.getItem('alloflow_live_session_config') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
       return {
         parentDomBlocked,
         safeStatus,

@@ -112,8 +112,8 @@ describe('Wave 26: optional device-local class QR public key & 25-pack Grades 6-
   });
 
   it('expands Starter Pack Library to 50 verified packs spanning every student-facing maker including Sound Check, Word Reading CAT (K-2 & upper-grade), Math Checks, Symbol Runner, Read-Along, Hi-Lo Maze & EL Vocabulary', () => {
-    // 2026-12-02 Wave 84: expanded from 56 to 60 packs (Core First Words AAC, Home & Daily Needs AAC, Chunk It Checklist, Calendar Planning).
-    expect(starterPacks.PACKS).toHaveLength(60);
+    // 2026-12-02 Wave 84+: expanded to 60+ (currently 64) packs.
+    expect(starterPacks.PACKS.length).toBeGreaterThanOrEqual(60);
     const newIds = [
       'oer_civics_branches_g68',
       'oer_bill_to_law_g68',
@@ -180,8 +180,8 @@ describe('Wave 26: optional device-local class QR public key & 25-pack Grades 6-
     for (const f of jsFiles) {
       expect(read(f), `${f} must not use innerHTML`).not.toMatch(/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/);
     }
-    // 2026-12-02 Wave 84: updated pack count copy from 56 to 60.
-    expect(read('packets-about.html')).toContain('Sixty ready-to-use packs');
-    expect(read('packets-packs.html')).toContain('Browse 60 free');
+    // 2026-12-03 Wave 92+: 64 packs across packets-about.html and packets-packs.html.
+    expect(read('packets-about.html')).toContain('Sixty-four ready-to-use packs');
+    expect(read('packets-packs.html')).toContain('Browse 64 free');
   });
 });

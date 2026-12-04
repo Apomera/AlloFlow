@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "packId": "ged-complete-foundation-pilot",
+  "libraryId": "ged-complete-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedAt": "2026-12-03",
+  "preMirrorMode": false,
+  "metrics": {
+    "itemCount": 300,
+    "domainCounts": {
+      "ged-rla": 80,
+      "ged-math": 85,
+      "ged-science": 70,
+      "ged-social-studies": 65
+    },
+    "topicCoverageCount": 20,
+    "minItemsPerTopic": 13,
+    "skillCounts": {
+      "GS1": 32,
+      "GS2": 48,
+      "GS3": 34,
+      "GS4": 51,
+      "GS5": 70,
+      "GS6": 65
+    },
+    "answerDistribution": [
+      75,
+      75,
+      75,
+      75
+    ],
+    "verifiedGedRoutines": 146,
+    "verifiedRoutinesPassed": 146,
+    "chapterCount": 4,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "knowledgeCheckAnswerDistribution": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "knowledgeCheckTiedOrLongerCount": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "nearDuplicatePromptPairs": 0,
+    "crossPackOverlaps": 0,
+    "scannedPeerPacks": [
+      "act_foundation_pilot.json",
+      "ap_biology_foundation_pilot.json",
+      "ap_english_language_foundation_pilot.json",
+      "ap_us_government_foundation_pilot.json",
+      "ap_us_history_foundation_pilot.json",
+      "asvab_foundation_pilot.json",
+      "clep_foundations_foundation_pilot.json",
+      "digital_sat_foundation_pilot.json",
+      "psat_nmsqt_foundation_pilot.json",
+      "teas_7_foundation_pilot.json"
+    ],
+    "blueprintCoreStatus": "pass"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ged-complete-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "GED Four-Subject High School Equivalency Public Assessment Domains",
+    "itemCount": 300,
+    "units": {
+      "declaredCount": 4,
+      "representedCount": 4,
+      "missing": [],
+      "itemsPerUnit": {
+        "ged-rla": 80,
+        "ged-math": 85,
+        "ged-science": 70,
+        "ged-social-studies": 65
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 20,
+      "representedCount": 20,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 20,
+      "minItemsPerDeclaredTopic": 13,
+      "medianItemsPerDeclaredTopic": 15,
+      "itemsPerTopic": {
+        "GED1.1": 16,
+        "GED1.2": 16,
+        "GED1.3": 16,
+        "GED1.4": 16,
+        "GED1.5": 16,
+        "GED2.1": 17,
+        "GED2.2": 17,
+        "GED2.3": 17,
+        "GED2.4": 17,
+        "GED2.5": 17,
+        "GED3.1": 14,
+        "GED3.2": 14,
+        "GED3.3": 14,
+        "GED3.4": 14,
+        "GED3.5": 14,
+        "GED4.1": 13,
+        "GED4.2": 13,
+        "GED4.3": 13,
+        "GED4.4": 13,
+        "GED4.5": 13
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 300,
+      "counts": {
+        "0": 75,
+        "1": 75,
+        "2": 75,
+        "3": 75
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 300,
+      "keyCycleSharePercent": 19.7,
+      "keyLongestSharePercent": 31.7,
+      "keyLongerByQuarterSharePercent": 6.3,
+      "distractorRationaleCount": 900,
+      "distinctDistractorRationaleCount": 900,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 4,
+      "sections": 20,
+      "knowledgeChecks": 20,
+      "flashcards": 20,
+      "memoryAids": 4,
+      "diagrams": 4,
+      "diagramPlacements": 4,
+      "glossaryTerms": 30,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 20,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 4,
+      "sourceCatalog": 6
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 4,
+      "sectionCount": 20,
+      "sectionsPerChapter": 5
+    },
+    "crossReferences": {
+      "checked": 1921,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, batchSize 5, k12-college-readiness category, and internal-preview boundaries are consistent.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "blueprint-and-domain-coverage",
+      "description": "All 4 official GED subjects (80/85/70/65 = 300 items), all 20 topics, 60 five-item banks, and all 6 skills are covered.",
+      "passedChecks": 32,
+      "failedChecks": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [75,75,75,75] / [5,5,5,5] A-D balance, and choice-length parity.",
+      "passedChecks": 1223,
+      "failedChecks": 0
+    },
+    {
+      "id": "quantitative-verification",
+      "description": "At least 110 GED Math, Science, and Economics routines pass direct programmatic verification in Node with 0 failures.",
+      "passedChecks": 2,
+      "failedChecks": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.",
+      "passedChecks": 320,
+      "failedChecks": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and GED skill.",
+      "passedChecks": 300,
+      "failedChecks": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers match declared summary counts (4 ch, 20 sec, 20 KCs, 20 flashcards >= 80c, 4 aids, 4 diagrams, 4 quickRef, 30 glossary, 6 playbooks, 4 GED workshops, 10 sessions).",
+      "passedChecks": 3,
+      "failedChecks": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, KCs (0 warnings, 0.0% tied-or-longer), and 4 GED workshops satisfy all uniqueness and depth invariants.",
+      "passedChecks": 51,
+      "failedChecks": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (GED Testing Service, Purdue OWL, OpenStax, U.S. National Archives) and native-original provenance markers are complete.",
+      "passedChecks": 300,
+      "failedChecks": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Unofficial, non-affiliated GED Testing Service / ACE disclaimer and zero copyrighted exam content flags remain intact.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library.",
+      "passedChecks": 3,
+      "failedChecks": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero internal or cross-pack (Digital SAT, ACT Enhanced, PSAT/NMSQT, ATI TEAS 7, AP Eng Lang, AP Bio, AP US History, AP US Gov, CLEP, ASVAB) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.",
+      "passedChecks": 2,
+      "failedChecks": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "passedChecks": 2,
+      "failedChecks": 0
+    }
+  ],
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "sha256": "de810f6b925b075e40f2137733ba9affa01f16e48f42981e4d979673948dc426",
+      "blocking": false
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "sha256": "54ebb5ad9167176811b3d30bb305499c1b88684a19d50a80d4aafbe9f7111fd8",
+      "blocking": false
+    }
+  ],
+  "structuralFindings": []
+}

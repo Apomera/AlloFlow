@@ -241,7 +241,7 @@ function _moClock(sec) {
   const s = (typeof sec === 'number' && isFinite(sec) && sec > 0) ? sec : 0;
   return (Math.round(s * 1000) / 1000) + 's';
 }
-const _ALLO_INTERACTIVE_CHROME_SEL = '.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status';
+const _ALLO_INTERACTIVE_CHROME_SEL = '.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status';
 function _alloTeacherOnlySel() {
   return typeof _ALLO_TEACHER_ONLY_SEL === 'string'
     ? _ALLO_TEACHER_ONLY_SEL
@@ -312,6 +312,14 @@ function _alloUnwrapInlineTermsToSpan(doc, root) {
     });
     span.textContent = btn.textContent || '';
     btn.replaceWith(span);
+  });
+  root.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+      const span = doc.createElement('span');
+      span.className = 'alloflow-ws-word-text';
+      span.textContent = (idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim();
+      btn.replaceWith(span);
+    });
   });
 }
 function _alloDedupeVennActivityDom(root) {
@@ -747,6 +755,12 @@ function _altFmtXhtmlFromHtml(html, opts) {
     d.querySelectorAll('ins[data-allo-change-id]').forEach((ins) => { const p = ins.parentNode; if (p) { while (ins.firstChild) p.insertBefore(ins.firstChild, ins); p.removeChild(ins); } });
     _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true);
     _alloUnwrapInlineTermsToSpan(d, d);
+    d.querySelectorAll('button.alloflow-ws-cell').forEach((btn) => {
+      const span = d.createElement('span');
+      span.className = 'alloflow-ws-static-cell';
+      span.textContent = btn.textContent || '';
+      btn.replaceWith(span);
+    });
     d.querySelectorAll('button,select,input,textarea').forEach((el) => el.remove());
     d.querySelectorAll('*').forEach((el) => {
       Array.from(el.attributes || []).forEach((attr) => {
@@ -992,6 +1006,11 @@ function _buildDaisyPackageFiles(html, opts) {
 // every inline tag, and its greedy &[^;]+; could swallow real text across newlines.
 function _alloPrepAltFmtPlainDom(d, opts) {
   d.querySelectorAll('button.alloflow-inline-term').forEach((btn) => { try { btn.replaceWith(d.createTextNode(btn.textContent || '')); } catch (_) {} });
+  d.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+      try { btn.replaceWith(d.createTextNode((idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim())); } catch (_) {}
+    });
+  });
   if (!(opts && opts.includeTeacherOnly)) {
     d.querySelectorAll(_alloTeacherOnlySel()).forEach((el) => { try { el.remove(); } catch (_) {} });
   }

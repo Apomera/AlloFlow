@@ -190,7 +190,7 @@ function doPost(e) {
   }
   var request;
   try {
-    request = JSON.parse(rawContents);
+    request = JSON.parse(rawContents, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch (parseErr) {
     return wrJson_(wrError_('bad_request', 'The request body was not valid JSON.'));
   }

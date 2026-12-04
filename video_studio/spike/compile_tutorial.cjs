@@ -124,7 +124,7 @@ async function main() {
   }
   if (!positional[0]) { console.error('usage: node compile_tutorial.cjs <workflow.json> [--tts=kokoro|sapi] [--voice=af_heart] [--browser=msedge|chrome|chromium] [--out=DIR] [--keep] [--auth=NAME]\n   or: node compile_tutorial.cjs --login=NAME --url=https://the-site/    (save a login first)'); process.exit(2); }
   const wfPath = path.resolve(positional[0]);
-  let wf = JSON.parse(fs.readFileSync(wfPath, 'utf8'));
+  let wf = JSON.parse(fs.readFileSync(wfPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   // steps with "fromGuided" take their wording and anchor from AlloFlow's own guided-mode data, so the narration cannot drift from it
   if (Array.isArray(wf.steps) && wf.steps.some(s => s && s.fromGuided !== undefined)) wf = L.resolveGuidedRefs(wf, L.loadGuidedConfig(REPO));
   const v = L.validateWorkflow(wf);

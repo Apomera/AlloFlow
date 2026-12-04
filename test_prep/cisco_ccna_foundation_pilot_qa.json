@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "packId": "cisco-ccna-foundation-pilot",
+  "libraryId": "cisco-ccna-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedAt": "2026-12-03",
+  "preMirrorMode": false,
+  "metrics": {
+    "itemCount": 300,
+    "domainCounts": {
+      "ccna-network-fundamentals": 60,
+      "ccna-network-access": 60,
+      "ccna-ip-connectivity": 75,
+      "ccna-ip-services": 30,
+      "ccna-security-fundamentals": 45,
+      "ccna-automation-programmability": 30
+    },
+    "topicCoverageCount": 24,
+    "minItemsPerTopic": 7,
+    "skillCounts": {
+      "CS1": 49,
+      "CS2": 52,
+      "CS6": 48,
+      "CS5": 56,
+      "CS3": 67,
+      "CS4": 28
+    },
+    "answerDistribution": [
+      75,
+      75,
+      75,
+      75
+    ],
+    "verifiedCcnaRoutines": 119,
+    "verifiedRoutinesPassed": 119,
+    "chapterCount": 6,
+    "sectionCount": 24,
+    "knowledgeCheckCount": 24,
+    "knowledgeCheckAnswerDistribution": [
+      6,
+      6,
+      6,
+      6
+    ],
+    "knowledgeCheckTiedOrLongerCount": 0,
+    "flashcardCount": 24,
+    "workshopCount": 4,
+    "nearDuplicatePromptPairs": 0,
+    "crossPackOverlaps": 0,
+    "scannedPeerPacks": [
+      "comptia_network_plus_foundation_pilot.json",
+      "comptia_security_plus_foundation_pilot.json",
+      "comptia_a_plus_foundation_pilot.json",
+      "aws_cloud_practitioner_foundation_pilot.json",
+      "azure_fundamentals_foundation_pilot.json",
+      "ap_computer_science_principles_foundation_pilot.json",
+      "ap_computer_science_a_foundation_pilot.json",
+      "pmi_project_management_foundation_pilot.json",
+      "finra_sie_foundation_pilot.json",
+      "osha_30_safety_foundation_pilot.json"
+    ],
+    "blueprintCoreStatus": "pass"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "cisco-ccna-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "Cisco CCNA 200-301 v1.1 Public Exam Topics Blueprint",
+    "itemCount": 300,
+    "units": {
+      "declaredCount": 6,
+      "representedCount": 6,
+      "missing": [],
+      "itemsPerUnit": {
+        "ccna-network-fundamentals": 60,
+        "ccna-network-access": 60,
+        "ccna-ip-connectivity": 75,
+        "ccna-ip-services": 30,
+        "ccna-security-fundamentals": 45,
+        "ccna-automation-programmability": 30
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 24,
+      "representedCount": 24,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 24,
+      "minItemsPerDeclaredTopic": 7,
+      "medianItemsPerDeclaredTopic": 13.5,
+      "itemsPerTopic": {
+        "CCNA1.1": 15,
+        "CCNA1.2": 15,
+        "CCNA1.3": 15,
+        "CCNA1.4": 15,
+        "CCNA2.1": 15,
+        "CCNA2.2": 15,
+        "CCNA2.3": 15,
+        "CCNA2.4": 15,
+        "CCNA3.1": 19,
+        "CCNA3.2": 19,
+        "CCNA3.3": 19,
+        "CCNA3.4": 18,
+        "CCNA4.1": 8,
+        "CCNA4.2": 8,
+        "CCNA4.3": 7,
+        "CCNA4.4": 7,
+        "CCNA5.1": 11,
+        "CCNA5.2": 12,
+        "CCNA5.3": 11,
+        "CCNA5.4": 11,
+        "CCNA6.1": 8,
+        "CCNA6.2": 7,
+        "CCNA6.3": 8,
+        "CCNA6.4": 7
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 300,
+      "counts": {
+        "0": 75,
+        "1": 75,
+        "2": 75,
+        "3": 75
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 300,
+      "keyCycleSharePercent": 19.7,
+      "keyLongestSharePercent": 57,
+      "keyLongerByQuarterSharePercent": 3.3,
+      "distractorRationaleCount": 900,
+      "distinctDistractorRationaleCount": 900,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 6,
+      "sections": 24,
+      "knowledgeChecks": 24,
+      "flashcards": 24,
+      "memoryAids": 6,
+      "diagrams": 6,
+      "diagramPlacements": 6,
+      "glossaryTerms": 36,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 24,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 12,
+      "spacedReviewPlans": 6,
+      "sourceCatalog": 7
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 6,
+      "sectionCount": 24,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 1954,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, batchSize 5, workforce-vocational category, and internal-preview boundaries are consistent.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-and-domain-coverage",
+      "description": "All 6 official Cisco CCNA 200-301 v1.1 domains (60/60/75/30/45/30 = 300 items), all 24 topics, 60 five-item banks, and all 6 skills are covered.",
+      "passedChecks": 38,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [75,75,75,75] / [6,6,6,6] A-D balance, and choice-length parity.",
+      "passedChecks": 1227,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "technical-verification",
+      "description": "At least 100 Cisco IOS/VLSM/routing/wildcard/STP/JSON quantitative routines pass direct programmatic verification in Node with 0 failures.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.",
+      "passedChecks": 324,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and CCNA skill.",
+      "passedChecks": 300,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers match declared summary counts (6 ch, 24 sec, 24 KCs, 24 flashcards >= 80c, 6 aids, 6 diagrams, 6 quickRef, 36 glossary, 6 playbooks, 4 IOS workshops, 12 sessions).",
+      "passedChecks": 3,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, KCs (0 warnings, 0.0% tied-or-longer), and 4 IOS CLI workshops satisfy all uniqueness and depth invariants.",
+      "passedChecks": 59,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (Cisco, IETF RFC, IANA) and native-original provenance markers are complete.",
+      "passedChecks": 300,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Unofficial, non-affiliated Cisco/CCNA disclaimer and zero copyrighted exam content flags remain intact.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library.",
+      "passedChecks": 3,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero internal or cross-pack (Network+, Security+, A+, AWS, Azure, AP CSP, AP CSA, PMI, FINRA, OSHA) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    }
+  ],
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "987338696e0397b9a830313182871ccef7bd8986ba538e7b8278cff72ef4cae0",
+      "deploySha256": "987338696e0397b9a830313182871ccef7bd8986ba538e7b8278cff72ef4cae0"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "48155555a493159aea22e4beb773f89076c7fe821dae7c0f17300334ae566a0d",
+      "deploySha256": "48155555a493159aea22e4beb773f89076c7fe821dae7c0f17300334ae566a0d"
+    }
+  ],
+  "structuralFindings": []
+}

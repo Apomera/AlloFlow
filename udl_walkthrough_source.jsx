@@ -200,7 +200,7 @@ function udlwalkLoad(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return parsed == null ? fallback : parsed;
   } catch (_) { return fallback; }
 }
@@ -572,6 +572,8 @@ function udlwalkFeedbackHtml(session, teacher, anonymize) {
     : '';
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
     + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">\n'
+    + '<meta name="referrer" content="no-referrer">\n'
     + '<title>UDL Walkthrough feedback — ' + who + ' — ' + esc(session.date || '') + '</title>\n'
     + '<style>\n'
     + 'body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.5}\n'

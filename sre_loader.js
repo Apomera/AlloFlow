@@ -86,7 +86,7 @@
 
   function readStoredSettings() {
     try {
-      var parsed = JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || 'null');
+      var parsed = JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       return parsed && typeof parsed === 'object' ? parsed : {};
     } catch (_) { return {}; }
   }

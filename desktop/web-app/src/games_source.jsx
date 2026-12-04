@@ -75,14 +75,59 @@ const printGlossarySheet = (node, labels = {}) => {
   if (win) {
     try { win.opener = null; } catch (_) {}
     try {
-      const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
-        .map(el => el.tagName === 'LINK' ? (/^(?:https?:|\/|blob:)/i.test(String(el.href || '')) ? '<link rel="stylesheet" href="' + esc(el.href) + '">' : '') : el.outerHTML).join('');
       const root = document.documentElement;
-      win.document.open();
-      win.document.write('<!DOCTYPE html><html lang="' + esc(root.lang || 'en') + '" dir="' + esc(root.dir || 'ltr') + '"><head><meta charset="utf-8"><title>' + esc(labels.title || '') + '</title>' + styles +
-        '<style>.allo-print-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;font:14px system-ui,sans-serif;background:#fff;color:#111;position:relative;z-index:2147483647}.allo-print-bar button{font:600 15px system-ui,sans-serif;padding:10px 18px;border:0;border-radius:8px;background:#1e40af;color:#fff;cursor:pointer}@media print{.allo-print-bar{display:none!important}}</style>' +
-        '</head><body><div class="allo-print-bar"><button type="button" onclick="window.print()">' + esc(labels.print || 'Print') + '</button><span>' + esc(labels.hint || '') + '</span></div>' + node.outerHTML + '</body></html>');
-      win.document.close();
+      const doc = win.document;
+      doc.documentElement.lang = String(root.lang || 'en');
+      doc.documentElement.dir = String(root.dir || 'ltr');
+      while (doc.head.firstChild) doc.head.removeChild(doc.head.firstChild);
+      while (doc.body.firstChild) doc.body.removeChild(doc.body.firstChild);
+      const addMeta = (attrs) => {
+        const m = doc.createElement('meta');
+        Object.keys(attrs).forEach(k => m.setAttribute(k, attrs[k]));
+        doc.head.appendChild(m);
+      };
+      addMeta({ charset: 'utf-8' });
+      addMeta({ name: 'viewport', content: 'width=device-width,initial-scale=1' });
+      addMeta({ 'http-equiv': 'Content-Security-Policy', content: "default-src 'none'; style-src 'self' 'unsafe-inline' https: blob:; img-src data: blob:; font-src 'self' data: https:; base-uri 'none'; form-action 'none';" });
+      addMeta({ name: 'referrer', content: 'no-referrer' });
+      const titleEl = doc.createElement('title');
+      titleEl.textContent = String(labels.title || '');
+      doc.head.appendChild(titleEl);
+      Array.from(document.querySelectorAll('style, link[rel="stylesheet"]')).forEach(el => {
+        if (el.tagName === 'LINK') {
+          const href = String(el.href || '');
+          if (/^(?:https?:|\/|blob:)/i.test(href)) {
+            const linkEl = doc.createElement('link');
+            linkEl.rel = 'stylesheet';
+            linkEl.href = href;
+            doc.head.appendChild(linkEl);
+          }
+        } else {
+          const styleEl = doc.createElement('style');
+          styleEl.textContent = el.textContent || '';
+          doc.head.appendChild(styleEl);
+        }
+      });
+      const barStyle = doc.createElement('style');
+      barStyle.textContent = '.allo-print-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;font:14px system-ui,sans-serif;background:#fff;color:#111;position:relative;z-index:2147483647}.allo-print-bar button{font:600 15px system-ui,sans-serif;padding:10px 18px;border:0;border-radius:8px;background:#1e40af;color:#fff;cursor:pointer}@media print{.allo-print-bar{display:none!important}}';
+      doc.head.appendChild(barStyle);
+      const bar = doc.createElement('div');
+      bar.className = 'allo-print-bar';
+      const printBtn = doc.createElement('button');
+      printBtn.type = 'button';
+      printBtn.setAttribute('data-allo-print-trigger', 'true');
+      printBtn.textContent = String(labels.print || 'Print');
+      printBtn.addEventListener('click', () => { try { win.focus(); win.print(); } catch (_) {} });
+      const hintSpan = doc.createElement('span');
+      hintSpan.textContent = String(labels.hint || '');
+      bar.appendChild(printBtn);
+      bar.appendChild(hintSpan);
+      doc.body.appendChild(bar);
+      const clonedNode = doc.importNode(node, true);
+      if (clonedNode && typeof clonedNode.querySelectorAll === 'function') {
+        clonedNode.querySelectorAll('script').forEach(s => s.remove());
+      }
+      doc.body.appendChild(clonedNode);
       let printed = false;
       const fire = () => { if (printed) return; printed = true; try { win.focus(); win.print(); } catch (_) { /* its own Print button remains */ } };
       if (win.document.readyState === 'complete') setTimeout(fire, 300);
@@ -376,6 +421,7 @@ const useGameDialogFocus = (dialogRef, initialFocusRef, onClose, active = true, 
     const onKeyDown = event => {
       // Nested selection/victory dialogs own Escape and Tab. Native bubbling
       // reaches this workspace before React's delegated dialog handlers.
+      if (event.defaultPrevented) return;
       if (event.target?.closest?.('[role="dialog"]') !== dialog) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') { event.preventDefault(); closeHandlerRef.current?.(); return; }
@@ -449,6 +495,270 @@ var GAME_HOVER_CSS = [
   '.theme-dark .allo-ghov-tint:hover{background-color:#3730a3 !important;}',
   '.theme-contrast .allo-ghov-soft:hover,.theme-contrast .allo-ghov-tint:hover{background-color:#000000 !important;outline:2px solid #ffff00;outline-offset:-2px;}',
   '.allo-ghov-link:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}',
+  '@media screen {',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .allo-ghov-soft:hover,[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .allo-ghov-tint:hover{background-color:var(--allo-rt-surface-hover) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .allo-ghov-soft:hover,[data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .allo-ghov-tint:hover{background-color:#000000 !important;color:#ffff00 !important;outline:2px solid #ffff00;outline-offset:-2px;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class]{background-color:var(--allo-rt-surface-muted) !important;background-image:none !important;color:var(--allo-rt-fg) !important;border-bottom:1px solid var(--allo-rt-border) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] :where(h1,h2,h3,h4,p,span,div,button,svg){color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] button:hover:not(:disabled){background-color:var(--allo-rt-surface-hover) !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class]{background-color:#000000 !important;border-bottom:2px solid #ffff00 !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] button:hover:not(:disabled){background-color:#000000 !important;outline:2px solid #ffff00;outline-offset:-2px;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="detective_choice"][class]:hover:not(:disabled){background-color:var(--allo-rt-surface-hover) !important;border-color:var(--allo-rt-link) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="detective_choice"][data-answer-state="correct"]{background-color:color-mix(in srgb,var(--allo-rt-ok) 18%,var(--allo-rt-surface-raised)) !important;border-color:var(--allo-rt-ok) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="detective_choice"][data-answer-state="wrong"]{background-color:color-mix(in srgb,var(--allo-rt-err) 18%,var(--allo-rt-surface-raised)) !important;border-color:var(--allo-rt-err) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="detective_choice"][data-answer-state="correct"]{background-color:#000000 !important;border:3px solid #00ff00 !important;color:#00ff00 !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="detective_choice"][data-answer-state="wrong"]{background-color:#000000 !important;border:3px dashed #ff6666 !important;color:#ff6666 !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-cell="true"][data-cw-state="idle"]{background-color:var(--allo-rt-surface-raised) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-cell="true"][data-cw-state="active-word"]{background-color:color-mix(in srgb,var(--allo-rt-hl) 24%,var(--allo-rt-surface-raised)) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-cell="true"][data-cw-state="selected"]{background-color:color-mix(in srgb,var(--allo-rt-hl) 46%,var(--allo-rt-surface-raised)) !important;color:var(--allo-rt-fg) !important;box-shadow:inset 0 0 0 2px var(--allo-rt-focus) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-cell="true"][data-cw-state="correct"]{background-color:color-mix(in srgb,var(--allo-rt-ok) 20%,var(--allo-rt-surface-raised)) !important;color:var(--allo-rt-ok) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-cell="true"][data-cw-state="error"]{background-color:color-mix(in srgb,var(--allo-rt-err) 24%,var(--allo-rt-surface-raised)) !important;color:var(--allo-rt-err) !important;box-shadow:inset 0 0 0 2px var(--allo-rt-err) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-clue-active="true"][type="button"]{background-color:color-mix(in srgb,var(--allo-rt-hl) 32%,var(--allo-rt-surface-raised)) !important;color:var(--allo-rt-fg) !important;border:1px solid var(--allo-rt-border) !important;border-inline-start:4px solid var(--allo-rt-link) !important;}',
+  '  [data-reading-theme="dark"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-cell="true"][data-cw-state="active-word"]{background-color:color-mix(in srgb,#818cf8 34%,#2f2f4a) !important;color:#f8fafc !important;}',
+  '  [data-reading-theme="dark"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-clue-active="true"][type="button"]{background-color:color-mix(in srgb,#818cf8 28%,#2f2f4a) !important;color:#f8fafc !important;border-inline-start:4px solid #93c5fd !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-cell="true"][data-cw-state="active-word"]{background-color:#262600 !important;color:#ffff00 !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-cell="true"][data-cw-state="selected"]{background-color:#ffff00 !important;color:#000000 !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-cell="true"][data-cw-state="selected"] span{color:#000000 !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-cell="true"][data-cw-state="error"]{background-color:#000000 !important;color:#ff6666 !important;box-shadow:inset 0 0 0 2px #ff6666 !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-cell="true"][data-cw-state="correct"]{background-color:#000000 !important;color:#00ff00 !important;box-shadow:inset 0 0 0 2px #00ff00 !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-cw-clue-active="true"][type="button"]{background-color:#262600 !important;border:2px solid #ffff00 !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-fill-gap-word][data-fg-state="idle"]:hover:not(:disabled){background-color:var(--allo-rt-surface-hover) !important;border-color:var(--allo-rt-link) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-fill-gap-word][data-fg-state="correct"]{background-color:color-mix(in srgb,var(--allo-rt-ok) 18%,var(--allo-rt-surface-raised)) !important;border-color:var(--allo-rt-ok) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-fill-gap-word][data-fg-state="tried"]{background-color:color-mix(in srgb,var(--allo-rt-err) 18%,var(--allo-rt-surface-raised)) !important;border-color:var(--allo-rt-err) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-fill-gap-filled][class]{background-color:color-mix(in srgb,var(--allo-rt-ok) 22%,var(--allo-rt-surface-raised)) !important;color:var(--allo-rt-fg) !important;border-bottom:2px solid var(--allo-rt-ok) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-fill-gap-blank][class]{border-color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-fill-gap-word][data-fg-state="correct"]{background-color:#000000 !important;border:3px solid #00ff00 !important;color:#00ff00 !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-fill-gap-word][data-fg-state="tried"]{background-color:#000000 !important;border:3px dashed #ff6666 !important;color:#ff6666 !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-bingo-cell="marked"][aria-pressed="true"]{background-color:color-mix(in srgb,var(--allo-rt-hl) 32%,var(--allo-rt-surface-raised)) !important;border-color:var(--allo-rt-link) !important;color:var(--allo-rt-fg) !important;box-shadow:inset 0 0 0 2px var(--allo-rt-link) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-bingo-cell="free"][class]{background-color:var(--allo-rt-surface-muted) !important;border-color:var(--allo-rt-border) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-bingo-cell="marked"][aria-pressed="true"]{background-color:#262600 !important;border:3px solid #00ff00 !important;color:#ffff00 !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-memory-face="back"][class]{background-color:var(--allo-rt-surface-muted) !important;background-image:none !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-memory-face="back"][class]>div:first-child{background-image:none !important;opacity:0 !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-memory-face="front"][data-memory-state="flipped"]{background-color:var(--allo-rt-surface-raised) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-memory-face="front"][data-memory-state="matched"]{background-color:color-mix(in srgb,var(--allo-rt-ok) 18%,var(--allo-rt-surface-raised)) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-memory-face="front"][data-memory-state="mismatch"]{background-color:color-mix(in srgb,var(--allo-rt-err) 18%,var(--allo-rt-surface-raised)) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-memory-face="back"][class]{background-color:#000000 !important;background-image:none !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="matching_term_item"][class]:hover,[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="matching_def_item"][class]:hover{background-color:var(--allo-rt-surface-hover) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="matching_term_item"][data-matching-selected="true"]{background-color:color-mix(in srgb,var(--allo-rt-hl) 30%,var(--allo-rt-surface-raised)) !important;border-color:var(--allo-rt-link) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-scramble-tile="true"][class]{background-color:var(--allo-rt-surface-raised) !important;border-color:var(--allo-rt-border) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-scramble-tile="true"][class]:hover:not(:disabled){background-color:var(--allo-rt-surface-hover) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-scramble-tile="true"][data-scramble-tile-used="true"]{opacity:0.45;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-scramble-input="true"][data-scramble-feedback="correct"]{background-color:color-mix(in srgb,var(--allo-rt-ok) 18%,var(--allo-rt-surface-raised)) !important;border-color:var(--allo-rt-ok) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-scramble-input="true"][data-scramble-feedback="incorrect"]{background-color:color-mix(in srgb,var(--allo-rt-err) 18%,var(--allo-rt-surface-raised)) !important;border-color:var(--allo-rt-err) !important;color:var(--allo-rt-fg) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-game-review="true"] [data-review-row="correct"]{background-color:color-mix(in srgb,var(--allo-rt-ok) 16%,var(--allo-rt-surface-raised)) !important;border-color:var(--allo-rt-ok) !important;}',
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-game-review="true"] [data-review-row="incorrect"]{background-color:color-mix(in srgb,var(--allo-rt-err) 16%,var(--allo-rt-surface-raised)) !important;border-color:var(--allo-rt-err) !important;}',
+  "  /* Wave 24C: ConceptSortGame full Reading Theme, Dark & High Contrast parity */",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"]{background-color:var(--allo-rt-bg,#fff1e6) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where([data-cs-score-pill=\"true\"],[data-help-key=\"concept_sort_bucket\"],[data-help-key=\"concept_sort_deck\"],[data-concept-sort-unplayable=\"true\"],[data-cs-add-card=\"true\"],[data-cs-scale-pill=\"true\"],[data-help-key=\"concept_sort_authored_explanation\"]){background-image:none !important;background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where([data-cs-bucket-header=\"true\"],[data-help-key=\"concept_sort_deck\"] .rounded-full:not(button)){background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where(h1,h2,h3,h4,p,span,summary){color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"idle\"]{background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"selected\"]{background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where([data-cs-card-state=\"correct\"],[data-cs-card-state=\"locked\"]){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-ok,#126836) !important;color:var(--allo-rt-ok,#126836) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"]{background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-err,#b21f24) !important;color:var(--allo-rt-err,#b21f24) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where(button,input:not([type=range])){background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button:is([data-help-key=\"concept_sort_check_answers\"],[data-help-key=\"concept_sort_retry_incorrect\"],[data-move-here=\"true\"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"]{color-scheme:dark;background-color:#0f172a !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-game-header=\"true\"]{background-image:none !important;background-color:#1e1b4b !important;border-bottom:1px solid #475569 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-game-header=\"true\"] :where(h3,p,span,button){color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-score-pill=\"true\"]{background-color:#312e81 !important;border-color:#a5b4fc !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-help-key=\"concept_sort_bucket\"],[data-concept-sort-unplayable=\"true\"],[data-cs-add-card=\"true\"]){background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-bucket-header=\"true\"]{background-color:#312e81 !important;border-color:#818cf8 !important;color:#e0e7ff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-help-key=\"concept_sort_deck\"]{background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-cs-scale-pill=\"true\"],[data-help-key=\"concept_sort_authored_explanation\"],[data-help-key=\"concept_sort_deck\"] .rounded-full:not(button)){background-color:#1e293b !important;border-color:#64748b !important;color:#e2e8f0 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(h1,h2,h3,h4,p,summary){color:#f1f5f9 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(.text-slate-600,.text-slate-800){color:#e2e8f0 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(.text-indigo-700,.text-indigo-900){color:#c7d2fe !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(.text-amber-700,.text-amber-800,.text-orange-700){color:#fde68a !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"idle\"]{background-color:#0f172a !important;border-color:#64748b !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"selected\"]{background-color:#312e81 !important;border-color:#fde047 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-cs-card-state=\"correct\"],[data-cs-card-state=\"locked\"]){background-color:#064e3b !important;border-color:#34d399 !important;color:#d1fae5 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"correct\"] .text-green-800{color:#86efac !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"]{background-color:#450a0a !important;border-color:#f87171 !important;color:#fecaca !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"] .text-red-800{color:#fecaca !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"] .bg-indigo-50{background-color:#1e1b4b !important;border-color:#818cf8 !important;color:#e0e7ff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button{background-color:#1e293b !important;border:1px solid #64748b !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] input:not([type=range]){background-color:#0b1220 !important;border-color:#64748b !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] input::placeholder{color:#94a3b8 !important;opacity:1 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button:is([data-help-key=\"concept_sort_check_answers\"],[data-help-key=\"concept_sort_retry_incorrect\"],[data-move-here=\"true\"]):not(:disabled){background-color:#4338ca !important;border-color:#a5b4fc !important;color:#ffffff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button:disabled{border-style:dashed !important;opacity:0.72 !important;color:#cbd5e1 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"]{color-scheme:dark;background-color:#000000 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-game-header=\"true\"],[data-cs-score-pill=\"true\"],[data-help-key=\"concept_sort_bucket\"],[data-cs-bucket-header=\"true\"],[data-help-key=\"concept_sort_deck\"],[data-concept-sort-unplayable=\"true\"],[data-cs-add-card=\"true\"],[data-cs-scale-pill=\"true\"],[data-help-key=\"concept_sort_authored_explanation\"],[data-help-key=\"concept_sort_deck\"] .rounded-full:not(button),[data-cs-card-state=\"idle\"]){background-image:none !important;background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(h1,h2,h3,h4,p,span,summary,div){color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"selected\"]{background-color:#ffff00 !important;border:3px solid #ffff00 !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"selected\"] :where(p,span){color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-cs-card-state=\"correct\"],[data-cs-card-state=\"locked\"]){background-color:#000000 !important;border:3px solid #00ff00 !important;color:#00ff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-cs-card-state=\"correct\"],[data-cs-card-state=\"locked\"]) :where(p,div,span){color:#00ff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"]{background-color:#000000 !important;border:3px dashed #ff8080 !important;color:#ff8080 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"] :where(p,div,span){color:#ff8080 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"] .bg-indigo-50{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(button,input:not([type=range])){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] input::placeholder{color:#cbd5e1 !important;opacity:1 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button:is([data-help-key=\"concept_sort_check_answers\"],[data-help-key=\"concept_sort_retry_incorrect\"],[data-move-here=\"true\"]):not(:disabled){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button:disabled{background-color:#000000 !important;border:2px dashed #94a3b8 !important;color:#cbd5e1 !important;opacity:1 !important;}",
+  "  /* Wave 25: Shared DiagramSortTip, GameReviewScreen, SpeakButton & all Organizer/Sort Games (Timeline, Venn, Cause-Effect, T-Chart, ConceptMap/ProblemSolution/Fishbone/Outline, Pipeline, MultiZone/Frayer/STW/StoryMap, SyntaxScramble) */",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) :where([data-diagram-sort-tip],[data-diagram-sort-hint]){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"]{background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"] [data-review-row=\"correct\"]{background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-ok,#126836) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"] [data-review-row=\"incorrect\"]{background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-err,#b21f24) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"] [data-review-row] :where(div,p,span):not([data-review-badge]){color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"] [data-review-badge=\"correct\"]{background-color:var(--allo-rt-ok,#126836) !important;color:#ffffff !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"] [data-review-badge=\"incorrect\"]{background-color:var(--allo-rt-err,#b21f24) !important;color:#ffffff !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"] [data-game-review-footer=\"true\"]{background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"] :where(button){background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"] button[data-org-primary-btn=\"true\"]{background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) button[data-speak-btn=\"true\"]{background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-link,#1e4ed2) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) button[data-speak-btn=\"true\"][data-speaking=\"true\"]{background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-err,#b21f24) !important;color:var(--allo-rt-err,#b21f24) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game]:not([data-organizer-game=\"multi-zone\"]),[data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-modal=\"true\"]{background-color:var(--allo-rt-bg,#fff1e6) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-canvas=\"true\"]{background-color:var(--allo-rt-bg,#fff1e6) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-dots=\"true\"]{opacity:0 !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where([data-org-bank=\"true\"],[data-org-zone=\"true\"],[data-org-subdialog=\"true\"],[data-org-pill=\"true\"],[data-org-banner=\"true\"],[data-org-explain=\"true\"],[data-org-divider=\"true\"],[data-org-move-pill=\"true\"]){background-image:none !important;background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-zone=\"venn\"]{background-image:none !important;background-color:color-mix(in srgb,var(--allo-rt-surface-raised,#fffaf5) 86%,transparent) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-zone-active=\"true\"]{border-color:var(--allo-rt-link,#1e4ed2) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where([data-org-zone-header=\"true\"],[data-org-badge=\"true\"],[data-org-track=\"true\"]){background-image:none !important;background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where([data-org-score=\"true\"],[data-org-status-pill=\"true\"]){background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where(h1,h2,h3,h4,p,span,strong,li,div){color:inherit;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where(h1,h2,h3,h4,p,strong,li){color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-score=\"true\"] span{color:var(--allo-rt-link,#1e4ed2) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-accent-pill=\"true\"]{background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-accent-pill=\"true\"] :where(div,span,svg){color:#ffffff !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-card=\"true\"]{background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-card=\"true\"][data-org-state=\"selected\"]{background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :is([data-org-state=\"correct\"],[data-org-state=\"won\"],[data-org-date=\"true\"]){background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-ok,#126836) !important;color:var(--allo-rt-ok,#126836) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :is([data-org-state=\"correct\"],[data-org-state=\"won\"]) :where(h3,h4,p,span,li,div):not([data-pb-branch]):not([data-pb-step-num]){color:var(--allo-rt-ok,#126836) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-state=\"incorrect\"]{background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-err,#b21f24) !important;color:var(--allo-rt-err,#b21f24) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-state=\"incorrect\"] :where(h3,h4,p,span,li,div):not([data-pb-branch]):not([data-pb-step-num]){color:var(--allo-rt-err,#b21f24) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-complete-status=\"true\"]{color:var(--allo-rt-ok,#126836) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-dot=\"idle\"]{background-color:var(--allo-rt-border,#a85b2f) !important;border-color:var(--allo-rt-bg,#fff1e6) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-dot=\"won\"]{background-color:var(--allo-rt-ok,#126836) !important;border-color:var(--allo-rt-bg,#fff1e6) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where(button,select){background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] button[data-org-card-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:inherit !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] button[data-org-inline-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:var(--allo-rt-link,#1e4ed2) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] button[data-org-primary-btn=\"true\"]:not(:disabled){background-image:none !important;background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] button[data-org-danger-btn=\"true\"]:not(:disabled){background-image:none !important;background-color:var(--allo-rt-err,#b21f24) !important;border-color:var(--allo-rt-err,#b21f24) !important;color:#ffffff !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] button[data-org-chip=\"placed\"]{background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:var(--allo-rt-link,#1e4ed2) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] button[data-org-chip=\"correct\"]{background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-ok,#126836) !important;color:var(--allo-rt-ok,#126836) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-pb-arrow=\"idle\"]{stroke:var(--allo-rt-link,#1e4ed2) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-pb-arrow=\"ok\"]{stroke:var(--allo-rt-ok,#126836) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-pb-arrow=\"err\"]{stroke:var(--allo-rt-err,#b21f24) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-pb-marker=\"idle\"]{fill:var(--allo-rt-link,#1e4ed2) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-pb-marker=\"ok\"]{fill:var(--allo-rt-ok,#126836) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-pb-marker=\"err\"]{fill:var(--allo-rt-err,#b21f24) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-pb-branch=\"done\"],[data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-pb-step-num=\"true\"]{background-color:var(--allo-rt-ok,#126836) !important;color:#ffffff !important;border-color:var(--allo-rt-bg,#fff1e6) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-pb-branch=\"pending\"]{background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) :where([data-diagram-sort-tip],[data-diagram-sort-hint]){background-color:#3b2606 !important;border-color:#f59e0b !important;color:#fef3c7 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-game-review=\"true\"]{color-scheme:dark;background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-game-review=\"true\"] [data-game-header=\"true\"]{background-image:none !important;background-color:#1e1b4b !important;border-bottom:1px solid #475569 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-game-review=\"true\"] [data-review-row=\"correct\"]{background-color:#064e3b !important;border-color:#34d399 !important;color:#d1fae5 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-game-review=\"true\"] [data-review-row=\"incorrect\"]{background-color:#450a0a !important;border-color:#f87171 !important;color:#fecaca !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-game-review=\"true\"] [data-review-row] :where(div,p,span):not([data-review-badge]){color:inherit !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-game-review=\"true\"] [data-game-review-footer=\"true\"]{background-color:#1e293b !important;border-color:#475569 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-game-review=\"true\"] :where(button){background-color:#1e293b !important;border:1px solid #64748b !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-game-review=\"true\"] button[data-org-primary-btn=\"true\"]{background-color:#4338ca !important;border-color:#a5b4fc !important;color:#ffffff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) button[data-speak-btn=\"true\"]{background-color:#1e293b !important;border:1px solid #818cf8 !important;color:#e0e7ff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) button[data-speak-btn=\"true\"][data-speaking=\"true\"]{background-color:#7f1d1d !important;border-color:#fca5a5 !important;color:#fecaca !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game]:not([data-organizer-game=\"multi-zone\"]),:is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-modal=\"true\"]{color-scheme:dark;background-color:#0f172a !important;color:#f8fafc !important;border-color:#475569 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-game-header=\"true\"]{background-image:none !important;background-color:#1e1b4b !important;border-bottom:1px solid #475569 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-game-header=\"true\"] :where(h3,p,span,button,div){color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-score=\"true\"]{background-color:#312e81 !important;border:1px solid #a5b4fc !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-score=\"true\"] span{color:#e0e7ff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-canvas=\"true\"]{background-color:#0f172a !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-dots=\"true\"]{opacity:0 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where([data-org-bank=\"true\"],[data-org-zone=\"true\"],[data-org-subdialog=\"true\"],[data-org-pill=\"true\"],[data-org-banner=\"true\"],[data-org-explain=\"true\"],[data-org-divider=\"true\"],[data-org-move-pill=\"true\"]){background-image:none !important;background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-zone=\"venn\"]{background-image:none !important;background-color:rgba(30,41,59,0.78) !important;border-color:#818cf8 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-help-key=\"venn_drop_zone_a\"]{border-color:#f472b6 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-help-key=\"venn_drop_zone_b\"]{border-color:#60a5fa !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-zone-active=\"true\"]{border-color:#fde047 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-zone-header=\"true\"]{background-image:none !important;background-color:#312e81 !important;border-color:#818cf8 !important;color:#e0e7ff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-track=\"true\"]{background-color:#475569 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-badge=\"true\"]{background-color:#334155 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-status-pill=\"true\"]{background-color:#1e293b !important;border-color:#fbbf24 !important;color:#fde68a !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-accent-pill=\"true\"]{background-color:#4338ca !important;border:1px solid #a5b4fc !important;color:#ffffff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-accent-pill=\"true\"] :where(div,span,svg){color:#ffffff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where(h1,h2,h3,h4,p,strong,li){color:#f1f5f9 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-orange-800,.text-teal-800){color:#e2e8f0 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where(.text-indigo-600,.text-indigo-700,.text-indigo-900){color:#a5b4fc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where(.text-amber-700,.text-amber-800){color:#fde68a !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-card=\"true\"]{background-color:#0f172a !important;border-color:#64748b !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-card=\"true\"][data-org-state=\"selected\"]{background-color:#312e81 !important;border-color:#fde047 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :is([data-org-state=\"correct\"],[data-org-state=\"won\"],[data-org-date=\"true\"]){background-color:#064e3b !important;border-color:#34d399 !important;color:#d1fae5 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :is([data-org-state=\"correct\"],[data-org-state=\"won\"]) :where(h3,h4,p,span,li,div):not([data-pb-branch]):not([data-pb-step-num]){color:#d1fae5 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-state=\"incorrect\"]{background-color:#450a0a !important;border-color:#f87171 !important;color:#fecaca !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-state=\"incorrect\"] :where(h3,h4,p,span,li,div):not([data-pb-branch]):not([data-pb-step-num]){color:#fecaca !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-complete-status=\"true\"]{color:#86efac !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-dot=\"idle\"]{background-color:#6366f1 !important;border-color:#0f172a !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-dot=\"won\"]{background-color:#22c55e !important;border-color:#0f172a !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where(button,select){background-color:#1e293b !important;border:1px solid #64748b !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-card-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:inherit !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-inline-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:#93c5fd !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-dest-btn=\"true\"]{background-color:#1e1b4b !important;border-color:#818cf8 !important;color:#e0e7ff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-hint-btn=\"true\"]{background-color:#451a03 !important;border-color:#f59e0b !important;color:#fef3c7 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-primary-btn=\"true\"]:not(:disabled){background-image:none !important;background-color:#4338ca !important;border-color:#a5b4fc !important;color:#ffffff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-danger-btn=\"true\"]:not(:disabled){background-image:none !important;background-color:#991b1b !important;border-color:#fca5a5 !important;color:#ffffff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-chip=\"pool\"]{background-color:#0f172a !important;border-color:#64748b !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-chip=\"placed\"]{background-color:#312e81 !important;border-color:#818cf8 !important;color:#e0e7ff !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-chip=\"correct\"]{background-color:#064e3b !important;border-color:#34d399 !important;color:#d1fae5 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button:disabled{border-style:dashed !important;opacity:0.72 !important;color:#cbd5e1 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-pb-arrow=\"idle\"]{stroke:#a5b4fc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-pb-arrow=\"ok\"]{stroke:#4ade80 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-pb-arrow=\"err\"]{stroke:#f87171 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-pb-marker=\"idle\"]{fill:#a5b4fc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-pb-marker=\"ok\"]{fill:#4ade80 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-pb-marker=\"err\"]{fill:#f87171 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-pb-port=\"idle\"]{background-color:#1e293b !important;border-color:#94a3b8 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-pb-grip=\"true\"]{color:#cbd5e1 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-diagram-sort-tip],[data-diagram-sort-hint]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"],:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"] :where([data-game-header=\"true\"],[data-game-review-footer=\"true\"]){background-image:none !important;background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"] :where(button){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"] button[data-org-primary-btn=\"true\"]{background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) button[data-speak-btn=\"true\"]{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) button[data-speak-btn=\"true\"][data-speaking=\"true\"]{background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game]:not([data-organizer-game=\"multi-zone\"]),:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-modal=\"true\"]{color-scheme:dark;background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-canvas=\"true\"]{background-color:#000000 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-dots=\"true\"]{opacity:0 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] :where([data-game-header=\"true\"],[data-org-score=\"true\"],[data-org-bank=\"true\"],[data-org-zone=\"true\"],[data-org-zone-header=\"true\"],[data-org-subdialog=\"true\"],[data-org-pill=\"true\"],[data-org-accent-pill=\"true\"],[data-org-status-pill=\"true\"],[data-org-banner=\"true\"],[data-org-explain=\"true\"],[data-org-divider=\"true\"],[data-org-move-pill=\"true\"],[data-org-badge=\"true\"],[data-org-card=\"true\"]){background-image:none !important;background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-zone=\"venn\"]{background-image:none !important;background-color:rgba(0,0,0,0.84) !important;border:3px solid #ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-help-key=\"venn_drop_zone_b\"]{border-style:dashed !important;border-color:#00ffff !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-zone-active=\"true\"]{border-color:#00ff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-track=\"true\"]{background-color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] :where(h1,h2,h3,h4,p,span,strong,li,div,svg){color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"][data-game-review=\"true\"] [data-review-row=\"correct\"]{background-color:#000000 !important;border:2px solid #00ff00 !important;color:#00ff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"][data-game-review=\"true\"] [data-review-row=\"incorrect\"]{background-color:#000000 !important;border:2px dashed #ff8080 !important;color:#ff8080 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"][data-game-review=\"true\"] [data-review-row] :where(div,p,span):not([data-review-badge]){color:inherit !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"][data-game-review=\"true\"] [data-review-badge=\"correct\"]{background-color:#00ff00 !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"][data-game-review=\"true\"] [data-review-badge=\"incorrect\"]{background-color:#ff8080 !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-card=\"true\"][data-org-state=\"selected\"]{background-color:#ffff00 !important;border:3px solid #ffff00 !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-card=\"true\"][data-org-state=\"selected\"] :where(h4,p,span,li,div,button,svg){color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] :is([data-org-state=\"correct\"],[data-org-state=\"won\"],[data-org-date=\"true\"]){background-color:#000000 !important;border:3px solid #00ff00 !important;color:#00ff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] :is([data-org-state=\"correct\"],[data-org-state=\"won\"]) :where(h3,h4,p,span,li,div,svg):not([data-pb-branch]):not([data-pb-step-num]){color:#00ff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-state=\"incorrect\"]{background-color:#000000 !important;border:3px dashed #ff8080 !important;color:#ff8080 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-state=\"incorrect\"] :where(h3,h4,p,span,li,div,svg):not([data-pb-branch]):not([data-pb-step-num]){color:#ff8080 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-complete-status=\"true\"]{color:#00ff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-dot=\"idle\"]{background-color:#ffff00 !important;border-color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-dot=\"won\"]{background-color:#00ff00 !important;border-color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] :where(button,select){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] button[data-org-card-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:inherit !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] button[data-org-inline-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] button[data-org-primary-btn=\"true\"]:not(:disabled){background-image:none !important;background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] button[data-org-primary-btn=\"true\"]:not(:disabled) :where(span,svg){color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] button[data-org-danger-btn=\"true\"]:not(:disabled){background-image:none !important;background-color:#ff8080 !important;border:2px solid #ff8080 !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] button[data-org-chip=\"placed\"]{background-color:#000000 !important;border:2px solid #00ffff !important;color:#00ffff !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] button[data-org-chip=\"correct\"]{background-color:#000000 !important;border:2px solid #00ff00 !important;color:#00ff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] button:disabled{background-color:#000000 !important;border:2px dashed #94a3b8 !important;color:#cbd5e1 !important;opacity:1 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-arrow=\"idle\"]{stroke:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-arrow=\"ok\"]{stroke:#00ff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-arrow=\"err\"]{stroke:#ff8080 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-marker=\"idle\"]{fill:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-marker=\"ok\"]{fill:#00ff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-marker=\"err\"]{fill:#ff8080 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-port]{background-color:#000000 !important;border-color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-port=\"active\"],:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-port=\"connected\"]{background-color:#ffff00 !important;border-color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-port=\"active\"] svg{color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-branch=\"pending\"]{background-color:#ffff00 !important;border-color:#000000 !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-branch=\"pending\"] svg{color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-branch=\"done\"],:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-step-num=\"true\"]{background-color:#00ff00 !important;border-color:#000000 !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-branch=\"done\"] svg{color:#000000 !important;}",
+  '}',
   '[role="dialog"] :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation;}',
   '@media (forced-colors: active){[role="dialog"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}',
   '@media (prefers-reduced-motion: reduce){[role="dialog"],[role="dialog"] *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}}'
@@ -456,7 +766,11 @@ var GAME_HOVER_CSS = [
 var ensureGameHoverStyles = function() {
   try {
     if (typeof document === 'undefined' || !document.head) return;
-    if (document.getElementById(GAME_HOVER_STYLE_ID)) return;
+    var existing = document.getElementById(GAME_HOVER_STYLE_ID);
+    if (existing) {
+      if (existing.textContent !== GAME_HOVER_CSS) existing.textContent = GAME_HOVER_CSS;
+      return;
+    }
     var el = document.createElement('style');
     el.id = GAME_HOVER_STYLE_ID;
     el.textContent = GAME_HOVER_CSS;
@@ -465,12 +779,16 @@ var ensureGameHoverStyles = function() {
 };
 
 // ── Theme toggle for game headers ──
-const GameThemeToggle = () => {
+const GameThemeToggle = ({ showReadingSettings = true, variant = 'header' } = {}) => {
   let isDark = false, isContrast = false;
   try { isDark = !!document.querySelector('.theme-dark'); isContrast = !!document.querySelector('.theme-contrast'); } catch(e) {}
-  const canOpenReading = typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function';
+  const canOpenReading = showReadingSettings && typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function';
   const rawRsLabel = (typeof window !== 'undefined' && typeof window.__alloT === 'function') ? window.__alloT('settings.reading_settings') : '';
   const rsLabel = rawRsLabel && rawRsLabel !== 'settings.reading_settings' ? rawRsLabel : 'Reading settings';
+  const isSurface = variant === 'surface';
+  const btnCls = isSurface
+    ? 'min-w-11 min-h-11 px-2.5 py-2 rounded-full transition-colors flex items-center justify-center gap-1 text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-300 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2'
+    : 'min-w-11 min-h-11 p-2 hover:bg-white/20 rounded-full transition-colors flex items-center justify-center gap-1 text-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700';
   return (
     <>
       {canOpenReading && (
@@ -478,7 +796,7 @@ const GameThemeToggle = () => {
           type="button"
           data-game-reading-settings="true"
           onClick={(e) => { if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(e.currentTarget); }}
-          className="min-w-11 min-h-11 px-2.5 py-2 hover:bg-white/20 rounded-full transition-colors flex items-center justify-center gap-1 text-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700"
+          className={isSurface ? btnCls : 'min-w-11 min-h-11 px-2.5 py-2 hover:bg-white/20 rounded-full transition-colors flex items-center justify-center gap-1 text-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700'}
           aria-label={rsLabel}
           title={rsLabel}
         >
@@ -487,7 +805,7 @@ const GameThemeToggle = () => {
       )}
       <button
         onClick={() => { if (typeof window.AlloToggleTheme === 'function') window.AlloToggleTheme(); }}
-        className="min-w-11 min-h-11 p-2 hover:bg-white/20 rounded-full transition-colors flex items-center justify-center gap-1 text-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700"
+        className={btnCls}
         aria-label={(typeof window !== 'undefined' && window.__alloT) ? window.__alloT("a11y.toggle_theme_full") : _alloW2DT("games.ui.toggle_theme", "Toggle theme")}
         title={isContrast ? _alloW2DT("games.ui.high_contrast", "High Contrast") : isDark ? _alloW2DT("games.ui.dark_mode", "Dark Mode") : _alloW2DT("games.ui.light_mode", "Light Mode")}
         type="button"
@@ -542,7 +860,9 @@ const SpeakButton = ({ text, size = 13, className = "" }) => {
   return (
     <button
       onClick={handleClick}
-      className={`inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors ${isThisPlaying ? 'bg-rose-100 hover:bg-rose-200 text-rose-700 motion-safe:animate-pulse' : 'bg-indigo-100 hover:bg-indigo-200 text-indigo-600'} ${className}`}
+      data-speak-btn="true"
+      data-speaking={isThisPlaying ? 'true' : 'false'}
+      className={`inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors ${isThisPlaying ? 'bg-rose-100 hover:bg-rose-200 text-rose-700 motion-safe:animate-pulse' : 'bg-indigo-100 hover:bg-indigo-200 text-indigo-700'} ${className}`}
       aria-label={ariaLabel}
       aria-pressed={isThisPlaying}
       title={title}
@@ -581,23 +901,23 @@ const GameReviewScreen = ({ score, title, items, onPlayAgain, onClose, t, onPrac
   const correct = items.filter(i => i.status === 'correct').length;
   const total = items.length;
   return (
-    <div role="region" aria-labelledby={reviewTitleId} className={`mt-4 bg-white rounded-2xl border-2 border-indigo-100 shadow-lg overflow-hidden${useReducedMotion() ? '' : ' animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300'}`}>
-      <div className="bg-gradient-to-r from-indigo-700 to-purple-700 p-4 text-white text-center">
+    <div role="region" aria-labelledby={reviewTitleId} data-game-review="true" className={`mt-4 bg-white rounded-2xl border-2 border-indigo-100 shadow-lg overflow-hidden${useReducedMotion() ? '' : ' animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300'}`}>
+      <div data-game-header="true" className="bg-gradient-to-r from-indigo-700 to-purple-700 p-4 text-white text-center">
         <h3 ref={reviewTitleRef} tabIndex={-1} id={reviewTitleId} aria-describedby={reviewTitleId + '-summary'} className="text-xl font-black">{title || _alloW2DT("games.ui.review", "Review")}</h3>
         <div id={reviewTitleId + '-summary'} className="flex flex-wrap items-center justify-center gap-3 mt-2">
-          <span className="bg-white/20 px-3 py-1 rounded-full text-sm font-bold">{score} {_alloW2DT("games.ui.pts", "pts")}</span>
-          <span className="bg-white/20 px-3 py-1 rounded-full text-sm font-bold">{correct}/{total} {gameMessage(t, 'common.correct', 'correct')}</span>
+          <span data-org-score="true" className="bg-slate-950/35 px-3 py-1 rounded-full text-sm font-bold text-white border border-white/30">{score} {_alloW2DT("games.ui.pts", "pts")}</span>
+          <span data-org-score="true" className="bg-slate-950/35 px-3 py-1 rounded-full text-sm font-bold text-white border border-white/30">{correct}/{total} {gameMessage(t, 'common.correct', 'correct')}</span>
         </div>
       </div>
       <div className="max-h-[300px] overflow-y-auto custom-scrollbar p-3">
         <div className="space-y-2">
           {items.map((item, idx) => (
-            <div key={idx} className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${
+            <div key={idx} data-review-row={item.status === 'correct' ? 'correct' : 'incorrect'} className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${
               item.status === 'correct' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
             }`}>
               <div aria-hidden="true" className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-black ${
                 item.status === 'correct' ? 'bg-green-700 text-white' : 'bg-red-700 text-white'
-              }`}>
+              }`} data-review-badge={item.status === 'correct' ? 'correct' : 'incorrect'}>
                 {item.status === 'correct' ? '\u2713' : '\u2717'}
               </div>
               <span className="sr-only">{item.status === 'correct' ? gameMessage(t, 'common.correct', 'Correct') : item.status === 'unanswered' ? gameMessage(t, 'games.review.unanswered', 'Not answered') : gameMessage(t, 'common.incorrect', 'Incorrect')}</span>
@@ -611,12 +931,12 @@ const GameReviewScreen = ({ score, title, items, onPlayAgain, onClose, t, onPrac
           ))}
         </div>
       </div>
-      <div className="p-3 border-t border-slate-200 flex flex-wrap gap-2 justify-center">
+      <div data-game-review-footer="true" className="p-3 border-t border-slate-200 flex flex-wrap gap-2 justify-center">
         {onPractice && practiceCount > 0 && <button type="button" data-game-review-practice onClick={onPractice} className="min-h-11 px-5 py-2 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2">{gameMessage(t, 'games.review.practice_words', 'Practice these words')} ({practiceCount})</button>}
-        <button type="button" onClick={onPlayAgain} className="min-h-11 px-5 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+        <button type="button" data-org-primary-btn="true" onClick={onPlayAgain} className="min-h-11 px-5 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
           <RefreshCw size={14} aria-hidden="true" /> {playAgainLabel || gameMessage(t, 'memory.play_again', 'Play Again')}
         </button>
-        <button type="button" onClick={onClose} className="min-h-11 px-5 py-2 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+        <button type="button" onClick={onClose} className="min-h-11 px-5 py-2 rounded-full text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
           {t('common.close') || 'Close'}
         </button>
       </div>
@@ -1013,7 +1333,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
                 data-help-key="memory_card_item"
               >
                 <div className={`w-full h-full ${!useReducedMotion() ? 'transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]' : ''} transform-style-3d rounded-xl border-2 ${isFlipped ? `rotate-y-180 ${isMismatch ? 'border-red-400 shadow-lg shadow-red-200' : isMatched ? 'border-green-400 shadow-lg shadow-green-200' : 'border-indigo-300 shadow-md'}` : 'rotate-y-0 border-slate-200 bg-white shadow-sm group-hover:shadow-md'}`}>
-                  <div className="absolute inset-0 backface-hidden flex items-center justify-center rounded-xl overflow-hidden bg-gradient-to-br from-indigo-100 via-indigo-100 to-indigo-200 group-hover:from-indigo-200 group-hover:to-indigo-300 transition-colors">
+                  <div data-memory-face="back" className="absolute inset-0 backface-hidden flex items-center justify-center rounded-xl overflow-hidden bg-gradient-to-br from-indigo-100 via-indigo-100 to-indigo-200 group-hover:from-indigo-200 group-hover:to-indigo-300 transition-colors">
                     <div className="absolute inset-0 opacity-40" style={{
                       backgroundImage: 'radial-gradient(circle at 20% 20%, rgba(255,255,255,0.6) 0, transparent 40%), radial-gradient(circle at 80% 80%, rgba(99,102,241,0.25) 0, transparent 45%)'
                     }}></div>
@@ -1021,7 +1341,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
                       <HelpCircle size={20} strokeWidth={2.25} aria-hidden="true" />
                     </div>
                   </div>
-                  <div aria-hidden={!(isFlipped || isMatched)} className={`absolute inset-0 backface-hidden rotate-y-180 rounded-xl flex items-center justify-center p-2 text-center overflow-hidden ${isMismatch ? 'bg-red-50' : isMatched ? 'bg-green-50' : 'bg-white'}`}>
+                  <div data-memory-face="front" data-memory-state={isMismatch ? 'mismatch' : isMatched ? 'matched' : isFlipped ? 'flipped' : 'down'} aria-hidden={!(isFlipped || isMatched)} className={`absolute inset-0 backface-hidden rotate-y-180 rounded-xl flex items-center justify-center p-2 text-center overflow-hidden ${isMismatch ? 'bg-red-50' : isMatched ? 'bg-green-50' : 'bg-white'}`}>
                     {(isFlipped || isMatched) ? (card.type === 'image' ? (
                       <img loading="lazy"
                         src={card.content}
@@ -1566,6 +1886,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                         role="button"
                                         aria-label={`${t('matching.select_term_aria')}: ${item.term}`}
                                         aria-pressed={keyboardSelectedTerm === item.id}
+                                        data-matching-selected={keyboardSelectedTerm === item.id ? 'true' : undefined}
                                         className={`bg-indigo-50 border-2 border-indigo-100 p-3 rounded-lg w-full shadow-sm text-sm font-bold text-indigo-900 flex items-center justify-center text-center h-full break-words overflow-y-auto print:border-slate-300 print:bg-white print:text-black select-none cursor-pointer hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-400 transition-all ${keyboardSelectedTerm === item.id ? 'ring-4 ring-yellow-200 border-yellow-400 bg-yellow-50' : ''}`}
                                         data-help-key="matching_term_item"
                                     >
@@ -2018,9 +2339,9 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
      // bestScore intentionally preserved across resets within the same game session.
   };
   return (
-    <div ref={timelineDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="timeline-game-title" className={`fixed inset-0 z-[260] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none fade-in duration-300'}`}>
+    <div ref={timelineDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="timeline-game-title" data-organizer-game="timeline" className={`fixed inset-0 z-[260] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none fade-in duration-300'}`}>
        <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-       <div className="p-4 bg-indigo-600 text-white flex flex-wrap justify-between items-center gap-3 shrink-0 shadow-md z-20">
+       <div data-game-header="true" className="p-4 bg-indigo-600 text-white flex flex-wrap justify-between items-center gap-3 shrink-0 shadow-md z-20">
            <div>
                <h3 id="timeline-game-title" className="font-bold text-lg flex items-center gap-2">
                    <ListOrdered size={20} className="text-yellow-300" aria-hidden="true"/> {t('timeline.game.header')}
@@ -2028,11 +2349,11 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                <p className="text-xs text-indigo-50">{t('timeline.game.desc')}</p>
            </div>
            <div className="flex flex-wrap items-center gap-3">
-               <div className="bg-indigo-800/50 px-4 py-1.5 rounded-full border border-indigo-500 flex items-center gap-2">
+               <div data-org-score="true" className="bg-indigo-800/70 px-4 py-1.5 rounded-full border border-indigo-400 flex items-center gap-2">
                    <Trophy size={14} className="text-yellow-300" aria-hidden="true"/>
                    <span className="font-bold text-sm">{gamePointsLabel(t, score)}</span>
                </div>
-               <label className="min-h-11 flex items-center gap-1.5 text-xs text-indigo-100 bg-indigo-800/50 px-2.5 py-1.5 rounded-full border border-indigo-500 cursor-pointer" title={t('timeline.game.image_size_title') || 'Adjust card image size for accessibility'}>
+               <label data-org-score="true" className="min-h-11 flex items-center gap-1.5 text-xs text-indigo-50 bg-indigo-800/70 px-2.5 py-1.5 rounded-full border border-indigo-400 cursor-pointer" title={t('timeline.game.image_size_title') || 'Adjust card image size for accessibility'}>
                    <span className="font-bold uppercase tracking-wider text-xs">{t('timeline.game.image_size_label') || 'Image'}</span>
                    <input
                        type="range" min={64} max={300} step={16}
@@ -2048,56 +2369,56 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                <button ref={timelineCloseRef} type="button" onClick={onClose} className="min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-indigo-500 rounded-full transition-colors focus:ring-2 focus:ring-white" aria-label={t('timeline.game.close_aria')}><X size={24} aria-hidden="true"/></button>
            </div>
        </div>
-       <div className="flex-grow overflow-y-auto p-6 bg-slate-100 relative custom-scrollbar">
+       <div data-org-canvas="true" className="flex-grow overflow-y-auto p-6 bg-slate-100 relative custom-scrollbar">
            {isWon && !answerRevealed && !reducedMotion && <ConfettiExplosion />}
            {answerRevealed && (
-               <div className="max-w-3xl mx-auto mb-4 px-4 py-3 bg-slate-100 border border-slate-400 rounded-lg text-slate-700 text-sm font-medium text-center">
+               <div data-org-banner="true" className="max-w-3xl mx-auto mb-4 px-4 py-3 bg-slate-100 border border-slate-400 rounded-lg text-slate-800 text-sm font-medium text-center">
                    👁 {t('timeline.game.answer_revealed_banner') || 'Answer revealed — no points this round. Play again to try for a score.'}
                </div>
            )}
            <div className="max-w-3xl mx-auto relative min-h-full pb-20">
                {!isWon && (
                    <div className="sticky top-0 z-30 flex flex-col items-center gap-2 mb-8">
-                       <div className={`bg-white/90 backdrop-blur-sm px-6 py-2 rounded-full border border-indigo-100 shadow-sm text-indigo-600 text-xs font-bold uppercase tracking-wider flex items-center gap-2${reducedMotion ? '' : ' animate-in motion-reduce:animate-none slide-in-from-top-2'}`}>
+                       <div data-org-pill="true" className={`bg-white/95 backdrop-blur-sm px-6 py-2 rounded-full border border-indigo-200 shadow-sm text-indigo-700 text-xs font-bold uppercase tracking-wider flex items-center gap-2${reducedMotion ? '' : ' animate-in motion-reduce:animate-none slide-in-from-top-2'}`}>
                            <ArrowDown size={14} aria-hidden="true" /> {t('timeline.game.arrange_instruction')} <ArrowDown size={14} aria-hidden="true" />
                        </div>
                        {progressionLabel && (
-                           <div className={`bg-indigo-600 text-white px-4 py-1.5 rounded-full text-xs font-bold flex flex-col items-center gap-0.5 shadow-md${reducedMotion ? '' : ' animate-in motion-reduce:animate-none slide-in-from-top-3'}`}>
+                           <div data-org-accent-pill="true" className={`bg-indigo-700 text-white px-4 py-1.5 rounded-full text-xs font-bold flex flex-col items-center gap-0.5 shadow-md${reducedMotion ? '' : ' animate-in motion-reduce:animate-none slide-in-from-top-3'}`}>
                                <div className="flex items-center gap-2">
-                                   <span className="opacity-70">{t('timeline.order_by')}</span> {progressionLabel}
+                                   <span className="text-indigo-100">{t('timeline.order_by')}</span> {progressionLabel}
                                </div>
                                {progressionLabelEn && progressionLabelEn !== progressionLabel && (
-                                   <div className="text-xs font-normal italic opacity-80">{progressionLabelEn}</div>
+                                   <div className="text-xs font-normal italic text-indigo-100">{progressionLabelEn}</div>
                                )}
                            </div>
                        )}
                        <div className="flex flex-wrap gap-2 justify-center">
                            {lastCorrectCount !== null && !isWon && (
-                               <div className="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                               <div data-org-status-pill="true" className="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
                                    {lastCorrectCount} / {items.length} {t('timeline.game.in_correct_position') || 'in correct position'}
                                </div>
                            )}
                            {bestScore > 0 && (
-                               <div className="bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                               <div data-org-status-pill="true" className="bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
                                    {t('timeline.game.best') || 'Best'}: {gamePointsLabel(t, bestScore)}
                                </div>
                            )}
                            {hintsUsed > 0 && (
-                               <div className="bg-purple-50 text-purple-700 border border-purple-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                               <div data-org-status-pill="true" className="bg-purple-50 text-purple-700 border border-purple-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
                                    {t('timeline.game.hints_used', { n: hintsUsed }) || `${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} used`}
                                </div>
                            )}
                        </div>
                        {!hintHidden && attempts === 0 && keyboardLiftedIdx === null && items.length > 0 && (
-                           <div className="text-xs text-slate-600 italic flex items-center gap-2">
+                           <div className="text-xs text-slate-700 italic flex items-center gap-2">
                                <span>{t('timeline.game.keyboard_hint') || 'Keyboard: Enter to lift, ↑/↓ to move, Enter to drop.'}</span>
-                               <button type="button" onClick={() => setHintHidden(true)} className="min-w-11 min-h-11 rounded underline hover:text-slate-700 focus:ring-2 focus:ring-indigo-500" aria-label={t('common.dismiss') || 'Dismiss'}>×</button>
+                               <button type="button" data-org-inline-btn="true" onClick={() => setHintHidden(true)} className="min-w-11 min-h-11 rounded underline hover:text-slate-900 focus:ring-2 focus:ring-indigo-500" aria-label={t('common.dismiss') || 'Dismiss'}>×</button>
                            </div>
                        )}
                    </div>
                )}
                <div className="relative ps-8 sm:ps-0">
-                   <div className="absolute left-3 sm:left-1/2 top-0 bottom-0 w-1.5 bg-indigo-100 rounded-full -translate-x-1/2 z-0"></div>
+                   <div data-org-track="true" className="absolute left-3 sm:left-1/2 top-0 bottom-0 w-1.5 bg-indigo-100 rounded-full -translate-x-1/2 z-0"></div>
                    <div className="space-y-6 sm:space-y-0" role="list">
                        {items.map((item, idx) => {
                            const colorClass = TIMELINE_PASTEL_COLORS[item.colorIdx % TIMELINE_PASTEL_COLORS.length];
@@ -2121,25 +2442,25 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                data-help-key="timeline_draggable_item"
                            >
                                <div className={`hidden sm:block sm:w-1/2 ${!isLeft ? 'order-1' : 'order-2'}`}></div>
-                               <div style={isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : undefined} className={`absolute left-3 sm:left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full border-4 border-white shadow-sm z-20 ${reducedMotion ? '' : 'transition-all duration-300'} ${isWon && item.originalIndex === idx ? `bg-green-500 ${reducedMotion ? '' : 'scale-110'}` : 'bg-indigo-300 group-hover:bg-indigo-500'}`}>
+                               <div data-org-dot={isWon && item.originalIndex === idx ? 'won' : 'idle'} style={isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : undefined} className={`absolute left-3 sm:left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full border-4 border-white shadow-sm z-20 ${reducedMotion ? '' : 'transition-all duration-300'} ${isWon && item.originalIndex === idx ? `bg-green-500 ${reducedMotion ? '' : 'scale-110'}` : 'bg-indigo-300 group-hover:bg-indigo-500'}`}>
                                    {isWon && item.originalIndex === idx && (
                                        <div className={`absolute -right-1 -top-1 text-green-500 opacity-75${reducedMotion ? '' : ' animate-ping motion-reduce:animate-none'}`}><CheckCircle2 size={24} aria-hidden="true"/></div>
                                    )}
                                </div>
                                <div className={`sm:w-1/2 ps-10 sm:ps-0 ${isLeft ? 'sm:pe-12 sm:text-end order-1' : 'sm:ps-12 sm:text-start order-2'} ${reducedMotion ? '' : 'transition-all duration-300'}`}>
-                                   <div style={isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : undefined} className={`
+                                   <div data-org-card="true" data-org-state={isWon ? 'won' : isLifted ? 'selected' : 'idle'} style={isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : undefined} className={`
                                        relative p-5 rounded-2xl border-2 shadow-sm
                                        ${isWon
-                                           ? 'bg-green-50 border-green-200 opacity-90'
+                                           ? 'bg-green-50 border-green-200 opacity-95'
                                            : `${colorClass} hover:shadow-md cursor-grab active:cursor-grabbing ${reducedMotion ? '' : 'transition-all transform duration-200 hover:-translate-y-1'}`
                                        }
                                    `}>
-                                       <div className={`absolute top-3 ${isLeft ? 'right-3 sm:left-3 sm:right-auto' : 'right-3'} w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${isWon ? 'bg-green-200 text-green-800' : 'bg-black/5 text-slate-600'}`}>
+                                       <div data-org-badge="true" className={`absolute top-3 ${isLeft ? 'right-3 sm:left-3 sm:right-auto' : 'right-3'} w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${isWon ? 'bg-green-200 text-green-900' : 'bg-black/10 text-slate-800'}`}>
                                            {idx + 1}
                                        </div>
                                        <div className="pe-6 sm:px-2">
                                            {isWon && (item.date || item.date_en) && (
-                                               <div className={`inline-block px-2 py-0.5 rounded-md text-xs font-black uppercase tracking-wider mb-2 bg-green-100 text-green-800 ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in'}`}>
+                                               <div data-org-date="true" className={`inline-block px-2 py-0.5 rounded-md text-xs font-black uppercase tracking-wider mb-2 bg-green-100 text-green-800 ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in'}`}>
                                                    {item.date}
                                                </div>
                                            )}
@@ -2160,6 +2481,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                        <button
                                                            ref={el => itemButtonRefs.current[idx] = el}
                                                            type="button"
+                                                           data-org-card-btn="true"
                                                            aria-pressed={isLifted}
                                                            aria-label={`${item.event}. ${t('timeline.game.position_aria', {pos: idx + 1, total: items.length})}. ${isLifted ? t('timeline.game.lifted_aria') : t('timeline.game.lift_aria')}`}
                                                            onKeyDown={(event) => handleKeyDown(event, idx)}
@@ -2173,7 +2495,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                )}
                                            </div>
                                            {item.event_en && (
-                                               <div className={`text-xs italic mt-1 ${isWon ? 'text-green-700/70' : 'text-slate-600'}`}>
+                                               <div className={`text-xs italic mt-1 ${isWon ? 'text-green-800' : 'text-slate-700'}`}>
                                                    {item.event_en}
                                                </div>
                                            )}
@@ -2181,8 +2503,9 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                <>
                                                    <button
                                                        type="button"
+                                                       data-org-why-btn="true"
                                                        onClick={(e) => { e.stopPropagation(); handleExplainClick(item); }}
-                                                       className="min-h-11 mt-2 text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-white/70 border border-indigo-200 hover:border-indigo-400 rounded px-3 py-2 transition-colors inline-flex items-center gap-1 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                                       className="min-h-11 mt-2 text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-white/90 border border-indigo-300 hover:border-indigo-500 rounded px-3 py-2 transition-colors inline-flex items-center gap-1 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                                                        aria-label={t('timeline.game.why_aria') || 'Explain why this is out of place'}
                                                        aria-busy={explanations[item.originalIndex] === 'loading'}
                                                    >
@@ -2193,7 +2516,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                                : (t('timeline.game.why_label') || 'Why?'))}
                                                    </button>
                                                    {explanations[item.originalIndex] && explanations[item.originalIndex] !== 'loading' && (
-                                                       <div className="mt-1 p-2 bg-indigo-50 border border-indigo-200 rounded text-xs text-indigo-900 leading-snug text-start">
+                                                       <div data-org-explain="true" className="mt-1 p-2 bg-indigo-50 border border-indigo-200 rounded text-xs text-indigo-900 leading-snug text-start">
                                                            {explanations[item.originalIndex]}
                                                        </div>
                                                    )}
@@ -2201,12 +2524,12 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                            )}
                                        </div>
                                        {!isWon && (
-                                           <div className="absolute top-1/2 -translate-y-1/2 right-2 text-black/10 p-1 group-hover:text-black/20">
+                                           <div className="absolute top-1/2 -translate-y-1/2 right-2 text-black/15 p-1 group-hover:text-black/30">
                                                <GripVertical size={20} aria-hidden="true" />
                                            </div>
                                        )}
                                        {!isWon && (
-                                            <div className="absolute -right-3 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-100 bg-white/95 rounded-full p-1 shadow-sm border border-slate-200">
+                                            <div data-org-move-pill="true" className="absolute -right-3 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-100 bg-white/95 rounded-full p-1 shadow-sm border border-slate-300">
                                                 <button type="button" onClick={(e) => { e.stopPropagation(); moveItem(idx, 'up'); }} disabled={idx === 0} className="min-w-11 min-h-11 inline-flex items-center justify-center text-slate-700 hover:text-indigo-700 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 rounded" aria-label={t('move_up')} data-help-key="timeline_move_up"><ArrowUp size={14} aria-hidden="true"/></button>
                                                 <button type="button" onClick={(e) => { e.stopPropagation(); moveItem(idx, 'down'); }} disabled={idx === items.length - 1} className="min-w-11 min-h-11 inline-flex items-center justify-center text-slate-700 hover:text-indigo-700 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 rounded" aria-label={t('move_down')} data-help-key="timeline_move_down"><ArrowDown size={14} aria-hidden="true"/></button>
                                             </div>
@@ -2235,15 +2558,15 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
              </div>
            )}
        </div>
-       <div className="p-4 bg-white border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20">
-           <div className="text-xs font-bold text-slate-600 uppercase tracking-wider">
-               {isWon ? <span className="text-green-600 flex items-center gap-1"><CheckCircle2 size={16} aria-hidden="true"/> {t('timeline.game.complete')}</span> : t('timeline.game.attempts', { attempts })}
+       <div data-org-bank="true" className="p-4 bg-white border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20">
+           <div className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+               {isWon ? <span data-org-complete-status="true" className="text-green-700 flex items-center gap-1"><CheckCircle2 size={16} aria-hidden="true"/> {t('timeline.game.complete')}</span> : t('timeline.game.attempts', { attempts })}
            </div>
            <div className="flex flex-wrap gap-3">
                <button
                     type="button"
                     onClick={reset}
-                    className="min-h-11 px-5 py-2.5 rounded-full text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                    className="min-h-11 px-5 py-2.5 rounded-full text-xs font-bold text-slate-700 hover:bg-slate-100 border border-slate-300 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                     aria-label={t('timeline.game.reset_aria')}
                     data-help-key="timeline_reset_btn"
                >
@@ -2253,12 +2576,13 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                    <button
                        type="button"
                        onClick={useHint}
+                       data-org-hint-btn="true"
                        className="min-h-11 px-5 py-2.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2"
                        aria-label={t('timeline.game.hint_aria') || 'Use a hint'}
                        title={t('timeline.game.hint_tooltip') || 'Move one item to its correct position (-15 pts)'}
                        data-help-key="timeline_hint_btn"
                    >
-                       💡 {t('timeline.game.hint') || 'Hint'} <span className="text-xs opacity-60">({Math.ceil(items.length / 3) - hintsUsed} {t('common.left') || 'left'})</span>
+                       💡 {t('timeline.game.hint') || 'Hint'} <span className="text-xs font-semibold">({Math.ceil(items.length / 3) - hintsUsed} {t('common.left') || 'left'})</span>
                    </button>
                )}
                {!isWon && (
@@ -2270,6 +2594,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                            revealAnswer();
                        }}
                        onBlur={() => { if (confirmReveal) setConfirmReveal(false); }}
+                       data-org-danger-btn={confirmReveal ? 'true' : undefined}
                        className={`min-h-11 px-5 py-2.5 rounded-full text-xs font-bold border transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${confirmReveal ? 'bg-amber-100 text-amber-900 border-amber-500 hover:bg-amber-200' : 'bg-slate-50 text-slate-700 border-slate-400 hover:bg-slate-100'}`}
                        aria-label={confirmReveal ? (t('timeline.game.confirm_reveal_aria') || 'Confirm showing the correct answer with no points') : (t('timeline.game.reveal_aria') || 'Show the correct answer (no points awarded)')}
                        title={t('timeline.game.reveal_tooltip') || 'Reveal the correct order — no points awarded'}
@@ -2284,6 +2609,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                        aria-label={t('common.check_order')}
                         onClick={checkOrder}
                         disabled={items.length === 0}
+                        data-org-primary-btn="true"
                         className="min-h-11 px-6 py-2.5 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200 hover:shadow-indigo-300 flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed"
                         data-help-key="timeline_check_btn"
                    >
@@ -2696,7 +3022,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
         if (item.currentContainer === item.categoryId) {
             statusClass = "border-green-500 bg-green-50 ring-2 ring-green-200";
         } else {
-            statusClass = `border-red-400 bg-red-50 border-dashed${authoredExplanation ? '' : ' opacity-75'}`;
+            statusClass = 'border-red-400 bg-red-50 border-dashed';
         }
     }
     if (keyboardSelectedItemId === item.id) {
@@ -2717,6 +3043,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     return (
       <div
         key={item.id}
+        data-cs-card-state={isChecked && item.currentContainer !== 'deck' ? (item.currentContainer === item.categoryId ? 'correct' : 'wrong') : keyboardSelectedItemId === item.id ? 'selected' : locked ? 'locked' : 'idle'}
         data-concept-sort-item-id={isInteractiveCard ? undefined : item.id}
         data-help-key={isInteractiveCard ? undefined : 'concept_sort_card_item'}
         data-locked={locked ? 'true' : undefined}
@@ -2785,7 +3112,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
         {isChecked && item.currentContainer !== 'deck' && item.currentContainer !== item.categoryId && (
              <>
                <div className="absolute -top-2 -right-2 bg-red-700 text-white rounded-full p-0.5"><X size={12}/></div>
-               <div className="mt-1 text-xs font-bold text-red-600 text-center leading-tight">
+               <div className="mt-1 text-xs font-bold text-red-800 text-center leading-tight">
                  ✗ → {buckets.find(b => b.id === item.categoryId)?.label}
                </div>
                {!authoredExplanation && onExplainIncorrect && !studentAiOff && (() => {
@@ -2816,7 +3143,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
         {isChecked && item.currentContainer === item.categoryId && (
              <>
                <div className="absolute -top-2 -right-2 bg-green-700 text-white rounded-full p-0.5"><CheckCircle2 size={12}/></div>
-               <div className="mt-1 text-xs font-bold text-green-600 text-center">✓</div>
+               <div className="mt-1 text-xs font-bold text-green-800 text-center">✓</div>
              </>
         )}
         {canReview && authoredExplanation && (
@@ -2871,15 +3198,15 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
   return (
     <div ref={conceptSortDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="concept-sort-game-title" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${useReducedMotion() ? '' : ' animate-in motion-reduce:animate-none fade-in duration-300'}`} data-help-key="concept_sort_game">
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
-      <div className="p-4 bg-indigo-600 text-white flex justify-between items-center shrink-0 shadow-md z-20" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
+      <div data-game-header="true" className="p-4 bg-indigo-600 text-white flex justify-between items-center shrink-0 shadow-md z-20" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
         <div>
             <h3 id="concept-sort-game-title" className="font-bold text-lg flex items-center gap-2" data-help-key="concept_sort_header">
                 <Filter size={20} className="text-yellow-300"/> {t('concept_sort.title')}
             </h3>
-            <p className="text-xs text-indigo-200">{t('concept_sort.subtitle')}</p>
+            <p className="text-xs text-indigo-100">{t('concept_sort.subtitle')}</p>
         </div>
         <div className="flex items-center gap-4">
-            <div className="bg-indigo-800/50 px-4 py-1.5 rounded-full border border-indigo-500 flex items-center gap-2">
+            <div data-cs-score-pill="true" className="bg-indigo-800/50 px-4 py-1.5 rounded-full border border-indigo-500 flex items-center gap-2">
                 <Trophy size={14} className="text-yellow-300"/>
                 <span className="font-bold text-sm">{gamePointsLabel(t, score)}</span>
             </div>
@@ -2908,7 +3235,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                             onDrop={(e) => handleDrop(e, bucket.id)}
                             className={`flex-1 min-w-[250px] max-w-sm bg-slate-100 rounded-xl border-2 border-dashed transition-all p-4 flex flex-col ${isChecked ? 'border-slate-300' : draggedItem ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-300 hover:border-indigo-400 hover:bg-slate-50'}`}
                        >
-                           <div className={`flex items-center justify-center gap-2 text-center p-3 rounded-lg font-bold mb-4 shadow-sm border ${styles.bg} ${styles.text} ${styles.border}`}>
+                           <div data-cs-bucket-header="true" className={`flex items-center justify-center gap-2 text-center p-3 rounded-lg font-bold mb-4 shadow-sm border ${styles.bg} ${styles.text} ${styles.border}`}>
                                <span>{bucket.label}</span>
                                <SpeakButton text={bucket.label} size={12} />
                            </div>
@@ -3021,7 +3348,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                                Only shown when the host wired onImageScaleChange
                                AND the deck actually has any images to scale. */}
                            {typeof onImageScaleChange === 'function' && items.some(i => i.image) && (
-                               <div className="flex items-center gap-2 px-2 py-1 bg-slate-50 border border-slate-200 rounded-full">
+                               <div data-cs-scale-pill="true" className="flex items-center gap-2 px-2 py-1 bg-slate-50 border border-slate-200 rounded-full">
                                    <span className="text-xs font-bold text-slate-600 uppercase tracking-wider hidden sm:inline">{t('concept_sort.image_size_word') || 'Size'}</span>
                                    <input
                                        type="range"
@@ -3069,9 +3396,9 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                    <div id="concept-sort-deck-cards" ref={deckScrollRef} hidden={isDeckCollapsed}
                        style={{ display: isDeckCollapsed ? 'none' : undefined, maxHeight: 'min(32vh, 300px)', overflowY: 'auto', alignItems: 'flex-start' }}
                        className="flex gap-3 overflow-x-auto pb-4 pt-2 px-1 custom-scrollbar min-h-[140px] relative">
-                       {allowAddItems && !studentAiOff && onGenerateItem && !isChecked && (<div className="min-w-[160px] w-[160px] h-[120px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-lg flex flex-col items-center justify-center p-3 shrink-0 hover:border-indigo-300 transition-colors group">
+                       {allowAddItems && !studentAiOff && onGenerateItem && !isChecked && (<div data-cs-add-card="true" className="min-w-[160px] w-[160px] h-[120px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-lg flex flex-col items-center justify-center p-3 shrink-0 hover:border-indigo-300 transition-colors group">
                            {isAdding ? (
-                               <div className="text-center text-indigo-500 text-xs font-bold animate-pulse motion-reduce:animate-none">{t('concept_sort.generating_item')}</div>
+                               <div className="text-center text-indigo-700 text-xs font-bold animate-pulse motion-reduce:animate-none">{t('concept_sort.generating_item')}</div>
                            ) : (
                                <>
                                    <input
@@ -3449,9 +3776,9 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
   const vennShared = useMemo(() => items.filter(i => i.currentZone === 'shared'), [items]);
   const vennBank = useMemo(() => items.filter(i => i.currentZone === 'bank'), [items]);
   return (
-      <div ref={vennDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="venn-game-title" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}`} data-help-key="venn_game_container">
+      <div ref={vennDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="venn-game-title" data-organizer-game="venn" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}`} data-help-key="venn_game_container">
           <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-          <div className="bg-indigo-600 p-3 sm:p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30">
+          <div data-game-header="true" className="bg-indigo-600 p-3 sm:p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30">
               <h3 id="venn-game-title" className="font-bold text-xl flex items-center gap-2" data-help-key="venn_header">
                   <Layout size={24} aria-hidden="true"/> {t('common.venn_sort_title')}
               </h3>
@@ -3466,7 +3793,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                           <option value="english">{t('languages.english')}</option>
                       </select>
                   )}
-                  <div className="min-h-11 flex items-center bg-indigo-800 px-4 py-1 rounded-full font-bold text-yellow-200 border border-indigo-500">
+                  <div data-org-score="true" className="min-h-11 flex items-center bg-indigo-800 px-4 py-1 rounded-full font-bold text-yellow-200 border border-indigo-500">
                       {t('common.score')}: {score}
                   </div>
                   <GameThemeToggle />
@@ -3482,11 +3809,11 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
               </div>
           </div>
       {!isWon && !keyboardSelectedItemId && <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} />}
-          <div className="flex-grow relative bg-slate-100 overflow-auto flex flex-col items-center justify-start md:justify-center">
-              <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
+          <div data-org-canvas="true" className="flex-grow relative bg-slate-100 overflow-auto flex flex-col items-center justify-start md:justify-center">
+              <div data-org-dots="true" className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
               {isWon && (
                 <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" role="presentation">
-                    <div ref={vennVictoryRef} role="dialog" aria-modal="true" aria-labelledby="venn-victory-title" aria-describedby="venn-victory-description"
+                    <div ref={vennVictoryRef} role="dialog" aria-modal="true" aria-labelledby="venn-victory-title" aria-describedby="venn-victory-description" data-org-subdialog="true"
                       onKeyDown={event => {
                         event.stopPropagation();
                         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -3501,7 +3828,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                         <h2 id="venn-victory-title" className="text-4xl font-black text-indigo-600 mb-2">{t('concept_map.venn.victory_title')}</h2>
                         <p id="venn-victory-description" className="text-slate-600">{t('concept_map.venn.victory_desc')}</p>
                         <div className="mt-6 flex flex-wrap justify-center gap-3">
-                          <button ref={vennPlayAgainRef} type="button" onClick={resetVennGame} className="min-h-11 rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{t('games.bucket_sort.play_again') || 'Play again'}</button>
+                          <button ref={vennPlayAgainRef} type="button" data-org-primary-btn="true" onClick={resetVennGame} className="min-h-11 rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{t('games.bucket_sort.play_again') || 'Play again'}</button>
                           <button type="button" onClick={onClose} className="min-h-11 rounded-lg bg-slate-200 px-4 py-2 font-bold text-slate-800 hover:bg-slate-300 focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
                         </div>
                     </div>
@@ -3516,6 +3843,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                 >
                     <div
                         ref={moveMenuRef}
+                        data-org-subdialog="true"
                         style={{ maxHeight: 'calc(100dvh - 2rem)', overflowY: 'auto' }}
                         className={`bg-white p-6 rounded-2xl shadow-2xl border-2 border-indigo-500 flex flex-col gap-3 max-w-md w-full${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in duration-200'}`}
                         role="dialog"
@@ -3541,28 +3869,28 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                         <h4 id="venn-move-menu-title" className="text-sm font-bold text-slate-700 text-center mb-2">{t('concept_map.venn.move_menu_title')}</h4>
                         <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle(keyboardSelectedItemId))} t={t} />
                         <div className="grid grid-cols-2 gap-3">
-                            <button type="button" data-help-key="venn_move_a" onClick={() => handleKeyboardMove('setA')} className="min-h-11 px-4 py-3 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-xl font-bold text-xs transition-colors border border-rose-300 focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
+                            <button type="button" data-org-dest-btn="true" data-help-key="venn_move_a" onClick={() => handleKeyboardMove('setA')} className="min-h-11 px-4 py-3 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-xl font-bold text-xs transition-colors border border-rose-300 focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
                                 <span lang={getTitleLang('setA')}>{getTitle('setA')}</span>
                             </button>
-                            <button type="button" data-help-key="venn_move_b" onClick={() => handleKeyboardMove('setB')} className="min-h-11 px-4 py-3 bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-xl font-bold text-xs transition-colors border border-blue-300 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            <button type="button" data-org-dest-btn="true" data-help-key="venn_move_b" onClick={() => handleKeyboardMove('setB')} className="min-h-11 px-4 py-3 bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-xl font-bold text-xs transition-colors border border-blue-300 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                                 <span lang={getTitleLang('setB')}>{getTitle('setB')}</span>
                             </button>
-                            <button type="button" data-help-key="venn_move_shared" onClick={() => handleKeyboardMove('shared')} className="col-span-2 min-h-11 px-4 py-3 bg-purple-100 hover:bg-purple-200 text-purple-800 rounded-xl font-bold text-xs transition-colors border border-purple-300 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                            <button type="button" data-org-dest-btn="true" data-help-key="venn_move_shared" onClick={() => handleKeyboardMove('shared')} className="col-span-2 min-h-11 px-4 py-3 bg-purple-100 hover:bg-purple-200 text-purple-800 rounded-xl font-bold text-xs transition-colors border border-purple-300 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
                                 <span lang={getTitleLang('shared')}>{getTitle('shared') || t('concept_map.venn.shared_fallback')}</span>
                             </button>
-                            <button type="button" data-help-key="venn_move_bank" onClick={() => handleKeyboardMove('bank')} className="col-span-2 min-h-11 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg font-bold text-xs transition-colors border border-slate-400 mt-2 focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
+                            <button type="button" data-org-dest-btn="true" data-help-key="venn_move_bank" onClick={() => handleKeyboardMove('bank')} className="col-span-2 min-h-11 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs transition-colors border border-slate-400 mt-2 focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
                                 {t('concept_map.venn.return_bank')}
                             </button>
                         </div>
-                        <button type="button" data-help-key="venn_move_cancel" onClick={cancelKeyboardSelection} className="min-h-11 mt-2 text-xs text-slate-600 hover:text-slate-800 underline text-center focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 rounded">{t('concept_map.venn.cancel_selection')}</button>
+                        <button type="button" data-org-inline-btn="true" data-help-key="venn_move_cancel" onClick={cancelKeyboardSelection} className="min-h-11 mt-2 text-xs text-slate-700 hover:text-slate-900 underline text-center focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 rounded">{t('concept_map.venn.cancel_selection')}</button>
                     </div>
                 </div>
               )}
               <div className="w-full max-w-[800px] flex justify-between px-4 md:px-12 mb-2 z-20 pointer-events-none">
-                  <div lang={getTitleLang('setA')} className="bg-rose-100/90 backdrop-blur-sm border-2 border-rose-300 text-rose-800 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm max-w-[300px] text-center pointer-events-auto transform -rotate-2">
+                  <div lang={getTitleLang('setA')} data-org-zone-header="true" className="bg-rose-100/95 backdrop-blur-sm border-2 border-rose-300 text-rose-800 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm max-w-[300px] text-center pointer-events-auto transform -rotate-2">
                       {getTitle('setA')}
                   </div>
-                  <div lang={getTitleLang('setB')} className="bg-blue-100/90 backdrop-blur-sm border-2 border-blue-300 text-blue-800 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm max-w-[300px] text-center pointer-events-auto transform rotate-2">
+                  <div lang={getTitleLang('setB')} data-org-zone-header="true" className="bg-blue-100/95 backdrop-blur-sm border-2 border-blue-300 text-blue-800 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm max-w-[300px] text-center pointer-events-auto transform rotate-2">
                       {getTitle('setB')}
                   </div>
               </div>
@@ -3571,6 +3899,8 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                       onDrop={(e) => handleDrop(e, 'setA')}
                       onDragOver={(e) => handleDragOver(e, 'setA')}
                       onDragLeave={handleDragLeave}
+                      data-org-zone="venn"
+                      data-org-zone-active={activeDropZone === 'setA' ? 'true' : 'false'}
                       className={`absolute left-0 max-w-[500px] w-full aspect-square max-h-[500px] rounded-full border-4 flex flex-col items-start justify-center ps-24 ${reducedMotion ? '' : 'transition-all duration-300'}
                         ${activeDropZone === 'setA' ? `bg-rose-200/60 border-rose-500 ${reducedMotion ? '' : 'scale-[1.02]'} z-10 shadow-[0_0_30px_rgba(244,63,94,0.3)]` : 'bg-gradient-to-br from-rose-100/50 to-rose-200/30 border-rose-300'}
                       `}
@@ -3582,10 +3912,12 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                                 key={item.id}
                                 type="button"
                                 data-venn-item-id={item.id}
+                                data-org-card="true"
+                                data-org-state={keyboardSelectedItemId === item.id ? 'selected' : 'idle'}
                                 aria-label={t('concept_map.venn.item_aria', { item: getText(item), zone: getTitle('setA') })}
                                 aria-pressed={keyboardSelectedItemId === item.id}
                                 onClick={(event) => toggleKeyboardSelection(event, item)}
-                                data-help-key="venn_sorted_item" className={`min-h-11 bg-white text-rose-700 px-3 py-1.5 rounded-lg shadow-sm text-xs font-bold border-b-2 border-rose-200 cursor-pointer hover:bg-rose-50 focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in'} ${keyboardSelectedItemId === item.id ? `ring-4 ring-yellow-400 z-50 ${reducedMotion ? '' : 'scale-110'}` : ''}`}
+                                data-help-key="venn_sorted_item" className={`min-h-11 bg-white text-rose-800 px-3 py-1.5 rounded-lg shadow-sm text-xs font-bold border border-rose-300 border-b-2 cursor-pointer hover:bg-rose-50 focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in'} ${keyboardSelectedItemId === item.id ? `ring-4 ring-yellow-400 z-50 ${reducedMotion ? '' : 'scale-110'}` : ''}`}
                               >
                                 <span lang={getTextLang(item)}>{getText(item)}</span>
                               </button>
@@ -3596,6 +3928,8 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                       onDrop={(e) => handleDrop(e, 'setB')}
                       onDragOver={(e) => handleDragOver(e, 'setB')}
                       onDragLeave={handleDragLeave}
+                      data-org-zone="venn"
+                      data-org-zone-active={activeDropZone === 'setB' ? 'true' : 'false'}
                       className={`absolute right-0 max-w-[500px] w-full aspect-square max-h-[500px] rounded-full border-4 flex flex-col items-end justify-center pe-24 ${reducedMotion ? '' : 'transition-all duration-300'}
                         ${activeDropZone === 'setB' ? `bg-blue-200/60 border-blue-500 ${reducedMotion ? '' : 'scale-[1.02]'} z-10 shadow-[0_0_30px_rgba(59,130,246,0.3)]` : 'bg-gradient-to-bl from-blue-100/50 to-blue-200/30 border-blue-300'}
                       `}
@@ -3607,10 +3941,12 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                                 key={item.id}
                                 type="button"
                                 data-venn-item-id={item.id}
+                                data-org-card="true"
+                                data-org-state={keyboardSelectedItemId === item.id ? 'selected' : 'idle'}
                                 aria-label={t('concept_map.venn.item_aria', { item: getText(item), zone: getTitle('setB') })}
                                 aria-pressed={keyboardSelectedItemId === item.id}
                                 onClick={(event) => toggleKeyboardSelection(event, item)}
-                                data-help-key="venn_sorted_item" className={`min-h-11 bg-white text-blue-700 px-3 py-1.5 rounded-lg shadow-sm text-xs font-bold border-b-2 border-blue-200 cursor-pointer hover:bg-blue-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in'} ${keyboardSelectedItemId === item.id ? `ring-4 ring-yellow-400 z-50 ${reducedMotion ? '' : 'scale-110'}` : ''}`}
+                                data-help-key="venn_sorted_item" className={`min-h-11 bg-white text-blue-800 px-3 py-1.5 rounded-lg shadow-sm text-xs font-bold border border-blue-300 border-b-2 cursor-pointer hover:bg-blue-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in'} ${keyboardSelectedItemId === item.id ? `ring-4 ring-yellow-400 z-50 ${reducedMotion ? '' : 'scale-110'}` : ''}`}
                               >
                                 <span lang={getTextLang(item)}>{getText(item)}</span>
                               </button>
@@ -3621,22 +3957,26 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                       onDrop={(e) => handleDrop(e, 'shared')}
                       onDragOver={(e) => handleDragOver(e, 'shared')}
                       onDragLeave={handleDragLeave}
+                      data-org-zone="venn-shared"
+                      data-org-zone-active={activeDropZone === 'shared' ? 'true' : 'false'}
                       className={`absolute w-[180px] h-[340px] z-20 flex flex-col items-center justify-center rounded-[50%] ${reducedMotion ? '' : 'transition-all duration-300'}
                         ${activeDropZone === 'shared' ? `bg-purple-200/40 border-2 border-purple-500 ${reducedMotion ? '' : 'scale-105'} shadow-[0_0_40px_rgba(168,85,247,0.4)]` : 'hover:bg-purple-100/20'}
                       `}
                       data-help-key="venn_drop_zone_shared"
                   >
-                      <h4 lang={getTitleLang('shared')} className="font-black text-purple-800 uppercase tracking-widest bg-white/90 px-3 py-1 rounded-full mb-2 shadow-sm text-xs border border-purple-100 opacity-60 hover:opacity-100 transition-opacity">{getTitle('shared') || t('concept_map.venn.shared_label')}</h4>
+                      <h4 lang={getTitleLang('shared')} data-org-zone-header="true" className="font-black text-purple-800 uppercase tracking-widest bg-white/95 px-3 py-1 rounded-full mb-2 shadow-sm text-xs border border-purple-300">{getTitle('shared') || t('concept_map.venn.shared_label')}</h4>
                       <div className="flex flex-wrap gap-1.5 justify-center w-full overflow-y-auto max-h-[80%] p-2 custom-scrollbar">
                           {vennShared.map(item => (
                               <button
                                 key={item.id}
                                 type="button"
                                 data-venn-item-id={item.id}
+                                data-org-card="true"
+                                data-org-state={keyboardSelectedItemId === item.id ? 'selected' : 'idle'}
                                 aria-label={t('concept_map.venn.item_aria', { item: getText(item), zone: t('concept_map.venn.shared_label') })}
                                 aria-pressed={keyboardSelectedItemId === item.id}
                                 onClick={(event) => toggleKeyboardSelection(event, item)}
-                                data-help-key="venn_sorted_item" className={`min-h-11 bg-white text-purple-700 px-2 py-1 rounded shadow-sm text-xs font-bold border-b-2 border-purple-200 cursor-pointer hover:bg-purple-50 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in'} ${keyboardSelectedItemId === item.id ? `ring-4 ring-yellow-400 z-50 ${reducedMotion ? '' : 'scale-110'}` : ''}`}
+                                data-help-key="venn_sorted_item" className={`min-h-11 bg-white text-purple-800 px-2 py-1 rounded shadow-sm text-xs font-bold border border-purple-300 border-b-2 cursor-pointer hover:bg-purple-50 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in'} ${keyboardSelectedItemId === item.id ? `ring-4 ring-yellow-400 z-50 ${reducedMotion ? '' : 'scale-110'}` : ''}`}
                               >
                                 <span lang={getTextLang(item)}>{getText(item)}</span>
                               </button>
@@ -3645,16 +3985,19 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                   </div>
               </div>
           </div>
-          <div className="h-44 bg-slate-50 border-t border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-40" data-help-key="venn_item_bank">
-              <div className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-2 text-center">{t('concept_sort.instructions')}</div>
+          <div data-org-bank="true" className="h-44 bg-slate-50 border-t border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-40" data-help-key="venn_item_bank">
+              <div className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-2 text-center">{t('concept_sort.instructions')}</div>
               <div className="flex flex-wrap gap-3 justify-center overflow-y-auto h-full pb-8">
                   {vennBank.map(item => (
                       <div
                           key={item.id}
-                          className={`min-h-11 bg-white rounded-xl shadow-sm border-b-4 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 text-slate-700 font-bold text-sm flex items-center justify-center gap-1.5 text-center ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in duration-300'} ${keyboardSelectedItemId === item.id ? `ring-4 ring-yellow-400 border-yellow-500 z-50 ${reducedMotion ? '' : 'scale-110'}` : ''} ${draggedItem && draggedItem.id === item.id ? `opacity-30 ${reducedMotion ? '' : 'scale-95'}` : ''}`}
+                          data-org-card="true"
+                          data-org-state={keyboardSelectedItemId === item.id ? 'selected' : 'idle'}
+                          className={`min-h-11 bg-white rounded-xl shadow-sm border border-slate-300 border-b-4 hover:border-indigo-400 hover:bg-indigo-50 text-slate-800 font-bold text-sm flex items-center justify-center gap-1.5 text-center ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in duration-300'} ${keyboardSelectedItemId === item.id ? `ring-4 ring-yellow-400 border-yellow-500 z-50 ${reducedMotion ? '' : 'scale-110'}` : ''} ${draggedItem && draggedItem.id === item.id ? `opacity-30 ${reducedMotion ? '' : 'scale-95'}` : ''}`}
                       >
                           <button
                               type="button"
+                              data-org-card-btn="true"
                               draggable
                               onDragStart={(event) => handleDragStart(event, item)}
                               onDragEnd={() => setDraggedItem(null)}
@@ -3671,7 +4014,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                       </div>
                   ))}
                   {vennBank.length === 0 && !isWon && (
-                      <div className="text-slate-600 italic font-bold text-sm mt-4 text-center w-full">
+                      <div className="text-slate-700 italic font-bold text-sm mt-4 text-center w-full">
                           {t('concept_map.venn.bank_empty')}
                       </div>
                   )}
@@ -3903,10 +4246,13 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
       return (
           <div
               key={item.id}
+              data-org-card="true"
+              data-org-state={keyboardSelectedItemId === item.id ? 'selected' : 'idle'}
               className={`min-h-11 bg-white rounded-xl shadow-sm border-2 ${toneClass} flex items-center justify-center gap-1.5 text-center ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in duration-300'} ${keyboardSelectedItemId === item.id ? `ring-4 ring-yellow-400 z-50 ${reducedMotion ? '' : 'scale-110'}` : ''} ${draggedItem && draggedItem.id === item.id ? `opacity-30 ${reducedMotion ? '' : 'scale-95'}` : ''}`}
           >
               <button
                   type="button"
+                  data-org-card-btn="true"
                   draggable={isBank}
                   onDragStart={isBank ? (event) => handleDragStart(event, item) : undefined}
                   onDragEnd={isBank ? () => setDraggedItem(null) : undefined}
@@ -3923,17 +4269,17 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
       );
   };
   return (
-      <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="cause-effect-game-title" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}`}>
+      <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="cause-effect-game-title" data-organizer-game="cause-effect" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}`}>
           <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-          <div className="bg-gradient-to-r from-orange-700 to-teal-700 p-3 sm:p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30">
+          <div data-game-header="true" className="bg-gradient-to-r from-orange-700 to-teal-700 p-3 sm:p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30">
               <div>
                   <h3 id="cause-effect-game-title" className="font-bold text-xl flex items-center gap-2">
                       <ArrowRight size={24} aria-hidden="true"/> {t('games.ce_sort.title') || 'Cause & Effect Sort'}
                   </h3>
-                  {topicTitle && <p className="text-xs text-white/70 mt-0.5">{topicTitle}</p>}
+                  {topicTitle && <p className="text-xs text-white/95 mt-0.5">{topicTitle}</p>}
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2">
-                  <div className="min-h-11 flex items-center bg-white/30 px-4 py-1 rounded-full font-bold text-yellow-200 border border-white/40">
+                  <div data-org-score="true" className="min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40">
                       {t('common.score') || 'Score'}: {score}
                   </div>
                   <GameThemeToggle />
@@ -3941,18 +4287,18 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                       ref={causeEffectCloseRef}
                        type="button"
                       onClick={onClose}
-                      className="min-h-11 flex items-center gap-1 text-xs font-bold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full transition-colors border border-white/30 focus:ring-2 focus:ring-white"
+                      className="min-h-11 flex items-center gap-1 text-xs font-bold bg-slate-950/30 hover:bg-slate-950/45 px-3 py-1.5 rounded-full transition-colors border border-white/40 focus:ring-2 focus:ring-white"
                   >
                       <ArrowDown className="rotate-90" size={14} aria-hidden="true"/> {t('concept_map.venn.back_to_editor') || 'Back'}
                   </button>
               </div>
           </div>
       {!isWon && !keyboardSelectedItemId && <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} />}
-          <div className="flex-grow relative overflow-auto flex flex-col lg:flex-row items-stretch">
-              <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
+          <div data-org-canvas="true" className="flex-grow relative overflow-auto flex flex-col lg:flex-row items-stretch">
+              <div data-org-dots="true" className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
               {isWon && (
                 <div role="presentation" className="absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                    <div ref={causeEffectWinRef} role="dialog" aria-modal="true" aria-labelledby="cause-effect-win-title" aria-describedby="cause-effect-win-description"
+                    <div ref={causeEffectWinRef} role="dialog" aria-modal="true" aria-labelledby="cause-effect-win-title" aria-describedby="cause-effect-win-description" data-org-subdialog="true"
                       onKeyDown={event => {
                         event.stopPropagation();
                         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -3968,8 +4314,8 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                         <p id="cause-effect-win-description" className="text-slate-600">{t('games.ce_sort.victory_desc') || 'You sorted all causes and effects correctly!'}</p>
                         <p className="text-2xl font-black text-amber-700 mt-2">{score} {_alloW2DT("games.ui.pts", "pts")}</p>
                         <div className="flex gap-3 mt-4 justify-center">
-                            <button ref={playAgainRef} type="button" onClick={reset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.bucket_sort.play_again') || 'Play Again'}</button>
-                            <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-700 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
+                            <button ref={playAgainRef} type="button" data-org-primary-btn="true" onClick={reset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.bucket_sort.play_again') || 'Play Again'}</button>
+                            <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-800 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
                         </div>
                     </div>
                     {!reducedMotion && <ConfettiExplosion />}
@@ -3979,6 +4325,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                 <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/10 backdrop-blur-[2px] p-4" onClick={cancelCauseEffectSelection}>
                     <div
                         ref={moveMenuRef}
+                        data-org-subdialog="true"
                         style={{ maxHeight: 'calc(100dvh - 2rem)', overflowY: 'auto' }}
                         className={`bg-white p-4 rounded-2xl shadow-2xl border-2 border-indigo-500 flex flex-col gap-2 max-w-md w-full${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in duration-200'}`}
                         role="dialog"
@@ -4000,17 +4347,17 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                         <h4 id="cause-effect-move-menu-title" className="text-xs font-bold text-slate-700 text-center mb-1">{t('concept_sort.tap_target') || 'Choose a destination:'}</h4>
                         <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle(keyboardSelectedItemId))} t={t} />
                         <div className="grid grid-cols-2 gap-2">
-                            <button type="button" onClick={() => handleKeyboardMove('causes')} className="min-h-11 px-4 py-3 bg-orange-100 hover:bg-orange-200 text-orange-800 rounded-xl font-bold text-xs transition-colors border border-orange-300 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2">
+                            <button type="button" data-org-dest-btn="true" onClick={() => handleKeyboardMove('causes')} className="min-h-11 px-4 py-3 bg-orange-100 hover:bg-orange-200 text-orange-800 rounded-xl font-bold text-xs transition-colors border border-orange-300 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2">
                                 🔶 {t('games.ce_sort.causes_label') || 'Causes'}
                             </button>
-                            <button type="button" onClick={() => handleKeyboardMove('effects')} className="min-h-11 px-4 py-3 bg-teal-100 hover:bg-teal-200 text-teal-800 rounded-xl font-bold text-xs transition-colors border border-teal-300 focus:ring-2 focus:ring-teal-500 focus:ring-offset-2">
+                            <button type="button" data-org-dest-btn="true" onClick={() => handleKeyboardMove('effects')} className="min-h-11 px-4 py-3 bg-teal-100 hover:bg-teal-200 text-teal-800 rounded-xl font-bold text-xs transition-colors border border-teal-300 focus:ring-2 focus:ring-teal-500 focus:ring-offset-2">
                                 🟦 {t('games.ce_sort.effects_label') || 'Effects'}
                             </button>
-                            <button type="button" onClick={() => handleKeyboardMove('bank')} className="col-span-2 min-h-11 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg font-bold text-xs transition-colors border border-slate-400 focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
+                            <button type="button" data-org-dest-btn="true" onClick={() => handleKeyboardMove('bank')} className="col-span-2 min-h-11 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs transition-colors border border-slate-400 focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
                                 {t('concept_map.venn.return_bank') || 'Return to bank'}
                             </button>
                         </div>
-                        <button type="button" onClick={cancelCauseEffectSelection} className="min-h-11 mt-1 text-xs text-slate-600 hover:text-slate-800 underline text-center focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 rounded">{t('concept_map.venn.cancel_selection') || 'Cancel'}</button>
+                        <button type="button" data-org-inline-btn="true" onClick={cancelCauseEffectSelection} className="min-h-11 mt-1 text-xs text-slate-700 hover:text-slate-900 underline text-center focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 rounded">{t('concept_map.venn.cancel_selection') || 'Cancel'}</button>
                     </div>
                 </div>
               )}
@@ -4021,25 +4368,27 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                   onDragLeave={handleDragLeave}
                   role="group"
                   aria-label={_alloW2DT("games.ui.causes_drop_zone", "Causes drop zone")}
+                  data-org-zone="true"
+                  data-org-zone-active={activeDropZone === 'causes' ? 'true' : 'false'}
                   className={`flex-1 flex flex-col items-center justify-start p-6 relative z-10 ${reducedMotion ? '' : 'transition-all duration-300'}
                     ${activeDropZone === 'causes' ? `bg-orange-200/60 ${reducedMotion ? '' : 'scale-[1.01]'} shadow-[inset_0_0_40px_rgba(251,146,60,0.3)]` : 'bg-gradient-to-b from-orange-50/80 to-orange-100/40'}
 
                   `}
               >
-                  <div className="bg-orange-200/80 backdrop-blur-sm border-2 border-orange-300 text-orange-800 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm text-center mb-4 transform -rotate-1">
+                  <div data-org-zone-header="true" className="bg-orange-200/80 backdrop-blur-sm border-2 border-orange-300 text-orange-900 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm text-center mb-4 transform -rotate-1">
                       🔶 {t('games.ce_sort.causes_label') || 'Causes'}
                   </div>
                   <div className="flex flex-wrap gap-2 justify-center content-start flex-grow w-full max-w-sm overflow-y-auto custom-scrollbar p-2">
                       {causesItems.map(item => renderCauseEffectItem(item, 'causes'))}
                       {causesItems.length === 0 && (
-                          <div className="text-orange-700 italic text-xs mt-8 text-center w-full">{t('concept_sort.drop_placeholder') || 'Drop causes here'}</div>
+                          <div className="text-orange-800 italic text-xs mt-8 text-center w-full">{t('concept_sort.drop_placeholder') || 'Drop causes here'}</div>
                       )}
                   </div>
               </div>
               {/* Center divider with arrow */}
               <div className="hidden lg:flex flex-col items-center justify-center w-16 z-20 relative">
-                  <div className="w-0.5 h-full bg-slate-200"></div>
-                  <div className="absolute top-1/2 -translate-y-1/2 bg-white p-2 rounded-full border-2 border-slate-200 shadow-sm">
+                  <div data-org-track="true" className="w-0.5 h-full bg-slate-200"></div>
+                  <div data-org-divider="true" className="absolute top-1/2 -translate-y-1/2 bg-white p-2 rounded-full border-2 border-slate-200 shadow-sm">
                       <ArrowRight size={20} className="text-slate-600" aria-hidden="true" />
                   </div>
               </div>
@@ -4050,30 +4399,32 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                   onDragLeave={handleDragLeave}
                   role="group"
                   aria-label={_alloW2DT("games.ui.effects_drop_zone", "Effects drop zone")}
+                  data-org-zone="true"
+                  data-org-zone-active={activeDropZone === 'effects' ? 'true' : 'false'}
                   className={`flex-1 flex flex-col items-center justify-start p-6 relative z-10 ${reducedMotion ? '' : 'transition-all duration-300'}
                     ${activeDropZone === 'effects' ? `bg-teal-200/60 ${reducedMotion ? '' : 'scale-[1.01]'} shadow-[inset_0_0_40px_rgba(45,212,191,0.3)]` : 'bg-gradient-to-b from-teal-50/80 to-teal-100/40'}
 
                   `}
               >
-                  <div className="bg-teal-200/80 backdrop-blur-sm border-2 border-teal-300 text-teal-800 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm text-center mb-4 transform rotate-1">
+                  <div data-org-zone-header="true" className="bg-teal-200/80 backdrop-blur-sm border-2 border-teal-300 text-teal-900 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm text-center mb-4 transform rotate-1">
                       🟦 {t('games.ce_sort.effects_label') || 'Effects'}
                   </div>
                   <div className="flex flex-wrap gap-2 justify-center content-start flex-grow w-full max-w-sm overflow-y-auto custom-scrollbar p-2">
                       {effectsItems.map(item => renderCauseEffectItem(item, 'effects'))}
                       {effectsItems.length === 0 && (
-                          <div className="text-teal-700 italic text-xs mt-8 text-center w-full">{t('concept_sort.drop_placeholder') || 'Drop effects here'}</div>
+                          <div className="text-teal-800 italic text-xs mt-8 text-center w-full">{t('concept_sort.drop_placeholder') || 'Drop effects here'}</div>
                       )}
                   </div>
               </div>
           </div>
           {/* Item bank */}
-          <div className="h-44 bg-white border-t border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-40">
+          <div data-org-bank="true" className="h-44 bg-white border-t border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-40">
               <div className="max-w-6xl mx-auto">
                   <div className="flex justify-between items-center mb-2">
                       <div className="flex items-center gap-3 flex-wrap">
-                          <h4 className="text-sm font-bold text-slate-600 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
+                          <h4 className="text-sm font-bold text-slate-700 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
                           {attempts > 0 && (
-                              <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                              <span data-org-status-pill="true" className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">
                                   {attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}
                               </span>
                           )}
@@ -4082,7 +4433,8 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                           <button
                                type="button"
                                onClick={handleResetClick}
-                               className={`min-h-11 px-4 py-1.5 rounded-full text-xs font-bold border transition-colors focus:ring-2 focus:ring-rose-600 focus:ring-offset-2 ${confirmingReset ? `bg-rose-600 text-white border-rose-700 hover:bg-rose-700 ${!reducedMotion ? 'animate-pulse motion-reduce:animate-none' : ''}` : 'text-slate-600 hover:bg-slate-100 border-slate-400'}`}
+                               data-org-danger-btn={confirmingReset ? 'true' : undefined}
+                               className={`min-h-11 px-4 py-1.5 rounded-full text-xs font-bold border transition-colors focus:ring-2 focus:ring-rose-600 focus:ring-offset-2 ${confirmingReset ? `bg-rose-700 text-white border-rose-800 hover:bg-rose-800 ${!reducedMotion ? 'animate-pulse motion-reduce:animate-none' : ''}` : 'text-slate-700 hover:bg-slate-100 border-slate-400'}`}
                                aria-label={confirmingReset ? (t('games.ce_sort.reset_confirm') || 'Confirm reset — clears the whole board') : 'Reset board'}
                           >
                               {confirmingReset ? (t('games.ce_sort.reset_confirm_label') || 'Click again to confirm') : (t('concept_sort.reset_board') || 'Reset')}
@@ -4092,7 +4444,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                   <div className="flex flex-wrap gap-3 justify-center overflow-y-auto h-full pb-8 pt-2">
                       {bankItems.map(item => renderCauseEffectItem(item, 'bank'))}
                       {bankItems.length === 0 && !isWon && (
-                          <div className="text-slate-600 italic font-bold text-sm mt-4 text-center w-full">
+                          <div className="text-slate-700 italic font-bold text-sm mt-4 text-center w-full">
                               {t('concept_map.venn.bank_empty') || 'All items sorted!'}
                           </div>
                       )}
@@ -4296,17 +4648,20 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
     return (
       <div
         key={item.id}
+        data-org-card="true"
+        data-org-state={selected ? 'selected' : 'idle'}
         draggable={inBank}
         onDragStart={inBank ? (event) => handleDragStart(event, item) : undefined}
-        className={`flex items-center gap-1.5 rounded-xl ${inBank ? 'bg-white shadow-sm border-b-4 border-slate-200' : 'bg-white shadow-sm'} ${selected ? 'ring-4 ring-yellow-400 border-yellow-500 z-30' : ''} ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in duration-300'}`}
+        className={`flex items-center gap-1.5 rounded-xl ${inBank ? 'bg-white shadow-sm border border-slate-300 border-b-4' : 'bg-white shadow-sm border border-slate-200'} ${selected ? 'ring-4 ring-yellow-400 border-yellow-500 z-30' : ''} ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in duration-300'}`}
       >
         <button
           type="button"
+          data-org-card-btn="true"
           data-tchart-item-id={item.id}
           aria-label={_alloW2DT("games.ui.press_to", "{v1}, {v2}. Press to {v3}.", { v1: item.text, v2: inBank ? 'unsorted' : `sorted into ${title}`, v3: selected ? 'cancel selection' : 'select and move' })}
           aria-pressed={selected}
           onClick={(event) => toggleTChartSelection(event, item)}
-          className={`min-h-11 flex-1 px-3 py-2 rounded-lg font-bold cursor-pointer text-center focus:ring-2 focus:ring-offset-2 ${inBank ? 'text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-900 focus:ring-indigo-500' : `text-xs ${colorClasses.chip}`} ${selected && !reducedMotion ? 'scale-105' : ''}`}
+          className={`min-h-11 flex-1 px-3 py-2 rounded-lg font-bold cursor-pointer text-center focus:ring-2 focus:ring-offset-2 ${inBank ? 'text-sm text-slate-800 hover:bg-indigo-50 hover:text-indigo-900 focus:ring-indigo-500' : `text-xs ${colorClasses.chip}`} ${selected && !reducedMotion ? 'scale-105' : ''}`}
         >
           {item.text}
         </button>
@@ -4321,15 +4676,17 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
       onDrop={(e) => handleDrop(e, zone)}
       onDragOver={(e) => handleDragOver(e, zone)}
       onDragLeave={handleDragLeave}
+      data-org-zone="true"
+      data-org-zone-active={activeDropZone === zone ? 'true' : 'false'}
       className={`flex-1 flex flex-col items-center justify-start p-6 relative z-10 ${reducedMotion ? '' : 'transition-all duration-300'} ${activeDropZone === zone ? colorClasses.active : colorClasses.idle}`}
     >
-      <div className={`backdrop-blur-sm border-2 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm text-center mb-4 ${colorClasses.header} ${hasSelection ? 'ring-4 ring-yellow-300 ring-offset-2' : ''}`}>
+      <div data-org-zone-header="true" className={`backdrop-blur-sm border-2 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm text-center mb-4 ${colorClasses.header} ${hasSelection ? 'ring-4 ring-yellow-300 ring-offset-2' : ''}`}>
         {title}
       </div>
       <div className="flex flex-wrap gap-2 justify-center content-start flex-grow w-full max-w-sm overflow-y-auto custom-scrollbar p-2">
         {items.map(item => renderTChartItem(item, zone, title, colorClasses))}
         {items.length === 0 && (
-          <div className="text-slate-600 italic text-xs mt-8 text-center w-full">{hasSelection ? (t('concept_sort.tap_to_place') || `Tap here to place in ${title}`) : (t('concept_sort.drop_placeholder') || 'Drop here')}</div>
+          <div className="text-slate-700 italic text-xs mt-8 text-center w-full">{hasSelection ? (t('concept_sort.tap_to_place') || `Tap here to place in ${title}`) : (t('concept_sort.drop_placeholder') || 'Drop here')}</div>
         )}
       </div>
     </div>
@@ -4338,27 +4695,27 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
   const leftColors = {
     active: `bg-cyan-200/60 shadow-[inset_0_0_40px_rgba(6,182,212,0.3)] ${reducedMotion ? '' : 'scale-[1.01]'}`,
     idle: 'bg-gradient-to-b from-cyan-50/80 to-cyan-100/40',
-    header: 'bg-cyan-200/80 border-cyan-300 text-cyan-800 transform -rotate-1',
+    header: 'bg-cyan-200/80 border-cyan-300 text-cyan-900 transform -rotate-1',
     chip: 'text-cyan-800 border-s-4 border-cyan-400 hover:bg-cyan-50 focus:ring-cyan-500'
   };
   const rightColors = {
     active: `bg-indigo-200/60 shadow-[inset_0_0_40px_rgba(99,102,241,0.3)] ${reducedMotion ? '' : 'scale-[1.01]'}`,
     idle: 'bg-gradient-to-b from-indigo-50/80 to-indigo-100/40',
-    header: 'bg-indigo-200/80 border-indigo-300 text-indigo-800 transform rotate-1',
+    header: 'bg-indigo-200/80 border-indigo-300 text-indigo-900 transform rotate-1',
     chip: 'text-indigo-800 border-s-4 border-indigo-400 hover:bg-indigo-50 focus:ring-indigo-500'
   };
   return (
-    <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tchart-game-title" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}` }>
+    <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tchart-game-title" data-organizer-game="tchart" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}` }>
       <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-      <div className="bg-gradient-to-r from-cyan-700 to-indigo-700 p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30">
+      <div data-game-header="true" className="bg-gradient-to-r from-cyan-700 to-indigo-700 p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30">
         <div>
           <h3 id="tchart-game-title" className="font-bold text-xl flex items-center gap-2">
             <ArrowRight size={24} aria-hidden="true"/> {t('games.tchart_sort.title') || 'T-Chart Sort'}
           </h3>
-          {topicTitle && <p className="text-xs text-white/70 mt-0.5">{topicTitle}</p>}
+          {topicTitle && <p className="text-xs text-white/95 mt-0.5">{topicTitle}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="min-h-11 flex items-center bg-white/30 px-4 py-1 rounded-full font-bold text-yellow-200 border border-white/40">
+          <div data-org-score="true" className="min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40">
             {t('common.score') || 'Score'}: {score}
           </div>
           <GameThemeToggle />
@@ -4366,18 +4723,18 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
             ref={tChartCloseRef}
              type="button"
             onClick={onClose}
-            className="min-h-11 flex items-center gap-1 text-xs font-bold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full transition-colors border border-white/30 focus:ring-2 focus:ring-white"
+            className="min-h-11 flex items-center gap-1 text-xs font-bold bg-slate-950/30 hover:bg-slate-950/45 px-3 py-1.5 rounded-full transition-colors border border-white/40 focus:ring-2 focus:ring-white"
           >
             <ArrowDown className="rotate-90" size={14} aria-hidden="true"/> {t('concept_map.venn.back_to_editor') || 'Back'}
           </button>
         </div>
       </div>
       {!isWon && !keyboardSelectedItemId && <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} />}
-      <div className="flex-grow relative overflow-auto flex flex-col lg:flex-row items-stretch">
-        <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
+      <div data-org-canvas="true" className="flex-grow relative overflow-auto flex flex-col lg:flex-row items-stretch">
+        <div data-org-dots="true" className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
         {isWon && (
           <div role="presentation" className="absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <div ref={tChartWinRef} role="dialog" aria-modal="true" aria-labelledby="tchart-victory-title" aria-describedby="tchart-victory-description"
+            <div ref={tChartWinRef} role="dialog" aria-modal="true" aria-labelledby="tchart-victory-title" aria-describedby="tchart-victory-description" data-org-subdialog="true"
               onKeyDown={event => {
                 event.stopPropagation();
                 if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -4393,8 +4750,8 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
               <p id="tchart-victory-description" className="text-slate-600">{t('games.tchart_sort.victory_desc') || 'You sorted every item into the correct column!'}</p>
               <p className="text-2xl font-black text-amber-700 mt-2">{score} {_alloW2DT("games.ui.pts", "pts")}</p>
               <div className="flex gap-3 mt-4 justify-center">
-                <button ref={playAgainRef} type="button" onClick={reset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.bucket_sort.play_again') || 'Play Again'}</button>
-                <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-700 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
+                <button ref={playAgainRef} type="button" data-org-primary-btn="true" onClick={reset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.bucket_sort.play_again') || 'Play Again'}</button>
+                <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-800 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
               </div>
             </div>
             {!reducedMotion && <ConfettiExplosion />}
@@ -4404,6 +4761,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
           <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={cancelTChartSelection}>
             <div
               ref={moveMenuRef}
+              data-org-subdialog="true"
               style={{ maxHeight: 'calc(100dvh - 2rem)', overflowY: 'auto' }}
               className={`bg-white p-4 rounded-2xl shadow-2xl border-2 border-indigo-500 flex flex-col gap-2 max-w-md w-full ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in duration-200'}`}
               role="dialog"
@@ -4425,36 +4783,37 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
               <h4 id="tchart-move-menu-title" className="text-sm font-bold text-slate-700 text-center mb-1">{t('concept_sort.tap_target') || 'Choose a column for the selected item:'}</h4>
               <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle(keyboardSelectedItemId))} t={t} />
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => handleKeyboardMove('left')} className="min-h-11 px-4 py-3 bg-cyan-100 hover:bg-cyan-200 text-cyan-800 rounded-xl font-bold text-xs transition-colors border border-cyan-300 focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2">{leftTitle}</button>
-                <button type="button" onClick={() => handleKeyboardMove('right')} className="min-h-11 px-4 py-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-xl font-bold text-xs transition-colors border border-indigo-300 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{rightTitle}</button>
-                <button type="button" onClick={() => handleKeyboardMove('bank')} className="col-span-2 min-h-11 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs transition-colors border border-slate-400 focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">{t('concept_map.venn.return_bank') || 'Return to bank'}</button>
+                <button type="button" data-org-dest-btn="true" onClick={() => handleKeyboardMove('left')} className="min-h-11 px-4 py-3 bg-cyan-100 hover:bg-cyan-200 text-cyan-900 rounded-xl font-bold text-xs transition-colors border border-cyan-300 focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2">{leftTitle}</button>
+                <button type="button" data-org-dest-btn="true" onClick={() => handleKeyboardMove('right')} className="min-h-11 px-4 py-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 rounded-xl font-bold text-xs transition-colors border border-indigo-300 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{rightTitle}</button>
+                <button type="button" data-org-dest-btn="true" onClick={() => handleKeyboardMove('bank')} className="col-span-2 min-h-11 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs transition-colors border border-slate-400 focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">{t('concept_map.venn.return_bank') || 'Return to bank'}</button>
               </div>
-              <button type="button" onClick={cancelTChartSelection} className="min-h-11 mt-1 text-xs text-slate-700 hover:text-slate-900 underline text-center focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 rounded">{t('concept_map.venn.cancel_selection') || 'Cancel'}</button>
+              <button type="button" data-org-inline-btn="true" onClick={cancelTChartSelection} className="min-h-11 mt-1 text-xs text-slate-700 hover:text-slate-900 underline text-center focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 rounded">{t('concept_map.venn.cancel_selection') || 'Cancel'}</button>
             </div>
           </div>
         )}
         {renderColumn('left', leftTitle, leftItems, leftColors)}
         <div className="hidden lg:flex flex-col items-center justify-center w-16 z-20 relative">
-          <div className="w-0.5 h-full bg-slate-200"></div>
-          <div className="absolute top-1/2 -translate-y-1/2 bg-white p-2 rounded-full border-2 border-slate-200 shadow-sm">
+          <div data-org-track="true" className="w-0.5 h-full bg-slate-200"></div>
+          <div data-org-divider="true" className="absolute top-1/2 -translate-y-1/2 bg-white p-2 rounded-full border-2 border-slate-200 shadow-sm">
             <ArrowRight size={20} className="text-slate-600" aria-hidden="true" />
           </div>
         </div>
         {renderColumn('right', rightTitle, rightItems, rightColors)}
       </div>
-      <div className="bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[40vh] flex flex-col">
+      <div data-org-bank="true" className="bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[40vh] flex flex-col">
         <div className="max-w-6xl mx-auto w-full">
           <div className="flex justify-between items-center mb-2">
             <div className="flex items-center gap-3 flex-wrap">
-              <h4 className="text-sm font-bold text-slate-600 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
+              <h4 className="text-sm font-bold text-slate-700 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
               {attempts > 0 && (
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">{attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}</span>
+                <span data-org-status-pill="true" className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">{attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}</span>
               )}
             </div>
             <button
               type="button"
               onClick={handleResetClick}
-              className={`min-h-11 px-4 py-1.5 rounded-full text-xs font-bold border focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${reducedMotion ? '' : 'transition-colors'} ${confirmingReset ? `bg-rose-600 text-white border-rose-700 hover:bg-rose-700 ${reducedMotion ? '' : 'animate-pulse motion-reduce:animate-none'}` : 'text-slate-600 hover:bg-slate-100 border-slate-400'}`}
+              data-org-danger-btn={confirmingReset ? 'true' : undefined}
+              className={`min-h-11 px-4 py-1.5 rounded-full text-xs font-bold border focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${reducedMotion ? '' : 'transition-colors'} ${confirmingReset ? `bg-rose-700 text-white border-rose-800 hover:bg-rose-800 ${reducedMotion ? '' : 'animate-pulse motion-reduce:animate-none'}` : 'text-slate-700 hover:bg-slate-100 border-slate-400'}`}
               aria-label={confirmingReset ? _alloW2DT("games.ce_sort.reset_confirm", "Confirm reset — clears the whole board") : _alloW2DT("games.ui.reset_board", "Reset board")}
             >
               {confirmingReset ? 'Press again to confirm' : (t('concept_sort.reset_board') || 'Reset')}
@@ -4463,7 +4822,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
           <div className="flex flex-wrap gap-3 justify-center overflow-y-auto h-full pb-4 pt-2">
             {bankItems.map(item => renderTChartItem(item, 'bank', 'unsorted items'))}
             {bankItems.length === 0 && !isWon && (
-              <div className="text-slate-600 italic font-bold text-sm mt-4 text-center w-full">{t('concept_map.venn.bank_empty') || 'All items sorted!'}</div>
+              <div className="text-slate-700 italic font-bold text-sm mt-4 text-center w-full">{t('concept_map.venn.bank_empty') || 'All items sorted!'}</div>
             )}
           </div>
         </div>
@@ -4651,24 +5010,27 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
     return map;
   }, [items, buckets]);
   const accent = theme?.accentColor || 'indigo';
-  const headerGradient = theme?.headerGradient || `from-${accent}-600 to-purple-600`;
+  const headerGradient = theme?.headerGradient || `from-${accent}-700 to-purple-700`;
   const titleText = theme?.title || (t('games.bucket_sort.title') || 'Sort');
   const renderMultiBucketItem = (item, locationLabel, isBank = false) => {
     const selected = keyboardSelectedItemId === item.id;
     return (
       <div
         key={item.id}
+        data-org-card="true"
+        data-org-state={selected ? 'selected' : 'idle'}
         draggable={isBank}
         onDragStart={isBank ? (event) => handleDragStart(event, item) : undefined}
-        className={`flex items-center gap-1 rounded-lg bg-white shadow-sm ${selected ? 'ring-4 ring-yellow-400 border-yellow-500 z-30' : ''} ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in duration-300'}`}
+        className={`flex items-center gap-1 rounded-lg bg-white shadow-sm border border-slate-300 ${selected ? 'ring-4 ring-yellow-400 border-yellow-500 z-30' : ''} ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in duration-300'}`}
       >
         <button
           type="button"
+          data-org-card-btn="true"
           data-multi-bucket-item-id={item.id}
           aria-pressed={selected}
           aria-label={_alloW2DT("games.ui.press_to", "{v1}, {v2}. Press to {v3}.", { v1: item.text, v2: locationLabel, v3: selected ? 'cancel selection' : 'select and move' })}
           onClick={(event) => toggleMultiBucketSelection(event, item)}
-          className={`min-h-11 flex-1 px-3 py-2 rounded-lg text-center font-bold focus:ring-2 focus:ring-offset-2 ${isBank ? 'text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-900 focus:ring-indigo-500' : `text-xs text-${accent}-800 border-s-4 border-${accent}-400 hover:bg-${accent}-50 focus:ring-${accent}-500`} ${selected && !reducedMotion ? 'scale-105' : ''}`}
+          className={`min-h-11 flex-1 px-3 py-2 rounded-lg text-center font-bold focus:ring-2 focus:ring-offset-2 ${isBank ? 'text-sm text-slate-800 hover:bg-indigo-50 hover:text-indigo-900 focus:ring-indigo-500' : `text-xs text-${accent}-800 border-s-4 border-${accent}-400 hover:bg-${accent}-50 focus:ring-${accent}-500`} ${selected && !reducedMotion ? 'scale-105' : ''}`}
         >
           {item.text}
         </button>
@@ -4677,27 +5039,27 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
     );
   };
   return (
-    <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="multi-bucket-game-title" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}` }>
+    <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="multi-bucket-game-title" data-organizer-game="multi-bucket" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}` }>
       <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-      <div className={`bg-gradient-to-r ${headerGradient} p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30`}>
+      <div data-game-header="true" className={`bg-gradient-to-r ${headerGradient} p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30`}>
         <div>
           <h3 id="multi-bucket-game-title" className="font-bold text-xl flex items-center gap-2"><ArrowRight size={24} aria-hidden="true"/> {titleText}</h3>
-          {topicTitle && <p className="text-xs text-white/70 mt-0.5">{topicTitle}</p>}
+          {topicTitle && <p className="text-xs text-white/95 mt-0.5">{topicTitle}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="min-h-11 flex items-center bg-white/30 px-4 py-1 rounded-full font-bold text-yellow-200 border border-white/40">{t('common.score') || 'Score'}: {score}</div>
+          <div data-org-score="true" className="min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40">{t('common.score') || 'Score'}: {score}</div>
           <GameThemeToggle />
-          <button ref={multiBucketCloseRef} type="button" onClick={onClose} className="min-h-11 flex items-center gap-1 text-xs font-bold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full transition-colors border border-white/30 focus:ring-2 focus:ring-white">
+          <button ref={multiBucketCloseRef} type="button" onClick={onClose} className="min-h-11 flex items-center gap-1 text-xs font-bold bg-slate-950/30 hover:bg-slate-950/45 px-3 py-1.5 rounded-full transition-colors border border-white/40 focus:ring-2 focus:ring-white">
             <ArrowDown className="rotate-90" size={14} aria-hidden="true"/> {t('concept_map.venn.back_to_editor') || 'Back'}
           </button>
         </div>
       </div>
       {!isWon && !keyboardSelectedItemId && <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} />}
-      <div className="flex-grow relative overflow-y-auto">
-        <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
+      <div data-org-canvas="true" className="flex-grow relative overflow-y-auto">
+        <div data-org-dots="true" className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
         {isWon && (
           <div role="presentation" className="absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <div ref={multiBucketWinRef} role="dialog" aria-modal="true" aria-labelledby="mb-victory-title" aria-describedby="mb-victory-description"
+            <div ref={multiBucketWinRef} role="dialog" aria-modal="true" aria-labelledby="mb-victory-title" aria-describedby="mb-victory-description" data-org-subdialog="true"
               onKeyDown={event => {
                 event.stopPropagation();
                 if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -4713,8 +5075,8 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
               <p id="mb-victory-description" className="text-slate-600">{t('games.bucket_sort.victory_desc') || 'You sorted every item correctly!'}</p>
               <p className="text-2xl font-black text-amber-700 mt-2">{score} {_alloW2DT("games.ui.pts", "pts")}</p>
               <div className="flex gap-3 mt-4 justify-center">
-                <button ref={playAgainRef} type="button" onClick={reset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.memory.play_again') || 'Play Again'}</button>
-                <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-700 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
+                <button ref={playAgainRef} type="button" data-org-primary-btn="true" onClick={reset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.memory.play_again') || 'Play Again'}</button>
+                <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-800 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
               </div>
             </div>
             {!reducedMotion && <ConfettiExplosion />}
@@ -4724,6 +5086,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
           <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={cancelMultiBucketSelection}>
             <div
               ref={moveMenuRef}
+              data-org-subdialog="true"
               style={{ maxHeight: 'calc(100dvh - 2rem)', overflowY: 'auto' }}
               className={`bg-white p-4 rounded-2xl shadow-2xl border-2 border-indigo-500 flex flex-col gap-2 max-w-md w-full${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in duration-200'}`}
               role="dialog"
@@ -4746,10 +5109,10 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
               <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle(keyboardSelectedItemId))} t={t} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {buckets.map(b => (
-                  <button key={b.id} type="button" onClick={() => handleKeyboardMove(b.id)} className={`min-h-11 px-4 py-3 bg-${accent}-100 hover:bg-${accent}-200 text-${accent}-800 rounded-xl font-bold text-xs transition-colors border border-${accent}-300 focus:ring-2 focus:ring-${accent}-500 focus:ring-offset-2`}>{b.title}</button>
+                  <button key={b.id} type="button" data-org-dest-btn="true" onClick={() => handleKeyboardMove(b.id)} className={`min-h-11 px-4 py-3 bg-${accent}-100 hover:bg-${accent}-200 text-${accent}-900 rounded-xl font-bold text-xs transition-colors border border-${accent}-300 focus:ring-2 focus:ring-${accent}-500 focus:ring-offset-2`}>{b.title}</button>
                 ))}
-                <button type="button" onClick={() => handleKeyboardMove('bank')} className="min-h-11 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs transition-colors border border-slate-400 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{t('concept_map.venn.return_bank') || 'Return to bank'}</button>
-                <button type="button" onClick={cancelMultiBucketSelection} className="min-h-11 px-4 py-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 rounded-md text-slate-700 hover:text-slate-900 underline text-center">{t('concept_map.venn.cancel_selection') || 'Cancel'}</button>
+                <button type="button" data-org-dest-btn="true" onClick={() => handleKeyboardMove('bank')} className="min-h-11 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs transition-colors border border-slate-400 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{t('concept_map.venn.return_bank') || 'Return to bank'}</button>
+                <button type="button" data-org-inline-btn="true" onClick={cancelMultiBucketSelection} className="min-h-11 px-4 py-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 rounded-md text-slate-700 hover:text-slate-900 underline text-center">{t('concept_map.venn.cancel_selection') || 'Cancel'}</button>
               </div>
             </div>
           </div>
@@ -4765,31 +5128,34 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
                 onDrop={(e) => handleDrop(e, b.id)}
                 onDragOver={(e) => handleDragOver(e, b.id)}
                 onDragLeave={handleDragLeave}
+                data-org-zone="true"
+                data-org-zone-active={isActive ? 'true' : 'false'}
                 className={`flex flex-col items-stretch p-4 rounded-2xl border-2 min-h-[140px] relative z-10 bg-white shadow-sm ${!reducedMotion ? 'transition-all' : ''} ${isActive ? `border-${accent}-500 ring-4 ring-${accent}-200 ${!reducedMotion ? 'scale-[1.02]' : ''} shadow-md` : `border-${accent}-200`}`}
               >
-                <div className={`flex items-center justify-center gap-2 text-center font-black uppercase tracking-wider text-sm py-1.5 px-2 mb-2 rounded-md bg-${accent}-100 text-${accent}-800 border border-${accent}-200`}><span>{b.title}</span><SpeakButton text={b.title} size={12} /></div>
+                <div data-org-zone-header="true" className={`flex items-center justify-center gap-2 text-center font-black uppercase tracking-wider text-sm py-1.5 px-2 mb-2 rounded-md bg-${accent}-100 text-${accent}-900 border border-${accent}-200`}><span>{b.title}</span><SpeakButton text={b.title} size={12} /></div>
                 <div className="flex flex-wrap gap-1.5 justify-center content-start flex-grow p-1">
                   {placed.map(item => renderMultiBucketItem(item, `sorted into ${b.title}`))}
-                  {placed.length === 0 && <div className="text-slate-600 italic text-xs mt-3 text-center w-full">{t('concept_sort.drop_placeholder') || 'Drop here'}</div>}
+                  {placed.length === 0 && <div className="text-slate-700 italic text-xs mt-3 text-center w-full">{t('concept_sort.drop_placeholder') || 'Drop here'}</div>}
                 </div>
               </div>
             );
           })}
         </div>
       </div>
-      <div className="bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[35vh] flex flex-col">
+      <div data-org-bank="true" className="bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[35vh] flex flex-col">
         <div className="max-w-6xl mx-auto w-full">
           <div className="flex justify-between items-center mb-2">
             <div className="flex items-center gap-3 flex-wrap">
-              <h4 className="text-sm font-bold text-slate-600 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
+              <h4 className="text-sm font-bold text-slate-700 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
               {attempts > 0 && (
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">{attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}</span>
+                <span data-org-status-pill="true" className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">{attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}</span>
               )}
             </div>
             <button
               type="button"
               onClick={handleResetClick}
-              className={`min-h-11 px-4 py-1.5 rounded-full text-xs font-bold border transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${confirmingReset ? `bg-rose-600 text-white border-rose-700 hover:bg-rose-700 ${!reducedMotion ? 'animate-pulse motion-reduce:animate-none' : ''}` : 'text-slate-600 hover:bg-slate-100 border-slate-400'}`}
+              data-org-danger-btn={confirmingReset ? 'true' : undefined}
+              className={`min-h-11 px-4 py-1.5 rounded-full text-xs font-bold border transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${confirmingReset ? `bg-rose-700 text-white border-rose-800 hover:bg-rose-800 ${!reducedMotion ? 'animate-pulse motion-reduce:animate-none' : ''}` : 'text-slate-700 hover:bg-slate-100 border-slate-400'}`}
               aria-label={confirmingReset ? _alloW2DT("games.ce_sort.reset_confirm", "Confirm reset — clears the whole board") : _alloW2DT("games.ui.reset_board", "Reset board")}
             >
               {confirmingReset ? 'Press again to confirm' : (t('concept_sort.reset_board') || 'Reset')}
@@ -4798,7 +5164,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
           <div className="flex flex-wrap gap-3 justify-center overflow-y-auto h-full pb-4 pt-2">
             {bankItems.map(item => renderMultiBucketItem(item, 'unsorted in the bank', true))}
             {bankItems.length === 0 && !isWon && (
-              <div className="text-slate-600 italic font-bold text-sm mt-4 text-center w-full">{t('concept_map.venn.bank_empty') || 'All items sorted!'}</div>
+              <div className="text-slate-700 italic font-bold text-sm mt-4 text-center w-full">{t('concept_map.venn.bank_empty') || 'All items sorted!'}</div>
             )}
           </div>
         </div>
@@ -4826,7 +5192,7 @@ const ConceptMapSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate
   return (
     <_MultiBucketSortGame
       data={adapted}
-      theme={{ accentColor: 'emerald', headerGradient: 'from-emerald-600 to-teal-600', title: _alloW2DT("games.concept_map_sort.title", "Concept Map Sort") }}
+      theme={{ accentColor: 'emerald', headerGradient: 'from-emerald-700 to-teal-700', title: _alloW2DT("games.concept_map_sort.title", "Concept Map Sort") }}
       onClose={onClose}
       playSound={playSound}
       topicTitle={topicTitle}
@@ -4856,7 +5222,7 @@ const ProblemSolutionSortGame = React.memo(({ data, onClose, playSound, onScoreU
   return (
     <_MultiBucketSortGame
       data={adapted}
-      theme={{ accentColor: 'rose', headerGradient: 'from-rose-600 to-pink-600', title: (t('games.problem_solution_sort.match_btn') === 'games.problem_solution_sort.match_btn' ? 'Match Details to Solutions' : (t('games.problem_solution_sort.match_btn') || 'Match Details to Solutions')) }}
+      theme={{ accentColor: 'rose', headerGradient: 'from-rose-700 to-pink-700', title: (t('games.problem_solution_sort.match_btn') === 'games.problem_solution_sort.match_btn' ? 'Match Details to Solutions' : (t('games.problem_solution_sort.match_btn') || 'Match Details to Solutions')) }}
       onClose={onClose}
       playSound={playSound}
       topicTitle={topicTitle}
@@ -4886,7 +5252,7 @@ const FishboneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   return (
     <_MultiBucketSortGame
       data={adapted}
-      theme={{ accentColor: 'violet', headerGradient: 'from-violet-600 to-fuchsia-600', title: _alloW2DT("games.fishbone_sort.title", "Fishbone Sort") }}
+      theme={{ accentColor: 'violet', headerGradient: 'from-violet-700 to-fuchsia-700', title: _alloW2DT("games.fishbone_sort.title", "Fishbone Sort") }}
       onClose={onClose}
       playSound={playSound}
       topicTitle={topicTitle}
@@ -4915,7 +5281,7 @@ const OutlineSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, o
   return (
     <_MultiBucketSortGame
       data={adapted}
-      theme={{ accentColor: 'amber', headerGradient: 'from-amber-600 to-orange-600', title: data?.activityLabel || _alloW2DT("games.outline_sort.title", "Outline Sort") }}
+      theme={{ accentColor: 'amber', headerGradient: 'from-amber-800 to-orange-800', title: data?.activityLabel || _alloW2DT("games.outline_sort.title", "Outline Sort") }}
       onClose={onClose}
       playSound={playSound}
       topicTitle={topicTitle}
@@ -5297,57 +5663,57 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
     // First render, before the effect shuffles real steps: no false "need two steps" alert.
     if (Array.isArray(data?.steps) && data.steps.length >= 2) return null;
     return (
-      <div ref={pipelineDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="pipeline-game-title" className="fixed inset-0 z-[200] bg-slate-50 flex flex-col">
-        <div className="bg-gradient-to-r from-indigo-700 via-purple-700 to-indigo-700 p-4 text-white flex justify-between items-center shadow-md">
+      <div ref={pipelineDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="pipeline-game-title" data-organizer-game="pipeline" className="fixed inset-0 z-[200] bg-slate-50 flex flex-col">
+        <div data-game-header="true" className="bg-gradient-to-r from-indigo-700 via-purple-700 to-indigo-700 p-4 text-white flex justify-between items-center shadow-md">
           <h3 id="pipeline-game-title" className="font-bold text-xl flex items-center gap-2">
             <GitMerge size={24} aria-hidden="true" /> {t('games.pipeline.title') || 'Pipeline Builder'}
           </h3>
-          <button ref={pipelineCloseRef} type="button" onClick={onClose} aria-label={t('common.close') || 'Close'} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg bg-white/20 hover:bg-white/30 text-white px-3 font-bold">
+          <button ref={pipelineCloseRef} type="button" onClick={onClose} aria-label={t('common.close') || 'Close'} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg bg-slate-950/30 hover:bg-slate-950/45 border border-white/40 text-white px-3 font-bold">
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+        <div data-org-canvas="true" className="flex-1 flex flex-col items-center justify-center p-6 text-center">
           <p role="alert" className="text-base font-bold text-slate-800 max-w-md">{t('games.pipeline.need_two_steps') || 'Add at least two steps to play Pipeline Builder.'}</p>
-          <button type="button" onClick={onClose} className="mt-4 min-h-11 rounded-xl bg-indigo-700 px-5 py-2 text-sm font-bold text-white hover:bg-indigo-800">{t('common.close') || 'Close'}</button>
+          <button type="button" data-org-primary-btn="true" onClick={onClose} className="mt-4 min-h-11 rounded-xl bg-indigo-700 px-5 py-2 text-sm font-bold text-white hover:bg-indigo-800">{t('common.close') || 'Close'}</button>
         </div>
       </div>
     );
   }
 
   return (
-    <div ref={pipelineDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="pipeline-game-title" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${useReducedMotion() ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}` }>
+    <div ref={pipelineDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="pipeline-game-title" data-organizer-game="pipeline" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${useReducedMotion() ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}` }>
       <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-      <div className="bg-gradient-to-r from-indigo-700 via-purple-700 to-indigo-700 p-4 text-white flex justify-between items-center shadow-md z-30">
+      <div data-game-header="true" className="bg-gradient-to-r from-indigo-700 via-purple-700 to-indigo-700 p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30">
         <div>
           <h3 id="pipeline-game-title" className="font-bold text-xl flex items-center gap-2">
-            <GitMerge size={24}/> {t('games.pipeline.title') || 'Pipeline Builder'}
+            <GitMerge size={24} aria-hidden="true"/> {t('games.pipeline.title') || 'Pipeline Builder'}
           </h3>
-          {topicTitle && <p className="text-xs text-white/70 mt-0.5">{topicTitle}</p>}
+          {topicTitle && <p className="text-xs text-white/95 mt-0.5">{topicTitle}</p>}
         </div>
-        <div className="flex items-center gap-4">
-          <div className="bg-white/30 px-4 py-1 rounded-full font-bold text-yellow-200 border border-white/40">
+        <div className="flex flex-wrap items-center gap-3">
+          <div data-org-score="true" className="bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40">
             {t('common.score') || 'Score'}: {score}
           </div>
-          <div className="text-xs text-white/70 font-bold">
+          <div data-org-score="true" className="text-xs text-white/95 bg-slate-950/25 px-3 py-1 rounded-full border border-white/30 font-bold">
             {connections.length}/{totalRequired} {_alloW2DT("games.ui.connections", "connections")}</div>
           <GameThemeToggle />
           <button
             ref={pipelineCloseRef}
              type="button"
             onClick={onClose}
-            className="min-h-11 flex items-center gap-1 text-xs font-bold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full transition-colors border border-white/30 focus:ring-2 focus:ring-white"
+            className="min-h-11 flex items-center gap-1 text-xs font-bold bg-slate-950/30 hover:bg-slate-950/45 px-3 py-1.5 rounded-full transition-colors border border-white/40 focus:ring-2 focus:ring-white"
           >
             <ArrowDown className="rotate-90" size={14} aria-hidden="true"/> {t('concept_map.venn.back_to_editor') || 'Back'}
           </button>
         </div>
       </div>
 
-      <div className="flex-grow relative overflow-auto">
-        <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
+      <div data-org-canvas="true" className="flex-grow relative overflow-auto">
+        <div data-org-dots="true" className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
 
         {isComplete && (
           <div role="presentation" className="absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <div ref={pipelineWinRef} role="dialog" aria-modal="true" aria-labelledby="pipeline-victory-title" aria-describedby="pipeline-victory-description"
+            <div ref={pipelineWinRef} role="dialog" aria-modal="true" aria-labelledby="pipeline-victory-title" aria-describedby="pipeline-victory-description" data-org-subdialog="true"
               onKeyDown={event => {
                 if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
@@ -5362,8 +5728,8 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
               <p id="pipeline-victory-description" className="text-slate-600">{t('games.pipeline.victory_desc') || 'You built the entire process flow correctly!'}</p>
               <p className="text-2xl font-black text-amber-700 mt-2">{score} {_alloW2DT("games.ui.pts", "pts")}</p>
               <div className="flex gap-3 mt-4 justify-center">
-                <button ref={pipelinePlayAgainRef} type="button" onClick={handleReset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.bucket_sort.play_again') || 'Play Again'}</button>
-                <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-700 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
+                <button ref={pipelinePlayAgainRef} type="button" data-org-primary-btn="true" onClick={handleReset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.bucket_sort.play_again') || 'Play Again'}</button>
+                <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-800 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
               </div>
             </div>
             {!useReducedMotion() && <ConfettiExplosion />}
@@ -5371,37 +5737,39 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
         )}
 
         {connectingFrom && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-indigo-600 text-white px-5 py-2 rounded-full shadow-lg font-bold text-sm animate-in motion-reduce:animate-none fade-in slide-in-from-top-2 duration-300 flex items-center gap-2">
-            <ArrowRight size={16} className={!useReducedMotion() ? 'animate-pulse motion-reduce:animate-none' : ''}/> {_alloW2DT("games.ui.click_the_next_step_to_connect", "Click the NEXT step to connect")}</div>
+          <div data-org-accent-pill="true" className="absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-indigo-700 text-white px-5 py-2 rounded-full shadow-lg font-bold text-sm animate-in motion-reduce:animate-none fade-in slide-in-from-top-2 duration-300 flex items-center gap-2">
+            <ArrowRight size={16} aria-hidden="true" className={!useReducedMotion() ? 'animate-pulse motion-reduce:animate-none' : ''}/> {_alloW2DT("games.ui.click_the_next_step_to_connect", "Click the NEXT step to connect")}</div>
         )}
 
         {keyboardSelectedId && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-purple-600 text-white px-5 py-2 rounded-full shadow-lg font-bold text-sm animate-in motion-reduce:animate-none fade-in slide-in-from-top-2 duration-300 flex items-center gap-2">
-            <ArrowRight size={16}/> {_alloW2DT("games.ui.press_enter_on_another_step_to", "Press Enter on another step to connect")}</div>
+          <div data-org-accent-pill="true" className="absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-purple-700 text-white px-5 py-2 rounded-full shadow-lg font-bold text-sm animate-in motion-reduce:animate-none fade-in slide-in-from-top-2 duration-300 flex items-center gap-2">
+            <ArrowRight size={16} aria-hidden="true"/> {_alloW2DT("games.ui.press_enter_on_another_step_to", "Press Enter on another step to connect")}</div>
         )}
 
         <div ref={containerRef} className="relative p-6 min-h-full">
           {/* SVG arrows overlay */}
-          <svg className="absolute inset-0 w-full h-full pointer-events-none z-10" style={{overflow: 'visible'}}>
+          <svg className="absolute inset-0 w-full h-full pointer-events-none z-10" style={{overflow: 'visible'}} aria-hidden="true">
             <defs>
               <marker id="pb-arw" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="8" markerHeight="6" orient="auto-start-reverse">
-                <polygon points="0 0, 10 3.5, 0 7" fill="#6366f1"/>
+                <polygon data-pb-marker="idle" points="0 0, 10 3.5, 0 7" fill="#4338ca"/>
               </marker>
               <marker id="pb-arw-ok" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="8" markerHeight="6" orient="auto-start-reverse">
-                <polygon points="0 0, 10 3.5, 0 7" fill="#22c55e"/>
+                <polygon data-pb-marker="ok" points="0 0, 10 3.5, 0 7" fill="#15803d"/>
               </marker>
               <marker id="pb-arw-err" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="8" markerHeight="6" orient="auto-start-reverse">
-                <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+                <polygon data-pb-marker="err" points="0 0, 10 3.5, 0 7" fill="#dc2626"/>
               </marker>
             </defs>
             {arrowCoords.map((arrow) => {
               const result = results && results.find(r => r.fromId === arrow.fromId && r.toId === arrow.toId);
-              const color = result ? (result.correct ? '#22c55e' : '#ef4444') : '#6366f1';
+              const color = result ? (result.correct ? '#15803d' : '#dc2626') : '#4338ca';
+              const arrowState = result ? (result.correct ? 'ok' : 'err') : 'idle';
               const markerId = result ? (result.correct ? 'pb-arw-ok' : 'pb-arw-err') : 'pb-arw';
               const cpOffset = Math.min(Math.abs(arrow.x2 - arrow.x1), Math.abs(arrow.y2 - arrow.y1)) * 0.4 + 30;
               return (
                 <path
                   key={`${arrow.fromId}-${arrow.toId}`}
+                  data-pb-arrow={arrowState}
                   d={`M ${arrow.x1} ${arrow.y1} C ${arrow.x1 + cpOffset} ${arrow.y1}, ${arrow.x2 - cpOffset} ${arrow.y2}, ${arrow.x2} ${arrow.y2}`}
                   stroke={color}
                   strokeWidth={result ? 3.5 : 2.5}
@@ -5427,6 +5795,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
               const outCount = getRequiredOutCount(step.originalIndex);
               const isBranching = outCount > 1;
               const currentOutCount = connections.filter(c => c.fromId === step.id).length;
+              const nodeState = isComplete ? 'won' : (checked && isIncorrect) ? 'incorrect' : (checked && isCorrect) ? 'correct' : (isSource || isKbSelected) ? 'selected' : 'idle';
 
               const pos = nodePositions[step.id] || { x: 0, y: 0 };
 
@@ -5438,21 +5807,24 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                   onKeyDown={(e) => handleNodeKeyDown(e, step.id)}
                   role="button"
                   tabIndex={0}
+                  data-org-card="true"
+                  data-org-state={nodeState}
                   aria-label={_alloW2DT("games.ui.step", "Step: {v1}. {v2}", { v1: step.title, v2: isSource ? 'Selected. Click another step to connect.' : 'Click to connect.' })}
                   style={{ transform: `translate(${pos.x}px, ${pos.y}px)`, zIndex: dragRef.current.id === step.id ? 50 : 5 }}
                   className={`
                     relative p-5 rounded-2xl border-2 cursor-pointer transition-shadow duration-200 select-none min-h-[100px]
                     ${isSource || isKbSelected
                       ? 'border-indigo-500 bg-indigo-50 ring-4 ring-indigo-200 shadow-xl scale-[1.03]'
-                      : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-lg'
+                      : 'border-slate-300 bg-white hover:border-indigo-400 hover:shadow-lg'
                     }
-                    ${checked && isCorrect ? 'border-green-400 bg-green-50 ring-2 ring-green-200' : ''}
-                    ${checked && isIncorrect ? 'border-red-400 bg-red-50 animate-pulse motion-reduce:animate-none' : ''}
-                    ${isComplete ? 'border-green-300 bg-green-50/50' : ''}
+                    ${checked && isCorrect ? 'border-green-500 bg-green-50 ring-2 ring-green-200' : ''}
+                    ${checked && isIncorrect ? 'border-red-500 bg-red-50 animate-pulse motion-reduce:animate-none' : ''}
+                    ${isComplete ? 'border-green-400 bg-green-50/70' : ''}
                   `}
                 >
                   {/* Drag grip handle */}
                   <div role="img"
+                    data-pb-grip="true"
                     onClick={(e) => e.stopPropagation()}
                     onMouseDown={(e) => handleGripDown(e, step.id)}
                     onTouchStart={(e) => handleGripDown(e, step.id)}
@@ -5464,46 +5836,46 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                   </div>
 
                   {/* Output port (right) */}
-                  <div className={`absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full border-[3px] z-20 transition-all flex items-center justify-center
-                    ${isSource ? 'bg-indigo-500 border-indigo-600 scale-125 shadow-lg shadow-indigo-300' : connFrom ? 'bg-indigo-500 border-indigo-600' : 'bg-white border-slate-300 hover:border-indigo-400 hover:bg-indigo-50'}
+                  <div data-pb-port={isSource || connFrom ? 'active' : 'idle'} className={`absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full border-[3px] z-20 transition-all flex items-center justify-center
+                    ${isSource ? 'bg-indigo-600 border-indigo-700 scale-125 shadow-lg shadow-indigo-300' : connFrom ? 'bg-indigo-600 border-indigo-700' : 'bg-white border-slate-400 hover:border-indigo-500 hover:bg-indigo-50'}
                   `}>
-                    <ArrowRight size={12} className={`${isSource || connFrom ? 'text-white' : 'text-slate-600'}`}/>
+                    <ArrowRight size={12} aria-hidden="true" className={`${isSource || connFrom ? 'text-white' : 'text-slate-700'}`}/>
                   </div>
 
                   {/* Branching badge */}
                   {isBranching && (
-                    <div className={`absolute -right-2 -top-2 z-30 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-black shadow-md border-2 border-white
-                      ${currentOutCount >= outCount ? 'bg-green-700 text-white' : `bg-amber-400 text-amber-900 ${!useReducedMotion() ? 'animate-pulse motion-reduce:animate-none' : ''}`}
+                    <div data-pb-branch={currentOutCount >= outCount ? 'done' : 'pending'} className={`absolute -right-2 -top-2 z-30 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-black shadow-md border-2 border-white
+                      ${currentOutCount >= outCount ? 'bg-green-700 text-white' : `bg-amber-400 text-amber-950 ${!useReducedMotion() ? 'animate-pulse motion-reduce:animate-none' : ''}`}
                     `}>
-                      <GitMerge size={10}/> {currentOutCount}/{outCount}
+                      <GitMerge size={10} aria-hidden="true"/> {currentOutCount}/{outCount}
                     </div>
                   )}
 
                   {/* Input port (left) */}
-                  <div className={`absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full border-[3px] z-20 transition-all flex items-center justify-center
-                    ${connectingFrom && connectingFrom !== step.id ? 'bg-purple-100 border-purple-500 scale-125 animate-pulse motion-reduce:animate-none shadow-lg shadow-purple-200' : connTo ? 'bg-purple-500 border-purple-600' : 'bg-white border-slate-300'}
+                  <div data-pb-port={connTo ? 'connected' : (connectingFrom && connectingFrom !== step.id) ? 'target' : 'idle'} className={`absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full border-[3px] z-20 transition-all flex items-center justify-center
+                    ${connectingFrom && connectingFrom !== step.id ? 'bg-purple-100 border-purple-600 scale-125 animate-pulse motion-reduce:animate-none shadow-lg shadow-purple-200' : connTo ? 'bg-purple-600 border-purple-700' : 'bg-white border-slate-400'}
                   `}>
                     {connTo && <div className="w-2.5 h-2.5 bg-white rounded-full"/>}
                   </div>
 
                   <h4 className="font-black text-slate-800 text-sm mb-2 pe-6 ps-2">{step.title}</h4>
                   {step.items?.length > 0 && (
-                    <ul className="text-xs text-slate-600 space-y-1 ps-2">
+                    <ul className="text-xs text-slate-700 space-y-1 ps-2">
                       {step.items.slice(0, 3).map((item, k) => (
                         <li key={k} className="flex items-start gap-1.5">
-                          <span className="text-indigo-300 mt-0.5 shrink-0">•</span>
+                          <span className="text-indigo-700 mt-0.5 shrink-0" aria-hidden="true">•</span>
                           <span>{typeof item === 'string' ? item : (item && typeof item === 'object' ? String(item.text || item.label || item.title || '') : String(item ?? ''))}</span>
                         </li>
                       ))}
                       {step.items.length > 3 && (
-                        <li className="text-slate-600 italic ms-3">+{step.items.length - 3} {_alloW2DT("games.ui.more", "more")}</li>
+                        <li className="text-slate-700 italic ms-3">+{step.items.length - 3} {_alloW2DT("games.ui.more", "more")}</li>
                       )}
                     </ul>
                   )}
 
                   {/* Step number badge for completed pipeline */}
                   {isComplete && (
-                    <div className="absolute -top-3 -left-1 bg-green-700 text-white text-xs font-black w-6 h-6 rounded-full flex items-center justify-center shadow-md border-2 border-white">
+                    <div data-pb-step-num="true" className="absolute -top-3 -left-1 bg-green-700 text-white text-xs font-black w-6 h-6 rounded-full flex items-center justify-center shadow-md border-2 border-white">
                       {step.originalIndex + 1}
                     </div>
                   )}
@@ -5515,26 +5887,27 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
       </div>
 
       {/* Bottom bar */}
-      <div className="bg-white border-t-2 border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-40">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
+      <div data-org-bank="true" className="bg-white border-t-2 border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-40">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <p className="text-sm text-slate-600 font-bold">
-              {t('games.pipeline.instruction') || 'Click a step\'s'} <span className="inline-flex items-center gap-0.5 text-indigo-600"><ArrowRight size={12}/> {_alloW2DT("games.ui.output", "output")}</span> {t('games.pipeline.then') || 'then click another step to connect them'}
+            <p className="text-sm text-slate-700 font-bold">
+              {t('games.pipeline.instruction') || 'Click a step\'s'} <span className="inline-flex items-center gap-0.5 text-indigo-700"><ArrowRight size={12} aria-hidden="true"/> {_alloW2DT("games.ui.output", "output")}</span> {t('games.pipeline.then') || 'then click another step to connect them'}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button type="button"
               onClick={handleReset}
-              className="flex items-center gap-1 px-4 py-2 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors border border-slate-300"
+              className="min-h-11 flex items-center gap-1 px-4 py-2 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors border border-slate-400"
             >
-              <RefreshCw size={12}/> {_alloW2DT("games.memory.reset", "Reset")}</button>
+              <RefreshCw size={12} aria-hidden="true"/> {_alloW2DT("games.memory.reset", "Reset")}</button>
             {!isComplete && (
               <button type="button"
+                data-org-primary-btn="true"
                 onClick={handleCheck}
                 disabled={connections.length === 0 || checked}
-                className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2 rounded-full font-bold text-sm shadow-lg hover:shadow-xl hover:scale-105 transition-all disabled:opacity-50 disabled:scale-100 disabled:cursor-not-allowed"
+                className="min-h-11 flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-700 text-white px-6 py-2 rounded-full font-bold text-sm shadow-lg hover:shadow-xl hover:scale-105 transition-all disabled:opacity-50 disabled:scale-100 disabled:cursor-not-allowed"
               >
-                <CheckCircle2 size={16}/> {_alloW2DT("games.ui.check", "Check (")}{connections.length}/{totalRequired})
+                <CheckCircle2 size={16} aria-hidden="true"/> {_alloW2DT("games.ui.check", "Check (")}{connections.length}/{totalRequired})
               </button>
             )}
           </div>
@@ -5992,7 +6365,7 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
           bar, with the theme toggle and the close button in it, landed at the
           top of every printed worksheet. The twelve other no-print marks in
           this modal were all correct; this was the one that was missed. */}
-      <div className="bg-indigo-600 p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md shrink-0 no-print">
+      <div data-game-header="true" className="bg-indigo-600 p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md shrink-0 no-print">
          <h2 id="crossword-game-title" className="text-xl font-bold flex items-center gap-2"><Gamepad2 aria-hidden="true" /> {t('games.crossword_title')}</h2>
          <div className="flex flex-wrap items-center gap-3">
              {isWon && (
@@ -6017,7 +6390,7 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
                     ))}
                 </select>
              )}
-             <GameThemeToggle />
+             <GameThemeToggle showReadingSettings={false} />
              <GameReadingSettingsButton className="text-white hover:bg-indigo-600 focus-visible:ring-white focus-visible:ring-offset-indigo-700" />
              <button ref={crosswordCloseRef} type="button" data-help-key="crossword_close_btn" onClick={onClose} className="min-w-11 min-h-11 hover:bg-indigo-500 p-2 rounded-full focus:ring-2 focus:ring-offset-2 focus:ring-white focus:ring-offset-indigo-700 transition-colors" aria-label={t('games.crossword.close_puzzle_aria')}><X size={24} aria-hidden="true" /></button>
          </div>
@@ -6086,10 +6459,13 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
                      const userChar = userState[`${r}-${c}`];
                      const isError = showErrors && userChar && userChar !== cell.char;
                      const isCorrect = isWon || (showErrors && userChar === cell.char);
+                     const cwState = isError ? 'error' : isSelected ? 'selected' : isCorrect ? 'correct' : isActiveWord ? 'active-word' : 'idle';
                      return (
                         <div
                           key={`${r}-${c}`}
                           id={`crossword-cell-${r}-${c}`}
+                          data-cw-cell="true"
+                          data-cw-state={cwState}
                           onClick={() => handleCellClick(r, c)}
                           className={`
                              w-8 h-8 sm:w-10 sm:h-10 bg-white relative flex items-center justify-center text-lg font-bold cursor-pointer select-none
@@ -6146,35 +6522,43 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
                  <div className="print:break-inside-avoid">
                      <h4 className="font-bold text-indigo-900 uppercase tracking-wider text-xs mb-2 border-b pb-1 print:text-black">{t('games.crossword.across')}</h4>
                      <ul className="space-y-2 text-sm">
-                         {clues.across.map(c => (
+                         {clues.across.map(c => {
+                             const isActiveClue = !!(selectedCell && direction === 'across' && selectedCell.r === c.row && selectedCell.c >= c.col && selectedCell.c < c.col + (c.cells ? c.cells.length : 0));
+                             return (
                              <li key={'a-' + c.number} className="flex items-center gap-1">
                                <button
                                  type="button"
-                                 className={'min-h-11 flex-1 text-start cursor-pointer p-2 rounded transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 allo-ghov-link ' + (selectedCell && direction === 'across' && selectedCell.r === c.row && selectedCell.c >= c.col && selectedCell.c < c.col + (c.cells ? c.cells.length : 0) ? 'bg-yellow-100 font-bold' : '')}
+                                 data-cw-clue-active={isActiveClue ? 'true' : undefined}
+                                 className={'min-h-11 flex-1 text-start cursor-pointer p-2 rounded transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 allo-ghov-link ' + (isActiveClue ? 'bg-yellow-100 font-bold' : '')}
                                  onClick={() => selectCrosswordClue(c, 'across')}
                                >
                                  <span className="font-bold me-1">{c.number}.</span> {c.clue}
                                </button>
                                <span className="no-print"><SpeakButton text={c.clue} size={11} /></span>
                              </li>
-                         ))}
+                             );
+                         })}
                      </ul>
                  </div>
                  <div className="print:break-inside-avoid">
                      <h4 className="font-bold text-indigo-900 uppercase tracking-wider text-xs mb-2 border-b pb-1 print:text-black">{t('games.crossword.down')}</h4>
                      <ul className="space-y-2 text-sm">
-                         {clues.down.map(c => (
+                         {clues.down.map(c => {
+                             const isActiveClue = !!(selectedCell && direction === 'down' && selectedCell.c === c.col && selectedCell.r >= c.row && selectedCell.r < c.row + (c.cells ? c.cells.length : 0));
+                             return (
                              <li key={'d-' + c.number} className="flex items-center gap-1">
                                <button
                                  type="button"
-                                 className={'min-h-11 flex-1 text-start cursor-pointer p-2 rounded transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 allo-ghov-link ' + (selectedCell && direction === 'down' && selectedCell.c === c.col && selectedCell.r >= c.row && selectedCell.r < c.row + (c.cells ? c.cells.length : 0) ? 'bg-yellow-100 font-bold' : '')}
+                                 data-cw-clue-active={isActiveClue ? 'true' : undefined}
+                                 className={'min-h-11 flex-1 text-start cursor-pointer p-2 rounded transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 allo-ghov-link ' + (isActiveClue ? 'bg-yellow-100 font-bold' : '')}
                                  onClick={() => selectCrosswordClue(c, 'down')}
                                >
                                  <span className="font-bold me-1">{c.number}.</span> {c.clue}
                                </button>
                                <span className="no-print"><SpeakButton text={c.clue} size={11} /></span>
                              </li>
-                         ))}
+                             );
+                         })}
                      </ul>
                  </div>
              </div>
@@ -6329,41 +6713,43 @@ const SyntaxScramble = React.memo(({ text, onClose, playSound, onScoreUpdate, on
   };
   return (
     <div role="presentation" className={`fixed inset-0 z-[260] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4${useReducedMotion() ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}` }>
-      <div ref={syntaxDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="syntax-game-title" className="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="bg-indigo-600 p-4 text-white flex flex-wrap gap-3 justify-between items-center">
+      <div ref={syntaxDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="syntax-game-title" data-organizer-game="syntax" data-org-modal="true" className="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div data-game-header="true" className="bg-indigo-600 p-4 text-white flex flex-wrap gap-3 justify-between items-center">
            <h3 id="syntax-game-title" className="font-bold text-xl flex items-center gap-2"><Layout size={24} aria-hidden="true"/> {t('games.syntax.title')}</h3>
            <div className="flex items-center gap-4">
-               <div className="bg-indigo-800 px-3 py-1 rounded-full text-xs font-bold text-yellow-300 border border-indigo-500">{t('memory.score')}: {score}</div>
+               <div data-org-score="true" className="bg-indigo-800 px-3 py-1 rounded-full text-xs font-bold text-yellow-200 border border-indigo-400">{t('memory.score')}: {score}</div>
                <GameThemeToggle />
                <button ref={syntaxCloseRef} type="button" data-help-key="syntax_close" onClick={onClose} className="min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-indigo-500 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:ring-2 focus-visible:ring-white" aria-label={t('common.close')}><X size={24} aria-hidden="true"/></button>
            </div>
         </div>
-        <div className="p-4 sm:p-8 flex-grow flex flex-col items-center bg-slate-50 gap-5 overflow-y-auto">
+        <div data-org-canvas="true" className="p-4 sm:p-8 flex-grow flex flex-col items-center bg-slate-50 gap-5 overflow-y-auto">
            {sentences.length === 0 ? (
-               <p role="status" className="w-full rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900">{gameMessage(t, 'games.syntax.empty', 'Add a sentence with at least four words and fewer than 150 characters to play Syntax Scramble.')}</p>
+               <p role="status" data-org-banner="true" className="w-full rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900">{gameMessage(t, 'games.syntax.empty', 'Add a sentence with at least four words and fewer than 150 characters to play Syntax Scramble.')}</p>
            ) : gameStatus === 'complete' ? (
                <div role="status" aria-labelledby="syntax-complete-title" className={`text-center${useReducedMotion() ? '' : ' animate-in motion-reduce:animate-none zoom-in'}` }>
                    {!useReducedMotion() && <ConfettiExplosion />}
                    <Trophy size={64} className="text-yellow-500 mx-auto mb-4" aria-hidden="true"/>
                    <h2 id="syntax-complete-title" className="text-3xl font-black text-slate-800 mb-2">{t('games.syntax.complete')}</h2>
                    <p className="text-slate-600 mb-6">{t('games.syntax.summary', { count: sentences.length })}</p>
-                    <button ref={syntaxFinishRef} type="button" data-help-key="syntax_finish" onClick={onClose} className="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:scale-105 transition-transform focus:ring-2 focus:ring-indigo-300">{t('games.syntax.finish')}</button>
+                    <button ref={syntaxFinishRef} type="button" data-help-key="syntax_finish" data-org-primary-btn="true" onClick={onClose} className="min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-full font-bold hover:scale-105 transition-transform focus:ring-2 focus:ring-indigo-300">{t('games.syntax.finish')}</button>
                </div>
            ) : (
                <>
-                <div className="w-full flex flex-wrap gap-2 justify-between text-xs font-bold text-slate-600 uppercase tracking-wider">
+                <div className="w-full flex flex-wrap gap-2 justify-between text-xs font-bold text-slate-700 uppercase tracking-wider">
                     <span>{t('games.syntax.progress', { current: currentSentenceIndex + 1, total: sentences.length })}</span>
                     <span>{t('games.syntax.subtitle')}</span>
                 </div>
-                <div dir="auto" className={`w-full min-h-[80px] p-4 rounded-xl border-2 border-dashed flex flex-wrap gap-2 items-center justify-center transition-colors ${gameStatus === 'correct' ? 'bg-green-50 border-green-400' : 'bg-white border-slate-300'}`}>
+                <div dir="auto" data-org-zone="true" data-org-state={gameStatus === 'correct' ? 'correct' : gameStatus === 'incorrect' ? 'incorrect' : 'idle'} className={`w-full min-h-[80px] p-4 rounded-xl border-2 border-dashed flex flex-wrap gap-2 items-center justify-center transition-colors ${gameStatus === 'correct' ? 'bg-green-50 border-green-400' : gameStatus === 'incorrect' ? 'bg-red-50 border-red-400' : 'bg-white border-slate-300'}`}>
                     {userOrder.length === 0 && <span className="text-slate-600 italic pointer-events-none select-none">{t('games.syntax.empty_zone')}</span>}
                     {userOrder.map((word) => (
                         <button type="button"
                             aria-label={word.text + '. ' + gameMessage(t, 'games.syntax.remove_word', 'Return to word bank')}
                             disabled={gameStatus === 'correct'}
                             key={`placed-${word.id}`}
-                            data-help-key="syntax_dropped_word" onClick={() => handleWordClick(word, false)}
-                            className={`px-3 py-2 rounded-lg min-h-11 break-words font-bold shadow-sm transition-all animate-in motion-reduce:animate-none zoom-in duration-200 ${gameStatus === 'correct' ? 'bg-green-100 text-green-800 border border-green-200 cursor-default' : 'bg-indigo-100 text-indigo-800 border border-indigo-200 hover:bg-red-100 hover:text-red-800 hover:border-red-200'}`}
+                            data-help-key="syntax_dropped_word"
+                            data-org-chip={gameStatus === 'correct' ? 'correct' : 'placed'}
+                            onClick={() => handleWordClick(word, false)}
+                            className={`px-3 py-2 rounded-lg min-h-11 break-words font-bold shadow-sm transition-all animate-in motion-reduce:animate-none zoom-in duration-200 ${gameStatus === 'correct' ? 'bg-green-100 text-green-800 border border-green-300 cursor-default' : 'bg-indigo-100 text-indigo-800 border border-indigo-300 hover:bg-red-100 hover:text-red-800 hover:border-red-300'}`}
                         >
                             {word.text}
                         </button>
@@ -6373,31 +6759,31 @@ const SyntaxScramble = React.memo(({ text, onClose, playSound, onScoreUpdate, on
                 <div className="min-h-12">
                     {gameStatus === 'correct' ? (
                         <button type="button"
-                            data-help-key="syntax_next" onClick={nextRound}
+                            data-help-key="syntax_next" data-org-primary-btn="true" onClick={nextRound}
                             autoFocus
-                            className="bg-green-700 hover:bg-green-800 text-white px-8 py-3 rounded-full font-bold shadow-lg flex items-center gap-2 animate-in motion-reduce:animate-none bounce-in"
+                            className="min-h-11 bg-green-700 hover:bg-green-800 text-white px-8 py-3 rounded-full font-bold shadow-lg flex items-center gap-2 animate-in motion-reduce:animate-none bounce-in"
                         >
-                            {t('games.syntax.next')} <ArrowRight size={18}/>
+                            {t('games.syntax.next')} <ArrowRight size={18} aria-hidden="true"/>
                         </button>
                     ) : (
                         <button type="button"
                             aria-label={t('common.check_answer')}
-                            id="check-btn" data-help-key="syntax_check"
+                            id="check-btn" data-help-key="syntax_check" data-org-primary-btn="true"
                             onClick={checkAnswer}
                             disabled={shuffledWords.length > 0 || userOrder.length === 0}
-                            className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-8 py-3 rounded-full font-bold shadow-lg transition-all"
+                            className="min-h-11 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-8 py-3 rounded-full font-bold shadow-lg transition-all"
                         >
                             {t('games.syntax.check')}
                         </button>
                     )}
                 </div>
-                <div dir="auto" className="flex flex-wrap gap-3 justify-center p-4 bg-slate-200/50 rounded-xl w-full border border-slate-400 min-h-[100px]">
+                <div dir="auto" data-org-bank="true" className="flex flex-wrap gap-3 justify-center p-4 bg-slate-200/50 rounded-xl w-full border border-slate-400 min-h-[100px]">
                     {shuffledWords.map((word) => (
                         <button type="button"
                             key={word.id}
                             aria-label={word.text + '. ' + gameMessage(t, 'games.syntax.add_word', 'Add to sentence')}
-                            data-help-key="syntax_pool_word" onClick={() => handleWordClick(word, true)}
-                            className="bg-white text-slate-700 border-b-4 border-slate-300 px-4 py-2 min-h-11 break-words rounded-lg min-h-11 break-words font-bold shadow-sm hover:bg-indigo-50 hover:border-indigo-300 motion-safe:hover:-translate-y-1 active:border-b-0 motion-safe:active:translate-y-0 transition-all"
+                            data-help-key="syntax_pool_word" data-org-chip="pool" onClick={() => handleWordClick(word, true)}
+                            className="bg-white text-slate-800 border border-slate-300 border-b-4 px-4 py-2 min-h-11 break-words rounded-lg font-bold shadow-sm hover:bg-indigo-50 hover:border-indigo-400 motion-safe:hover:-translate-y-1 active:border-b-0 motion-safe:active:translate-y-0 transition-all"
                         >
                             {word.text}
                         </button>
@@ -7242,7 +7628,7 @@ const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete 
         <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
         {isWon && !reducedMotion && <ConfettiExplosion />}
         <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden border-4 border-indigo-500 flex flex-col max-h-[90vh]">
-            <div className="bg-indigo-600 p-4 text-white flex flex-wrap justify-between items-center gap-3 shrink-0">
+            <div data-game-header="true" className="bg-indigo-600 p-4 text-white flex flex-wrap justify-between items-center gap-3 shrink-0">
                  <div className="flex items-center gap-3 min-w-0">
                      <div className="bg-white/20 p-2 rounded-full"><Gamepad2 size={24} aria-hidden="true" /></div>
                      <div>
@@ -7265,7 +7651,7 @@ const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete 
                    className="min-h-11 px-3 rounded-lg border border-indigo-300 font-bold text-sm hover:bg-indigo-600 focus-visible:ring-2 focus-visible:ring-white">
                    {gameMessage(t, 'games.bingo.new_card', 'New card')}
                  </button>
-                 <GameThemeToggle />
+                 <GameThemeToggle showReadingSettings={false} />
                  <GameReadingSettingsButton className="text-white hover:bg-indigo-600 focus-visible:ring-white focus-visible:ring-offset-indigo-700" />
                  <button ref={studentBingoCloseRef} type="button" onClick={onClose} className="min-w-11 min-h-11 p-2 hover:bg-indigo-500 rounded-full transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-white focus:ring-offset-indigo-700" aria-label={t('bingo.close_game_aria')}>
                      <X size={24} aria-hidden="true" />
@@ -7300,12 +7686,13 @@ const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete 
                             );
                             const cellClasses = `relative min-w-11 min-h-11 border-2 rounded-lg flex flex-col items-center justify-center text-center p-1 select-none shadow-sm ${cell.type === 'free' ? 'cursor-default bg-indigo-200 border-indigo-400 text-indigo-800 font-black' : `cursor-pointer focus:ring-4 focus:ring-indigo-600 focus:ring-offset-2 ${isMarked ? 'bg-indigo-50 border-indigo-500' : 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md'}`}`;
                             if (cell.type === 'free') {
-                                return <div key={key} className={cellClasses}>{cellContent}</div>;
+                                return <div key={key} data-bingo-cell="free" className={cellClasses}>{cellContent}</div>;
                             }
                             return (
                                 <button
                                     key={key}
                                     type="button"
+                                    data-bingo-cell={isMarked ? 'marked' : 'unmarked'}
                                     onClick={() => toggleCell(r, c)}
                                     aria-label={`${cell.text}${isMarked ? ' (marked)' : ' (unmarked)'}`}
                                     aria-pressed={isMarked}
@@ -7497,20 +7884,39 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   const hintText = hintLevel > 0 && hintCells.length
       ? hintCells.slice(0, hintLevel).join('') + '_ '.repeat(Math.max(0, hintCells.length - hintLevel)).trim()
       : null;
+  const scrambledTiles = gameGraphemes(scrambled);
+  const usedTileIndices = (() => {
+      const used = new Set();
+      const typed = gameGraphemes(gameFoldAnswer(guess));
+      typed.forEach(ch => {
+          const matchIdx = scrambledTiles.findIndex((tile, idx) => !used.has(idx) && gameFoldAnswer(tile) === ch);
+          if (matchIdx >= 0) used.add(matchIdx);
+      });
+      return used;
+  })();
+  const handleTileTap = (char) => {
+      if (roundLockedRef.current || isGameOver || feedback === 'correct') return;
+      if (playSound) playSound('click');
+      setGuess(prev => prev + char);
+      scrambleInputRef.current?.focus();
+  };
   return (
     <div ref={scrambleDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="word-scramble-title" className="fixed inset-0 z-[260] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in-95">
         <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col relative max-h-[95vh] overflow-y-auto p-4 sm:p-8 text-center border-4 border-indigo-500">
             <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-            <GameReadingSettingsButton className="absolute top-4 right-16 text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 focus-visible:ring-indigo-600" />
-            <button
-                type="button"
-                onClick={onClose}
-                className="absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
-                aria-label={t('common.close')}
-            >
-                <X size={24} aria-hidden="true" />
-            </button>
-            <div className="mb-6">
+            <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
+                <GameThemeToggle showReadingSettings={false} variant="surface" />
+                <GameReadingSettingsButton className="text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 focus-visible:ring-indigo-600" />
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                    aria-label={t('common.close')}
+                >
+                    <X size={24} aria-hidden="true" />
+                </button>
+            </div>
+            <div className="mb-6 pt-8 sm:pt-0">
                 <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4 text-indigo-600">
                     <Type size={32} aria-hidden="true" />
                 </div>
@@ -7544,9 +7950,12 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
                     <div role="status" className="max-w-md rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900"><p className="font-bold">{t('games.scramble.empty_title') || 'No terms are available for Word Scramble.'}</p><p className="mt-1 text-sm">{t('games.scramble.empty_body') || 'Add a glossary term with at least three letters, not counting emoji or punctuation, then try again.'}</p></div>
                 ) : gameItems.length > 0 ? (
                     <>
-                        <div className="flex items-center justify-between w-full px-4 border-b border-slate-200 pb-2">
-                             <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('games.scramble.progress', { current: currentIndex + 1, total: gameItems.length })}</span>
-                             <div className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full font-bold text-sm">{t('flashcards.score_label')} {score}</div>
+                        <div className="w-full space-y-2">
+                            <div className="flex items-center justify-between w-full px-4 border-b border-slate-200 pb-2">
+                                 <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('games.scramble.progress', { current: currentIndex + 1, total: gameItems.length })}</span>
+                                 <div className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full font-bold text-sm">{t('flashcards.score_label')} {score}</div>
+                            </div>
+                            <progress aria-label={gameMessage(t, 'games.scramble.progress_label', 'Words completed')} max={gameItems.length} value={results.length} className="w-full h-2 accent-indigo-600" />
                         </div>
                         <div className="bg-white p-4 rounded-xl border border-slate-400 shadow-sm max-w-lg w-full">
                             <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1 justify-center"><Search size={12} aria-hidden="true"/> {t('games.scramble.hint_label')}</h4>
@@ -7558,16 +7967,25 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
                                 <SpeakButton text={gameItems[currentIndex].def} />
                             </div>
                         </div>
-                        <div className="flex flex-wrap justify-center gap-2">
-                            {gameGraphemes(scrambled).map((char, idx) => (
-                                <div
+                        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={gameMessage(t, 'games.scramble.tiles_aria', 'Scrambled letters — tap a letter or type below')}>
+                            {scrambledTiles.map((char, idx) => {
+                                const isUsed = usedTileIndices.has(idx);
+                                return (
+                                <button
                                     key={`${currentIndex}-${idx}`}
-                                    className="w-12 h-12 sm:w-16 sm:h-16 bg-white border-b-4 border-indigo-300 rounded-lg flex items-center justify-center text-2xl sm:text-4xl font-black text-indigo-900 shadow-sm uppercase motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in"
+                                    type="button"
+                                    data-scramble-tile="true"
+                                    data-scramble-tile-used={isUsed ? 'true' : undefined}
+                                    disabled={feedback === 'correct'}
+                                    onClick={() => handleTileTap(char)}
+                                    aria-label={gameMessage(t, 'games.scramble.add_letter_aria', 'Add letter') + ': ' + char}
+                                    className={`min-w-12 min-h-12 w-12 h-12 sm:w-16 sm:h-16 bg-white border-2 border-b-4 border-indigo-300 rounded-lg flex items-center justify-center text-2xl sm:text-4xl font-black text-indigo-900 shadow-sm uppercase cursor-pointer hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in ${isUsed ? 'opacity-45 scale-95' : ''}`}
                                     style={{ animationDelay: `${idx * 50}ms` }}
                                 >
                                     {char}
-                                </div>
-                            ))}
+                                </button>
+                                );
+                            })}
                         </div>
                         <p className="text-xs text-slate-600">
                           {gameMessage(t, 'games.scramble.word_points', 'Points available for this word')}: <strong>{Math.max(0, 10 - hintLevel * 3)}</strong>
@@ -7579,21 +7997,37 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
                             </div>
                         )}
                         <div className="flex flex-col gap-3 w-full max-w-xs motion-safe:animate-in motion-reduce:animate-none motion-safe:slide-in-from-bottom-4 motion-safe:fade-in">
-                            <input
-                                ref={scrambleInputRef}
-                                type="text"
-                                value={guess}
-                                onChange={(e) => setGuess(e.target.value)}
-                                onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleCheck(); }}
-                                className={`w-full text-center text-2xl font-black p-3 rounded-xl border-4 focus:ring-2 focus:ring-indigo-400 transition-all uppercase tracking-widest ${
-                                    feedback === 'correct' ? 'border-green-500 bg-green-50 text-green-800' :
-                                    feedback === 'incorrect' ? 'border-red-400 bg-red-50 text-red-800 motion-safe:animate-shake' :
-                                    'border-indigo-200 focus:border-indigo-400 text-indigo-900 bg-white'
-                                }`}
-                                placeholder={t('games.scramble.input_placeholder')}
-                                disabled={feedback === 'correct'}
-                                aria-label={t('games.scramble.input_placeholder')}
-                            />
+                            <div className="relative flex items-center gap-2">
+                                <input
+                                    ref={scrambleInputRef}
+                                    type="text"
+                                    data-scramble-input="true"
+                                    data-scramble-feedback={feedback}
+                                    value={guess}
+                                    onChange={(e) => setGuess(e.target.value)}
+                                    onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleCheck(); }}
+                                    className={`w-full text-center text-2xl font-black p-3 rounded-xl border-4 focus:ring-2 focus:ring-indigo-400 transition-all uppercase tracking-widest ${
+                                        feedback === 'correct' ? 'border-green-500 bg-green-50 text-green-800' :
+                                        feedback === 'incorrect' ? 'border-red-400 bg-red-50 text-red-800 motion-safe:animate-shake' :
+                                        'border-indigo-200 focus:border-indigo-400 text-indigo-900 bg-white'
+                                    }`}
+                                    placeholder={t('games.scramble.input_placeholder')}
+                                    disabled={feedback === 'correct'}
+                                    aria-label={t('games.scramble.input_placeholder')}
+                                />
+                                {guess && feedback !== 'correct' && (
+                                    <button
+                                        type="button"
+                                        data-scramble-clear="true"
+                                        onClick={() => { setGuess(''); scrambleInputRef.current?.focus(); }}
+                                        aria-label={gameMessage(t, 'common.clear', 'Clear')}
+                                        title={gameMessage(t, 'common.clear', 'Clear')}
+                                        className="min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-300 bg-slate-100 text-slate-600 hover:bg-slate-200 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+                                    >
+                                        <X size={18} aria-hidden="true" />
+                                    </button>
+                                )}
+                            </div>
                             <p role="status" className="min-h-6 text-sm font-bold text-slate-700">{feedback === 'correct' ? gameMessage(t, 'games.scramble.correct', 'Correct!') : feedback === 'incorrect' ? gameMessage(t, 'games.scramble.incorrect', 'Try again. Use the clue or ask for a hint.') : ''}</p>
                             <div className="flex gap-2 w-full">
                                 <button type="button" disabled={feedback === 'correct' || hintLevel >= Math.max(1, hintCells.length - 1)} onClick={useHint} className="flex-1 py-3 rounded-xl font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors flex items-center justify-center gap-1 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2" aria-label={t('games.scramble.get_hint_aria') || 'Get a hint'}>
@@ -7646,7 +8080,7 @@ const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
   const dataKey = JSON.stringify((Array.isArray(data) ? data : [])
     .filter(item => item && typeof item.term === 'string' && item.term.trim() && Array.isArray(item.parts) && Array.isArray(item.forms) && item.forms.length > 0 && item.parts.length === item.forms.length + 1)
     .map(item => ({ term: item.term.trim(), sentence: String(item.sentence || ''), parts: item.parts.map(String), forms: item.forms.map(String) })));
-  const items = useMemo(() => JSON.parse(dataKey), [dataKey]);
+  const items = useMemo(() => JSON.parse(dataKey, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), [dataKey]);
   const mix = values => {
     const shuffled = values.slice();
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -7715,18 +8149,52 @@ const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
     if (index + 1 >= rounds.length) { setPhase('complete'); return; }
     setIndex(value => value + 1); setPhase('question');
   };
+  const shortcutStateRef = useRef({});
+  shortcutStateRef.current = { phase, current, bank, choose, next, fullSentence, spokenSentence };
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+    const onKeyDown = (event) => {
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (target && target.closest && target.closest('[data-allo-reading-settings]')) return;
+      const tag = target && target.tagName ? String(target.tagName).toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) return;
+      const st = shortcutStateRef.current;
+      if (!st.current) return;
+      if (st.phase === 'question' && /^[1-9]$/.test(event.key)) {
+        const idx = Number(event.key) - 1;
+        if (idx >= 0 && idx < st.bank.length) {
+          event.preventDefault();
+          st.choose(st.bank[idx]);
+        }
+        return;
+      }
+      if ((event.key === 'p' || event.key === 'P') && (st.phase === 'question' || st.phase === 'answered')) {
+        event.preventDefault();
+        speakText(st.phase === 'answered' ? st.fullSentence(st.current) : st.spokenSentence(st.current));
+        return;
+      }
+      if (st.phase === 'answered' && event.key === 'ArrowRight') {
+        event.preventDefault();
+        st.next();
+      }
+    };
+    dialog.addEventListener('keydown', onKeyDown);
+    return () => dialog.removeEventListener('keydown', onKeyDown);
+  }, []);
   const title = message('title', 'Fill the Gap');
   const revealed = results.filter(result => !result.correct);
   return (
     <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="fill-gap-title" aria-describedby="fill-gap-instructions" data-fill-gap-game
       className="fixed inset-0 z-[260] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
       <div className="bg-white w-full max-w-3xl max-h-[94vh] overflow-y-auto overscroll-contain rounded-2xl shadow-2xl border border-indigo-200">
-        <header className="flex flex-wrap items-start justify-between gap-3 bg-indigo-700 text-white p-4 sm:p-6 rounded-t-2xl">
+        <header data-game-header="true" className="flex flex-wrap items-start justify-between gap-3 bg-indigo-700 text-white p-4 sm:p-6 rounded-t-2xl">
           <div className="min-w-0 flex-1">
             <h2 id="fill-gap-title" className="text-2xl sm:text-3xl font-black break-words">{title}</h2>
             <p id="fill-gap-instructions" className="mt-2 text-sm text-indigo-100 break-words">{message('instructions', 'Read the sentence from the passage. Choose the word that fills the gap.')}</p>
           </div>
-          <div className="flex flex-wrap shrink-0 gap-1"><GameThemeToggle /><GameReadingSettingsButton className="text-white hover:bg-indigo-600 focus-visible:ring-white focus-visible:ring-offset-indigo-700" /><button ref={closeRef} type="button" onClick={onClose} aria-label={gameMessage(t, 'common.close', 'Close')}
+          <div className="flex flex-wrap shrink-0 gap-1"><GameThemeToggle showReadingSettings={false} /><GameReadingSettingsButton className="text-white hover:bg-indigo-600 focus-visible:ring-white focus-visible:ring-offset-indigo-700" /><button ref={closeRef} type="button" onClick={onClose} aria-label={gameMessage(t, 'common.close', 'Close')}
             className="min-w-11 min-h-11 rounded-full hover:bg-indigo-600 focus-visible:ring-2 focus-visible:ring-white"><X size={22} aria-hidden="true" className="mx-auto" /></button></div>
         </header>
         <div className="p-4 sm:p-7">
@@ -7759,10 +8227,11 @@ const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
               <div className="mt-3"><SpeakButton text={phase === 'answered' ? fullSentence(current) : spokenSentence(current)} /></div>
             </div>
             <div className="mt-5 flex flex-wrap gap-3" role="group" aria-label={message('word_bank', 'Word bank')} data-fill-gap-bank>
-              {bank.map(term => {
+              {bank.map((term, idx) => {
                 const tried = misses.includes(term);
                 const answered = phase === 'answered' && term.toLowerCase() === current.term.toLowerCase();
-                return <button key={term} type="button" data-fill-gap-word={term} disabled={phase !== 'question'} aria-disabled={tried || undefined} onClick={() => choose(term)}
+                const fgState = answered ? 'correct' : tried ? 'tried' : 'idle';
+                return <button key={term} type="button" data-fill-gap-word={term} data-fg-state={fgState} aria-keyshortcuts={idx < 9 ? String(idx + 1) : undefined} disabled={phase !== 'question'} aria-disabled={tried || undefined} onClick={() => choose(term)}
                   className={'min-h-12 min-w-24 rounded-xl border-2 px-4 py-2 text-base sm:text-lg font-bold break-words focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 '
                     + (answered ? 'bg-emerald-50 border-emerald-600 text-emerald-900' : tried ? 'bg-rose-50 border-rose-400 text-rose-900 border-dashed' : 'bg-white border-slate-400 text-slate-800 enabled:hover:border-indigo-600 enabled:hover:bg-indigo-50')}>
                   <span dir="auto">{term}</span>{tried && <span className="sr-only"> {message('not_this_one', '(not this one)')}</span>}
@@ -7773,6 +8242,7 @@ const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
               {phase === 'question' && misses.length >= 2 && <button type="button" data-fill-gap-show-answer onClick={showAnswer} className="min-h-11 rounded-lg border border-slate-400 bg-white text-slate-800 px-4 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-500">{message('show_answer', 'Show answer')}</button>}
               {phase === 'answered' && <button ref={nextRef} type="button" data-fill-gap-next onClick={next} className="min-h-11 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white px-6 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-400">{index + 1 >= rounds.length ? message('see_results', 'See results') : message('next', 'Next sentence')} <span aria-hidden="true">→</span></button>}
             </div>
+            <p data-fg-shortcuts="true" className="mt-4 text-xs text-slate-600">{message('shortcuts_hint', 'Keys: 1–9 choose word · P read aloud · → next')}</p>
           </section>}
         </div>
       </div>
@@ -8032,7 +8502,7 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
   const dataKey = JSON.stringify((Array.isArray(data) ? data : [])
     .filter(item => item && typeof item.term === 'string' && typeof item.def === 'string' && keyFor(item.term) && keyFor(item.def))
     .map(item => ({ term: item.term.trim(), def: item.def.trim() })));
-  const entries = useMemo(() => JSON.parse(dataKey), [dataKey]);
+  const entries = useMemo(() => JSON.parse(dataKey, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), [dataKey]);
   const mix = values => {
     const shuffled = values.slice();
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -8071,8 +8541,8 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
   useEffect(() => {
     if (phase === 'feedback') {
       feedbackRef.current?.focus({ preventScroll: true });
-      // Show the explanation, not just the heading at the bottom edge of a phone.
-      feedbackRef.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+      // Keep the feedback explanation in view on narrow phones without scrolling the header off desktop screens.
+      feedbackRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
     }
     else if (roundVersion > 0) promptRef.current?.focus();
   }, [phase, index, roundVersion]);
@@ -8109,19 +8579,58 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
   const title = message('title', 'Definition Detective');
   const clueAudio = current ? message('question', 'Which term matches this definition?') + ' ' + current.def + ' ' + message('choices', 'Answer choices') + ': ' + current.choices.map(choice => choice.term).join('. ') : '';
   const feedbackAudio = answer ? current.target.term + '. ' + current.def + (!answer.correct && answer.choice ? ' ' + answer.choice.term + '. ' + answer.choice.defs.join('. ') : '') : '';
+  const detectiveShortcutRef = useRef({});
+  detectiveShortcutRef.current = { phase, current, answer, choose, next, readAloud, clueAudio, feedbackAudio };
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+    const onKeyDown = (event) => {
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (target && target.closest && target.closest('[data-allo-reading-settings]')) return;
+      const tag = target && target.tagName ? String(target.tagName).toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) return;
+      const st = detectiveShortcutRef.current;
+      if (!st.current) return;
+      if (st.phase === 'question' && /^[1-4]$/.test(event.key)) {
+        const idx = Number(event.key) - 1;
+        if (idx >= 0 && idx < st.current.choices.length) {
+          event.preventDefault();
+          st.choose(st.current.choices[idx]);
+        }
+        return;
+      }
+      if ((event.key === 'p' || event.key === 'P') && (st.phase === 'question' || st.phase === 'feedback')) {
+        event.preventDefault();
+        st.readAloud(st.phase === 'feedback' ? st.feedbackAudio : st.clueAudio);
+        return;
+      }
+      if (st.phase === 'feedback' && st.answer) {
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          st.next();
+        } else if (event.key === 'Enter' && !(target && target.closest && target.closest('button,a'))) {
+          event.preventDefault();
+          st.next();
+        }
+      }
+    };
+    dialog.addEventListener('keydown', onKeyDown);
+    return () => dialog.removeEventListener('keydown', onKeyDown);
+  }, []);
   const choiceStyle = 'w-full min-w-0 max-w-full min-h-14 rounded-xl border-2 px-4 py-4 text-left text-base sm:text-lg font-bold break-words [overflow-wrap:anywhere] focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2';
   return (
     <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="definition-detective-title" aria-describedby="detective-instructions"
       className="fixed inset-0 z-[260] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
       <div className={"bg-white w-full max-w-3xl max-h-[94vh] overflow-y-auto overscroll-contain rounded-2xl shadow-2xl border border-indigo-200 " + (largeText ? "detective-large-text" : "")}>
         <style>{".detective-large-text{overflow-wrap:anywhere;word-break:break-word}.detective-large-text [data-detective-reading]{font-size:1.5rem;line-height:1.75;overflow-wrap:anywhere}.detective-large-text [data-help-key=detective_choice]{font-size:1.375rem;line-height:1.6;min-width:0;max-width:100%;overflow-wrap:anywhere}.detective-large-text button{max-width:100%;overflow-wrap:anywhere}[data-help-key=detective_choice]:disabled{opacity:1}@media(forced-colors:active){[aria-labelledby=definition-detective-title] header,[aria-labelledby=definition-detective-title] header *{color:CanvasText;background-color:Canvas}[data-help-key=detective_choice][data-answer-state=correct]{outline:3px solid Highlight;outline-offset:-5px}[data-help-key=detective_choice][data-answer-state=wrong]{border-style:dashed}}"}</style>
-        <header className="flex flex-wrap items-start justify-between gap-3 bg-indigo-700 text-white p-4 sm:p-6 rounded-t-2xl">
+        <header data-game-header="true" className="flex flex-wrap items-start justify-between gap-3 bg-indigo-700 text-white p-4 sm:p-6 rounded-t-2xl">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-widest text-indigo-100 mb-2 break-words">{message('eyebrow', 'Vocabulary • meaning practice')}</p>
             <h2 id="definition-detective-title" className="text-2xl sm:text-3xl font-black break-words [overflow-wrap:anywhere]">{title}</h2>
             <p id="detective-instructions" className="mt-2 text-sm text-indigo-100 break-words">{message('instructions', 'Read the clue, choose a term, and check its meaning. Take your time.')}</p>
           </div>
-          <div className="flex flex-wrap shrink-0 gap-1"><GameThemeToggle /><GameReadingSettingsButton className="text-white hover:bg-indigo-600 focus-visible:ring-white focus-visible:ring-offset-indigo-700" /><button ref={closeRef} type="button" onClick={close} aria-label={gameMessage(t, 'common.close', 'Close')}
+          <div className="flex flex-wrap shrink-0 gap-1"><GameThemeToggle showReadingSettings={false} /><GameReadingSettingsButton className="text-white hover:bg-indigo-600 focus-visible:ring-white focus-visible:ring-offset-indigo-700" /><button ref={closeRef} type="button" onClick={close} aria-label={gameMessage(t, 'common.close', 'Close')}
             className="min-w-11 min-h-11 rounded-full hover:bg-indigo-600 focus-visible:ring-2 focus-visible:ring-white"><X size={22} aria-hidden="true" className="mx-auto" /></button></div>
         </header>
         <div className="p-4 sm:p-7">
@@ -8159,10 +8668,10 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
             </div>
             <div className="mt-3">{audioButton(clueAudio, message('read_clue', 'Read clue and choices aloud'))}</div>
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label={message('choices', 'Answer choices')} aria-describedby="detective-clue">
-              {current.choices.map(choice => {
+              {current.choices.map((choice, idx) => {
                 const correct = answer && choice.key === current.target.key;
                 const wrong = answer && choice.key === answer.choice?.key && !answer.correct;
-                return <button key={choice.key} type="button" data-help-key="detective_choice" data-answer-state={correct ? "correct" : wrong ? "wrong" : undefined} disabled={phase !== 'question'} onClick={() => choose(choice)}
+                return <button key={choice.key} type="button" data-help-key="detective_choice" data-answer-state={correct ? "correct" : wrong ? "wrong" : undefined} aria-keyshortcuts={String(idx + 1)} disabled={phase !== 'question'} onClick={() => choose(choice)}
                   className={choiceStyle + (correct ? ' bg-emerald-50 border-emerald-600 text-emerald-900' : wrong ? ' bg-rose-50 border-rose-500 text-rose-900' : ' bg-white border-slate-300 text-slate-800 enabled:hover:border-indigo-600 enabled:hover:bg-indigo-50')}>
                   <span dir="auto">{choice.term}</span>{correct && <span className="block mt-1 text-xs">✓ {message('correct_answer', 'Correct answer')}</span>}{wrong && <span className="block mt-1 text-xs">× {message('your_choice', 'Your choice')}</span>}
                 </button>;
@@ -8182,6 +8691,7 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
                 {index + 1 === rounds.length ? message('review', 'See my review') : message('next', 'Next clue')} <span aria-hidden="true">→</span>
               </button>
             </div>}
+            <p data-detective-shortcuts="true" className="mt-4 text-xs text-slate-600">{message('shortcuts_hint', 'Keys: 1–4 choose · Enter / → next · P read aloud')}</p>
           </section>}
         </div>
       </div>
@@ -8202,11 +8712,11 @@ const _MultiZoneColorMap = {
   indigo:  { panel: 'bg-indigo-50/70',  header: 'bg-indigo-600 text-white',  dot: 'text-indigo-500',  ring: 'ring-indigo-300', border: 'border-indigo-200' },
   emerald: { panel: 'bg-emerald-50/70', header: 'bg-emerald-700 text-white', dot: 'text-emerald-500', ring: 'ring-emerald-300', border: 'border-emerald-200' },
   amber:   { panel: 'bg-amber-50/70',   header: 'bg-amber-700 text-white',   dot: 'text-amber-500',   ring: 'ring-amber-300',   border: 'border-amber-200' },
-  rose:    { panel: 'bg-rose-50/70',    header: 'bg-rose-600 text-white',    dot: 'text-rose-500',    ring: 'ring-rose-300',    border: 'border-rose-200' },
+  rose:    { panel: 'bg-rose-50/70',    header: 'bg-rose-700 text-white',    dot: 'text-rose-500',    ring: 'ring-rose-300',    border: 'border-rose-200' },
   sky:     { panel: 'bg-sky-50/70',     header: 'bg-sky-700 text-white',     dot: 'text-sky-500',     ring: 'ring-sky-300',     border: 'border-sky-200' },
   violet:  { panel: 'bg-violet-50/70',  header: 'bg-violet-600 text-white',  dot: 'text-violet-500',  ring: 'ring-violet-300',  border: 'border-violet-200' },
   cyan:    { panel: 'bg-cyan-50/70',    header: 'bg-cyan-700 text-white',    dot: 'text-cyan-500',    ring: 'ring-cyan-300',    border: 'border-cyan-200' },
-  red:     { panel: 'bg-red-50/70',     header: 'bg-red-600 text-white',     dot: 'text-red-500',     ring: 'ring-red-300',     border: 'border-red-200' },
+  red:     { panel: 'bg-red-50/70',     header: 'bg-red-700 text-white',     dot: 'text-red-500',     ring: 'ring-red-300',     border: 'border-red-200' },
 };
 const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, topicTitle = "", gameKey, gameLabel, zoneConfig, layoutMode = 'columns', captionText = "" }) => {
   const { t } = useContext(LanguageContext);
@@ -8363,14 +8873,15 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
   const renderMultiZoneItem = (item, zoneLabel, borderClass = 'border-slate-300') => {
     const selected = keyboardSelectedItemId === item.id;
     return (
-      <div key={item.id} draggable onDragStart={(event) => handleDragStart(event, item)} className={`rounded-lg shadow-sm flex items-stretch gap-1 bg-white border-2 ${borderClass} ${selected ? 'ring-4 ring-yellow-400' : ''}`}>
+      <div key={item.id} data-org-card="true" data-org-state={selected ? 'selected' : 'idle'} draggable onDragStart={(event) => handleDragStart(event, item)} className={`rounded-lg shadow-sm flex items-stretch gap-1 bg-white border-2 ${borderClass} ${selected ? 'ring-4 ring-yellow-400' : ''}`}>
         <button
           type="button"
+          data-org-card-btn="true"
           data-multi-zone-item-id={item.id}
           aria-pressed={selected}
           aria-label={_alloW2DT("games.ui.press_to", "{v1}, {v2}. Press to {v3}.", { v1: item.text, v2: zoneLabel, v3: selected ? 'cancel selection' : 'select and move' })}
           onClick={(event) => toggleMultiZoneSelection(event, item)}
-          className={`min-h-11 flex-1 min-w-0 rounded-l-md px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-indigo-50/40 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 ${reducedMotion ? '' : 'transition-colors'}`}
+          className={`min-h-11 flex-1 min-w-0 rounded-l-md px-3 py-2 text-left text-xs font-medium text-slate-800 hover:bg-indigo-50/40 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 ${reducedMotion ? '' : 'transition-colors'}`}
         >
           {item.text}
         </button>
@@ -8388,13 +8899,15 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
       <div
         key={zone.id}
         role="group"
+        data-org-zone="true"
+        data-org-zone-active={isActive ? 'true' : 'false'}
         onDrop={(e) => handleDrop(e, zone.id)}
         onDragOver={(e) => handleDragOver(e, zone.id)}
         onDragLeave={handleDragLeave}
         aria-label={_alloW2DT("games.ui.drop_zone", "Drop zone: {v1}", { v1: zone.label })}
         className={`${c.panel} border-2 ${c.border} rounded-xl p-3 min-h-[140px] ${!reducedMotion ? 'transition-all' : ''} ${isActive ? `ring-4 ${c.ring} ${!reducedMotion ? 'scale-[1.02]' : ''}` : ''}`}
       >
-        <h4 className={`${c.header} flex items-center justify-center gap-2 font-black text-sm uppercase tracking-wide text-center py-1.5 px-2 rounded-md mb-2`}>
+        <h4 data-org-zone-header="true" className={`${c.header} flex items-center justify-center gap-2 font-black text-sm uppercase tracking-wide text-center py-1.5 px-2 rounded-md mb-2`}>
           <span>{zone.label}</span>
           <SpeakButton text={zone.label} size={12} />
         </h4>
@@ -8408,24 +8921,25 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
     <div
       ref={gameContainerRef}
       tabIndex={-1}
+      data-organizer-game="multi-zone"
       className="fixed inset-0 z-[200] bg-slate-900/85 backdrop-blur-sm flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="multi-zone-game-title"
     >
-      <div className="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[92vh] overflow-y-auto p-5">
-        <div className="flex flex-wrap justify-between items-start gap-4 mb-3">
+      <div data-org-modal="true" className="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[92vh] overflow-y-auto p-5">
+        <div data-org-modal-header="true" className="flex flex-wrap justify-between items-start gap-4 mb-3">
           <div>
             <h2 id="multi-zone-game-title" className="text-xl font-black text-slate-800 flex items-center gap-2">
-              <Gamepad2 size={22} className="text-indigo-600" aria-hidden="true" />
+              <Gamepad2 size={22} className="text-indigo-700" aria-hidden="true" />
               {gameLabel}
             </h2>
             {topicTitle ? <p className="text-xs text-slate-600 mt-0.5">{_alloW2DT("games.ui.topic", "Topic:")} <strong>{topicTitle}</strong></p> : null}
             {captionText ? <p className="text-xs text-slate-600 italic mt-1">{captionText}</p> : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="min-h-11 flex items-center bg-slate-100 px-3 py-1.5 rounded-full text-sm font-bold text-slate-700">{_alloW2DT("games.ui.score", "Score:")} <span className="text-indigo-600">{score}</span></div>
-            <GameThemeToggle />
+            <div data-org-score="true" className="min-h-11 flex items-center bg-slate-100 px-3 py-1.5 rounded-full text-sm font-bold text-slate-800 border border-slate-300">{_alloW2DT("games.ui.score", "Score:")} <span className="text-indigo-700 ms-1">{score}</span></div>
+            <GameThemeToggle variant="surface" />
             <button type="button" onClick={reset} className="min-h-11 px-3 py-1.5 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 rounded-md hover:bg-amber-100 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2">{_alloW2DT("games.memory.reset", "Reset")}</button>
             <button ref={closeButtonRef} type="button" onClick={onClose} className="min-h-11 px-3 py-1.5 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 rounded-md hover:bg-slate-200 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{_alloW2DT("games.ui.close", "Close")}</button>
           </div>
@@ -8435,18 +8949,19 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
         {/* Bank */}
         <div
           role="group"
+          data-org-bank="true"
           onDrop={(e) => handleDrop(e, 'bank')}
           onDragOver={(e) => handleDragOver(e, 'bank')}
           onDragLeave={handleDragLeave}
           aria-label={t('games.bucket_sort.bank_label') || 'Unsorted item bank'}
           className={`bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl p-3 mb-3 ${activeDropZone === 'bank' ? 'ring-4 ring-slate-300' : ''}`}
         >
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 text-center">{_alloW2DT("games.ui.bank", "Bank (")}{bankItems.length} {_alloW2DT("games.ui.item", "item")}{bankItems.length === 1 ? '' : 's'} {_alloW2DT("games.ui.remaining", "remaining)")}</div>
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 text-center">{_alloW2DT("games.ui.bank", "Bank (")}{bankItems.length} {_alloW2DT("games.ui.item", "item")}{bankItems.length === 1 ? '' : 's'} {_alloW2DT("games.ui.remaining", "remaining)")}</div>
           <div className="flex flex-wrap gap-2 justify-center min-h-[50px]">
             {items.length === 0 ? (
-              <span className="text-xs italic text-slate-600">{t('games.bucket_sort.no_items') || 'No items available to sort.'}</span>
+              <span className="text-xs italic text-slate-700">{t('games.bucket_sort.no_items') || 'No items available to sort.'}</span>
             ) : bankItems.length === 0 ? (
-              <span className="text-xs italic text-slate-600">{t('games.bucket_sort.bank_empty') || 'All items placed.'}</span>
+              <span className="text-xs italic text-slate-700">{t('games.bucket_sort.bank_empty') || 'All items placed.'}</span>
             ) : (
               bankItems.map(item => renderMultiZoneItem(item, 'in the bank'))
             )}
@@ -8460,6 +8975,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
           <div role="presentation" className="fixed inset-0 z-[205] bg-slate-900/60 flex items-center justify-center p-4" onClick={cancelMultiZoneSelection}>
             <div
               ref={moveMenuRef}
+              data-org-subdialog="true"
               style={{ maxHeight: 'calc(100dvh - 2rem)', overflowY: 'auto' }}
               role="dialog"
               aria-modal="true"
@@ -8482,12 +8998,12 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
               <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle(keyboardSelectedItemId))} t={t} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {zoneConfig.map(zone => (
-                  <button key={zone.id} type="button" onClick={() => handleKeyboardMove(zone.id)} className="min-h-11 px-4 py-2 rounded-lg bg-indigo-50 border border-indigo-300 text-indigo-900 font-bold focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                  <button key={zone.id} type="button" data-org-dest-btn="true" onClick={() => handleKeyboardMove(zone.id)} className="min-h-11 px-4 py-2 rounded-lg bg-indigo-50 border border-indigo-300 text-indigo-900 font-bold focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                     {zone.label}
                   </button>
                 ))}
-                <button type="button" onClick={() => handleKeyboardMove('bank')} className="min-h-11 px-4 py-2 rounded-lg bg-slate-100 border border-slate-400 text-slate-800 font-bold focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{_alloW2DT("games.ui.bank_2", "Bank")}</button>
-                <button type="button" onClick={cancelMultiZoneSelection} className="min-h-11 px-4 py-2 rounded-lg text-slate-700 underline font-bold focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{_alloW2DT("games.ui.cancel", "Cancel")}</button>
+                <button type="button" data-org-dest-btn="true" onClick={() => handleKeyboardMove('bank')} className="min-h-11 px-4 py-2 rounded-lg bg-slate-100 border border-slate-400 text-slate-800 font-bold focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{_alloW2DT("games.ui.bank_2", "Bank")}</button>
+                <button type="button" data-org-inline-btn="true" onClick={cancelMultiZoneSelection} className="min-h-11 px-4 py-2 rounded-lg text-slate-700 underline font-bold focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{_alloW2DT("games.ui.cancel", "Cancel")}</button>
               </div>
             </div>
           </div>
@@ -8498,6 +9014,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
             {!reducedMotion && <ConfettiExplosion />}
             <div
               ref={winDialogRef}
+              data-org-subdialog="true"
               role="dialog"
               aria-modal="true"
               aria-labelledby="multi-zone-win-title"
@@ -8518,9 +9035,9 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
             >
               <div className="text-5xl mb-3" aria-hidden="true">🎉</div>
               <h3 id="multi-zone-win-title" className="text-2xl font-black text-slate-800 mb-2">{t('games.bucket_sort.all_sorted') || 'All sorted!'}</h3>
-              <p id="multi-zone-win-description" className="text-sm text-slate-600 mb-4">{t('games.bucket_sort.final_score_label') || 'Final score:'} <strong className="text-indigo-600">{score}</strong>{attempts > 0 ? (" " + _alloW2DT("games.ui.with_incorrect", "(with {v1} incorrect {v2})", { v1: attempts, v2: attempts === 1 ? 'attempt' : 'attempts' })) : ''}</p>
+              <p id="multi-zone-win-description" className="text-sm text-slate-600 mb-4">{t('games.bucket_sort.final_score_label') || 'Final score:'} <strong className="text-indigo-700">{score}</strong>{attempts > 0 ? (" " + _alloW2DT("games.ui.with_incorrect", "(with {v1} incorrect {v2})", { v1: attempts, v2: attempts === 1 ? 'attempt' : 'attempts' })) : ''}</p>
               <div className="flex gap-2 justify-center">
-                <button ref={playAgainRef} type="button" onClick={reset} className="min-h-11 px-4 py-2 bg-indigo-600 text-white rounded-md font-bold hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{t('games.bucket_sort.play_again') || 'Play again'}</button>
+                <button ref={playAgainRef} type="button" data-org-primary-btn="true" onClick={reset} className="min-h-11 px-4 py-2 bg-indigo-600 text-white rounded-md font-bold hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{t('games.bucket_sort.play_again') || 'Play again'}</button>
                 <button type="button" onClick={onClose} className="min-h-11 px-4 py-2 bg-slate-200 text-slate-800 rounded-md font-bold hover:bg-slate-300 focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
               </div>
             </div>

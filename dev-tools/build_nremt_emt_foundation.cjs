@@ -3,8 +3,8 @@
 
 // Builder for NREMT EMT-Basic Independent Foundation Pilot Pack (nremt-emt-foundation-pilot)
 // and its companion Native Learning Library.
-// 220 original text-accessible items (Airway=45, Cardiology=45, Trauma=45, Medical/OB=50, Ops=35),
-// exact [55,55,55,55] A-D balance, 44 five-item banks, >= 45 Node-verified EMS routines.
+// 320 original text-accessible items (Airway=65, Cardiology=65, Trauma=65, Medical/OB=75, Ops=50),
+// exact [80,80,80,80] A-D balance, 64 five-item banks, >= 90 Node-verified EMS routines.
 // Canonical ap-native outputs: <stem>.json, <stem>_learning_library.json (NO _pack/_items).
 
 const path = require('node:path');
@@ -25,6 +25,8 @@ const { EMT_CHAPTER_SPECS, buildEmtDiagrams } = require('./nremt_emt_lessons.cjs
 const { buildEmtStudyLayers } = require('./nremt_emt_study_layers.cjs');
 const { EMT_ITEMS_AIRWAY_CARD_TRAUMA } = require('./nremt_emt_items_airway_card_trauma.cjs');
 const { EMT_ITEMS_MED_OPS } = require('./nremt_emt_items_med_ops.cjs');
+const { EMT_WAVE2_AIRWAY_CARD_TRAUMA } = require('./nremt_emt_items_wave2_airway_card_trauma.cjs');
+const { EMT_WAVE2_MED_OPS } = require('./nremt_emt_items_wave2_med_ops.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'nremt-emt-foundation-pilot';
@@ -222,16 +224,22 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Items ordered cleanly by domain (Units 1-5)
+  // 3. Build 320 Original Items: keep original 220 in exact order (emt-d1-001..emt-d5-220)
+  // and append 100 Wave 2 items ordered cleanly by domain (emt-d1-221..emt-d5-320).
   const rawItems = [
     ...EMT_ITEMS_AIRWAY_CARD_TRAUMA.filter((it) => it.unit === 1),
     ...EMT_ITEMS_AIRWAY_CARD_TRAUMA.filter((it) => it.unit === 2),
     ...EMT_ITEMS_AIRWAY_CARD_TRAUMA.filter((it) => it.unit === 3),
     ...EMT_ITEMS_MED_OPS.filter((it) => it.unit === 4),
     ...EMT_ITEMS_MED_OPS.filter((it) => it.unit === 5),
+    ...EMT_WAVE2_AIRWAY_CARD_TRAUMA.filter((it) => it.unit === 1),
+    ...EMT_WAVE2_AIRWAY_CARD_TRAUMA.filter((it) => it.unit === 2),
+    ...EMT_WAVE2_AIRWAY_CARD_TRAUMA.filter((it) => it.unit === 3),
+    ...EMT_WAVE2_MED_OPS.filter((it) => it.unit === 4),
+    ...EMT_WAVE2_MED_OPS.filter((it) => it.unit === 5),
   ];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 NREMT EMT items, got ${rawItems.length}.`);
+  if (rawItems.length !== 320) {
+    throw new Error(`Expected 320 NREMT EMT items, got ${rawItems.length}.`);
   }
 
   let itemMathChecks = 0;
@@ -301,11 +309,11 @@ function main() {
   });
 
   const totalVerifiedRoutines = coreChecks.length + itemMathChecks;
-  if (totalVerifiedRoutines < 45) {
-    throw new Error(`Expected >= 45 verified NREMT EMT routines, got ${totalVerifiedRoutines}.`);
+  if (totalVerifiedRoutines < 90) {
+    throw new Error(`Expected >= 90 verified NREMT EMT routines, got ${totalVerifiedRoutines}.`);
   }
 
-  // 4. Build 44 Five-Item Practice Banks
+  // 4. Build 64 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -355,6 +363,7 @@ function main() {
     releaseEligible: false,
     officialItem: false,
     calibrated: false,
+    batchSize: 5,
     disclaimer: 'Unofficial independent NREMT EMT-Basic practice pack created natively for educational preparation. NREMT and National Registry of Emergency Medical Technicians are trademarks of the National Registry of Emergency Medical Technicians, Inc., which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive and do not replace local medical direction protocols.',
     officialBlueprintUrl: NREMT_EMT_URL,
     officialCourseUrl: EMS_STANDARDS_URL,
@@ -367,7 +376,7 @@ function main() {
     items,
     blueprint: {
       examName: 'NREMT Emergency Medical Technician (EMT-Basic)',
-      cedLabel: 'NREMT EMT 5-Domain Cognitive Blueprint (Airway=45, Cardiology=45, Trauma=45, Medical/OB-GYN=50, EMS Ops=35; 20 Topics)',
+      cedLabel: 'NREMT EMT 5-Domain Cognitive Blueprint (Airway=65, Cardiology=65, Trauma=65, Medical/OB-GYN=75, EMS Ops=50; 20 Topics)',
       officialBlueprintUrl: NREMT_EMT_URL,
       officialCourseUrl: EMS_STANDARDS_URL,
       officialExamUrl: AHA_CPR_URL,
@@ -470,7 +479,9 @@ function main() {
   writeGeneratedFile(libraryPath, JSON.stringify(library, null, 2) + '\n');
 
   process.stdout.write(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items (Airway=45, Cardiology=45, Trauma=45, Med/OB=50, Ops=35), ` +
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items ` +
+    `(Airway=${domainCounts['emt-d1-airway'] || 0}, Cardiology=${domainCounts['emt-d2-cardiology'] || 0}, ` +
+    `Trauma=${domainCounts['emt-d3-trauma'] || 0}, Med/OB=${domainCounts['emt-d4-medical-ob'] || 0}, Ops=${domainCounts['emt-d5-operations'] || 0}), ` +
     `${sections.length} banks, ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ` +
     `${totalVerifiedRoutines} verified NREMT EMT clinical/EMS routines.\n`
   );

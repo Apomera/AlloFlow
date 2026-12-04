@@ -2900,6 +2900,15 @@
     return out;
   }
 
+  var RA_WORKED_EXAMPLES = [
+    { label: 'Read & Track with Evidence', text: 'Parallel example: Underline one key fact in the passage, then start your response with "The text explains that..." to connect directly to evidence.' },
+    { label: 'Break Down Unfamiliar Words', text: 'Parallel example: Read the full sentence before and after a tricky word, clap its syllables, and check the glossary or picture support.' }
+  ];
+  var RA_CORNELL_WORKED_EXAMPLES = [
+    { label: 'Left Column (Cues) vs. Right Column (Notes)', text: 'Parallel example: Write a short cue word or question on the left ("Why do leaves change color?") and record bulleted text facts on the right ("Shorter daylight -> less chlorophyll -> yellow/red pigments show").' },
+    { label: 'Bottom Summary Box', text: 'Parallel example: Combine your top 2-3 cues into two complete sentences in your own words without copying whole paragraphs.' }
+  ];
+
   function buildReadAlongWorksheetHtml(opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
     var titleText = String(o.title || 'Read along').replace(/\s+/g, ' ').trim() || 'Read along';
@@ -2959,6 +2968,24 @@
     else if (showBold) readSubtitle = 'Word starts are bolded to guide reading.';
 
     var partsHtml = [];
+    var raGlossObj = cleanGlossaryObj(o.bilingualGlossary);
+    if (Object.keys(raGlossObj).length && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var raGlossHtml = win.AlloPacketHandoff.renderPaperGlossaryHtml(raGlossObj, { homeLanguages: o.homeLanguages, bilingualLang: o.bilingualLang });
+      if (raGlossHtml) partsHtml.push(raGlossHtml);
+    }
+    if (o.workedExamples !== false) {
+      var raExList = Array.isArray(o.workedExamples) ? o.workedExamples : RA_WORKED_EXAMPLES;
+      if (raExList.length) {
+        if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+          var raExHtml = win.AlloPacketHandoff.renderPaperWorkedExamplesHtml(raExList, { mode: 'practice' });
+          if (raExHtml) partsHtml.push(raExHtml);
+        } else {
+          partsHtml.push('<aside class="paper-examples" data-paper-examples="1"><p class="paper-examples-head">Worked Example Reference (Practice)</p><ul class="paper-examples-list">'
+            + raExList.map(function (ex) { return '<li class="paper-examples-item"><strong>' + wsEsc(ex.label || 'Strategy') + ':</strong> ' + wsEsc(ex.text || '') + '</li>'; }).join('')
+            + '</ul></aside>');
+        }
+      }
+    }
     partsHtml.push(
       '<section class="ws-section" data-ra-part="passage">'
       + '<div class="ws-section-head"><h2 class="ws-section-title">Part 1 \u2014 Read the Passage</h2>'
@@ -3164,6 +3191,14 @@
       '.ws-key h2{margin:0 0 8px;font-size:17px}',
       '.ws-key-list{margin:6px 0 0;padding-left:24px;font-size:14px;line-height:1.6}',
       '.ws-key-list li{margin:4px 0;break-inside:avoid;page-break-inside:avoid}',
+      '.paper-glossary{margin:12px 0;padding:10px 12px;border:1.5px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
+      '.paper-glossary-head{margin:0 0 6px;font-size:14px;font-weight:700;color:#000000}',
+      '.paper-glossary-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:13px}',
+      '.paper-glossary-item{break-inside:avoid;page-break-inside:avoid}',
+      '.paper-examples{margin:10px 0 12px;padding:9px 12px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
+      '.paper-examples-head{margin:0 0 5px;font-size:13.5px;font-weight:700;color:#000000}',
+      '.paper-examples-list{margin:0;padding-left:18px;font-size:13px;line-height:1.45}',
+      '.paper-examples-item{margin:2px 0;break-inside:avoid}',
       '@media print{body{margin:0;max-width:none;padding:0}.ws-key{break-before:page;page-break-before:always;margin-top:0;border-top:none}}'
     ].join('');
 
@@ -3204,6 +3239,8 @@
       customSupports: activeCustomSupports(),
       questions: (state.questions || []).slice(),
       wordMeanings: mergedGlossary,
+      bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary),
+      homeLanguages: cleanHomeLanguages(state.homeLanguages),
       includeAnswerKey: includeAnswerKey !== false,
     };
   }
@@ -3257,6 +3294,10 @@
     ar: { code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0639\u0645\u0648\u062f \u0627\u0644\u0623\u064a\u0633\u0631 \u0644\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0641\u062a\u0627\u062d\u064a\u0629 \u0648\u0627\u0644\u0623\u0633\u0626\u0644\u0629\u060c \u0648\u0627\u0644\u0639\u0645\u0648\u062f \u0627\u0644\u0623\u064a\u0645\u0646 \u0644\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a \u0648\u0627\u0644\u0623\u062f\u0644\u0629 \u0645\u0646 \u0627\u0644\u0646\u0635\u060c \u062b\u0645 \u0627\u0643\u062a\u0628 \u0645\u0644\u062e\u0635\u064b\u0627 \u0642\u0635\u064a\u0631\u064b\u0627 \u0641\u064a \u0627\u0644\u0623\u0633\u0641\u0644.' },
     vi: { code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'D\u00f9ng c\u1ed9t b\u00ean tr\u00e1i cho t\u1eeb kh\u00f3a v\u00e0 c\u00e2u h\u1ecfi, c\u1ed9t b\u00ean ph\u1ea3i cho ghi ch\u00fa v\u00e0 b\u1eb1ng ch\u1ee9ng t\u1eeb b\u00e0i \u0111\u1ecdc, v\u00e0 vi\u1ebft t\u00f3m t\u1eaft ng\u1eafn \u1edf ph\u00eda d\u01b0\u1edbi.' },
     pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Use a coluna da esquerda para palavras-chave e perguntas, a da direita para anota\u00e7\u00f5es e evid\u00eancias do texto, e escreva um resumo curto no final.' },
+    so: { code: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr', heading: 'Tilmaamaha (Soomaali)', text: 'Isticmaal tiirka bidix ereyada muhiimka ah iyo su\u2019aalaha, tiirka midig qoraalkaaga iyo caddeynta qoraalka, kadibna hoos ku qor soo koobid gaaban.' },
+    ht: { code: 'ht', name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen', dir: 'ltr', heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'S\u00e8vi ak kol\u00f2n g\u00f2ch la pou mo kle ak kesyon, kol\u00f2n dwat la pou n\u00f2t ak pr\u00e8v ki soti nan t\u00e8ks la, epi ekri yon ti rezime anba a.' },
+    sw: { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr', heading: 'Maelekezo (Kiswahili)', text: 'Tumia safu ya kushoto kwa maneno muhimu na maswali, safu ya kulia kwa maelezo na ushahidi kutoka kwenye kifungu, kisha andika muhtasari mfupi chini.' },
+    fa: { code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', dir: 'rtl', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0627\u0632 \u0633\u062a\u0648\u0646 \u0633\u0645\u062a \u0686\u067e \u0628\u0631\u0627\u06cc \u06a9\u0644\u06cc\u062f\u0648\u0627\u0698\u0647\u200c\u0647\u0627 \u0648 \u067e\u0631\u0633\u0634\u200c\u0647\u0627\u060c \u0627\u0632 \u0633\u062a\u0648\u0646 \u0633\u0645\u062a \u0631\u0627\u0633\u062a \u0628\u0631\u0627\u06cc \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627 \u0648 \u0634\u0648\u0627\u0647\u062f \u0645\u062a\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f\u060c \u0648 \u062f\u0631 \u067e\u0627\u06cc\u06cc\u0646 \u06cc\u06a9 \u062e\u0644\u0627\u0635\u0647 \u06a9\u0648\u062a\u0627\u0647 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' },
   };
   var DEFAULT_CORNELL_FRAMES = [
     'The main idea of this passage is...',
@@ -3372,6 +3413,8 @@
       fontId: fontEntry.id,
       pageSize: pageSize,
       bilingualLang: bilingualLang,
+      homeLanguages: cleanHomeLanguages(o.homeLanguages !== undefined ? o.homeLanguages : state.homeLanguages),
+      bilingualGlossary: cleanGlossaryObj(o.bilingualGlossary !== undefined ? o.bilingualGlossary : state.bilingualGlossary),
       selfReflection: selfReflection,
     };
   }
@@ -3399,6 +3442,13 @@
       '.cn-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
       '.cn-bilingual-head { margin: 0 0 2px; font-weight: 700; font-size: 13px; }',
       '.cn-bilingual-text { margin: 0; font-size: 13px; }',
+      '.paper-glossary { margin: 0 0 14px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-glossary-head { margin: 0 0 5px; font-weight: 700; font-size: 13px; color: #000000; }',
+      '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 12.5px; }',
+      '.paper-examples { margin: 0 0 14px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-examples-head { margin: 0 0 4px; font-weight: 700; font-size: 13px; color: #000000; }',
+      '.paper-examples-list { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.4; }',
+      '.paper-examples-item { margin: 2px 0; break-inside: avoid; }',
       '.cn-section { margin-top: 14px; }',
       '.cn-section-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #000000; }',
       '.cn-hint { margin: 0 0 8px; font-size: 12px; color: #808080; }',
@@ -3440,6 +3490,24 @@
         + '<p class="cn-bilingual-head">' + wsEsc(biPack.heading) + '</p>'
         + '<p class="cn-bilingual-text">' + wsEsc(biPack.text) + '</p>'
         + '</div>\n';
+    }
+    var cnGlossObj = cleanGlossaryObj(payload.bilingualGlossary);
+    if (Object.keys(cnGlossObj).length && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var cnGlossHtml = win.AlloPacketHandoff.renderPaperGlossaryHtml(cnGlossObj, { homeLanguages: payload.homeLanguages, bilingualLang: payload.bilingualLang });
+      if (cnGlossHtml) biHtml += cnGlossHtml + '\n';
+    }
+    if (!(opts && opts.workedExamples === false)) {
+      var cnExList = (opts && Array.isArray(opts.workedExamples)) ? opts.workedExamples : RA_CORNELL_WORKED_EXAMPLES;
+      if (cnExList.length) {
+        if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+          var cnExHtml = win.AlloPacketHandoff.renderPaperWorkedExamplesHtml(cnExList, { mode: 'practice' });
+          if (cnExHtml) biHtml += cnExHtml + '\n';
+        } else {
+          biHtml += '<aside class="paper-examples" data-paper-examples="1"><p class="paper-examples-head">Worked Example Reference (Practice)</p><ul class="paper-examples-list">'
+            + cnExList.map(function (ex) { return '<li class="paper-examples-item"><strong>' + wsEsc(ex.label || 'Strategy') + ':</strong> ' + wsEsc(ex.text || '') + '</li>'; }).join('')
+            + '</ul></aside>\n';
+        }
+      }
     }
 
     var framesHtml = payload.prompts.map(function (promptText) {
@@ -3516,6 +3584,9 @@
       fontFamily: payload.fontFamily,
       pageSize: payload.pageSize,
       bilingualLang: payload.bilingualLang,
+      homeLanguages: payload.homeLanguages,
+      bilingualGlossary: payload.bilingualGlossary,
+      workedExamples: RA_CORNELL_WORKED_EXAMPLES,
       selfReflection: payload.selfReflection,
     };
     return ensureDocx().then(function (docxMod) {
@@ -3640,6 +3711,9 @@
       fontFamily: cfg.fontFamily,
       pageSize: cfg.pageSize,
       bilingualLang: cfg.bilingualLang,
+      homeLanguages: cleanHomeLanguages(state.homeLanguages),
+      bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary),
+      workedExamples: RA_WORKED_EXAMPLES,
       syllableLookup: sylFn,
     };
   }
@@ -3806,6 +3880,9 @@
               fontFamily: cnPayload.fontFamily,
               pageSize: cnPayload.pageSize,
               bilingualLang: cnPayload.bilingualLang,
+              homeLanguages: cleanHomeLanguages(state.homeLanguages),
+              bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary),
+              workedExamples: RA_CORNELL_WORKED_EXAMPLES,
               selfReflection: cnPayload.selfReflection,
             }, {
               zip: win.AlloPacketZip,

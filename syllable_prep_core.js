@@ -142,10 +142,10 @@
     var parsed = raw;
     if (typeof raw === 'string') {
       var text = raw.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '');
-      try { parsed = JSON.parse(text); }
+      try { parsed = JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
       catch (_) {
         var open = text.indexOf('{'), close = text.lastIndexOf('}');
-        try { parsed = open >= 0 && close > open ? JSON.parse(text.slice(open, close + 1)) : null; } catch (_2) { parsed = null; }
+        try { parsed = open >= 0 && close > open ? JSON.parse(text.slice(open, close + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (_2) { parsed = null; }
       }
     }
     var results = {};

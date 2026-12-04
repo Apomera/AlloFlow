@@ -528,7 +528,9 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
       }
       const jsonText = _cqExtractJsonObject(response);
       setDraftScope(requestedScope);
-      setGmDraft(engine.normalizeGmDraft(JSON.parse(jsonText), quest.localizedStrings));
+      setGmDraft(engine.normalizeGmDraft(JSON.parse(jsonText, function (k, v) {
+        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+      }), quest.localizedStrings));
     } catch (error) {
       warnLog('Concept Quest AI draft failed:', error);
       if (!mountedRef.current) return;

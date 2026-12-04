@@ -387,7 +387,7 @@ var createTimelineRevision = function(deps) {
         '}\n';
       var result = await geminiFn(prompt, true);
       if (!isCurrent()) return;
-      var parsed = JSON.parse(cleanJson(result));
+      var parsed = JSON.parse(cleanJson(result), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid timeline revision response');
       var revisedItemsRaw = Array.isArray(parsed.items) && parsed.items.length > 0 ? parsed.items : currentItems;
       var _normMatch = function(v) { return String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' '); };
@@ -542,7 +542,7 @@ var createTimelineRevision = function(deps) {
         'Keep the same number of items and same overall content scope — just fix the listed problems.\n';
       var result = await geminiFn(prompt, true);
       if (!isCurrent()) return;
-      var parsed = JSON.parse(cleanJson(result));
+      var parsed = JSON.parse(cleanJson(result), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid auto-fix response');
       var newItems = Array.isArray(parsed.items) && parsed.items.length > 0 ? parsed.items.filter(function(it) { return it && typeof it === 'object' && !Array.isArray(it); }) : data.items;
       if (newItems.length === 0) newItems = data.items;
@@ -638,7 +638,7 @@ var createTimelineRevision = function(deps) {
         '[{"index": 0, "isFactuallyAccurate": true, "isPositionCorrect": true, "concern": "", "rationale": "Based on my general knowledge, 1969 fits the first crewed Moon landing; no external records were retrieved."}, ...]\n';
       var result = await geminiFn(prompt, true);
       if (!isCurrent()) return;
-      var parsed = JSON.parse(cleanJson(result));
+      var parsed = JSON.parse(cleanJson(result), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!Array.isArray(parsed)) throw new Error('Invalid verification response');
       // Only a well-formed verdict counts: an in-range integer index seen once, with real booleans.
       // Items without one are left unchecked, never presumed accurate.

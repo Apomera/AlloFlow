@@ -35,7 +35,7 @@ var SC_I18N_KEY = 'allo_seatingchart_ui_i18n_v1';
 var LANG_CTX = (typeof window !== 'undefined' && window.AlloLanguageContext) || (typeof window !== 'undefined' && window.React ? window.React.createContext(null) : null);
 var STR_REG = {};
 var LL_CUR = { lang: 'English', cache: {} };
-function llLoad() { try { return JSON.parse(localStorage.getItem(SC_I18N_KEY)) || {}; } catch (e) { return {}; } }
+function llLoad() { try { return JSON.parse(localStorage.getItem(SC_I18N_KEY), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {}; } catch (e) { return {}; } }
 function llStore(v) { try { localStorage.setItem(SC_I18N_KEY, JSON.stringify(v)); } catch (e) {} }
 function llInterp(s, params) { if (s == null || !params) return s; Object.keys(params).forEach(function (k) { s = s.split('{' + k + '}').join(String(params[k])); }); return s; }
 function tr(en, params) { if (en && typeof en === 'string') STR_REG[en] = true; var p = LL_CUR.cache[LL_CUR.lang]; return llInterp((p && p[en] != null) ? p[en] : en, params); }
@@ -844,7 +844,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
       var list = missing.slice(0, 200); list.forEach(function (k) { att[k] = true; });
       Promise.resolve().then(function () { return window.callGemini(llPrompt(uiLang, list)); }).then(function (raw) {
         if (cancelled) return;
-        var pack = null; try { pack = llSanitize(JSON.parse(llCleanJson(raw)), list); } catch (_) {}
+        var pack = null; try { pack = llSanitize(JSON.parse(llCleanJson(raw), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), list); } catch (_) {}
         if (pack && !cancelled) { var next = Object.assign({}, _llCacheRef.current); next[uiLang] = Object.assign({}, next[uiLang] || {}, pack); _llCacheRef.current = next; llStore(next); _setLlTick(function (n) { return n + 1; }); }
       }).catch(function () {});
     }, 500);
@@ -1359,7 +1359,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
   const printChart = (blank) => {
     if (!layout) return;
     const svg = buildPrintableSvg(layout, displayNameOf, (rosterKey && rosterKey.className ? rosterKey.className + ' — ' : '') + layout.name, { blank: !!blank });
-    const html = '<!DOCTYPE html><html lang="' + escapeXml(document.documentElement.lang || 'en') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>' + escapeXml(tr('Seating Chart')) + '</title><style>body{margin:0;padding:16px}svg{width:100%;height:auto}</style></head><body>' + svg + '</body></html>';
+    const html = '<!DOCTYPE html><html lang="' + escapeXml(document.documentElement.lang || 'en') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>' + escapeXml(tr('Seating Chart')) + '</title><style>body{margin:0;padding:16px}svg{width:100%;height:auto}</style></head><body>' + svg + '</body></html>';
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
     document.body.appendChild(frame);

@@ -7,31 +7,31 @@
   "generatedAt": "2026-12-01",
   "preMirrorMode": false,
   "metrics": {
-    "itemCount": 220,
+    "itemCount": 320,
     "domainCounts": {
-      "n10-networking-concepts": 50,
-      "n10-network-implementation": 45,
-      "n10-network-operations": 40,
-      "n10-network-security": 35,
-      "n10-network-troubleshooting": 50
+      "n10-networking-concepts": 70,
+      "n10-network-implementation": 65,
+      "n10-network-operations": 60,
+      "n10-network-security": 50,
+      "n10-network-troubleshooting": 75
     },
     "topicCoverageCount": 20,
-    "minItemsPerTopic": 8,
+    "minItemsPerTopic": 11,
     "skillCounts": {
-      "NET1": 50,
-      "NET2": 45,
-      "NET3": 40,
-      "NET4": 35,
-      "NET5": 50
+      "NET1": 70,
+      "NET2": 65,
+      "NET3": 60,
+      "NET4": 50,
+      "NET5": 75
     },
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      80,
+      80,
+      80,
+      80
     ],
-    "verifiedNetworkingRoutines": 74,
-    "verifiedRoutinesPassed": 74,
+    "verifiedNetworkingRoutines": 118,
+    "verifiedRoutinesPassed": 118,
     "chapterCount": 5,
     "sectionCount": 20,
     "knowledgeCheckCount": 20,
@@ -45,6 +45,7 @@
     "flashcardCount": 20,
     "workshopCount": 4,
     "nearDuplicatePromptPairs": 0,
+    "crossPackPeersChecked": 6,
     "crossPackOverlaps": 0,
     "blueprintCoreStatus": "pass"
   },
@@ -53,17 +54,17 @@
     "packId": "comptia-network-plus-foundation-pilot",
     "packVersion": "1.0.0-internal-preview",
     "blueprintLabel": "CompTIA Network+ (N10-009) Public Exam Objectives",
-    "itemCount": 220,
+    "itemCount": 320,
     "units": {
       "declaredCount": 5,
       "representedCount": 5,
       "missing": [],
       "itemsPerUnit": {
-        "n10-networking-concepts": 50,
-        "n10-network-implementation": 45,
-        "n10-network-operations": 40,
-        "n10-network-security": 35,
-        "n10-network-troubleshooting": 50
+        "n10-networking-concepts": 70,
+        "n10-network-implementation": 65,
+        "n10-network-operations": 60,
+        "n10-network-security": 50,
+        "n10-network-troubleshooting": 75
       }
     },
     "topics": {
@@ -74,49 +75,49 @@
       "missing": [],
       "offBlueprint": [],
       "observedCount": 20,
-      "minItemsPerDeclaredTopic": 8,
-      "medianItemsPerDeclaredTopic": 11,
+      "minItemsPerDeclaredTopic": 11,
+      "medianItemsPerDeclaredTopic": 16,
       "itemsPerTopic": {
-        "N1.1": 13,
-        "N1.2": 12,
-        "N1.3": 13,
-        "N1.4": 12,
-        "N2.1": 12,
-        "N2.2": 11,
-        "N2.3": 11,
-        "N2.4": 11,
-        "N3.1": 10,
-        "N3.2": 10,
-        "N3.3": 10,
-        "N3.4": 10,
-        "N4.1": 9,
-        "N4.2": 9,
-        "N4.3": 9,
-        "N4.4": 8,
-        "N5.1": 12,
-        "N5.2": 13,
-        "N5.3": 13,
-        "N5.4": 12
+        "N1.1": 18,
+        "N1.2": 17,
+        "N1.3": 18,
+        "N1.4": 17,
+        "N2.1": 17,
+        "N2.2": 16,
+        "N2.3": 16,
+        "N2.4": 16,
+        "N3.1": 15,
+        "N3.2": 15,
+        "N3.3": 15,
+        "N3.4": 15,
+        "N4.1": 13,
+        "N4.2": 13,
+        "N4.3": 13,
+        "N4.4": 11,
+        "N5.1": 18,
+        "N5.2": 20,
+        "N5.3": 19,
+        "N5.4": 18
       }
     },
     "answerBalance": {
-      "keyedItemCount": 220,
+      "keyedItemCount": 320,
       "counts": {
-        "0": 55,
-        "1": 55,
-        "2": 55,
-        "3": 55
+        "0": 80,
+        "1": 80,
+        "2": 80,
+        "3": 80
       },
       "dominantSharePercent": 25
     },
     "testWiseness": {
-      "keyedItemCount": 220,
-      "keyCycleSharePercent": 19.6,
-      "keyLongestSharePercent": 48.2,
-      "keyLongerByQuarterSharePercent": 8.2,
-      "distractorRationaleCount": 660,
-      "distinctDistractorRationaleCount": 660,
-      "repeatedDistractorRationaleSharePercent": 0.2,
+      "keyedItemCount": 320,
+      "keyCycleSharePercent": 19.7,
+      "keyLongestSharePercent": 51.3,
+      "keyLongerByQuarterSharePercent": 7.5,
+      "distractorRationaleCount": 960,
+      "distinctDistractorRationaleCount": 960,
+      "repeatedDistractorRationaleSharePercent": 0.1,
       "largestSharedChoiceSet": 1,
       "advisories": [],
       "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
@@ -144,7 +145,7 @@
       "sectionsPerChapter": 4
     },
     "crossReferences": {
-      "checked": 1466,
+      "checked": 1966,
       "unresolvedCount": 0,
       "unresolved": {},
       "examples": []
@@ -156,28 +157,28 @@
   "signals": [
     {
       "id": "asset-identity",
-      "description": "Pack/library identity, version, workforce-vocational category, and internal-preview boundaries are consistent.",
+      "description": "Pack/library identity, version, batchSize=5, workforce-vocational category, and internal-preview boundaries are consistent.",
       "passedChecks": 1,
       "failedChecks": 0,
       "status": "pass"
     },
     {
       "id": "blueprint-and-domain-coverage",
-      "description": "All 5 official N10-009 domains (50/45/40/35/50 = 220 items), all 20 topics, and all 5 skills are covered.",
+      "description": "All 5 official N10-009 domains (70/65/60/50/75 = 320 items), all 20 topics, and all 5 skills are covered.",
       "passedChecks": 32,
       "failedChecks": 0,
       "status": "pass"
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [55,55,55,55] / [5,5,5,5] A-D balance, and choice-length parity.",
-      "passedChecks": 903,
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [80,80,80,80] / [5,5,5,5] A-D balance, and choice-length parity.",
+      "passedChecks": 1303,
       "failedChecks": 0,
       "status": "pass"
     },
     {
       "id": "technical-verification",
-      "description": "At least 45 Network+ quantitative/technical routines pass direct programmatic verification in Node with 0 failures.",
+      "description": "At least 110 Network+ quantitative/technical routines pass direct programmatic verification in Node with 0 failures.",
       "passedChecks": 2,
       "failedChecks": 0,
       "status": "pass"
@@ -185,14 +186,14 @@
     {
       "id": "substantive-feedback",
       "description": "Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.",
-      "passedChecks": 240,
+      "passedChecks": 340,
       "failedChecks": 0,
       "status": "pass"
     },
     {
       "id": "learning-alignment",
       "description": "Every item resolves to an internal objective, topic, chapter, section route, and skill.",
-      "passedChecks": 220,
+      "passedChecks": 320,
       "failedChecks": 0,
       "status": "pass"
     },
@@ -213,7 +214,7 @@
     {
       "id": "source-and-provenance",
       "description": "Reputable public HTTPS references (CompTIA, IETF RFC, IANA) and native-original provenance markers are complete.",
-      "passedChecks": 220,
+      "passedChecks": 320,
       "failedChecks": 0,
       "status": "pass"
     },
@@ -240,7 +241,7 @@
     },
     {
       "id": "prompt-originality",
-      "description": "Zero internal or cross-pack (Security+, A+, AWS CLF, AP CSP, AP CSA) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.",
+      "description": "Zero internal or cross-pack (Security+, A+, AWS CLF, Azure AZ-900, AP CSP, AP CSA) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.",
       "passedChecks": 2,
       "failedChecks": 0,
       "status": "pass"
@@ -265,15 +266,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "80de5de631a714a09c4c265e9f3066d9bfa0aeeb6c768b185a65f90db620665b",
-      "deploySha256": "80de5de631a714a09c4c265e9f3066d9bfa0aeeb6c768b185a65f90db620665b"
+      "sourceSha256": "46901802f1b4e4e0373f1cfc05328ba3726cd5a58752cb2e94cbe6e64f63bd8c",
+      "deploySha256": "46901802f1b4e4e0373f1cfc05328ba3726cd5a58752cb2e94cbe6e64f63bd8c"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "bae8b113298c4b1719e865d2fa5f9bed7cd25bc14812650a6a4860d9c1f3cb03",
-      "deploySha256": "bae8b113298c4b1719e865d2fa5f9bed7cd25bc14812650a6a4860d9c1f3cb03"
+      "sourceSha256": "42ac8494789bf0849cd28ebf4ffe3fc1e0adeced8e535619797cf3848f627fad",
+      "deploySha256": "42ac8494789bf0849cd28ebf4ffe3fc1e0adeced8e535619797cf3848f627fad"
     }
   ],
   "structuralFindings": []

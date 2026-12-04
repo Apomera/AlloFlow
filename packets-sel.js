@@ -730,6 +730,27 @@
     header.appendChild(el('p', 'paper-sel-fields', 'Name: ________________________   Date: ______________'));
     sheet.appendChild(header);
 
+    var selLiveGloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
+    if (selLiveGloss && Object.keys(selLiveGloss).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
+      var selLiveGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, selLiveGloss, { homeLanguages: (cfg && cfg.homeLanguages) || (state && state.homeLanguages) });
+      if (selLiveGlossCard) sheet.appendChild(selLiveGlossCard);
+    }
+    var selLiveEx = el('aside', 'paper-examples');
+    selLiveEx.setAttribute('data-paper-examples', '1');
+    selLiveEx.setAttribute('aria-label', 'How to use model example');
+    selLiveEx.appendChild(el('p', 'paper-examples-head', 'How to Use / Model Example'));
+    var selLiveList = el('ul', 'paper-examples-list');
+    var selLi1 = el('li', 'paper-examples-item');
+    selLi1.appendChild(el('strong', '', 'First-Then Step Model: '));
+    selLi1.appendChild(document.createTextNode('Example: FIRST "Read 2 paragraphs and underline 1 fact" \u2192 THEN "2-minute quiet stretch break". Check off each small step as you go.'));
+    var selLi2 = el('li', 'paper-examples-item');
+    selLi2.appendChild(el('strong', '', 'Private Calm Reset Check-In: '));
+    selLi2.appendChild(document.createTextNode('Example: Notice one body cue ("shoulders tight"), pick one reset tool ("4-4-4-4 box breath"), then return to step 1. Notes stay private unless you share them.'));
+    selLiveList.appendChild(selLi1);
+    selLiveList.appendChild(selLi2);
+    selLiveEx.appendChild(selLiveList);
+    sheet.appendChild(selLiveEx);
+
     var cards = el('div', 'paper-sel-cards');
     var bodyCues = parseBodyCuesForCfg(cfg);
     if (bodyCues.length) {
@@ -930,12 +951,31 @@
       '.ws-list li { display: flex; align-items: flex-start; gap: 8px; }',
       '.ws-chk { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #000000; flex: none; margin-top: 2px; }',
       '.ws-line { border-bottom: 1.5px solid #000000; height: 22px; margin: 6px 0; }',
+      '.paper-glossary { margin: 0 0 12px; padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-glossary-head { margin: 0 0 6px; font-size: 0.96em; font-weight: 700; color: #000000; }',
+      '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; font-size: 0.9em; }',
+      '.paper-glossary-item { break-inside: avoid; }',
+      '.paper-examples { margin: 0 0 12px; padding: 9px 12px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-examples-head { margin: 0 0 4px; font-size: 0.94em; font-weight: 700; color: #000000; }',
+      '.paper-examples-list { margin: 0; padding-left: 18px; font-size: 0.88em; line-height: 1.4; }',
+      '.paper-examples-item { margin: 2px 0; break-inside: avoid; }',
       '@media print { body { padding: 0; } }'
     ].join('\n');
 
     var body = [];
     body.push('<main class="ws-sheet" data-font="' + htmlEsc(opts.fontId) + '" data-page-size="' + htmlEsc(opts.pageSize) + '">');
     body.push('<header class="ws-head"><h1 class="ws-title">' + htmlEsc(title) + '</h1><p class="ws-fields">Name / Code: ___________________ &nbsp; Date: ____________</p></header>');
+    var selPaperGloss = (activeCfg && activeCfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
+    if (selPaperGloss && Object.keys(selPaperGloss).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var selGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(selPaperGloss, { homeLanguages: (activeCfg && activeCfg.homeLanguages) || (state && state.homeLanguages) });
+      if (selGlossHtml) body.push(selGlossHtml);
+    }
+    body.push('<aside class="paper-examples" data-paper-examples="1" aria-label="How to use model example">'
+      + '<p class="paper-examples-head">How to Use / Model Example</p>'
+      + '<ul class="paper-examples-list">'
+      + '<li class="paper-examples-item"><strong>First-Then Step Model:</strong> Example: FIRST &ldquo;Read 2 paragraphs and underline 1 fact&rdquo; &rarr; THEN &ldquo;2-minute quiet stretch break&rdquo;. Check off each small step as you go.</li>'
+      + '<li class="paper-examples-item"><strong>Private Calm Reset Check-In:</strong> Example: Notice one body cue (&ldquo;shoulders tight&rdquo;), pick one reset tool (&ldquo;4-4-4-4 box breath&rdquo;), then return to step 1. Notes stay private unless you share them.</li>'
+      + '</ul></aside>');
 
     var bodyCues = parseBodyCuesForCfg(activeCfg);
     if (bodyCues.length) {
@@ -1069,7 +1109,15 @@
     var blocks = activeCfg.activity === 'mixed' && Array.isArray(activeCfg.blocks)
       ? activeCfg.blocks
       : [{ activity: activeCfg.activity, items: Array.isArray(activeCfg.items) ? activeCfg.items : [] }];
-    var sections = [];
+    var sections = [{
+      heading: 'How to Use / Model Example',
+      directions: 'Sample visual routine and private calm reset model.',
+      type: 'bullets',
+      items: [
+        'First-Then Step Model: FIRST "Read 2 paragraphs and underline 1 fact" -> THEN "2-minute quiet stretch break". Check off each small step as you finish it.',
+        'Private Calm Reset Check-In: Notice one body cue ("shoulders tight"), pick one reset tool ("4-4-4-4 box breath"), then return to step 1. Notes stay private unless you choose to share them.',
+      ],
+    }];
 
     var bodyCues = parseBodyCuesForCfg(activeCfg);
     if (bodyCues.length) {
@@ -1183,12 +1231,18 @@
     });
 
     if (!sections.length) return null;
+    var selDocxGloss = (activeCfg && activeCfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
+    var selDocxLangs = (activeCfg && Array.isArray(activeCfg.homeLanguages) && activeCfg.homeLanguages.length)
+      ? activeCfg.homeLanguages.slice()
+      : (state && Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : []);
     return {
       title: activeCfg.title || 'Focus & UDL Toolkit',
       subtitle: 'Private, non-scored executive function and self-monitoring handout',
       kind: activeCfg.activity || 'sel-toolkit',
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
+      homeLanguages: selDocxLangs,
+      bilingualGlossary: selDocxGloss && Object.keys(selDocxGloss).length ? selDocxGloss : undefined,
       sections: sections,
       answerKeyOn: false,
     };
@@ -1369,6 +1423,7 @@
             lines.push('File: ' + (result.name || 'sel-toolkit.html') + ' (' + fileSize(result.bytes) + ')');
             var glossN = cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
             lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Station Mode: ' + (cfg.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (cfg.qrPublicKey ? 'Enabled' : 'Off'));
+            lines.push('Printable support: includes paper backup and How-to-Use modeling steps (private reflections stay off storage by default).');
             lines.push('Runs offline with zero AI and zero network connections.');
             return lines.join('\n');
           },

@@ -160,7 +160,9 @@ function _atParseJsonArrayReply(raw) {
   const b = text.lastIndexOf("]");
   if (a < 0 || b <= a) return null;
   try {
-    const direct = JSON.parse(text.slice(a, b + 1));
+    const direct = JSON.parse(text.slice(a, b + 1), function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    });
     if (Array.isArray(direct)) return direct;
   } catch (_) {
   }
@@ -181,7 +183,9 @@ function _atParseJsonArrayReply(raw) {
         depth--;
         if (depth === 0) {
           try {
-            const candidate = JSON.parse(text.slice(start, i + 1));
+            const candidate = JSON.parse(text.slice(start, i + 1), function(k, v) {
+              return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+            });
             if (Array.isArray(candidate) && candidate.some((entry) => entry && typeof entry === "object" && !Array.isArray(entry))) return candidate;
           } catch (_) {
           }
@@ -916,8 +920,32 @@ function ClassroomImagePicker(props) {
       value: query,
       onChange: (event) => setQuery(event.target.value),
       maxLength: 200,
+      onKeyDown: (event) => {
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === "Escape" && query) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === "function") event.nativeEvent.stopPropagation();
+          setQuery("");
+        }
+      },
       className: "min-h-11 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
     }
+  ), query && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-classroom-image-search-clear": true,
+      onClick: () => {
+        setQuery("");
+        try {
+          document.getElementById(base + "-query")?.focus();
+        } catch (_) {
+        }
+      },
+      className: "min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+    },
+    tr("common_clear", "Clear")
   ), /* @__PURE__ */ React.createElement(
     "button",
     {

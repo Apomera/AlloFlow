@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Kitchen Lab · 3D Skills Studio</title>
   <link rel="stylesheet" href="kitchen_studio.css">
   <link rel="stylesheet" href="kitchen_studio_touch.css">
@@ -109,7 +110,7 @@
             <section id="studioWashControls" class="studio-wash-controls" aria-label="Handwashing rehearsal" hidden>
               <strong>Rehearse a full handwash</strong>
               <p>Rub the model hands side to side three times, then move them under the tap and release. These short gestures stand in for the full washing and drying routine.</p>
-              <p>In a real kitchen, scrub with soap for at least 20 seconds, then rinse and dry well. <a href="https://www.cdc.gov/clean-hands/about/" target="_blank" rel="noopener">Handwashing guidance · CDC</a></p>
+              <p>In a real kitchen, scrub with soap for at least 20 seconds, then rinse and dry well. <a href="https://www.cdc.gov/clean-hands/about/" target="_blank" rel="noopener noreferrer">Handwashing guidance · CDC</a></p>
               <button id="studioWashStep" type="button">Model the full soap-and-water wash</button>
             </section>
             <section id="studioPourControls" class="studio-pour-controls" aria-label="Carton pouring technique" hidden>

@@ -548,7 +548,7 @@ function _alloDescribeAssignmentDelivery(resources, currentResourceId, selectedR
     const readableItems = items.map(item => {
         if (item.type !== 'simplified' || item.dataEncoding !== 'json-text/v1') return item;
         try {
-            const data = typeof item.data === 'string' ? JSON.parse(item.data) : null;
+            const data = typeof item.data === 'string' ? JSON.parse(item.data, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null;
             if (typeof data === 'string') return { ...item, data, dataEncoding: 'text/v1' };
         } catch (_) { /* Explicit text envelopes must decode to a string. */ }
         const unreadable = { ...item, data: null };
@@ -885,7 +885,7 @@ const ALLO_ACTIVITY_CRED_VERSION = 2;
 // an in-flight respondent is never logged out by the upgrade.
 function alloNormalizeCredentialStore(raw) {
   let parsed = raw;
-  if (typeof parsed === 'string') { try { parsed = JSON.parse(parsed); } catch (_) { parsed = null; } }
+  if (typeof parsed === 'string') { try { parsed = JSON.parse(parsed, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = null; } }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { v: ALLO_ACTIVITY_CRED_VERSION, active: '', slots: Object.create(null) };
   if (parsed.uid && parsed.pt) {
     const s = Object.create(null);

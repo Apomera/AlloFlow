@@ -5,18 +5,18 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 220,
+    "itemCount": 320,
     "unitCount": 5,
     "unitCounts": {
-      "pmi-d1-people-leadership": 40,
-      "pmi-d2-people-stakeholders": 40,
-      "pmi-d3-process-scope-schedule": 50,
-      "pmi-d4-process-cost-quality-risk": 50,
-      "pmi-d5-business-environment": 40
+      "pmi-d1-people-leadership": 58,
+      "pmi-d2-people-stakeholders": 57,
+      "pmi-d3-process-scope-schedule": 73,
+      "pmi-d4-process-cost-quality-risk": 72,
+      "pmi-d5-business-environment": 60
     },
     "officialTopicCount": 20,
     "coveredTopicCount": 20,
-    "bankCount": 44,
+    "bankCount": 64,
     "chapterCount": 5,
     "sectionCount": 20,
     "knowledgeCheckCount": 20,
@@ -30,53 +30,53 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 20,
     "workshopCount": 4,
-    "verifiedQuantitativeRoutineCount": 55,
+    "verifiedQuantitativeRoutineCount": 97,
     "crossPackOverlapCount": 0,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      80,
+      80,
+      80,
+      80
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "753d966ff8677e89ccde56e4d21da593d1539201ce154609a0f1d5fc900a0f7b",
-    "librarySha256": "6654cdba43034de5157b6967e4eb8b521fc90b218524690bde10e5d61386163f"
+    "packSha256": "b49c1129e429def2bb7f575923a6b16bb9d457836dc2a9dac1dbc7066fd02033",
+    "librarySha256": "16617534064558ed52324256f1c5c7a2bae7887d5f3c12677e9325b6dd409d49"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "753d966ff8677e89ccde56e4d21da593d1539201ce154609a0f1d5fc900a0f7b",
-      "deploySha256": "753d966ff8677e89ccde56e4d21da593d1539201ce154609a0f1d5fc900a0f7b"
+      "sourceSha256": "b49c1129e429def2bb7f575923a6b16bb9d457836dc2a9dac1dbc7066fd02033",
+      "deploySha256": "b49c1129e429def2bb7f575923a6b16bb9d457836dc2a9dac1dbc7066fd02033"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "6654cdba43034de5157b6967e4eb8b521fc90b218524690bde10e5d61386163f",
-      "deploySha256": "6654cdba43034de5157b6967e4eb8b521fc90b218524690bde10e5d61386163f"
+      "sourceSha256": "16617534064558ed52324256f1c5c7a2bae7887d5f3c12677e9325b6dd409d49",
+      "deploySha256": "16617534064558ed52324256f1c5c7a2bae7887d5f3c12677e9325b6dd409d49"
     }
   ],
   "signals": [
     {
       "id": "asset-identity",
-      "description": "Pack/library identity, workforce-vocational category, version, and companion cross-links are consistent.",
+      "description": "Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 5 PMI study domains mapping People=80, Process=100, Business Environment=40 (220 items), 44 banks, 20 topics, and 4 practices.",
+      "description": "All 5 PMI study domains mapping People=115, Process=145, Business Environment=60 (320 items), 64 banks, 20 topics, and 4 practices.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -142,7 +142,7 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic Node verification of >= 45 PMI EVM/PERT/CPM/EMV/PTA/NPV/Agile routines passes 100%.",
+      "description": "Programmatic Node verification of >= 90 PMI EVM/PERT/CPM/EMV/PTA/NPV/Agile routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },

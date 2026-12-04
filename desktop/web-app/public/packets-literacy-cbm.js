@@ -750,6 +750,7 @@
     if (fd && fd.instructionalReference && fd.instructionalReference.displayText) {
       lines.push('Reference: ' + fd.instructionalReference.displayText);
     }
+    lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted during timed CBM screening.');
     return lines.join('\n');
   }
   function copyLitScoreSummary() {

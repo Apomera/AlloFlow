@@ -2118,7 +2118,7 @@ window.StemLab = window.StemLab || {
         try {
           var winSt = (typeof window !== 'undefined' && window.__alloflowPhysics) || null;
           var lsSt = null;
-          try { lsSt = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('physics.state.v1') || 'null') : null; } catch (e) {}
+          try { lsSt = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('physics.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (e) {}
           var restoredSlot = winSt || lsSt || null;
           if (restoredSlot && typeof restoredSlot === 'object' && restoredSlot.physicsMastery) {
             setLabToolData(function(prev) {
@@ -2270,7 +2270,7 @@ window.StemLab = window.StemLab || {
             try {
               var winSeed = (typeof window !== 'undefined' && window.__alloflowPhysics) || null;
               var lsSeed = null;
-              try { lsSeed = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('physics.state.v1') || 'null') : null; } catch (e) {}
+              try { lsSeed = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('physics.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (e) {}
               var slotSeed = winSeed || lsSeed || null;
               if (slotSeed && typeof slotSeed === 'object' && slotSeed.physicsMastery) {
                 seededMastery = physComputeMastery({ physicsMastery: slotSeed.physicsMastery });
@@ -3713,7 +3713,7 @@ window.StemLab = window.StemLab || {
                 canvasEl._inspection.trail.forEach(function(point) { rangeBound = Math.max(rangeBound, point.mX); heightBound = Math.max(heightBound, point.mY); });
               }
               if (!inspection && canvasEl._settings.targetMode) {
-                try { JSON.parse(canvasEl.dataset.targetList || '[]').forEach(function(tgt) { rangeBound = Math.max(rangeBound, tgt.x + (tgt.radius || 0)); }); } catch (e) {}
+                try { JSON.parse(canvasEl.dataset.targetList || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).forEach(function(tgt) { rangeBound = Math.max(rangeBound, tgt.x + (tgt.radius || 0)); }); } catch (e) {}
               }
               if (!inspection && canvasEl._settings.challengeTier) rangeBound = Math.max(rangeBound, [50, 100, 200][canvasEl._settings.challengeTier - 1] || 0);
               if (!inspection && canvasEl._settings.obstacleId) {
@@ -5057,7 +5057,7 @@ window.StemLab = window.StemLab || {
                 var tgtDataStr = canvasEl.dataset.targetList;
                 if (tgtDataStr) {
                   try {
-                    var tgtData = JSON.parse(tgtDataStr);
+                    var tgtData = JSON.parse(tgtDataStr, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     tgtData.forEach(function(tgt) {
                       var tx = mToScreenX(tgt.x) * dpr;
                       var ty = mToScreenY(tgt.y || 0) * dpr;

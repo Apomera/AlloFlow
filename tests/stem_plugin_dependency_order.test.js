@@ -52,9 +52,9 @@ function createHarness(manifest) {
   const createPolicy = new Function(fs.readFileSync('browser_delivery_policy.js', 'utf8') + '\nreturn _alloCreateBrowserDeliveryPolicy;')();
   const deliveryPolicy = createPolicy({ schemaVersion: 1, releaseId: '0'.repeat(64), fallbackCommit: null, allowDesktopRemoteFallback: false, assets: Object.fromEntries(manifest.map(name => [name, { bytes: 1, integrity: 'sha384-' + 'A'.repeat(64) }])) }, { baseUrl: 'https://plugins.test/' });
   const makeEnsureLoader = new Function(
-    'window', 'document', 'CustomEvent', 'pluginCdnBase', 'pluginCdnVersion', '__alloBrowserDelivery',
+    'window', 'document', 'CustomEvent', 'pluginCdnBase', 'pluginCdnVersion', 'pluginContentPins', 't', '__alloBrowserDelivery',
     loaderFactorySource() + '\nreturn makeEnsureLoader;'
-  )(window, document, FakeCustomEvent, 'https://plugins.test/', 'dependency-test', deliveryPolicy);
+  )(window, document, FakeCustomEvent, 'https://plugins.test/', 'dependency-test', {}, (k) => k, deliveryPolicy);
   const start = makeEnsureLoader('Stem', manifest, () => true);
   start();
   return { window, history };

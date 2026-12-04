@@ -29,7 +29,7 @@ const threshold = LEVELS.indexOf(level);
 
 function loadAllowlist() {
   if (!fs.existsSync(allowlistPath)) return [];
-  const parsed = JSON.parse(fs.readFileSync(allowlistPath, 'utf8'));
+  const parsed = JSON.parse(fs.readFileSync(allowlistPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   const entries = Array.isArray(parsed) ? parsed : parsed.accepted;
   if (!Array.isArray(entries)) throw new Error('audit_allowlist.json must be an array or {accepted:[...]}');
   for (const e of entries) {
@@ -45,7 +45,7 @@ function loadAllowlist() {
 function parseAuditResult(result) {
   if (!result || result.error || result.signal || ![0, 1].includes(result.status)) throw new Error('npm audit execution failed; no complete audit result.');
   let audit;
-  try { audit = JSON.parse(String(result.stdout || '')); }
+  try { audit = JSON.parse(String(result.stdout || ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
   catch (_) { throw new Error('npm audit did not return complete JSON.'); }
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   if (!object(audit) || audit.error || audit.auditReportVersion !== 2 || !object(audit.vulnerabilities)

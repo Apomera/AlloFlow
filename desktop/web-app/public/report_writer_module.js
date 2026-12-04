@@ -4106,8 +4106,8 @@ Include 6-10 assessment scores using REAL subtest names from the assessment batt
                 const rawResult = String(result || '');
                 const cleaned = rawResult.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
-                catch { const m = rawResult.match(/\{[\s\S]*\}/); if (m) parsed = JSON.parse(m[0]); else throw new Error('Could not parse AI response'); }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
+                catch { const m = rawResult.match(/\{[\s\S]*\}/); if (m) parsed = JSON.parse(m[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); else throw new Error('Could not parse AI response'); }
                 if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Could not parse AI response');
                 if (!operationIsCurrent(operation)) return;
 
@@ -4235,13 +4235,13 @@ Return ONLY the adapted text, no commentary.`;
             if (!persistLocally) return;
             const draft = safeGetItem(DRAFT_KEY);
             if (draft) {
-                try { applyReportSnapshot(JSON.parse(draft), { silent: true, clearStoredDraft: false }); debugLog('Draft restored from protected workspace'); }
+                try { applyReportSnapshot(JSON.parse(draft, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), { silent: true, clearStoredDraft: false }); debugLog('Draft restored from protected workspace'); }
                 catch (e) { warnLog('Draft load error:', e); safeRemoveItem(DRAFT_KEY); }
             }
             const refs = safeGetItem(REFS_STORAGE_KEY);
             if (refs) {
                 try {
-                    const parsedRefs = cloneSafeJson(JSON.parse(refs));
+                    const parsedRefs = cloneSafeJson(JSON.parse(refs, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
                     if (!Array.isArray(parsedRefs)) throw new Error('Reference library must be a list');
                     setReferenceLibrary(parsedRefs);
                 } catch (e) { warnLog('Reference library load error:', e); safeRemoveItem(REFS_STORAGE_KEY); }
@@ -4251,7 +4251,7 @@ Return ONLY the adapted text, no commentary.`;
             const saved = safeGetItem(SAVED_KEY);
             if (saved) {
                 try {
-                    const parsedSaved = JSON.parse(saved);
+                    const parsedSaved = JSON.parse(saved, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     if (!Array.isArray(parsedSaved)) throw new Error('Saved reports must be a list');
                     setSavedReports(parsedSaved.slice(0, 20).map(validateReportPayload));
                 } catch (e) { warnLog('Saved report gallery load error:', e); safeRemoveItem(SAVED_KEY); }
@@ -5062,8 +5062,8 @@ Extract 5-20 key facts. Be precise and factual.`;
                         if (typeof result !== 'string' || !result.trim()) continue;
                         const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                         let parsed;
-                        try { parsed = JSON.parse(cleaned); }
-                        catch { const m = result.match(/\[[\s\S]*\]/); if (m) parsed = JSON.parse(m[0]); else parsed = []; }
+                        try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
+                        catch { const m = result.match(/\[[\s\S]*\]/); if (m) parsed = JSON.parse(m[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); else parsed = []; }
                         (Array.isArray(parsed) ? parsed : []).forEach(c => {
                             const value = c && c.value ? String(c.value) : '';
                             if (!value) return;
@@ -5271,8 +5271,8 @@ Extract 5-20 key facts. Be precise and factual.`;
                 if (typeof result !== 'string' || !result.trim()) return;
                 const cleaned = result.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                 let parsed;
-                try { parsed = JSON.parse(cleaned); }
-                catch { const m = result.match(/\{[\s\S]*\}/); if (m) parsed = JSON.parse(m[0]); else parsed = { hypotheses: [] }; }
+                try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
+                catch { const m = result.match(/\{[\s\S]*\}/); if (m) parsed = JSON.parse(m[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); else parsed = { hypotheses: [] }; }
                 const results = {};
                 (parsed.hypotheses || []).forEach(h => { results[h.name] = h; });
                 setDifferentialResults(results);
@@ -5413,7 +5413,7 @@ If no errors, return {"errors":[]}.`, true); }
             try {
                 let sv = verifyResult.trim();
                 if (sv.indexOf('```') !== -1) { const ps = sv.split('```'); sv = ps[1] || ps[0]; if (sv.indexOf('\n') !== -1) sv = sv.split('\n').slice(1).join('\n'); if (sv.lastIndexOf('```') !== -1) sv = sv.substring(0, sv.lastIndexOf('```')); }
-                const parsed = JSON.parse(sv);
+                const parsed = JSON.parse(sv, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 const errors = Array.isArray(parsed.errors)
                     ? parsed.errors.map(e => ({ ...e, section: sectionName }))
                     : [];
@@ -5658,7 +5658,7 @@ Return ONLY JSON:
                 try {
                     let cc = consistencyResult.trim();
                     if (cc.indexOf('```') !== -1) { const ps = cc.split('```'); cc = ps[1] || ps[0]; if (cc.indexOf('\n') !== -1) cc = cc.split('\n').slice(1).join('\n'); if (cc.lastIndexOf('```') !== -1) cc = cc.substring(0, cc.lastIndexOf('```')); }
-                    consistencyCheck = JSON.parse(cc);
+                    consistencyCheck = JSON.parse(cc, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     consistencyParseOk = true;
                 } catch(e) {}
                 const issues = (consistencyCheck && Array.isArray(consistencyCheck.issues)) ? consistencyCheck.issues : [];
@@ -6107,11 +6107,11 @@ Return ONLY JSON:
                 try {
                     const cleaned = String(raw || '').replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
                     let parsed;
-                    try { parsed = JSON.parse(cleaned); }
+                    try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                     catch {
                         const match = cleaned.match(/\{[\s\S]*\}/);
                         if (!match) return { parseOk: false, results: [] };
-                        parsed = JSON.parse(match[0]);
+                        parsed = JSON.parse(match[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     }
                     if (!parsed || !Array.isArray(parsed.results)) return { parseOk: false, results: [] };
                     const allowed = new Set(['verified', 'unsourced', 'contradicts']);
@@ -6550,7 +6550,7 @@ Return ONLY valid JSON:
             try {
                 const raw = typeof overrideText === 'string' ? overrideText : importText;
                 if (raw.length > RW_MAX_JSON_CHARS) throw new Error('Report JSON exceeds the 2 MB limit');
-                const data = JSON.parse(raw);
+                const data = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 applyReportSnapshot(data);
                 setImportText('');
             } catch (error) { if (addToast) addToast(rwFmt(__alloT('report_writer.toast_invalid_report_json', 'Invalid report JSON: {message}'), { message: error.message }), 'error'); }

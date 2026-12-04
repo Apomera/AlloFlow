@@ -190,7 +190,7 @@ function _atParseJsonArrayReply(raw) {
   const b = text.lastIndexOf(']');
   if (a < 0 || b <= a) return null;
   try {
-    const direct = JSON.parse(text.slice(a, b + 1));
+    const direct = JSON.parse(text.slice(a, b + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (Array.isArray(direct)) return direct;
   } catch (_) {}
   for (let start = 0; start < text.length; start++) {
@@ -210,7 +210,7 @@ function _atParseJsonArrayReply(raw) {
         depth--;
         if (depth === 0) {
           try {
-            const candidate = JSON.parse(text.slice(start, i + 1));
+            const candidate = JSON.parse(text.slice(start, i + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (Array.isArray(candidate) && candidate.some(entry => entry && typeof entry === 'object' && !Array.isArray(entry))) return candidate;
           } catch (_) {}
           break;
@@ -997,7 +997,22 @@ function ClassroomImagePicker(props) {
       <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); run(); }}>
         <label htmlFor={base + '-query'} className="text-xs font-black text-slate-800">{tab === 'photos' ? tr('images_search_photos', 'Search photos') : tr('images_search_symbols', 'Search symbols')}</label>
         <input id={base + '-query'} type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={200}
+          onKeyDown={(event) => {
+            if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.key === 'Escape' && query) {
+              event.preventDefault();
+              event.stopPropagation();
+              if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
+              setQuery('');
+            }
+          }}
           className="min-h-11 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600" />
+        {query && (
+          <button type="button" data-classroom-image-search-clear onClick={() => { setQuery(''); try { document.getElementById(base + '-query')?.focus(); } catch (_) {} }}
+            className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
+            {tr('common_clear', 'Clear')}
+          </button>
+        )}
         <button type="submit" disabled={!query.trim() || state.status === 'checking' || state.status === 'searching'}
           className="min-h-11 rounded-xl bg-sky-700 px-4 py-2 text-xs font-black text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
           {tr('images_search', 'Search')}

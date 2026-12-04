@@ -127,10 +127,12 @@
   }
   function _evictDictKeys(targetKey, count) {
     var keys = [];
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (k && k.indexOf(CACHE_PREFIX) === 0 && k !== targetKey) keys.push(k);
-    }
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(CACHE_PREFIX) === 0 && k !== targetKey) keys.push(k);
+      }
+    } catch (_) { return 0; }
     var toRemove = count != null ? Math.min(count, keys.length) : Math.max(0, keys.length + 1 - CACHE_MAX);
     for (var j = 0; j < toRemove; j++) {
       try { localStorage.removeItem(keys[j]); } catch (_) {}

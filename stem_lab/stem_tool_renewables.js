@@ -1091,7 +1091,7 @@ if (typeof window !== 'undefined') {
     try {
       if (typeof raw === 'string') {
         if (raw.length > 120000) return null;
-        raw = JSON.parse(raw);
+        raw = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       }
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
       if (JSON.stringify(raw).length > 120000) return null;

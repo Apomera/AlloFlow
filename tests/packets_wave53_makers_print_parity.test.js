@@ -411,6 +411,8 @@ describe('Wave 53: STEM Lab Maker Print Parity (Forms, Easier, Fonts, A4, Biling
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
       '04-Worksheet-Editable.docx',
+      '05-CER-Lab-Report.html',
+      '06-CER-Lab-Report.docx',
     ]);
     const bundledDocx = readDocxXml(files['04-Worksheet-Editable.docx']);
     expect(bundledDocx.docXml).toContain('<w:pgSz w:w="11906" w:h="16838"/>');

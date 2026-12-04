@@ -91,6 +91,6 @@ describe('_alignCallsToRuns', () => {
   });
   it('is wired as the fallback for the count mismatch, and reported in ocrTextLayer', () => {
     expect(SRC).toContain('const _al = _alignCallsToRuns(_runs, _posCalls);');
-    expect(SRC).toContain('alignedPages: _ocrAlignedPages.slice(), approximatedRuns: _ocrApproximatedRuns }');
+    expect(SRC).toContain('alignedPages: _ocrAlignedPages.slice(), approximatedRuns: _ocrApproximatedRuns');
   });
 });

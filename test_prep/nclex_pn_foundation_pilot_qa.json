@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "packId": "nclex-pn-foundation-pilot",
+  "libraryId": "nclex-pn-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedAt": "2026-12-03",
+  "preMirrorMode": false,
+  "metrics": {
+    "itemCount": 300,
+    "domainCounts": {
+      "pn-safe-effective-care": 90,
+      "pn-health-promotion": 40,
+      "pn-psychosocial-integrity": 40,
+      "pn-physiological-integrity": 130
+    },
+    "topicCoverageCount": 20,
+    "minItemsPerTopic": 10,
+    "skillCounts": {
+      "CJ4": 72,
+      "CJ3": 24,
+      "CJ1": 52,
+      "CJ2": 40,
+      "CJ6": 39,
+      "CJ5": 73
+    },
+    "answerDistribution": [
+      75,
+      75,
+      75,
+      75
+    ],
+    "verifiedClinicalRoutines": 100,
+    "verifiedRoutinesPassed": 100,
+    "chapterCount": 5,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "knowledgeCheckAnswerDistribution": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "knowledgeCheckTiedOrLongerCount": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "nearDuplicatePromptPairs": 0,
+    "crossPackOverlaps": 0,
+    "scannedPeerPacks": [
+      "nclex_rn_foundation_pilot.json",
+      "teas_7_foundation_pilot.json",
+      "nremt_emt_foundation_pilot.json",
+      "mcat_foundation_pilot.json",
+      "dat_foundation_pilot.json",
+      "ap_biology_foundation_pilot.json",
+      "ap_chemistry_foundation_pilot.json",
+      "ap_psychology_pilot.json",
+      "ptcb_ptce_foundation_pilot.json",
+      "nha_ccma_foundation_pilot.json"
+    ],
+    "blueprintCoreStatus": "pass"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "nclex-pn-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "NCSBN NCLEX-PN Next Generation (NGN) Public Test Plan",
+    "itemCount": 300,
+    "units": {
+      "declaredCount": 4,
+      "representedCount": 4,
+      "missing": [],
+      "itemsPerUnit": {
+        "pn-safe-effective-care": 90,
+        "pn-health-promotion": 40,
+        "pn-psychosocial-integrity": 40,
+        "pn-physiological-integrity": 130
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 20,
+      "representedCount": 20,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 20,
+      "minItemsPerDeclaredTopic": 10,
+      "medianItemsPerDeclaredTopic": 16,
+      "itemsPerTopic": {
+        "PN1.1": 25,
+        "PN1.2": 20,
+        "PN1.3": 25,
+        "PN1.4": 20,
+        "PN2.1": 10,
+        "PN2.2": 10,
+        "PN2.3": 10,
+        "PN2.4": 10,
+        "PN3.1": 10,
+        "PN3.2": 10,
+        "PN3.3": 10,
+        "PN3.4": 10,
+        "PN4.1": 16,
+        "PN4.2": 14,
+        "PN4.3": 18,
+        "PN4.4": 17,
+        "PN5.1": 16,
+        "PN5.2": 16,
+        "PN5.3": 17,
+        "PN5.4": 16
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 300,
+      "counts": {
+        "0": 75,
+        "1": 75,
+        "2": 75,
+        "3": 75
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 300,
+      "keyCycleSharePercent": 19.7,
+      "keyLongestSharePercent": 31.7,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 900,
+      "distinctDistractorRationaleCount": 900,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 5,
+      "sections": 20,
+      "knowledgeChecks": 20,
+      "flashcards": 20,
+      "memoryAids": 5,
+      "diagrams": 5,
+      "diagramPlacements": 5,
+      "glossaryTerms": 30,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 20,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 5,
+      "sourceCatalog": 8
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 5,
+      "sectionCount": 20,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 1915,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, batchSize 5, workforce-vocational category, and internal-preview boundaries are consistent.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-and-domain-coverage",
+      "description": "All 4 official NCSBN NCLEX-PN Client Needs categories (90/40/40/130 = 300 items), all 20 topics, 60 five-item banks, and all 6 NGN skills are covered.",
+      "passedChecks": 32,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [75,75,75,75] / [5,5,5,5] A-D balance, and choice-length parity.",
+      "passedChecks": 1223,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "technical-verification",
+      "description": "At least 75 NCLEX-PN clinical/dosage quantitative routines pass direct programmatic verification in Node with 0 failures.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.",
+      "passedChecks": 320,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and NGN skill.",
+      "passedChecks": 300,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers match declared summary counts (5 ch, 20 sec, 20 KCs, 20 flashcards >= 80c, 5 aids, 5 diagrams, 5 quickRef, 30 glossary, 6 playbooks, 4 NGN workshops, 10 sessions).",
+      "passedChecks": 3,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, KCs (0 warnings, 0.0% tied-or-longer), and 4 NGN workshops satisfy all uniqueness and depth invariants.",
+      "passedChecks": 51,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (NCSBN, CDC, NIH/MedlinePlus, AHRQ, AHA, ISMP) and native-original provenance markers are complete.",
+      "passedChecks": 300,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Unofficial, non-affiliated NCSBN/NCLEX-PN disclaimer and zero copyrighted exam content flags remain intact.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library.",
+      "passedChecks": 3,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero internal or cross-pack (NCLEX-RN, TEAS 7, NREMT EMT, MCAT, DAT, AP Bio, AP Chem, AP Psych, and peer clinical packs) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    }
+  ],
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "99605539730eb5bf2a0fec5ee51f4f4a24667204dffb58ba8da454c7dd50e322",
+      "deploySha256": "99605539730eb5bf2a0fec5ee51f4f4a24667204dffb58ba8da454c7dd50e322"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "8db2d39e2c360c6106225f40dde32b14fe2ed2ffe3d037e4ed8998742baa05ad",
+      "deploySha256": "8db2d39e2c360c6106225f40dde32b14fe2ed2ffe3d037e4ed8998742baa05ad"
+    }
+  ],
+  "structuralFindings": []
+}

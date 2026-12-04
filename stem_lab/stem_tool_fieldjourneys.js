@@ -1031,7 +1031,7 @@
       if (existing) {
         let old;
         try {
-          old = JSON.parse(existing);
+          old = JSON.parse(existing, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         } catch {
           return { ok: false, message: "The existing saved journey needs recovery and was left untouched. Download this journey to keep your work." };
         }
@@ -1049,7 +1049,7 @@
     if (!key.startsWith(PREFIX)) throw new Error("Only pilot saves can be opened here.");
     const text = storage.getItem(key);
     if (!text || text.length > 18e4) throw new Error("This pilot save cannot be read. It has been left untouched.");
-    const raw = JSON.parse(text);
+    const raw = JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     const adapter = adapters.find((a) => a.id === raw.campaignId);
     if (!adapter) throw new Error("This save needs a campaign that is not available in this pilot.");
     const run = validateRun(adapter, raw);
@@ -1548,7 +1548,7 @@
           if (chosen.size > 18e4) throw new Error("Choose a pilot journal smaller than 180 KB.");
           const text = await chosen.text();
           if (destroyed) return;
-          const raw = JSON.parse(text);
+          const raw = JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("This is not a recognized pilot journey.");
           const a = adapters.find((a2) => a2.id === raw.campaignId);
           if (!a) throw new Error("This is not a recognized pilot journey.");

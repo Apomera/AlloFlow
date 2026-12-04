@@ -187,6 +187,6 @@ describe('Submission Inbox UI localization', () => {
     expect(source).toContain("'aria-labelledby': 'submission-confirm-title'");
     expect(source).toContain("'aria-describedby': 'submission-confirm-message'");
     expect(source).toContain('confirmationCancelRef.current?.focus()');
-    expect(source).toContain("if (event.key === 'Escape') { event.preventDefault(); finishConfirmation(false);");
+    expect(source).toMatch(/if \(event\.key === 'Escape'\) \{[^\n]*event\.preventDefault\(\);\s*finishConfirmation\(false\);/);
     expect(source.match(/await requestConfirmation\(/g)).toHaveLength(2);
   });});

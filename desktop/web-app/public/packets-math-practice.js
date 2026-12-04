@@ -399,6 +399,73 @@
       + '<div class="ws-self-reflect-line" aria-label="writing line"></div>'
       + '</aside>';
   }
+  function workedExamplesForMathFacts(items) {
+    var list = Array.isArray(items) ? items : [];
+    var out = [];
+    var seen = Object.create(null);
+    var add = function (key, label, text) {
+      if (seen[key] || out.length >= 3) return;
+      seen[key] = true;
+      out.push({ label: label, text: text });
+    };
+    for (var i = 0; i < list.length && out.length < 3; i++) {
+      var it = normalizeWorksheetFact(list[i]);
+      if (!it || it.a === null || it.b === null || !it.op) continue;
+      var a = it.a, b = it.b, op = it.op;
+      if (op === 'add') {
+        if (a === 0 || b === 0 || a === 1 || b === 1) {
+          add('add-01', '+ 0 and + 1', 'Adding 0 keeps the number (4 + 0 = 4); adding 1 counts up one (6 + 1 = 7).');
+        } else if (a === b) {
+          add('add-dbl', 'Doubles', '4 + 4 = 8. Combine two equal groups.');
+        } else if (a + b === 10) {
+          add('add-10', 'Make 10', '6 + 4 = 10. Picture a full ten-frame with two parts making 10.');
+        } else if (Math.abs(a - b) === 1) {
+          add('add-nd', 'Near doubles', '5 + 6 -> double 5 is 10, plus 1 more = 11.');
+        } else if (a + b > 10 && a < 10 && b < 10) {
+          add('add-br', 'Bridge through 10', '8 + 5 -> 8 + 2 = 10, then 10 + 3 = 13.');
+        } else {
+          add('add-co', 'Count on', 'Start at the larger number and count up (6 + 3 -> 7, 8, 9).');
+        }
+      } else if (op === 'sub') {
+        if (b === 0 || b === 1) {
+          add('sub-01', 'Take away 0 or 1', '8 \u2212 0 = 8; 8 \u2212 1 = 7 (count back one).');
+        } else if (a === 10) {
+          add('sub-10', 'From 10', '10 \u2212 3 = 7 because 3 + 7 = 10.');
+        } else if (a === b * 2) {
+          add('sub-dbl', 'Half a double', '12 \u2212 6 = 6 because 6 + 6 = 12.');
+        } else if (a > 10 && a - b < 10) {
+          add('sub-br', 'Bridge back to 10', '13 \u2212 5 -> 13 \u2212 3 = 10, then 10 \u2212 2 = 8.');
+        } else {
+          add('sub-add', 'Think addition', '9 \u2212 4 -> ask "4 + ? = 9" (4 + 5 = 9, so 9 \u2212 4 = 5).');
+        }
+      } else if (op === 'mul') {
+        if (a === 0 || b === 0 || a === 1 || b === 1) {
+          add('mul-01', '\u00D7 0 and \u00D7 1', 'Any groups of 0 equal 0 (5 \u00D7 0 = 0); one group keeps the number (6 \u00D7 1 = 6).');
+        } else if (a === 2 || b === 2) {
+          add('mul-2', '\u00D7 2 (Double)', '2 \u00D7 6 -> double 6 is 6 + 6 = 12.');
+        } else if (a === 5 || b === 5) {
+          add('mul-5', '\u00D7 5 (Skip-count)', '5 \u00D7 4 -> count by 5s: 5, 10, 15, 20.');
+        } else if (a === 10 || b === 10) {
+          add('mul-10', '\u00D7 10', '10 \u00D7 4 = 40 (place a 0 in the ones place).');
+        } else if (a === 9 || b === 9) {
+          add('mul-9', '\u00D7 9 (Ten minus one)', '9 \u00D7 4 -> (10 \u00D7 4) \u2212 4 = 40 \u2212 4 = 36.');
+        } else if (a === b) {
+          add('mul-sq', 'Squares', '4 \u00D7 4 -> 4 equal rows of 4 = 16.');
+        } else {
+          add('mul-sp', 'Split into friendly facts', '6 \u00D7 4 -> (5 \u00D7 4) + (1 \u00D7 4) = 20 + 4 = 24.');
+        }
+      } else if (op === 'div') {
+        if (a === 0 || b === 1) {
+          add('div-01', '\u00F7 1 and 0 \u00F7', '6 \u00F7 1 = 6; 0 shared equally among any groups is 0 (0 \u00F7 4 = 0).');
+        } else if (b === 2) {
+          add('div-2', '\u00F7 2 (Half)', '12 \u00F7 2 = 6 because 6 + 6 = 12.');
+        } else {
+          add('div-ff', 'Fact family', '24 \u00F7 4 -> ask "4 \u00D7 ? = 24" (4 \u00D7 6 = 24, so 24 \u00F7 4 = 6).');
+        }
+      }
+    }
+    return out;
+  }
   function buildMathWorksheetHtml(options) {
     var opts = options && typeof options === 'object' ? options : {};
     var title = String(opts.title || 'Math Fact Practice').trim() || 'Math Fact Practice';
@@ -451,6 +518,10 @@
       '.paper-glossary-head { margin: 0 0 4px; font-weight: 700; font-size: 0.92em; }',
       '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 0.9em; }',
       '.paper-glossary-item { margin: 0; break-inside: avoid; }',
+      '.paper-examples { margin: 10px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-examples-head { margin: 0 0 4px; font-weight: 700; font-size: 0.92em; }',
+      '.paper-examples-list { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 0.9em; }',
+      '.paper-examples-item { margin: 0; break-inside: avoid; }',
       '.ws-grid { display: grid; grid-template-columns: repeat(' + cols + ', 1fr); gap: ' + den.gridGap + '; margin-top: 14px; }',
       '.ws-item { display: flex; align-items: baseline; gap: 6px; padding: ' + den.itemPad + '; border-bottom: 1px solid #808080; font-size: ' + den.itemSize + '; break-inside: avoid; font-variant-numeric: tabular-nums lining-nums; }',
       '.ws-item-vertical { flex-direction: column; align-items: center; border: 1px solid #808080; padding: ' + den.cardPad + '; }',
@@ -501,6 +572,21 @@
     if (opts.bilingualGlossary && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
       var wsGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(opts.bilingualGlossary, { homeLanguages: opts.homeLanguages });
       if (wsGlossHtml) body.push(wsGlossHtml);
+    }
+    if (opts.workedExamples !== false) {
+      var mathExList = Array.isArray(opts.workedExamples) ? opts.workedExamples : workedExamplesForMathFacts(items);
+      if (mathExList.length) {
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+          var exHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml(mathExList, { mode: opts.mode || 'practice' });
+          if (exHtml) body.push(exHtml);
+        } else {
+          body.push('<section class="paper-examples" data-paper-examples="1"><p class="paper-examples-head">Worked Example Reference (Practice)</p><ul class="paper-examples-list">'
+            + mathExList.map(function (ex) {
+                return '<li class="paper-examples-item"><strong>' + escHtml(ex.label || 'Example') + ':</strong> ' + escHtml(ex.text || '') + '</li>';
+              }).join('')
+            + '</ul></section>');
+        }
+      }
     }
 
     if (scaffolded) {
@@ -560,7 +646,8 @@
     buildMathWorksheetHtml: buildMathWorksheetHtml,
     strategyAidFor: strategyAidFor,
     strategyAidSvgDataUri: strategyAidSvgDataUri,
-    shuffleFactsForForm: shuffleFactsForForm
+    shuffleFactsForForm: shuffleFactsForForm,
+    workedExamplesForMathFacts: workedExamplesForMathFacts
   };
 
   var doc = document;
@@ -704,7 +791,11 @@
     { code: 'zh', label: 'Chinese (\u4e2d\u6587)' },
     { code: 'ar', label: 'Arabic (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)' },
     { code: 'vi', label: 'Vietnamese (Ti\u1ebfng Vi\u1ec7t)' },
-    { code: 'pt', label: 'Portuguese (Portugu\u00eas)' }
+    { code: 'pt', label: 'Portuguese (Portugu\u00eas)' },
+    { code: 'so', label: 'Somali (Soomaali)' },
+    { code: 'ht', label: 'Haitian Creole (Krey\u00f2l Ayisyen)' },
+    { code: 'sw', label: 'Swahili (Kiswahili)' },
+    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' }
   ];
   function syncStationBilingualUi() {
     var box = $('f-station-mode');
@@ -1925,6 +2016,7 @@
         selfReflection: opts.selfReflection,
         homeLanguages: cleanHomeLanguages(state && state.homeLanguages),
         bilingualGlossary: Object.keys(docxGloss).length ? docxGloss : undefined,
+        workedExamples: workedExamplesForMathFacts(orderedFacts),
       };
       var prep = opts.scaffolded
         ? (typeof docxMod.prepareImagesAsync === 'function'
@@ -1960,6 +2052,9 @@
     var opts = mathWorksheetOpts();
     var rawFacts = worksheetFactsFromBuilt();
     var orderedFacts = shuffleFactsForForm(rawFacts, opts.form, built.title);
+    var bundleGloss = cleanGlossaryObj(state && state.bilingualGlossary);
+    var bundleLangs = cleanHomeLanguages(state && state.homeLanguages);
+    var bundleExamples = workedExamplesForMathFacts(orderedFacts);
     var finishZip = function (docxEntries) {
       try {
         var zip = window.AlloPacketZip.create();
@@ -1973,6 +2068,9 @@
           pageSize: opts.pageSize,
           form: opts.form,
           selfReflection: opts.selfReflection,
+          homeLanguages: bundleLangs,
+          bilingualGlossary: Object.keys(bundleGloss).length ? bundleGloss : undefined,
+          workedExamples: bundleExamples,
         };
         var wsScaffolded = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: true, includeAnswerKey: false }));
         var wsIndependent = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: false }));
@@ -2006,6 +2104,9 @@
         facts: worksheetFactsWithAids(orderedFacts, true),
         answerKeyOn: opts.includeAnswerKey,
         selfReflection: opts.selfReflection,
+        homeLanguages: bundleLangs,
+        bilingualGlossary: Object.keys(bundleGloss).length ? bundleGloss : undefined,
+        workedExamples: bundleExamples,
       };
       var indepModel = {
         title: built.title,
@@ -2019,6 +2120,9 @@
         facts: orderedFacts,
         answerKeyOn: opts.includeAnswerKey,
         selfReflection: opts.selfReflection,
+        homeLanguages: bundleLangs,
+        bilingualGlossary: Object.keys(bundleGloss).length ? bundleGloss : undefined,
+        workedExamples: bundleExamples,
       };
       var prep = typeof docxMod.prepareImagesAsync === 'function'
         ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(scaffModel, window, doc); }).then(function (p) { return p || scaffModel; }, function () { return prepareMathAidsFallback(scaffModel); })

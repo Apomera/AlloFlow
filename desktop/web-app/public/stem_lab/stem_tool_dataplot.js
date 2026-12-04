@@ -1265,7 +1265,7 @@ window.StemLab = window.StemLab || {
   // ── Gallery Storage ──
   // ══════════════════════════════════════════════════════════════
   var GALLERY_KEY = 'alloflow_dataplot_charts';
-  function loadGallery() { try { var g = JSON.parse(localStorage.getItem(GALLERY_KEY) || '[]'); return Array.isArray(g) ? g.filter(function (it) { return it && Array.isArray(it.points); }) : []; } catch(e) { return []; } }
+  function loadGallery() { try { var g = JSON.parse(localStorage.getItem(GALLERY_KEY) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); return Array.isArray(g) ? g.filter(function (it) { return it && Array.isArray(it.points); }) : []; } catch(e) { return []; } }
   function saveGallery(arr) { try { localStorage.setItem(GALLERY_KEY, JSON.stringify(arr)); return true; } catch(e) { console.warn('[DataPlot] Gallery save failed (quota or permission); charts will not persist on refresh:', e.message || e); return false; } }
 
   // ══════════════════════════════════════════════════════════════
@@ -3284,7 +3284,7 @@ window.StemLab = window.StemLab || {
           + ' Ask exactly 3 short questions that help the student notice the pattern, the spread, unusual points and what could explain them. Do NOT state conclusions, numbers the student has not found, or answers. Plain language. Return JSON: {"questions":["...","...","..."]}';
         Promise.resolve().then(function () { return callGemini(prompt, true, false, 0.7); }).then(function(resp) {
           var qs = [];
-          try { var parsed = typeof resp === 'string' ? JSON.parse(resp.replace(/```json\s*/g, '').replace(/```/g, '').trim()) : resp; qs = Array.isArray(parsed && parsed.questions) ? parsed.questions : []; } catch(e) { qs = []; }
+          try { var parsed = typeof resp === 'string' ? JSON.parse(resp.replace(/```json\s*/g, '').replace(/```/g, '').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : resp; qs = Array.isArray(parsed && parsed.questions) ? parsed.questions : []; } catch(e) { qs = []; }
           qs = qs.filter(function (q) { return typeof q === 'string' && q.trim(); }).map(function (q) { return q.trim().slice(0, 240); }).slice(0, 3);
           updMulti({ aiInsight: qs.length ? qs.join('\n') : t('stem.dataplot.ai_no_questions', 'The coach had no questions this time. Try the questions below.'), aiLoading: false });
           say(t('stem.dataplot.sr_ai_ready', 'The data coach has three questions for you.'));

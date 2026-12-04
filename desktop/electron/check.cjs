@@ -58,7 +58,7 @@ for (const requiredCoachOverlayBoundary of [
   'coachOverlayWindow.setIgnoreMouseEvents(true',
   "displaySurface === 'monitor'",
   'screen.getDisplayNearestPoint(screen.getCursorScreenPoint())',
-  'resolveTrackedCoachWindow(payload.sourceLabel)',
+  'resolveTrackedCoachWindow(payload.sourceLabel, requestEpoch)',
   "process.platform !== 'win32'",
   'coach-window-bounds-windows.ps1',
 ]) {

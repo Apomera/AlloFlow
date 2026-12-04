@@ -2116,6 +2116,9 @@ function DictationSourceStudio(props) {
           try {
             audioElRef.current.pause();
           } catch (_) {}
+          try {
+            if (typeof audioElRef.current._alloRevokeSliceUrl === 'function') audioElRef.current._alloRevokeSliceUrl();
+          } catch (_) {}
           audioElRef.current = null;
         }
         if (mountedRef.current) setPlayingId(null);
@@ -2136,6 +2139,9 @@ function DictationSourceStudio(props) {
       if (audioElRef.current) {
         try {
           audioElRef.current.pause();
+        } catch (_) {}
+        try {
+          if (typeof audioElRef.current._alloRevokeSliceUrl === 'function') audioElRef.current._alloRevokeSliceUrl();
         } catch (_) {}
         audioElRef.current = null;
       }
@@ -2238,6 +2244,9 @@ function DictationSourceStudio(props) {
     if (audioElRef.current) {
       try {
         audioElRef.current.pause();
+      } catch (_) {}
+      try {
+        if (typeof audioElRef.current._alloRevokeSliceUrl === 'function') audioElRef.current._alloRevokeSliceUrl();
       } catch (_) {}
       audioElRef.current = null;
     }
@@ -2359,6 +2368,9 @@ function DictationSourceStudio(props) {
       try {
         audioElRef.current.pause();
       } catch (_) {}
+      try {
+        if (typeof audioElRef.current._alloRevokeSliceUrl === 'function') audioElRef.current._alloRevokeSliceUrl();
+      } catch (_) {}
       audioElRef.current = null;
     }
     if (playingId === item.id) {
@@ -2393,6 +2405,7 @@ function DictationSourceStudio(props) {
         }
       }
     }
+    var createdUrl = null;
     if (match && match.blob) {
       var isHydrated = hydratedSegmentsRef.current.indexOf(match) !== -1 || hydratedSegmentsRef.current.some(function (h) {
         return h && h.id === match.id && h.blob === match.blob;
@@ -2401,6 +2414,7 @@ function DictationSourceStudio(props) {
         slice = recorderRef.current.getAudioSliceUrl(item.startSec, item.endSec);
       } else if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
         var url = URL.createObjectURL(match.blob);
+        createdUrl = url;
         hydratedUrlsRef.current.push(url);
         var relStart = Math.max(0, target - (Number(match.startSec) || 0));
         var span = Math.max(2, Math.min(12, Number(item.endSec) > target ? Number(item.endSec) - target : 5));
@@ -2414,8 +2428,22 @@ function DictationSourceStudio(props) {
     } else if (recorderRef.current && typeof recorderRef.current.getAudioSliceUrl === 'function') {
       slice = recorderRef.current.getAudioSliceUrl(item.startSec, item.endSec);
     }
-    if (!slice || !slice.url || typeof window === 'undefined' || typeof window.Audio !== 'function') return;
+    var revokeCreatedSliceUrl = function () {
+      if (!createdUrl) return;
+      var toRevoke = createdUrl;
+      createdUrl = null;
+      var idx = hydratedUrlsRef.current.indexOf(toRevoke);
+      if (idx !== -1) hydratedUrlsRef.current.splice(idx, 1);
+      try {
+        if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(toRevoke);
+      } catch (_) {}
+    };
+    if (!slice || !slice.url || typeof window === 'undefined' || typeof window.Audio !== 'function') {
+      revokeCreatedSliceUrl();
+      return;
+    }
     var el = new window.Audio(slice.url);
+    el._alloRevokeSliceUrl = revokeCreatedSliceUrl;
     audioElRef.current = el;
     setPlayingId(item.id);
     var seekToOffset = function () {
@@ -2433,6 +2461,7 @@ function DictationSourceStudio(props) {
         sliceTimerRef.current = null;
       }
       if (audioElRef.current === el) audioElRef.current = null;
+      revokeCreatedSliceUrl();
       if (mountedRef.current) setPlayingId(null);
     };
     el.onended = finishPlayback;

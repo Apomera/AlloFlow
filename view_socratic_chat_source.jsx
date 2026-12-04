@@ -734,6 +734,7 @@ function SocraticChat({
               </p>
               <textarea
                 data-socratic-teachback-input
+                aria-label={t('socratic.teachback_input_label') || 'Explain the main idea in your own words'}
                 rows={3}
                 maxLength={2500}
                 value={teachBackDraft}

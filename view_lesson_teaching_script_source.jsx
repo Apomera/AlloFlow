@@ -224,7 +224,7 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
         return spoken.length ? '<section><h2 dir="auto">' + escape((index + 1) + '. ' + _ltsText(step?.title)) + '</h2>' + spoken.map(segment => '<p dir="auto">' + escape(segment.spokenText) + '</p>').join('') + '</section>' : '';
       }).join('');
       const safeVersionTitle = _ltsText(version.title);
-      popup.document.write('<!doctype html><html lang="' + escape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(safeVersionTitle) + '</title><style>*{box-sizing:border-box}body{font:18px/1.6 system-ui;color:#111;background:#fff;margin:0;padding:24px}main{max-width:48rem;margin:auto}p{white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}h1,h2{overflow-wrap:anywhere}h1{font-size:24px}h2{font-size:20px}@page{margin:18mm}@media print{body{padding:0}main{max-width:none}}</style></head><body><main><h1 dir="auto">' + escape(safeVersionTitle) + '</h1>' + (draft ? '<p><strong>' + escape(draftLabel) + '</strong><br>' + escape(draftHint) + '</p>' : '') + sections + '</main></body></html>');
+      popup.document.write('<!doctype html><html lang="' + escape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(safeVersionTitle) + '</title><style>*{box-sizing:border-box}body{font:18px/1.6 system-ui;color:#111;background:#fff;margin:0;padding:24px}main{max-width:48rem;margin:auto}p{white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}h1,h2{overflow-wrap:anywhere}h1{font-size:24px}h2{font-size:20px}@page{margin:18mm}@media print{body{padding:0}main{max-width:none}}</style></head><body><main><h1 dir="auto">' + escape(safeVersionTitle) + '</h1>' + (draft ? '<p><strong>' + escape(draftLabel) + '</strong><br>' + escape(draftHint) + '</p>' : '') + sections + '</main></body></html>');
       popup.document.close(); try { popup.focus(); popup.print(); } catch (_) {}
       if (alive.current) setStatus(tr('print_opened', 'The script print view is open.'));
     } catch (error) { if (alive.current) setStatus(_ltsText(error?.message || error) || tr('export_failed', 'The script could not be exported. Please try again.')); }
@@ -919,7 +919,7 @@ function LessonTeachingScriptPanel(props) {
     try {
       const result = await onRegenerateTeachingStep(plan.id, version.id, target.id, {
         steps: currentSteps.map(step => ({ ...step, minutes: Number(step.minutes) })),
-        instruction: regenerateInstruction.trim().slice(0, 2000), expectedSteps: JSON.parse(baseline)
+        instruction: regenerateInstruction.trim().slice(0, 2000), expectedSteps: JSON.parse(baseline, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })
       });
       if (!mounted.current || owner !== requestOwner.current) return;
       if (latestVersion.current.id !== versionId || latestVersion.current.baseline !== baseline) throw new Error(tr('step_stale', 'This saved version changed while the step was being generated. Your existing edits are still here.'));
@@ -995,7 +995,7 @@ function LessonTeachingScriptPanel(props) {
     setSaving(true); setLocalError(''); setNotice('');
     const submittedDraft = { version: draftSnapshot, baseline: draftBase, steps: draft };
     try {
-      const result = await onUpdateTeachingScript(plan.id, version.id, draft.map(step => ({ ...step, minutes: Number(step.minutes) })), JSON.parse(draftBase));
+      const result = await onUpdateTeachingScript(plan.id, version.id, draft.map(step => ({ ...step, minutes: Number(step.minutes) })), JSON.parse(draftBase, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
       if (result?.ok === true) {
         const clearStatus = _ltsClearSubmittedDraft(recoveryKey, draftScope, planId, submittedDraft);
         if (mounted.current && clearStatus) setRecoveryStatus(clearStatus);
@@ -1067,7 +1067,7 @@ function LessonTeachingScriptPanel(props) {
         const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
         try { popup.opener = null; } catch (_) {}
         const safePrintTitle = _ltsText(version.title) || tr('title', 'Teaching script');
-        popup.document.write('<!doctype html><html lang="' + escape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escape(safePrintTitle) + '</title><style>*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#111;background:#fff;margin:0;padding:24px}main{max-width:50rem;margin:auto}h1{font-size:24px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}@page{margin:18mm}@media print{body{padding:0}main{max-width:none}}</style></head><body><main><h1>' + escape(tr('print_title', 'Full teaching script')) + '</h1><pre dir="auto">' + escape(text) + '</pre></main></body></html>');
+        popup.document.write('<!doctype html><html lang="' + escape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escape(safePrintTitle) + '</title><style>*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#111;background:#fff;margin:0;padding:24px}main{max-width:50rem;margin:auto}h1{font-size:24px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}@page{margin:18mm}@media print{body{padding:0}main{max-width:none}}</style></head><body><main><h1>' + escape(tr('print_title', 'Full teaching script')) + '</h1><pre dir="auto">' + escape(text) + '</pre></main></body></html>');
         popup.document.close(); try { popup.focus(); popup.print(); } catch (_) {}
         if (mounted.current) setNotice(tr('print_opened', 'The script print view is open.'));
       } else if (kind === 'html') {
@@ -1570,7 +1570,7 @@ function _ltsBuildScriptHtml(version, opts) {
   }).join('') : '<p class="muted">No script steps recorded.</p>';
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`
-    + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">`
+    + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer">`
     + `<title>${esc(title)}</title>`
     + `<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #4338ca;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.draft{background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:8px 12px;border-radius:8px;font-weight:700;font-size:12px;margin-bottom:14px}.step{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:12px;page-break-inside:avoid}.step-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px}.step-head h2{margin:0;font-size:15px;color:#312e81}.pill{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}.field{margin-bottom:6px;font-size:13px}.field strong{color:#334155;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}.field p{margin:2px 0 0;white-space:pre-wrap}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style>`
     + `</head><body>`

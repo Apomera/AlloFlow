@@ -9733,7 +9733,10 @@
     "words_shown": "từ",
     "worksheet_building": "Đang chuẩn bị phiếu bài tập…",
     "worksheet_downloaded": "Đã tải xuống {file}. Mở tệp bằng bất kỳ trình duyệt nào để in.",
-    "worksheet_failed": "Không thể chuẩn bị phiếu hoạt động. Vui lòng thử lại."
+    "worksheet_failed": "Không thể chuẩn bị phiếu hoạt động. Vui lòng thử lại.",
+    "preview_teacher_preview_hint": "Xem trước hoặc chạy hoạt động của học sinh trên thiết bị này",
+    "preview_words_show_all": "Hiển thị tất cả {count} từ",
+    "preview_words_show_fewer": "Hiển thị ít từ hơn"
   },
   "common": {
     "audio_device_voice_no_file": "Giọng của thiết bị đọc to được nhưng không thể lưu thành tệp. Để tải âm thanh xuống, hãy chọn giọng đám mây hoặc giọng cục bộ trong phần cài đặt người dẫn truyện.",
@@ -14703,7 +14706,9 @@
     "study_known": "Đã thuộc",
     "study_needs_practice": "Cần luyện tập",
     "study_shuffle": "Xáo trộn",
-    "study_summary": "Đang hiển thị {visible} / {total} · Đã thuộc: {known} · Cần luyện tập: {practice}"
+    "study_summary": "Đang hiển thị {visible} / {total} · Đã thuộc: {known} · Cần luyện tập: {practice}",
+    "quiz_mode_on": "Tự kiểm tra: Bật",
+    "quiz_mode_off": "Tự kiểm tra: Tắt"
   },
   "language_selector": {
     "search_placeholder": "Nhập Ngôn ngữ...",
@@ -16659,7 +16664,16 @@
       "explanation": "Giải thích",
       "self_check_different": "Đáp án đúng là {answer}. Bạn đã chọn {choice}. Kết quả này không được ghi lại.",
       "self_check_matched": "Câu trả lời của bạn khớp với đáp án đúng. Kết quả không được ghi lại vì chưa đến được giáo viên.",
-      "hp_valuetext": "{cur} trên {max} HP ({pct}%)"
+      "hp_valuetext": "{cur} trên {max} HP ({pct}%)",
+      "confidence_saved": "Đã lưu mức độ tự tin.",
+      "disputed_key_review": "Giáo viên của bạn đang xem xét lại đáp án này.",
+      "boss_scoring_paused_result": "Đã tạm dừng tính điểm trận đấu — không thay đổi máu.",
+      "team_scoreboard_aria": "Bảng điểm đội",
+      "team_points": "{points} điểm",
+      "team_round_gain": "+{points} vòng này",
+      "teacher_note_heading": "Ghi chú của giáo viên cho cả lớp",
+      "option_correct_sr": "Đáp án đúng",
+      "option_needs_review_sr": "Cần xem lại"
     },
     "title": "Đánh giá",
     "mcq_count": "Số câu trắc nghiệm",
@@ -31356,7 +31370,12 @@
       "printingpress": "PrintingPress",
       "skyschool": "SkySchool",
       "swimlab": "SwimLab",
-      "writecraft": "WriteCraft"
+      "writecraft": "WriteCraft",
+      "perception_lab_description": "Khảo sát các ảo giác thị giác qua sáu thí nghiệm tùy chỉnh. Dự đoán, so sánh, hé lộ số đo và giải thích bối cảnh làm thay đổi điều bạn nhìn thấy như thế nào.",
+      "plugin_back_to_all_tools": "Quay lại tất cả công cụ STEAM Lab",
+      "plugin_load_error_suffix": " bị lỗi tải",
+      "plugin_retry_loading_prefix": "Thử tải lại ",
+      "statslab_ap": "StatsLab AP"
     },
     "layers_slider": "Các lớp",
     "surface_area": "Diện tích bề mặt",
@@ -49799,7 +49818,9 @@
       "threshold": "Điều có thể khiến tôi đổi ý:",
       "why_fit": "Vì sao thử thách này phù hợp:",
       "workspace": "Không gian giải quyết vấn đề của học sinh",
-      "writing_space": "Không gian viết"
+      "writing_space": "Không gian viết",
+      "download_html": "📄 Tải xuống bản sao HTML",
+      "html_downloaded": "Đã tải xuống hồ sơ HTML của Thử thách Ứng dụng."
     },
     "family": {
       "decide": {

@@ -8867,7 +8867,8 @@
     "try_prompt": "Intenta recordar la respuesta con tus propias palabras primero (opcional, privado):",
     "undo_remove": "Deshacer eliminación",
     "your_recall": "Tu respuesta recordada",
-    "play_all": "Reproducir todo"
+    "play_all": "Reproducir todo",
+    "student_title": "Preguntas frecuentes"
   },
   "quiz": {
     "live_student": {
@@ -8947,7 +8948,16 @@
       "explanation": "Explicación",
       "self_check_different": "La respuesta correcta era {answer}. Elegiste {choice}. Esto no se registró.",
       "self_check_matched": "Tu respuesta coincidió con la respuesta correcta. No se registró porque no le llegó a tu docente.",
-      "hp_valuetext": "{cur} de {max} PV ({pct}%)"
+      "hp_valuetext": "{cur} de {max} PV ({pct}%)",
+      "boss_scoring_paused_result": "Puntuación de batalla en pausa — no cambió la salud.",
+      "confidence_saved": "Nivel de confianza guardado.",
+      "disputed_key_review": "Tu docente está revisando esta clave de respuestas.",
+      "option_correct_sr": "Respuesta correcta",
+      "option_needs_review_sr": "Necesita otra revisión",
+      "teacher_note_heading": "Nota del docente para la clase",
+      "team_points": "{points} pts",
+      "team_round_gain": "+{points} en esta ronda",
+      "team_scoreboard_aria": "Marcador de equipos"
     },
     "title": "Evaluar",
     "mcq_count": "Cantidad de Opción Múltiple",
@@ -10605,7 +10615,8 @@
     "suggest_change_theme": "Cambiar tema",
     "suggest_make_easier": "Hacer más fácil",
     "suggest_make_harder": "Hacer más difícil",
-    "suggest_simplify_steps": "Simplificar los pasos"
+    "suggest_simplify_steps": "Simplificar los pasos",
+    "practice_title": "Práctica de matemática"
   },
   "alignment": {
     "title": "Auditoría Curricular",
@@ -12681,7 +12692,8 @@
     "status_self_corrected": "Autocorregido",
     "status_stumbled": "Vacilación",
     "student_said": "El estudiante dijo",
-    "student_said_aria": "Lo que dijo el estudiante para {word}"
+    "student_said_aria": "Lo que dijo el estudiante para {word}",
+    "mic_check": "Prueba de micrófono"
   },
   "fluency_maze": {
     "runner_title": "Corredor de Símbolos",
@@ -13712,7 +13724,9 @@
     "study_known": "Dominadas",
     "study_needs_practice": "Necesita práctica",
     "study_shuffle": "Mezclar",
-    "study_summary": "{visible} de {total} mostradas · Dominadas: {known} · Necesita práctica: {practice}"
+    "study_summary": "{visible} de {total} mostradas · Dominadas: {known} · Necesita práctica: {practice}",
+    "quiz_mode_off": "Autoevaluación: Desactivada",
+    "quiz_mode_on": "Autoevaluación: Activada"
   },
   "timeline": {
     "title": "Constructor de Secuencias",
@@ -17440,7 +17454,10 @@
       "untitled": "Sin título",
       "use_universal_style": "Usar estilo universal",
       "using_universal_style": "Usando estilo universal: {v1}"
-    }
+    },
+    "preview_teacher_preview_hint": "Previsualiza o ejecuta la actividad del estudiante en este dispositivo",
+    "preview_words_show_all": "Mostrar todas las {count} palabras",
+    "preview_words_show_fewer": "Mostrar menos palabras"
   },
   "escape_room": {
     "save_config": "Guardar Configuración",
@@ -21016,7 +21033,9 @@
     "tap_mode_badge_reset": "Volver tocar-una-palabra a Escuchar",
     "teleprompter_speed_aria": "Velocidad del teleprompter",
     "theme_contrast": "◐ Contraste",
-    "words_label": "Palabras"
+    "words_label": "Palabras",
+    "grammar_key": "Clave gramatical",
+    "stepper_shortcuts_hint": "← → paso · Espacio reproducción automática · Enter omitir · Esc salir"
   },
   "tour": {
     "skipped_unavailable": "Omitidos, no disponibles en esta vista: {steps}",
@@ -30036,7 +30055,12 @@
       "printingpress": "PrintingPress",
       "skyschool": "SkySchool",
       "swimlab": "SwimLab",
-      "writecraft": "WriteCraft"
+      "writecraft": "WriteCraft",
+      "perception_lab_description": "Investiga ilusiones ópticas con seis experimentos ajustables. Predice, compara, revela medidas y explica cómo el contexto cambia lo que ves.",
+      "plugin_back_to_all_tools": "Volver a todas las herramientas de STEAM Lab",
+      "plugin_load_error_suffix": " error de carga",
+      "plugin_retry_loading_prefix": "Reintentar cargar ",
+      "statslab_ap": "StatsLab AP"
     },
     "layers_slider": "Capas",
     "surface_area": "Área de superficie",
@@ -49635,7 +49659,8 @@
     "scope_note": "Se aplica en Texto adaptado y Lector inmersivo.",
     "section_aids": "Apoyos de lectura",
     "section_colors": "Colores y tema",
-    "section_text": "Texto y espaciado"
+    "section_text": "Texto y espaciado",
+    "active_summary_prefix": "Activo"
   },
   "applied_challenge": {
     "common": {
@@ -49886,7 +49911,9 @@
       "threshold": "Qué podría hacerme cambiar de opinión:",
       "why_fit": "Por qué encaja este desafío:",
       "workspace": "Espacio de trabajo del estudiante para resolver problemas",
-      "writing_space": "Espacio de escritura"
+      "writing_space": "Espacio de escritura",
+      "download_html": "📄 Descargar copia en HTML",
+      "html_downloaded": "Portafolio en HTML del Desafío Aplicado descargado."
     },
     "family": {
       "decide": {

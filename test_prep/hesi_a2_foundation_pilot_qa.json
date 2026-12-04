@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "packId": "hesi-a2-foundation-pilot",
+  "libraryId": "hesi-a2-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedAt": "2026-12-03",
+  "preMirrorMode": false,
+  "metrics": {
+    "itemCount": 300,
+    "unitCounts": {
+      "hesi-d1-math": 60,
+      "hesi-d2-reading": 60,
+      "hesi-d3-vocab-grammar": 60,
+      "hesi-d4-anatomy-physiology": 60,
+      "hesi-d5-bio-chem": 60
+    },
+    "topicCount": 20,
+    "minItemsPerTopic": 15,
+    "answerDistribution": [
+      75,
+      75,
+      75,
+      75
+    ],
+    "verifiedHesiRoutines": 154,
+    "verifiedRoutinesPassed": 154,
+    "chapterCount": 5,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "knowledgeCheckAnswerDistribution": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "knowledgeCheckTiedOrLongerCount": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "internalNearDuplicates": 0,
+    "crossPackOverlaps": 0,
+    "scannedSiblings": [
+      "ATI TEAS 7(320)",
+      "NCLEX-RN(340)",
+      "NCLEX-PN(300)",
+      "NHA CCMA(300)",
+      "MCAT(340)",
+      "AP Biology(500)",
+      "AP Chemistry(700)",
+      "NHA CPT(300)",
+      "AAPC CPC(300)"
+    ]
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "hesi-a2-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "",
+    "itemCount": 300,
+    "units": {
+      "declaredCount": 5,
+      "representedCount": 5,
+      "missing": [],
+      "itemsPerUnit": {
+        "hesi-d1-math": 60,
+        "hesi-d2-reading": 60,
+        "hesi-d3-vocab-grammar": 60,
+        "hesi-d4-anatomy-physiology": 60,
+        "hesi-d5-bio-chem": 60
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 20,
+      "representedCount": 20,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 20,
+      "minItemsPerDeclaredTopic": 15,
+      "medianItemsPerDeclaredTopic": 15,
+      "itemsPerTopic": {
+        "HESI1.1": 15,
+        "HESI1.2": 15,
+        "HESI1.3": 15,
+        "HESI1.4": 15,
+        "HESI2.1": 15,
+        "HESI2.2": 15,
+        "HESI2.3": 15,
+        "HESI2.4": 15,
+        "HESI3.1": 15,
+        "HESI3.2": 15,
+        "HESI3.3": 15,
+        "HESI3.4": 15,
+        "HESI4.1": 15,
+        "HESI4.2": 15,
+        "HESI4.3": 15,
+        "HESI4.4": 15,
+        "HESI5.1": 15,
+        "HESI5.2": 15,
+        "HESI5.3": 15,
+        "HESI5.4": 15
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 300,
+      "counts": {
+        "0": 75,
+        "1": 75,
+        "2": 75,
+        "3": 75
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 300,
+      "keyCycleSharePercent": 20.1,
+      "keyLongestSharePercent": 28.7,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 900,
+      "distinctDistractorRationaleCount": 900,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 5,
+      "sections": 20,
+      "knowledgeChecks": 20,
+      "flashcards": 20,
+      "memoryAids": 5,
+      "diagrams": 5,
+      "diagramPlacements": 5,
+      "glossaryTerms": 30,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 20,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 5,
+      "sourceCatalog": 9
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 5,
+      "sectionCount": 20,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 979,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "description": "All 5 official HESI A2 domains (60 each; 300 items), 60 banks, 20 topics, and 5 practices are covered.",
+      "passedChecks": 31,
+      "failedChecks": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [75,75,75,75] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "passedChecks": 623,
+      "failedChecks": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.",
+      "passedChecks": 321,
+      "failedChecks": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and practice.",
+      "passedChecks": 300,
+      "failedChecks": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers (5 ch, 20 sec, 20 KCs, 20 cards, 5 aids, 5 diagrams, 5 quickRef, 30 glossary, 6 playbooks, 4 workshops, 20 routes, 10 sessions, 5 spaced, 5 unit routes, 3 ladders, 3 forms) match exact counts.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, and 4 unscored HESI A2 workshops meet structural, accessibility, and uniqueness invariants.",
+      "passedChecks": 41,
+      "failedChecks": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references and native-original provenance markers are complete.",
+      "passedChecks": 300,
+      "failedChecks": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Non-affiliated Elsevier / Evolve disclaimer, zero official exam items, and release gates remain closed pending review.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, handsFreeContentCompatible=true, and essentialVisual=false gates are declared.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent subject-expert review remains pending and release-blocking.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled/glued-word defects.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "quantitative-verification",
+      "description": "Programmatic Node verification of >= 120 HESI A2 math, conversion, chemistry & physiology routines passes 100%.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within HESI A2 AND zero overlaps with Nursing/Allied-Health/Science sibling packs.",
+      "passedChecks": 2,
+      "failedChecks": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.",
+      "passedChecks": 1,
+      "failedChecks": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "passedChecks": 2,
+      "failedChecks": 0
+    }
+  ],
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "785ea6f87bba748928ab274bf356b01bf2a2ece912413f7c0c97a331fba56fc6",
+      "deploySha256": "785ea6f87bba748928ab274bf356b01bf2a2ece912413f7c0c97a331fba56fc6"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "06b00748f7cea7d2fd9af5159c4c4b1175bf9de9f5c0945031f10a6a6c6ad897",
+      "deploySha256": "06b00748f7cea7d2fd9af5159c4c4b1175bf9de9f5c0945031f10a6a6c6ad897"
+    }
+  ],
+  "structuralFindings": []
+}

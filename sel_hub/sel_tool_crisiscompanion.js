@@ -117,7 +117,7 @@ window.SelHub = window.SelHub || {
     setItem: function (k, v) { _ccMemMap[k] = String(v); },
     removeItem: function (k) { delete _ccMemMap[k]; }
   };
-  function lsGet(key, fallback) { try { var v = (typeof _ccStore !== 'undefined' && _ccStore ? _ccStore : localStorage).getItem(key); return v ? JSON.parse(v) : fallback; } catch(e) { return fallback; } }
+  function lsGet(key, fallback) { try { var v = (typeof _ccStore !== 'undefined' && _ccStore ? _ccStore : localStorage).getItem(key); return v ? JSON.parse(v, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : fallback; } catch(e) { return fallback; } }
   // Returns false when the device refuses the write (quota full, private
   // mode, site data blocked). It used to swallow that, so a student could
   // lose a safety plan with no warning at all. Callers that do not care

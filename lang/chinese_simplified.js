@@ -15165,7 +15165,16 @@
       "boss_default_name": "首领",
       "self_check_different": "正确答案是 {answer}。你选了 {choice}。这次没有记录。",
       "self_check_matched": "你的答案与正确答案一致。因为没有送达老师，所以没有记录。",
-      "hp_valuetext": "生命值 {cur} / {max}（{pct}%）"
+      "hp_valuetext": "生命值 {cur} / {max}（{pct}%）",
+      "confidence_saved": "已保存把握度。",
+      "disputed_key_review": "老师正在复核此答案。",
+      "boss_scoring_paused_result": "对战计分已暂停——生命值未变化。",
+      "team_scoreboard_aria": "团队记分板",
+      "team_points": "{points} 分",
+      "team_round_gain": "本轮 +{points}",
+      "teacher_note_heading": "老师给全班的提示",
+      "option_correct_sr": "正确答案",
+      "option_needs_review_sr": "需要再检查"
     },
     "title": "测评",
     "mcq_count": "MCQ 数量",
@@ -25616,7 +25625,9 @@
     "study_known": "已掌握",
     "study_needs_practice": "需要练习",
     "study_shuffle": "随机打乱",
-    "study_summary": "显示 {visible} / {total} · 已掌握：{known} · 需要练习：{practice}"
+    "study_summary": "显示 {visible} / {total} · 已掌握：{known} · 需要练习：{practice}",
+    "quiz_mode_on": "自测模式：开启",
+    "quiz_mode_off": "自测模式：关闭"
   },
   "standards": {
     "target_standard": "目标标准",
@@ -31345,7 +31356,10 @@
     "words_shown": "个词",
     "worksheet_building": "正在生成练习单…",
     "worksheet_downloaded": "已下载 {file}，可在任意浏览器中打开打印。",
-    "worksheet_failed": "未能生成活动练习单，请重试。"
+    "worksheet_failed": "未能生成活动练习单，请重试。",
+    "preview_teacher_preview_hint": "在此设备上预览或运行学生活动",
+    "preview_words_show_all": "显示全部 {count} 个词",
+    "preview_words_show_fewer": "收起部分词语"
   },
   "escape_room": {
     "save_config": "保存配置",
@@ -32942,7 +32956,12 @@
       "printingpress": "PrintingPress",
       "skyschool": "SkySchool",
       "swimlab": "SwimLab",
-      "writecraft": "WriteCraft"
+      "writecraft": "WriteCraft",
+      "perception_lab_description": "通过六项可调实验探究视错觉。先预测、再对比、揭示真实测量数据，并解释语境如何改变你所看到的一切。",
+      "plugin_back_to_all_tools": "返回全部 STEAM Lab 工具",
+      "plugin_load_error_suffix": " 加载错误",
+      "plugin_retry_loading_prefix": "重试加载 ",
+      "statslab_ap": "StatsLab AP"
     },
     "layers_slider": "图层",
     "surface_area": "表面积",
@@ -49796,7 +49815,9 @@
       "threshold": "可能改变我想法的条件：",
       "why_fit": "为何适合此挑战：",
       "workspace": "学生问题解决工作区",
-      "writing_space": "书写区"
+      "writing_space": "书写区",
+      "download_html": "📄 下载 HTML 副本",
+      "html_downloaded": "已下载应用挑战 HTML 作品集。"
     },
     "family": {
       "decide": {

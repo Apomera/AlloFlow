@@ -15,7 +15,7 @@ const Contracts = require_(resolve(process.cwd(), 'agent_core_contracts_module.j
 // REAL directions normalizer, eval-sliced from the app.
 const _s = anti.indexOf('function _alloNormalizeDirectionsData(');
 const _e = anti.indexOf('let globalAudioCtx');
-const { normalize } = new Function(anti.slice(_s, _e) + '\nreturn { normalize: _alloNormalizeDirectionsData };')();
+const { normalize } = new Function('t', anti.slice(_s, _e) + '\nreturn { normalize: _alloNormalizeDirectionsData };')(() => undefined);
 
 const TEACHER_ONLY = anti.slice(anti.indexOf('const TEACHER_ONLY_TYPES = ['), anti.indexOf('const TEACHER_ONLY_TYPES = [') + 600);
 const REGISTERED = new Set(['simplified', 'glossary', 'concept-sort', 'quiz', 'sentence-frames', 'faq', 'directions', 'timeline', 'outline', 'math', 'note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge',

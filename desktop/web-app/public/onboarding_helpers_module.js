@@ -116,7 +116,7 @@
     var raw = safeLocal(greetedStorageKey());
     if (!raw) return new Set();
     try {
-      var arr = JSON.parse(raw);
+      var arr = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       return new Set(Array.isArray(arr) ? arr : []);
     } catch (_) { return new Set(); }
   }
@@ -787,7 +787,7 @@
     var raw = safeLocal(COACH_CONSENT_KEY);
     if (!raw) return false;
     var rec;
-    try { rec = JSON.parse(raw); } catch (_) { return false; }
+    try { rec = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return false; }
     if (!rec || typeof rec.ts !== 'number' || !Number.isFinite(rec.ts) || rec.ts <= 0) return false;
     if (Date.now() - rec.ts > COACH_CONSENT_TTL_MS) return false;
     var activeBackend = getActiveBackend();
@@ -812,7 +812,7 @@
     try {
       var raw = window.localStorage.getItem('alloflow_ai_config');
       if (!raw) return 'gemini'; // unset = default
-      var cfg = JSON.parse(raw);
+      var cfg = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       return (cfg && cfg.backend) || 'gemini';
     } catch (_) { return 'gemini'; }
   }
@@ -938,12 +938,12 @@
     // Strip ```json fences sometimes returned despite responseMimeType.
     var fenced = /^```(?:json)?\s*([\s\S]*?)\s*```\s*$/.exec(trimmed);
     if (fenced) trimmed = fenced[1].trim();
-    try { return JSON.parse(trimmed); } catch (_) {}
+    try { return JSON.parse(trimmed, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
     // Last-resort: try to find the first JSON object literal.
     var braceStart = trimmed.indexOf('{');
     var braceEnd = trimmed.lastIndexOf('}');
     if (braceStart >= 0 && braceEnd > braceStart) {
-      try { return JSON.parse(trimmed.slice(braceStart, braceEnd + 1)); } catch (_) {}
+      try { return JSON.parse(trimmed.slice(braceStart, braceEnd + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
     }
     return null;
   }

@@ -75,7 +75,7 @@ function faqBuildStudyHtml(opts) {
   }).join('');
 
   return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">'
     + '<title>FAQ Study Sheet: ' + esc(title) + '</title>'
     + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #0891b2;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#164e63}h2{font-size:15px;margin:0;color:#0f172a}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}.badge.ok{background:#dcfce7;color:#166534;border:1px solid #86efac}.badge.rev{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}.recall{background:#eef2ff;border-left:3px solid #4f46e5;padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:8px}.ans{background:#f8fafc;border-left:3px solid #0891b2;padding:9px 12px;border-radius:6px;font-size:13px;white-space:pre-wrap}.ev{margin:8px 0 0;padding-top:6px;border-top:1px solid #bae6fd;font-size:12px;color:#155e75}.muted{color:#64748b;font-size:12px;font-style:italic;margin:6px 0 0}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>'
     + '</head><body><header><h1>&#10067; ' + esc(title) + '</h1><div class="meta">'
@@ -157,7 +157,7 @@ var _lazyIcon = function (name) {
     var readStudyMarks = function (key) {
       try {
         var raw = typeof window !== 'undefined' && window.localStorage ? window.localStorage.getItem(key) : null;
-        var parsed = raw ? JSON.parse(raw) : null;
+        var parsed = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null;
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
         var clean = {};
         Object.keys(parsed).forEach(function (k) {

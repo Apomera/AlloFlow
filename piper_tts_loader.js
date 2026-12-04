@@ -412,7 +412,7 @@
             }
             const text = await res.text();
             try {
-                JSON.parse(text); // an error page fails here, before it can be cached
+                JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); // an error page fails here, before it can be cached
             } catch (parseErr) {
                 _warn('[Piper TTS] Voice config for ' + voiceId + ' is not valid JSON:', (parseErr && parseErr.message) || parseErr);
                 return 'invalid';

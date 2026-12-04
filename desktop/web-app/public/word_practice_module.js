@@ -6056,7 +6056,7 @@ const getCore = () => root.AlloWordPracticeCore;
       : 'Built-in picture artwork may use Mulberry Symbols or OpenMoji under CC BY-SA 4.0.';
     return '<footer class="credits">' + text + '</footer>';
   }
-  const PRINT_BAR_CSS = '.print-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px}.print-btn{font:600 14px/1.2 Arial,Helvetica,sans-serif;padding:7px 14px;border:1px solid #334155;border-radius:6px;background:#0f172a;color:#fff;cursor:pointer}.print-btn:hover{background:#1e293b}';
+  const PRINT_BAR_CSS = '.print-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px}.print-btn{font:600 14px/1.2 Arial,Helvetica,sans-serif;min-height:44px;padding:7px 14px;border:1px solid #334155;border-radius:6px;background:#0f172a;color:#fff;cursor:pointer}.print-btn:hover{background:#1e293b}.print-btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}';
   const PRINT_BAR_HTML = '<div class="noprint print-bar"><button type="button" class="print-btn" onclick="window.print()">Print</button></div>';
   function buildFlashcardsHtml(input, rawOptions = {}) {
     const data = printableCardsData(input, rawOptions, 'Word Flashcards');
@@ -6082,7 +6082,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<title>' + escHtml(data.title) + ' — 2-Sided Flashcards</title>',
       '<style>',
-      'body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:20px;max-width:980px}',
+      'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:980px}',
       'h1,h2,h3{break-after:avoid;page-break-after:avoid}',
       'h1{font-size:20px;margin:0 0 6px}',
       '.directions{font-size:13px;color:#334155;margin:0 0 14px}',
@@ -6090,7 +6090,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '.fc-side{padding:14px;min-height:140px;box-sizing:border-box;min-width:0;overflow-wrap:anywhere}',
       '.fc-front{border-right:2px dashed #475569;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}',
       '.fc-back{display:flex;gap:12px;align-items:center}',
-      '.side-tag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:6px}',
+      '.side-tag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#475569;margin-bottom:6px}',
       '.word{font-size:28px;font-weight:800;margin-bottom:10px}',
       '.elkonin{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}',
       '.elkonin-box{border:2px solid #334155;min-width:28px;height:30px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;border-radius:4px}',
@@ -6099,7 +6099,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '.back-text p{margin:0 0 6px;font-size:14px;line-height:1.4}',
       '.credits{margin-top:16px;padding-top:8px;border-top:1px solid #cbd5e1;font-size:11px;color:#475569;line-height:1.4}',
       PRINT_BAR_CSS,
-      '@media print{@page{margin:12mm} body{margin:0;max-width:none} .noprint{display:none}}',
+      '@media print{@page{margin:12mm} body{margin:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact} .noprint{display:none}}',
       '</style>',
       '</head>',
       '<body>',
@@ -6137,7 +6137,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<title>' + escHtml(data.title) + ' — Frayer Study Sheets</title>',
       '<style>',
-      'body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:20px;max-width:960px}',
+      'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:960px}',
       'h1,h2,h3{break-after:avoid;page-break-after:avoid}',
       'h1{font-size:20px;margin:0 0 12px}',
       '.frayer-card{border:2px solid #0f172a;border-radius:8px;padding:12px;margin-bottom:18px;page-break-inside:avoid;break-inside:avoid}',
@@ -6150,11 +6150,11 @@ const getCore = () => root.AlloWordPracticeCore;
       '.frayer-box h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#334155}',
       '.frayer-box p{margin:0;font-size:14px;line-height:1.4}',
       '.card-pic{max-width:86px;max-height:86px;object-fit:contain;display:block}',
-      '.sketch-space{height:64px;border:1px dashed #94a3b8;border-radius:4px;display:grid;place-items:center;font-size:12px;color:#64748b}',
-      '.write-lines div{border-bottom:1px solid #94a3b8;height:26px}',
+      '.sketch-space{height:64px;border:1px dashed #64748b;border-radius:4px;display:grid;place-items:center;font-size:12px;color:#475569}',
+      '.write-lines div{border-bottom:1px solid #64748b;height:26px}',
       '.credits{margin-top:16px;padding-top:8px;border-top:1px solid #cbd5e1;font-size:11px;color:#475569;line-height:1.4}',
       PRINT_BAR_CSS,
-      '@media print{@page{margin:12mm} body{margin:0;max-width:none} .noprint{display:none} .frayer-card{page-break-inside:avoid;break-inside:avoid}}',
+      '@media print{@page{margin:12mm} body{margin:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact} .noprint{display:none} .frayer-card{page-break-inside:avoid;break-inside:avoid}}',
       '</style>',
       '</head>',
       '<body>',
@@ -6245,14 +6245,14 @@ const getCore = () => root.AlloWordPracticeCore;
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<title>' + escHtml(data.title) + ' — Cut-Out Sorting Cards</title>',
       '<style>',
-      'body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:20px;max-width:980px}',
+      'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:980px}',
       'h1,h2,h3{break-after:avoid;page-break-after:avoid}',
       'h1{font-size:20px;margin:0 0 6px}',
       'h2{font-size:15px;margin:14px 0 8px;color:#1e293b}',
       '.directions{font-size:13px;color:#334155;margin:0 0 12px}',
       '.sort-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}',
       '.sort-tile{border:2px dashed #334155;border-radius:8px;padding:12px;min-height:92px;box-sizing:border-box;background:#fff;page-break-inside:avoid;break-inside:avoid;overflow-wrap:anywhere}',
-      '.tile-tag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:6px}',
+      '.tile-tag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#475569;margin-bottom:6px}',
       '.sort-word{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}',
       '.sort-word-text{font-size:24px;font-weight:800;margin-bottom:8px}',
       '.elkonin{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}',
@@ -6263,11 +6263,11 @@ const getCore = () => root.AlloWordPracticeCore;
       '.teacher-key{margin-top:24px;padding-top:14px;border-top:2px solid #0f172a;page-break-before:always;break-before:page}',
       '.key-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}',
       '.key-table tr{page-break-inside:avoid;break-inside:avoid}',
-      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}',
+      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
       '.key-table th{background:#f1f5f9}',
       '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
       PRINT_BAR_CSS,
-      '@media print{@page{margin:12mm} body{margin:0;max-width:none} .noprint{display:none} .sort-tile{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
+      '@media print{@page{margin:12mm} body{margin:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact} .noprint{display:none} .sort-tile{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
       '</style>',
       '</head>',
       '<body>',
@@ -6336,7 +6336,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<title>' + escHtml(data.title) + ' — Cloze and Matching Worksheet</title>',
       '<style>',
-      'body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:20px;max-width:960px}',
+      'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:960px}',
       'h1,h2,h3{break-after:avoid;page-break-after:avoid}',
       'h1{font-size:20px;margin:0 0 8px}',
       'h2{font-size:15px;margin:16px 0 8px;color:#1e293b}',
@@ -6346,9 +6346,9 @@ const getCore = () => root.AlloWordPracticeCore;
       '.bank-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #475569;border-radius:6px;padding:4px 8px;background:#fff}',
       '.bank-word{font-weight:700;font-size:15px}',
       '.elkonin{display:inline-flex;gap:3px}',
-      '.elkonin-box{border:1px solid #64748b;min-width:16px;height:18px;padding:0 3px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border-radius:3px}',
+      '.elkonin-box{border:1px solid #475569;min-width:16px;height:18px;padding:0 3px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border-radius:3px}',
       '.ws-matching ol,.ws-cloze ol{margin:0;padding-left:0;list-style:none}',
-      '.ws-match-item,.ws-cloze-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:14px;line-height:1.45;page-break-inside:avoid;break-inside:avoid}',
+      '.ws-match-item,.ws-cloze-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #cbd5e1;font-size:14px;line-height:1.45;page-break-inside:avoid;break-inside:avoid}',
       '.ws-num{font-weight:700;min-width:22px}',
       '.ws-blank{font-weight:700;color:#334155;white-space:nowrap}',
       '.ws-def{flex:1}',
@@ -6356,12 +6356,12 @@ const getCore = () => root.AlloWordPracticeCore;
       '.teacher-key{margin-top:24px;padding-top:14px;border-top:2px solid #0f172a;page-break-before:always;break-before:page}',
       '.key-table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 12px}',
       '.key-table tr{page-break-inside:avoid;break-inside:avoid}',
-      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}',
+      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
       '.key-table th{background:#f1f5f9}',
       '.key-cloze{margin:6px 0 0 18px;font-size:13px;line-height:1.5}',
       '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
       PRINT_BAR_CSS,
-      '@media print{@page{margin:12mm} body{margin:0;max-width:none} .noprint{display:none} .ws-match-item,.ws-cloze-item{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
+      '@media print{@page{margin:12mm} body{margin:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact} .noprint{display:none} .ws-match-item,.ws-cloze-item{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
       '</style>',
       '</head>',
       '<body>',
@@ -6451,7 +6451,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<title>' + escHtml(data.title) + ' — Classroom Bingo Boards</title>',
       '<style>',
-      'body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:20px;max-width:1020px}',
+      'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:1020px}',
       'h1,h2,h3{break-after:avoid;page-break-after:avoid}',
       'h1{font-size:20px;margin:0 0 6px}',
       'h2{font-size:15px;margin:0 0 8px;color:#1e293b}',
@@ -6462,16 +6462,16 @@ const getCore = () => root.AlloWordPracticeCore;
       '.bingo-cell{border:2px solid #334155;height:86px;padding:6px;text-align:center;vertical-align:middle}',
       '.bingo-free{background:#f1f5f9}',
       '.bingo-word{font-size:15px;font-weight:800;line-height:1.2;word-break:break-word}',
-      '.bingo-sub{font-size:11px;color:#475569;margin-top:3px}',
+      '.bingo-sub{font-size:11px;color:#334155;margin-top:3px}',
       '.bingo-pic{width:38px;height:38px;object-fit:contain;display:block;margin:4px auto 0}',
       '.teacher-key{margin-top:24px;padding-top:14px;border-top:2px solid #0f172a;page-break-before:always;break-before:page}',
       '.key-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}',
       '.key-table tr{page-break-inside:avoid;break-inside:avoid}',
-      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}',
+      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
       '.key-table th{background:#f1f5f9}',
       '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
       PRINT_BAR_CSS,
-      '@media print{@page{margin:12mm} body{margin:0;max-width:none} .noprint{display:none} .bingo-boards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .bingo-board{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
+      '@media print{@page{margin:12mm} body{margin:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact} .noprint{display:none} .bingo-boards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .bingo-board{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
       '</style>',
       '</head>',
       '<body>',
@@ -6543,7 +6543,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<title>' + escHtml(data.title) + ' — I Have, Who Has Cards</title>',
       '<style>',
-      'body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:20px;max-width:980px}',
+      'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:980px}',
       'h1,h2,h3{break-after:avoid;page-break-after:avoid}',
       'h1{font-size:20px;margin:0 0 6px}',
       'h2{font-size:15px;margin:0 0 8px;color:#1e293b}',
@@ -6557,16 +6557,16 @@ const getCore = () => root.AlloWordPracticeCore;
       '.elkonin{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:6px}',
       '.elkonin-box{border:1px solid #334155;min-width:20px;height:22px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;border-radius:4px}',
       '.loop-pic{width:54px;height:54px;object-fit:contain;display:block;margin:4px auto 0}',
-      '.loop-who{text-align:left}',
+      '.loop-who{text-align:start}',
       '.loop-clue{margin:0;font-size:13px;line-height:1.4}',
       '.teacher-key{margin-top:24px;padding-top:14px;border-top:2px solid #0f172a;page-break-before:always;break-before:page}',
       '.key-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}',
       '.key-table tr{page-break-inside:avoid;break-inside:avoid}',
-      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}',
+      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
       '.key-table th{background:#f1f5f9}',
       '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
       PRINT_BAR_CSS,
-      '@media print{@page{margin:12mm} body{margin:0;max-width:none} .noprint{display:none} .loop-card{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
+      '@media print{@page{margin:12mm} body{margin:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact} .noprint{display:none} .loop-card{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
       '</style>',
       '</head>',
       '<body>',
@@ -6624,7 +6624,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<title>' + titleSafe + ' — Classroom Word Wall Cards</title>',
       '<style>',
-      'body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:20px;max-width:980px}',
+      'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:980px}',
       'h1,h2,h3{break-after:avoid;page-break-after:avoid}',
       'h1{font-size:20px;margin:0 0 6px}',
       'h2{font-size:15px;margin:0 0 8px;color:#1e293b}',
@@ -6643,11 +6643,11 @@ const getCore = () => root.AlloWordPracticeCore;
       '.teacher-key{margin-top:24px;padding-top:14px;border-top:2px solid #0f172a;page-break-before:always;break-before:page}',
       '.key-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}',
       '.key-table tr{page-break-inside:avoid;break-inside:avoid}',
-      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}',
+      '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
       '.key-table th{background:#f1f5f9}',
       '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
       PRINT_BAR_CSS,
-      '@media print{@page{margin:12mm} body{margin:0;max-width:none} .noprint{display:none} .wall-card{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
+      '@media print{@page{margin:12mm} body{margin:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact} .noprint{display:none} .wall-card{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
       '</style>',
       '</head>',
       '<body>',
@@ -6819,7 +6819,7 @@ const getCore = () => root.AlloWordPracticeCore;
   const WS_ACT_CSS = [
     '@page{margin:12mm}',
     '*{box-sizing:border-box}',
-    'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#000000;margin:16px auto;max-width:190mm;padding:0 12px;line-height:1.35}',
+    'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#000000;color-scheme:light;margin:16px auto;max-width:190mm;padding:0 12px;line-height:1.35}',
     '.ws-noprint{margin:0 0 12px;padding:8px 12px;border:1px solid #000000;font-size:13px;background:#ffffff;color:#000000}',
     '.ws-header{border-bottom:2px solid #000000;padding-bottom:10px;margin-bottom:14px}',
     '.ws-title{margin:0 0 10px;font-size:22px;font-weight:700;color:#000000}',
@@ -6839,7 +6839,7 @@ const getCore = () => root.AlloWordPracticeCore;
     '.ws-pic{display:block;width:64px;height:64px;object-fit:contain;border:1px solid #808080;padding:3px;background:#ffffff;flex:none}',
     '.ws-pic-sm{display:block;width:36px;height:36px;object-fit:contain;flex:none}',
     '.ws-word{font-size:21px;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere}',
-    '.pc-dot{font-weight:400;color:#808080;margin:0 -0.02em}',
+    '.pc-dot{font-weight:400;color:#525252;margin:0 -0.02em}',
     '.ws-boxes{display:inline-flex;flex-wrap:wrap;align-items:center}',
     '.ws-box{display:inline-block;width:42px;height:42px;border:2px solid #000000;background:#ffffff}',
     '.ws-box+.ws-box{margin-left:-2px}',
@@ -6871,8 +6871,8 @@ const getCore = () => root.AlloWordPracticeCore;
     '.ws-trace-wrap{display:flex;flex-direction:column;gap:10px;margin-top:8px}',
     '.ws-trace-row{position:relative;display:flex;align-items:flex-end;gap:22px;height:78px;max-width:560px;border-top:2px solid #000000;border-bottom:2px solid #000000;padding:0 12px;background:#ffffff}',
     '.ws-trace-row::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed #808080}',
-    '.ws-trace-letter{position:relative;z-index:1;font-size:66px;line-height:.88;font-weight:400;font-family:Arial,Helvetica,sans-serif;color:#808080}',
-    '@supports (-webkit-text-stroke:1px #000000){.ws-trace-letter{color:#ffffff;-webkit-text-stroke:1.6px #808080}}',
+    '.ws-trace-letter{position:relative;z-index:1;font-size:66px;line-height:.88;font-weight:400;font-family:Arial,Helvetica,sans-serif;color:#595959}',
+    '@supports (-webkit-text-stroke:1px #000000){.ws-trace-letter{color:#ffffff;-webkit-text-stroke:1.6px #666666}}',
     '.ws-scoops{display:inline-flex;gap:8px;align-items:center;margin-top:6px}',
     '.ws-scoop{display:inline-block;width:52px;height:18px;border-bottom:2px solid #000000;border-left:1px solid #808080;border-right:1px solid #808080;border-radius:0 0 18px 18px}',
     '.ws-fluency{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:13px}',
@@ -6887,7 +6887,7 @@ const getCore = () => root.AlloWordPracticeCore;
     '.ws-key h2{margin:0 0 8px;font-size:18px}.ws-key h3{margin:12px 0 4px;font-size:15px}',
     '.ws-key-list{margin:4px 0 10px;padding-left:24px;font-size:14px;line-height:1.55}',
     '.ws-key-list li{margin:4px 0;break-inside:avoid;page-break-inside:avoid}',
-    '@media print{body{margin:0;max-width:none;padding:0}.ws-noprint{display:none}.ws-key{break-before:page;page-break-before:always;margin-top:0;border-top:none}}',
+    '@media print{body{margin:0;max-width:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ws-noprint{display:none}.ws-key{break-before:page;page-break-before:always;margin-top:0;border-top:none}}',
   ].join('');
 
   function _wsHash(text) {
@@ -7452,7 +7452,7 @@ const getCore = () => root.AlloWordPracticeCore;
           inner = '<div class="ws-row">' + pic + '<div class="ws-boxes" data-sound-boxes="' + it.soundCount + '">' + boxes + '</div></div>' + bank;
         } else if (act === 'missing_letter') {
           const pic = picTag(it.word, it.item, neutralAlt, false);
-          const mlWord = '<div class="ws-missing">' + it.letters.map((ch, ci) => ci === it.hiddenIndex ? '<span class="ws-blank" aria-label="missing letter"></span>' : '<span>' + escHtml(ch) + '</span>').join('') + '</div>';
+          const mlWord = '<div class="ws-missing">' + it.letters.map((ch, ci) => ci === it.hiddenIndex ? '<span class="ws-blank" role="img" aria-label="missing letter"></span>' : '<span>' + escHtml(ch) + '</span>').join('') + '</div>';
           const choices = '<ul class="ws-choices">' + (it.choices || []).map(c => '<li class="ws-choice">' + escHtml(c) + '</li>').join('') + '</ul>';
           inner = '<div class="ws-row">' + pic + mlWord + '</div>' + choices;
         } else if (act === 'word_scramble') {
@@ -7534,12 +7534,12 @@ const getCore = () => root.AlloWordPracticeCore;
           inner = '<div class="ws-row"><span class="ws-word">' + fmt(it.word) + '</span></div>' + checks + pics;
         } else if (act === 'read_sentence') {
           const pic = picTag(it.word, it.item, neutralAlt, false);
-          const sent = '<p class="ws-prompt">' + fmt(it.before) + '<span class="ws-blank" aria-label="blank"></span>' + fmt(it.after) + '</p>';
+          const sent = '<p class="ws-prompt">' + fmt(it.before) + '<span class="ws-blank" role="img" aria-label="blank"></span>' + fmt(it.after) + '</p>';
           const choices = '<ul class="ws-choices">' + (it.options || []).map(c => '<li class="ws-choice">' + fmt(c) + '</li>').join('') + '</ul>';
           const flu = '<div class="ws-fluency"><span class="ws-check-item"><span class="ws-checkbox"></span> Read the completed sentence aloud</span></div>';
           inner = '<div class="ws-row">' + pic + '<div>' + sent + choices + flu + '</div></div>';
         } else if (act === 'read_passage') {
-          const pass = '<div class="ws-passage">' + (it.lines || []).map(ln => (ln.before != null || ln.after != null) ? '<p>' + fmt(ln.before) + '<span class="ws-blank" aria-label="blank"></span>' + fmt(ln.after) + '</p>' : '<p>' + fmt(ln.text) + '</p>').join('') + '</div>';
+          const pass = '<div class="ws-passage">' + (it.lines || []).map(ln => (ln.before != null || ln.after != null) ? '<p>' + fmt(ln.before) + '<span class="ws-blank" role="img" aria-label="blank"></span>' + fmt(ln.after) + '</p>' : '<p>' + fmt(ln.text) + '</p>').join('') + '</div>';
           const flu = '<div class="ws-fluency"><span class="ws-check-item"><span class="ws-checkbox"></span> 1st read</span><span class="ws-check-item"><span class="ws-checkbox"></span> 2nd read</span><span class="ws-check-item"><span class="ws-checkbox"></span> 3rd read</span></div>';
           const choices = it.options && it.options.length ? '<ul class="ws-choices">' + it.options.map(c => '<li class="ws-choice">' + fmt(c) + '</li>').join('') + '</ul>' : '<div class="ws-line"></div>';
           inner = pass + flu + choices;
@@ -7677,7 +7677,59 @@ const getCore = () => root.AlloWordPracticeCore;
 .awp-symbol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:.375rem;max-height:11rem;overflow:auto}
 .awp .awp-symbol-grid button{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.35rem;font-size:.75rem}
 .awp-symbol-grid img{width:28px;height:28px;object-fit:contain}
-@media(prefers-reduced-motion:reduce){.awp *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}`;
+@media(prefers-reduced-motion:reduce){.awp *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])){color:var(--allo-rt-fg,#432714);background:var(--allo-rt-bg,#fff1e6)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp-inline{background:transparent}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp .awp-dialog,:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp:fullscreen{background:var(--allo-rt-bg,#fff1e6);color:var(--allo-rt-fg,#432714);border:1px solid var(--allo-rt-border,#a85b2f)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-surface,.awp-appearance,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices){background:var(--allo-rt-surface-raised,#fffaf5);color:var(--allo-rt-fg,#432714);border-color:var(--allo-rt-border,#a85b2f)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-audio-setup,.awp-operation,.awp-picture-row,.awp-picture-empty){background:var(--allo-rt-surface-muted,#f6dcc9);color:var(--allo-rt-fg,#432714);border-color:var(--allo-rt-border,#a85b2f)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-note,.awp-meaning-number,.awp-meaning-excerpt):not(.awp-stage *):not(.awp-card-preview *){color:var(--allo-rt-muted,#6f4d3a)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-status,.awp-audio-mode,.awp-plan-note):not(.awp-stage *):not(.awp-card-preview *){color:var(--allo-rt-fg,#432714)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp button:not(.awp-primary):not([aria-pressed=true]):not(:disabled):not([aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:var(--allo-rt-control,#fffaf5);color:var(--allo-rt-fg,#432714);border-color:var(--allo-rt-border,#a85b2f)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp button:hover:not(.awp-primary):not([aria-pressed=true]):not(:disabled):not([aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:var(--allo-rt-surface-hover,#f2cfb4)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(button:disabled,button[aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:var(--allo-rt-surface-muted,#f6dcc9);color:var(--allo-rt-muted,#6f4d3a);border-color:var(--allo-rt-border,#a85b2f)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp button.awp-primary:not(.awp-stage *):not(.awp-card-preview *){background:var(--allo-rt-link,#1e4ed2);border-color:var(--allo-rt-link,#1e4ed2);color:#fff}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),textarea:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),select:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *)){background:var(--allo-rt-control,#fffaf5);color:var(--allo-rt-fg,#432714);border-color:var(--allo-rt-border,#a85b2f)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(input,textarea)::placeholder{color:var(--allo-rt-muted,#6f4d3a);opacity:1}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-translation-row,.awp-set-actions,.awp-meaning-language,.awp-picture-thumb){border-color:var(--allo-rt-border,#a85b2f)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :focus-visible{outline-color:var(--allo-rt-focus,#1d4ed8)}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]){color-scheme:dark;color:#f1f5f9;background:#0f172a}
+:is(.theme-dark .awp.awp-inline,html.dark .awp.awp-inline,[data-reading-theme="dark"] .awp.awp-inline,.awp.awp-inline[data-reading-theme="dark"],.awp.awp-inline[data-awp-app-theme="dark"],.awp.awp-inline[data-awp-shell-theme="dark"]){background:transparent}
+:is(.theme-dark .awp-overlay,html.dark .awp-overlay,[data-reading-theme="dark"] .awp-overlay,.awp-overlay[data-reading-theme="dark"],.awp-overlay[data-awp-app-theme="dark"],.awp-overlay[data-awp-shell-theme="dark"]){background:rgba(2,6,23,.82)}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-dialog,:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]):fullscreen{background:#0f172a;color:#f1f5f9;border:1px solid #334155}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-surface,.awp-appearance,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices){background:#1e293b;color:#f1f5f9;border-color:#475569}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-audio-setup,.awp-operation,.awp-picture-row,.awp-picture-empty){background:#162033;color:#f1f5f9;border-color:#475569}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-note,.awp-meaning-number,.awp-meaning-excerpt):not(.awp-stage *):not(.awp-card-preview *){color:#cbd5e1}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-status,.awp-audio-mode):not(.awp-stage *):not(.awp-card-preview *){color:#93c5fd}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-plan .awp-plan-note{color:#fcd34d}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-plan[data-needs-review=true]{border-inline-start-color:#f59e0b}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) button:not(.awp-primary):not([aria-pressed=true]):not(:disabled):not([aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#1e293b;color:#f8fafc;border-color:#64748b}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) button:hover:not(.awp-primary):not([aria-pressed=true]):not(:disabled):not([aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#334155}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(button:disabled,button[aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#0f172a;color:#94a3b8;border-color:#334155}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) button.awp-primary:not(.awp-stage *):not(.awp-card-preview *){background:#1d4ed8;border-color:#93c5fd;color:#fff}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) button.awp-primary:hover:not(:disabled):not(.awp-stage *):not(.awp-card-preview *){background:#1e40af}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-review[aria-pressed=true]{background:#451a03;border-color:#f59e0b;color:#fde68a}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-translation-actions button[aria-pressed=true]{background:#1e3a8a;border-color:#93c5fd;color:#eff6ff}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),textarea:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),select:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *)){background:#0b1220;color:#f8fafc;border-color:#64748b}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(input,textarea)::placeholder{color:#94a3b8;opacity:1}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-translation-row,.awp-set-actions,.awp-meaning-language){border-color:#475569}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-picture-thumb{background:#0f172a;border-color:#475569}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :focus-visible{outline-color:#fbbf24}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]){color-scheme:dark;color:#ff0;background:#000}
+:is(.theme-contrast .awp.awp-inline,[data-reading-theme="highContrast"] .awp.awp-inline,.awp.awp-inline[data-reading-theme="highContrast"],.awp.awp-inline[data-awp-app-theme="contrast"],.awp.awp-inline[data-awp-shell-theme="highContrast"]){background:transparent}
+:is(.theme-contrast .awp-overlay,[data-reading-theme="highContrast"] .awp-overlay,.awp-overlay[data-reading-theme="highContrast"],.awp-overlay[data-awp-app-theme="contrast"],.awp-overlay[data-awp-shell-theme="highContrast"]){background:rgba(0,0,0,.92)}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-dialog,:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]):fullscreen{background:#000;color:#ff0;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(.awp-surface,.awp-appearance,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices,.awp-audio-setup,.awp-operation,.awp-picture-row,.awp-picture-empty){background:#000;color:#ff0;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(.awp-note,.awp-meaning-number,.awp-meaning-excerpt,.awp-status,.awp-audio-mode,.awp-plan .awp-plan-note):not(.awp-stage *):not(.awp-card-preview *){color:#ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) button:not(.awp-primary):not([aria-pressed=true]):not(:disabled):not([aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#000;color:#ff0;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) button:hover:not(.awp-primary):not([aria-pressed=true]):not(:disabled):not([aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#ff0;color:#000}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(button:disabled,button[aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#000;color:#cbd5e1;border:1px dashed #94a3b8}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(button.awp-primary,button.awp-review[aria-pressed=true],.awp-translation-actions button[aria-pressed=true]):not(.awp-stage *):not(.awp-card-preview *){background:#ff0;color:#000;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) button.awp-primary:hover:not(:disabled):not(.awp-stage *):not(.awp-card-preview *){background:#fff;color:#000}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),textarea:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),select:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *)){background:#000;color:#ff0;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(input,textarea)::placeholder{color:#cbd5e1;opacity:1}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(.awp-translation-row,.awp-set-actions,.awp-meaning-language,.awp-picture-thumb){border-color:#ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :focus-visible{outline:3px solid #0ff;outline-offset:3px}`;
 
   // This factory is embedded verbatim in the offline file; keep it dependency-free.
   function styleCardSurface(surface, options, core) {
@@ -7771,9 +7823,9 @@ const getCore = () => root.AlloWordPracticeCore;
       });
     });
   }
-  function watchCardReading(surface, getOptions, core) {
+  function watchCardReading(surface, getOptions, core, onRefresh) {
     const win = surface.ownerDocument.defaultView, api = win.__alloReadingSettings;
-    const refresh = () => styleCardSurface(surface, getOptions(), core);
+    const refresh = () => { styleCardSurface(surface, getOptions(), core); if (typeof onRefresh === 'function') onRefresh(); };
     refresh();
     const unsubscribe = api && typeof api.subscribe === 'function' ? api.subscribe(refresh) : null;
     return typeof unsubscribe === 'function' ? unsubscribe : () => {};
@@ -8847,6 +8899,43 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       return { ...labels, __uiLanguage: uiLanguageName, __languages: languages, __annotations: annotations };
     };
     const overlay = doc.createElement('div'); overlay.className = inlineHost ? 'awp awp-inline' : 'awp awp-overlay';
+    const syncShellTheme = () => {
+      const hostNode = inlineHost || previousFocus || null;
+      const rootEl = doc.documentElement, bodyEl = doc.body;
+      const hasContrast = Boolean(
+        rootEl?.classList?.contains('theme-contrast') ||
+        bodyEl?.classList?.contains('theme-contrast') ||
+        hostNode?.closest?.('.theme-contrast') ||
+        doc.querySelector?.('.theme-contrast')
+      );
+      const hasDark = !hasContrast && Boolean(
+        rootEl?.classList?.contains('theme-dark') ||
+        rootEl?.classList?.contains('dark') ||
+        bodyEl?.classList?.contains('theme-dark') ||
+        hostNode?.closest?.('.theme-dark, .dark') ||
+        doc.querySelector?.('.theme-dark')
+      );
+      if (hasContrast) overlay.dataset.awpAppTheme = 'contrast';
+      else if (hasDark) overlay.dataset.awpAppTheme = 'dark';
+      else delete overlay.dataset.awpAppTheme;
+      let readerTheme = '';
+      try {
+        const live = root.__alloReadingSettings && typeof root.__alloReadingSettings.get === 'function' ? root.__alloReadingSettings.get() : null;
+        if (live && typeof live.readingTheme === 'string' && live.readingTheme && live.readingTheme !== 'default') readerTheme = live.readingTheme;
+      } catch (_) { /* ignore reader bridge errors */ }
+      const rootThemeAttr = rootEl && typeof rootEl.getAttribute === 'function' ? rootEl.getAttribute('data-reading-theme') : '';
+      const descendantThemeAttr = (!rootThemeAttr || rootThemeAttr === 'default')
+        ? (hostNode?.closest?.('[data-reading-theme]')?.getAttribute?.('data-reading-theme') || doc.querySelector?.('[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"])')?.getAttribute?.('data-reading-theme') || '')
+        : '';
+      const activeReadingTheme = readerTheme || (rootThemeAttr && rootThemeAttr !== 'default' ? rootThemeAttr : '') || (descendantThemeAttr && descendantThemeAttr !== 'default' ? descendantThemeAttr : '');
+      if (activeReadingTheme) overlay.dataset.awpShellTheme = activeReadingTheme;
+      else delete overlay.dataset.awpShellTheme;
+      if (!inlineHost && (!rootThemeAttr || rootThemeAttr === 'default')) {
+        if (activeReadingTheme) overlay.setAttribute('data-reading-theme', activeReadingTheme);
+        else overlay.removeAttribute('data-reading-theme');
+      }
+    };
+    syncShellTheme();
     const style = doc.createElement('style'); style.textContent = CSS + ((root.AlloWordPracticeAnnotationAssets || {}).css || ''); overlay.appendChild(style);
     const dialog = doc.createElement('section'); dialog.className = inlineHost ? 'awp-dialog awp-inline-dialog' : 'awp-dialog';
     if (!inlineHost) { dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); }
@@ -9826,7 +9915,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       if (event.shiftKey && (doc.activeElement === first || !candidates.includes(doc.activeElement))) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && (doc.activeElement === last || !candidates.includes(doc.activeElement))) { event.preventDefault(); first.focus(); }
     }
-    const unwatchPreviewReading = watchCardReading(preview, options, core);
+    const unwatchPreviewReading = watchCardReading(preview, options, core, syncShellTheme);
     let closingRequest = null, closeError = null;
     async function requestClose() {
       if (closed || closingRequest || inlineHost) return;

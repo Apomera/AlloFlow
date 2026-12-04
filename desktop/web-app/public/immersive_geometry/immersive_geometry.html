@@ -919,7 +919,7 @@ function loadSavedState() {
   try {
     var raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    var saved = JSON.parse(raw);
+    var saved = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (!saved || saved.v !== 1 || !Number.isInteger(saved.d) || saved.d < 0 || saved.d > 3) return null;
     var L = Number(saved.L), W = Number(saved.W), H = Number(saved.H);
     if (![L, W, H].every(function (value) { return isFinite(value) && value >= MINV && value <= MAXV; })) return null;

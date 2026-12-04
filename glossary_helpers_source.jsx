@@ -377,7 +377,7 @@ For every root, fill langByLocale and meaningByLang for each language in ${JSON.
         let etymologyByLang = Object.create(null);
         let roots = [];
         try {
-            const parsed = JSON.parse(stripped);
+            const parsed = JSON.parse(stripped, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (parsed && parsed.prosePerLanguage && typeof parsed.prosePerLanguage === 'object') {
                 Object.keys(parsed.prosePerLanguage).forEach(lang => {
                     if (!allowedLangSet.has(lang) || lang === '__proto__' || lang === 'constructor' || lang === 'prototype') return;
@@ -472,7 +472,7 @@ For every root, fill langByLocale and meaningByLang for each language in ${JSON.
                     const rawFix = await callGemini(repairPrompt, true, false, null, null, task.signal);
                     if (!task.isCurrent()) return;
                     const strippedFix = (rawFix || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
-                    const fixed = JSON.parse(strippedFix);
+                    const fixed = JSON.parse(strippedFix, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     if (fixed && typeof fixed === 'object' && !Array.isArray(fixed)) {
                         roots.forEach((r, i) => {
                             const k = String(i);
@@ -577,7 +577,7 @@ Return ONLY valid JSON: {"example":"..."}`;
         const stripped = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
         let sentence = '';
         try {
-            const parsed = JSON.parse(stripped);
+            const parsed = JSON.parse(stripped, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (parsed && typeof parsed.example === 'string') sentence = parsed.example;
             else if (parsed && typeof parsed.sentence === 'string') sentence = parsed.sentence;
         } catch (_) {

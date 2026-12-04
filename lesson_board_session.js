@@ -12,7 +12,7 @@ export function readBoardCheckpoint(storage, key) {
   try {
     const raw = storage.getItem(key);
     if (!raw || raw.length > 300) return null;
-    const value = JSON.parse(raw);
+    const value = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return Array.isArray(value) && value.length === 5 && Number.isInteger(value[0]) && value[0] >= 0 &&
       ['choose', 'answer', 'review'].includes(value[1]) && typeof value[2] === 'string' &&
       Number.isInteger(value[3]) && value[3] >= 0 && typeof value[4] === 'boolean' ? raw : null;

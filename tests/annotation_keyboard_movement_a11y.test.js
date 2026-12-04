@@ -8,8 +8,10 @@ describe('annotation keyboard movement alternatives', () => {
     expect(source).toContain('function makeKeyboardMoveHandler');
     expect(source).toContain("ArrowLeft: { x: -1, y: 0");
     expect(source).toContain("ArrowDown: { x: 0, y: 1");
-    expect(source).toContain('Math.min(host.clientWidth - 14');
-    expect(source).toContain('Math.min(host.clientHeight - 14');
+    expect(source).toContain('const sw = host.scrollWidth || host.clientWidth');
+    expect(source).toContain('const sh = host.scrollHeight || host.clientHeight');
+    expect(source).toContain('Math.min(sw - 14');
+    expect(source).toContain('Math.min(sh - 14');
   });
 
   it('wires keyboard movement to stickers, notes, and voice notes', () => {

@@ -6837,7 +6837,12 @@
         "emt-d1-009",
         "emt-d1-010",
         "emt-d1-011",
-        "emt-d1-012"
+        "emt-d1-012",
+        "emt-d1-221",
+        "emt-d1-222",
+        "emt-d1-223",
+        "emt-d1-224",
+        "emt-d1-225"
       ],
       "recommendedCheckId": "emt-ch-01-check-01",
       "references": [
@@ -6864,7 +6869,12 @@
         "emt-d1-020",
         "emt-d1-021",
         "emt-d1-022",
-        "emt-d1-023"
+        "emt-d1-023",
+        "emt-d1-226",
+        "emt-d1-227",
+        "emt-d1-228",
+        "emt-d1-229",
+        "emt-d1-230"
       ],
       "recommendedCheckId": "emt-ch-01-check-02",
       "references": [
@@ -6891,7 +6901,12 @@
         "emt-d1-031",
         "emt-d1-032",
         "emt-d1-033",
-        "emt-d1-034"
+        "emt-d1-034",
+        "emt-d1-231",
+        "emt-d1-232",
+        "emt-d1-233",
+        "emt-d1-234",
+        "emt-d1-235"
       ],
       "recommendedCheckId": "emt-ch-01-check-03",
       "references": [
@@ -6918,7 +6933,12 @@
         "emt-d1-042",
         "emt-d1-043",
         "emt-d1-044",
-        "emt-d1-045"
+        "emt-d1-045",
+        "emt-d1-236",
+        "emt-d1-237",
+        "emt-d1-238",
+        "emt-d1-239",
+        "emt-d1-240"
       ],
       "recommendedCheckId": "emt-ch-01-check-04",
       "references": [
@@ -6946,7 +6966,12 @@
         "emt-d2-054",
         "emt-d2-055",
         "emt-d2-056",
-        "emt-d2-057"
+        "emt-d2-057",
+        "emt-d2-241",
+        "emt-d2-242",
+        "emt-d2-243",
+        "emt-d2-244",
+        "emt-d2-245"
       ],
       "recommendedCheckId": "emt-ch-02-check-01",
       "references": [
@@ -6973,7 +6998,12 @@
         "emt-d2-065",
         "emt-d2-066",
         "emt-d2-067",
-        "emt-d2-068"
+        "emt-d2-068",
+        "emt-d2-246",
+        "emt-d2-247",
+        "emt-d2-248",
+        "emt-d2-249",
+        "emt-d2-250"
       ],
       "recommendedCheckId": "emt-ch-02-check-02",
       "references": [
@@ -7000,7 +7030,12 @@
         "emt-d2-076",
         "emt-d2-077",
         "emt-d2-078",
-        "emt-d2-079"
+        "emt-d2-079",
+        "emt-d2-251",
+        "emt-d2-252",
+        "emt-d2-253",
+        "emt-d2-254",
+        "emt-d2-255"
       ],
       "recommendedCheckId": "emt-ch-02-check-03",
       "references": [
@@ -7027,7 +7062,12 @@
         "emt-d2-087",
         "emt-d2-088",
         "emt-d2-089",
-        "emt-d2-090"
+        "emt-d2-090",
+        "emt-d2-256",
+        "emt-d2-257",
+        "emt-d2-258",
+        "emt-d2-259",
+        "emt-d2-260"
       ],
       "recommendedCheckId": "emt-ch-02-check-04",
       "references": [
@@ -7055,7 +7095,12 @@
         "emt-d3-099",
         "emt-d3-100",
         "emt-d3-101",
-        "emt-d3-102"
+        "emt-d3-102",
+        "emt-d3-261",
+        "emt-d3-262",
+        "emt-d3-263",
+        "emt-d3-264",
+        "emt-d3-265"
       ],
       "recommendedCheckId": "emt-ch-03-check-01",
       "references": [
@@ -7082,7 +7127,12 @@
         "emt-d3-110",
         "emt-d3-111",
         "emt-d3-112",
-        "emt-d3-113"
+        "emt-d3-113",
+        "emt-d3-266",
+        "emt-d3-267",
+        "emt-d3-268",
+        "emt-d3-269",
+        "emt-d3-270"
       ],
       "recommendedCheckId": "emt-ch-03-check-02",
       "references": [
@@ -7109,7 +7159,12 @@
         "emt-d3-121",
         "emt-d3-122",
         "emt-d3-123",
-        "emt-d3-124"
+        "emt-d3-124",
+        "emt-d3-271",
+        "emt-d3-272",
+        "emt-d3-273",
+        "emt-d3-274",
+        "emt-d3-275"
       ],
       "recommendedCheckId": "emt-ch-03-check-03",
       "references": [
@@ -7136,7 +7191,12 @@
         "emt-d3-132",
         "emt-d3-133",
         "emt-d3-134",
-        "emt-d3-135"
+        "emt-d3-135",
+        "emt-d3-276",
+        "emt-d3-277",
+        "emt-d3-278",
+        "emt-d3-279",
+        "emt-d3-280"
       ],
       "recommendedCheckId": "emt-ch-03-check-04",
       "references": [
@@ -7165,7 +7225,13 @@
         "emt-d4-145",
         "emt-d4-146",
         "emt-d4-147",
-        "emt-d4-148"
+        "emt-d4-148",
+        "emt-d4-281",
+        "emt-d4-282",
+        "emt-d4-283",
+        "emt-d4-284",
+        "emt-d4-285",
+        "emt-d4-286"
       ],
       "recommendedCheckId": "emt-ch-04-check-01",
       "references": [
@@ -7194,7 +7260,13 @@
         "emt-d4-158",
         "emt-d4-159",
         "emt-d4-160",
-        "emt-d4-161"
+        "emt-d4-161",
+        "emt-d4-287",
+        "emt-d4-288",
+        "emt-d4-289",
+        "emt-d4-290",
+        "emt-d4-291",
+        "emt-d4-292"
       ],
       "recommendedCheckId": "emt-ch-04-check-02",
       "references": [
@@ -7222,7 +7294,13 @@
         "emt-d4-170",
         "emt-d4-171",
         "emt-d4-172",
-        "emt-d4-173"
+        "emt-d4-173",
+        "emt-d4-293",
+        "emt-d4-294",
+        "emt-d4-295",
+        "emt-d4-296",
+        "emt-d4-297",
+        "emt-d4-298"
       ],
       "recommendedCheckId": "emt-ch-04-check-03",
       "references": [
@@ -7250,7 +7328,14 @@
         "emt-d4-182",
         "emt-d4-183",
         "emt-d4-184",
-        "emt-d4-185"
+        "emt-d4-185",
+        "emt-d4-299",
+        "emt-d4-300",
+        "emt-d4-301",
+        "emt-d4-302",
+        "emt-d4-303",
+        "emt-d4-304",
+        "emt-d4-305"
       ],
       "recommendedCheckId": "emt-ch-04-check-04",
       "references": [
@@ -7275,7 +7360,11 @@
         "emt-d5-191",
         "emt-d5-192",
         "emt-d5-193",
-        "emt-d5-194"
+        "emt-d5-194",
+        "emt-d5-306",
+        "emt-d5-307",
+        "emt-d5-308",
+        "emt-d5-309"
       ],
       "recommendedCheckId": "emt-ch-05-check-01",
       "references": [
@@ -7301,7 +7390,11 @@
         "emt-d5-200",
         "emt-d5-201",
         "emt-d5-202",
-        "emt-d5-203"
+        "emt-d5-203",
+        "emt-d5-310",
+        "emt-d5-311",
+        "emt-d5-312",
+        "emt-d5-313"
       ],
       "recommendedCheckId": "emt-ch-05-check-02",
       "references": [
@@ -7327,7 +7420,11 @@
         "emt-d5-209",
         "emt-d5-210",
         "emt-d5-211",
-        "emt-d5-212"
+        "emt-d5-212",
+        "emt-d5-314",
+        "emt-d5-315",
+        "emt-d5-316",
+        "emt-d5-317"
       ],
       "recommendedCheckId": "emt-ch-05-check-03",
       "references": [
@@ -7352,7 +7449,10 @@
         "emt-d5-217",
         "emt-d5-218",
         "emt-d5-219",
-        "emt-d5-220"
+        "emt-d5-220",
+        "emt-d5-318",
+        "emt-d5-319",
+        "emt-d5-320"
       ],
       "recommendedCheckId": "emt-ch-05-check-04",
       "references": [
@@ -7902,7 +8002,27 @@
         "emt-d1-042",
         "emt-d1-043",
         "emt-d1-044",
-        "emt-d1-045"
+        "emt-d1-045",
+        "emt-d1-221",
+        "emt-d1-222",
+        "emt-d1-223",
+        "emt-d1-224",
+        "emt-d1-225",
+        "emt-d1-226",
+        "emt-d1-227",
+        "emt-d1-228",
+        "emt-d1-229",
+        "emt-d1-230",
+        "emt-d1-231",
+        "emt-d1-232",
+        "emt-d1-233",
+        "emt-d1-234",
+        "emt-d1-235",
+        "emt-d1-236",
+        "emt-d1-237",
+        "emt-d1-238",
+        "emt-d1-239",
+        "emt-d1-240"
       ]
     },
     {
@@ -7964,7 +8084,27 @@
         "emt-d2-087",
         "emt-d2-088",
         "emt-d2-089",
-        "emt-d2-090"
+        "emt-d2-090",
+        "emt-d2-241",
+        "emt-d2-242",
+        "emt-d2-243",
+        "emt-d2-244",
+        "emt-d2-245",
+        "emt-d2-246",
+        "emt-d2-247",
+        "emt-d2-248",
+        "emt-d2-249",
+        "emt-d2-250",
+        "emt-d2-251",
+        "emt-d2-252",
+        "emt-d2-253",
+        "emt-d2-254",
+        "emt-d2-255",
+        "emt-d2-256",
+        "emt-d2-257",
+        "emt-d2-258",
+        "emt-d2-259",
+        "emt-d2-260"
       ]
     },
     {
@@ -8026,7 +8166,27 @@
         "emt-d3-132",
         "emt-d3-133",
         "emt-d3-134",
-        "emt-d3-135"
+        "emt-d3-135",
+        "emt-d3-261",
+        "emt-d3-262",
+        "emt-d3-263",
+        "emt-d3-264",
+        "emt-d3-265",
+        "emt-d3-266",
+        "emt-d3-267",
+        "emt-d3-268",
+        "emt-d3-269",
+        "emt-d3-270",
+        "emt-d3-271",
+        "emt-d3-272",
+        "emt-d3-273",
+        "emt-d3-274",
+        "emt-d3-275",
+        "emt-d3-276",
+        "emt-d3-277",
+        "emt-d3-278",
+        "emt-d3-279",
+        "emt-d3-280"
       ]
     },
     {
@@ -8093,7 +8253,32 @@
         "emt-d4-182",
         "emt-d4-183",
         "emt-d4-184",
-        "emt-d4-185"
+        "emt-d4-185",
+        "emt-d4-281",
+        "emt-d4-282",
+        "emt-d4-283",
+        "emt-d4-284",
+        "emt-d4-285",
+        "emt-d4-286",
+        "emt-d4-287",
+        "emt-d4-288",
+        "emt-d4-289",
+        "emt-d4-290",
+        "emt-d4-291",
+        "emt-d4-292",
+        "emt-d4-293",
+        "emt-d4-294",
+        "emt-d4-295",
+        "emt-d4-296",
+        "emt-d4-297",
+        "emt-d4-298",
+        "emt-d4-299",
+        "emt-d4-300",
+        "emt-d4-301",
+        "emt-d4-302",
+        "emt-d4-303",
+        "emt-d4-304",
+        "emt-d4-305"
       ]
     },
     {
@@ -8145,7 +8330,22 @@
         "emt-d5-217",
         "emt-d5-218",
         "emt-d5-219",
-        "emt-d5-220"
+        "emt-d5-220",
+        "emt-d5-306",
+        "emt-d5-307",
+        "emt-d5-308",
+        "emt-d5-309",
+        "emt-d5-310",
+        "emt-d5-311",
+        "emt-d5-312",
+        "emt-d5-313",
+        "emt-d5-314",
+        "emt-d5-315",
+        "emt-d5-316",
+        "emt-d5-317",
+        "emt-d5-318",
+        "emt-d5-319",
+        "emt-d5-320"
       ]
     }
   ],
@@ -8282,7 +8482,27 @@
         "emt-d5-217",
         "emt-d5-218",
         "emt-d5-219",
-        "emt-d5-220"
+        "emt-d5-220",
+        "emt-d1-221",
+        "emt-d1-226",
+        "emt-d1-231",
+        "emt-d1-236",
+        "emt-d2-241",
+        "emt-d2-246",
+        "emt-d2-251",
+        "emt-d2-256",
+        "emt-d3-261",
+        "emt-d3-266",
+        "emt-d3-271",
+        "emt-d3-276",
+        "emt-d4-281",
+        "emt-d4-287",
+        "emt-d4-293",
+        "emt-d4-299",
+        "emt-d5-306",
+        "emt-d5-310",
+        "emt-d5-314",
+        "emt-d5-318"
       ]
     },
     {
@@ -8379,7 +8599,71 @@
         "emt-d5-197",
         "emt-d5-202",
         "emt-d5-203",
-        "emt-d5-208"
+        "emt-d5-208",
+        "emt-d1-222",
+        "emt-d1-223",
+        "emt-d1-224",
+        "emt-d1-227",
+        "emt-d1-228",
+        "emt-d1-229",
+        "emt-d1-232",
+        "emt-d1-233",
+        "emt-d1-234",
+        "emt-d1-237",
+        "emt-d1-238",
+        "emt-d1-239",
+        "emt-d2-242",
+        "emt-d2-243",
+        "emt-d2-244",
+        "emt-d2-247",
+        "emt-d2-248",
+        "emt-d2-249",
+        "emt-d2-252",
+        "emt-d2-253",
+        "emt-d2-254",
+        "emt-d2-257",
+        "emt-d2-258",
+        "emt-d2-259",
+        "emt-d3-262",
+        "emt-d3-263",
+        "emt-d3-264",
+        "emt-d3-267",
+        "emt-d3-268",
+        "emt-d3-269",
+        "emt-d3-272",
+        "emt-d3-273",
+        "emt-d3-274",
+        "emt-d3-277",
+        "emt-d3-278",
+        "emt-d3-279",
+        "emt-d4-282",
+        "emt-d4-283",
+        "emt-d4-284",
+        "emt-d4-285",
+        "emt-d4-288",
+        "emt-d4-289",
+        "emt-d4-290",
+        "emt-d4-291",
+        "emt-d4-294",
+        "emt-d4-295",
+        "emt-d4-296",
+        "emt-d4-297",
+        "emt-d4-300",
+        "emt-d4-301",
+        "emt-d4-302",
+        "emt-d4-303",
+        "emt-d4-304",
+        "emt-d5-307",
+        "emt-d5-308",
+        "emt-d5-309",
+        "emt-d5-311",
+        "emt-d5-312",
+        "emt-d5-313",
+        "emt-d5-315",
+        "emt-d5-316",
+        "emt-d5-317",
+        "emt-d5-319",
+        "emt-d5-320"
       ]
     },
     {
@@ -8388,7 +8672,23 @@
       "difficultyFilter": "advanced",
       "itemIds": [
         "emt-d1-045",
-        "emt-d2-079"
+        "emt-d2-079",
+        "emt-d1-225",
+        "emt-d1-230",
+        "emt-d1-235",
+        "emt-d1-240",
+        "emt-d2-245",
+        "emt-d2-250",
+        "emt-d2-255",
+        "emt-d2-260",
+        "emt-d3-265",
+        "emt-d3-270",
+        "emt-d3-275",
+        "emt-d3-280",
+        "emt-d4-286",
+        "emt-d4-292",
+        "emt-d4-298",
+        "emt-d4-305"
       ]
     }
   ],

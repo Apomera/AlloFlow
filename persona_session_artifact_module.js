@@ -584,7 +584,7 @@ const PersonaSessionArtifact = (() => {
 
         const html = '<!DOCTYPE html>\n<html lang="' + escapeHtmlText(locale.lang) + '"' + (locale.rtl ? ' dir="rtl"' : '') + '>\n<head>\n'
             + '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
-            + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; media-src data:; base-uri \'none\'; form-action \'none\';">\n'
+            + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; media-src data:; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">\n'
             + '<title>' + escapeHtmlText(title) + '</title>\n'
             + '<style>\n'
             + 'body{font-family:Georgia,serif;line-height:1.7;color:#1f2937;max-width:760px;margin:0 auto;padding:32px 20px;background:#fbfaf7;}\n'

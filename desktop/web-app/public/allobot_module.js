@@ -3809,7 +3809,7 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
       setTouchControlsOpen(false);
     };
     const dismissOnEscape = (e) => {
-      if (e && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && e.key === "Escape") setTouchControlsOpen(false);
+      if (e && !e.defaultPrevented && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "Escape") setTouchControlsOpen(false);
     };
     const opts = { capture: true, passive: true };
     window.addEventListener("pointerdown", dismissOutside, opts);

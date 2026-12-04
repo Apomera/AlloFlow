@@ -2896,8 +2896,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var previewHeading = React.useRef(null);
     var beforeSetup = JSON.stringify(issOpsSetup(props.baseline.setup));
     var afterSetup = JSON.stringify(issOpsSetup(props.comparison ? props.comparison.setup : props.currentSetup));
-    var before = React.useMemo(function () { return open ? issOpsTrajectory(JSON.parse(beforeSetup)) : null; }, [open, beforeSetup]);
-    var after = React.useMemo(function () { return open ? issOpsTrajectory(JSON.parse(afterSetup)) : null; }, [open, afterSetup]);
+    var before = React.useMemo(function () { return open ? issOpsTrajectory(JSON.parse(beforeSetup, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) : null; }, [open, beforeSetup]);
+    var after = React.useMemo(function () { return open ? issOpsTrajectory(JSON.parse(afterSetup, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) : null; }, [open, afterSetup]);
     var fields = [
       { key: 'battery', label: trajectoryText('battery', 'Battery reserve'), unit: '%', delta: 'pp', digits: 1, limits: [25], fixed: 100 },
       { key: 'co2', label: trajectoryText('co2', 'Highest zone CO₂'), unit: 'ppm', delta: 'ppm', digits: 0, limits: [4000], floor: 4000 },

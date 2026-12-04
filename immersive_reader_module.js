@@ -3130,7 +3130,9 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     let kokoroUsesDeviceProvider = false;
     if (/^[ab][fm]_/i.test(requestedVoice || "")) {
       try {
-        kokoroUsesDeviceProvider = JSON.parse(window.localStorage.getItem("alloflow_ai_config") || "{}").ttsProvider === "browser";
+        kokoroUsesDeviceProvider = JSON.parse(window.localStorage.getItem("alloflow_ai_config") || "{}", function(k, v) {
+          return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+        }).ttsProvider === "browser";
       } catch (_) {
       }
     }

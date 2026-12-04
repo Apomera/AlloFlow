@@ -2714,7 +2714,7 @@
           var bytes = loaded.bytes, hash = loaded.hash;
           if (accepted.format === 'RECIPE') {
             var parsed;
-            try { parsed = JSON.parse(utf8(bytes)); } catch (_) { parsed = null; }
+            try { parsed = JSON.parse(utf8(bytes), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = null; }
             var candidate = parsed && parsed.recipe ? parsed.recipe : parsed;
             var clean = P3D.normalizeRecipe(candidate);
             if (!clean) throw new Error('The JSON file does not contain a supported primitive recipe.');

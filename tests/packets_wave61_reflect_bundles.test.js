@@ -197,8 +197,10 @@ describe('Wave 61 Static Invariants: 5 Makers + Vocab', () => {
     { name: 'Choice', html: 'packets-choice.html', js: 'packets-choice.js', scripts: 10 },
     // 2026-11-29: 12, with packets_vocab_media.js for read aloud and packets_check_directions.js (Hear the directions on a Maze check).
     { name: 'CBM-Maze', html: 'packets-maze.html', js: 'packets-maze.js', scripts: 12 },
-    { name: 'Life Skills', html: 'packets-life-skills.html', js: 'packets-life-skills.js', scripts: 9 },
-    { name: 'Manipulatives', html: 'packets-manipulatives.html', js: 'packets-manipulatives.js', scripts: 9 },
+    // 2026-11-30 (Wave 64): 10, with packets_read_aloud_life_skills.js for recorded read aloud.
+    { name: 'Life Skills', html: 'packets-life-skills.html', js: 'packets-life-skills.js', scripts: 10 },
+    // 2026-11-30 (Wave 64): 10, with packets_read_aloud_manipulatives.js for recorded read aloud.
+    { name: 'Manipulatives', html: 'packets-manipulatives.html', js: 'packets-manipulatives.js', scripts: 10 },
   ];
 
   it('adds #f-ws-reflection (unchecked by default) with zero inline style="", unchanged script counts, zero raw URLs, and US English', () => {

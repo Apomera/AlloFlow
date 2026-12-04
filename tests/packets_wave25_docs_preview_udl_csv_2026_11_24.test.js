@@ -25,7 +25,7 @@ describe('Wave 25: About/IT 15-maker refresh, AAC/Compile hostPreview, and Resul
     const aboutText = aboutDoc.body.textContent.replace(/\s+/g, ' ');
     const itText = itDoc.body.textContent.replace(/\s+/g, ' ');
 
-    expect(aboutText).toContain('Fifteen offline makers');
+    expect(aboutText).toContain('Eighteen offline makers');
     expect(aboutText).toContain('Starter Pack Library');
     expect(aboutDoc.querySelector('a[href="packets-packs.html"]')).not.toBeNull();
     expect(aboutText).toContain('AAC communication boards');
@@ -35,7 +35,7 @@ describe('Wave 25: About/IT 15-maker refresh, AAC/Compile hostPreview, and Resul
     expect(itText).toContain('On non-scored Focus and UDL Toolkits, private reflection notes');
     expect(itText).toContain('An AAC communication board file likewise plays only audio clips stored inside the file');
     expect(itText).toContain('Compile Activity (packets-compile.html) removes external web addresses');
-    expect(itText).toContain('One-click file handoff between Open, the fifteen makers, and the Starter Pack Library');
+    expect(itText).toContain('One-click file handoff between Open, the eighteen makers, and the Starter Pack Library');
 
     const PROMISES = /\b(?:safe|safely|safety|safer|unsafe|secure|securely|security|insecure|guarantee[ds]?|certif\w*|compliant|compliance|tamper-?proof|trusted|bulletproof)\b/i;
     const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;

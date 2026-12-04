@@ -1355,7 +1355,7 @@
       if (!storage || typeof storage.getItem !== 'function') return { available: false, snapshot: null };
       try {
         var raw = storage.getItem(storageKey);
-        var normalized = raw ? normalizeSnapshot(JSON.parse(raw)) : emptySnapshot();
+        var normalized = raw ? normalizeSnapshot(JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) : emptySnapshot();
         return { available: !!normalized, snapshot: normalized || null };
       } catch (_) {
         return { available: false, snapshot: null };

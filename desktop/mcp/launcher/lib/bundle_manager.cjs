@@ -364,7 +364,7 @@ function validateExtractedBundle(bundleDir, expectedVersion = null) {
     }
   }
 
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   if (!manifest || manifest.name !== 'alloflow-remediation' || !isValidVersion(manifest.version)) {
     throw new Error('Extracted MCPB manifest.json has unexpected name or version.');
   }
@@ -409,7 +409,7 @@ function readCachedBundleIfValid(targetDir, expectedVersion, expectedSha256 = nu
   const markerPath = path.join(targetDir, '.verified.json');
   if (!fs.existsSync(markerPath)) return null;
   try {
-    const marker = JSON.parse(fs.readFileSync(markerPath, 'utf8'));
+    const marker = JSON.parse(fs.readFileSync(markerPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (expectedSha256 && marker.sha256 !== expectedSha256.toLowerCase()) return null;
     if (expectedVersion && marker.version !== expectedVersion) return null;
     const validated = validateExtractedBundle(targetDir, expectedVersion);

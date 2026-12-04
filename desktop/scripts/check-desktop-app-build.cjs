@@ -179,7 +179,7 @@ function validateBuildArtifacts({ appBuildDir }) {
   let worker = '';
 
   try {
-    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch (error) {
     errors.push(`asset-manifest.json is missing or invalid JSON (${error.message})`);
   }
@@ -253,7 +253,7 @@ function validateBuildArtifacts({ appBuildDir }) {
         injectedNames.add(name);
         if (match[2] !== undefined) {
           const values = injectedValues.get(name) || new Set();
-          values.add(JSON.parse('"' + match[2] + '"'));
+          values.add(JSON.parse('"' + match[2] + '"', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
           injectedValues.set(name, values);
         } else if (match[3] !== undefined) {
           const values = injectedValues.get(name) || new Set();
@@ -321,7 +321,7 @@ function validateBuildArtifacts({ appBuildDir }) {
       errors.push('sw.js is missing a JSON PRECACHE_PATHS declaration.');
     } else {
       try {
-        precache = JSON.parse(precacheMatch[1]);
+        precache = JSON.parse(precacheMatch[1], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       } catch (error) {
         errors.push(`sw.js PRECACHE_PATHS is invalid JSON (${error.message}).`);
       }

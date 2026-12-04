@@ -15165,7 +15165,16 @@
       "explanation": "الشرح",
       "self_check_different": "كانت الإجابة الصحيحة {answer}. اخترت {choice}. لم يُسجَّل هذا.",
       "self_check_matched": "طابقت إجابتك الإجابة الصحيحة. لم تُسجَّل لأنها لم تصل إلى معلمك.",
-      "hp_valuetext": "{cur} من {max} نقطة صحة ({pct}%)"
+      "hp_valuetext": "{cur} من {max} نقطة صحة ({pct}%)",
+      "confidence_saved": "تم حفظ مستوى الثقة.",
+      "disputed_key_review": "يراجع معلمك مفتاح الإجابة هذا.",
+      "boss_scoring_paused_result": "توقف احتساب نقاط المعركة مؤقتًا — لم تتغير الصحة.",
+      "team_scoreboard_aria": "لوحة نتائج الفريق",
+      "team_points": "{points} نقطة",
+      "team_round_gain": "+{points} في هذه الجولة",
+      "teacher_note_heading": "ملاحظة المعلم للصف",
+      "option_correct_sr": "إجابة صحيحة",
+      "option_needs_review_sr": "تحتاج إلى مراجعة أخرى"
     },
     "title": "تقييم",
     "mcq_count": "عدد الأسئلة من متعدد",
@@ -19492,7 +19501,9 @@
     "study_known": "معروفة",
     "study_needs_practice": "تحتاج إلى تدريب",
     "study_shuffle": "خلط",
-    "study_summary": "معروض {visible} من {total} · معروفة: {known} · تحتاج إلى تدريب: {practice}"
+    "study_summary": "معروض {visible} من {total} · معروفة: {known} · تحتاج إلى تدريب: {practice}",
+    "quiz_mode_on": "اختبار ذاتي: مفعّل",
+    "quiz_mode_off": "اختبار ذاتي: متوقف"
   },
   "timeline": {
     "title": "أداة إنشاء التسلسل",
@@ -25996,7 +26007,10 @@
     "words_shown": "كلمات",
     "worksheet_building": "جارٍ إعداد ورقة العمل…",
     "worksheet_downloaded": "تم تنزيل الملف {file}. افتحه في أي متصفح للطباعة.",
-    "worksheet_failed": "تعذر إعداد ورقة عمل النشاط. يرجى المحاولة مجدداً."
+    "worksheet_failed": "تعذر إعداد ورقة عمل النشاط. يرجى المحاولة مجدداً.",
+    "preview_teacher_preview_hint": "عاين نشاط الطالب أو شغّله على هذا الجهاز",
+    "preview_words_show_all": "عرض جميع الكلمات ({count})",
+    "preview_words_show_fewer": "عرض كلمات أقل"
   },
   "escape_room": {
     "save_config": "حفظ الإعدادات",
@@ -31296,7 +31310,12 @@
       "printingpress": "PrintingPress المطبعة",
       "skyschool": "SkySchool",
       "swimlab": "SwimLab للسباحة",
-      "writecraft": "WriteCraft"
+      "writecraft": "WriteCraft",
+      "perception_lab_description": "استقصِ الخدع البصرية عبر ست تجارب قابلة للتعديل. توقّع، وقارن، واكشف القياسات، واشرح كيف يغيّر السياق ما تراه.",
+      "plugin_back_to_all_tools": "العودة إلى جميع أدوات مختبر STEAM",
+      "plugin_load_error_suffix": " خطأ في التحميل",
+      "plugin_retry_loading_prefix": "إعادة محاولة تحميل ",
+      "statslab_ap": "StatsLab AP"
     },
     "layers_slider": "الطبقات",
     "surface_area": "المساحة السطحية",
@@ -47250,7 +47269,9 @@
       "threshold": "ما قد يغيّر رأيي:",
       "why_fit": "سبب ملاءمة هذا التحدي:",
       "workspace": "مساحة حل المشكلات للطالب",
-      "writing_space": "مساحة الكتابة"
+      "writing_space": "مساحة الكتابة",
+      "download_html": "📄 تنزيل نسخة HTML",
+      "html_downloaded": "تم تنزيل ملف HTML لملف إنجاز التحدي التطبيقي."
     },
     "family": {
       "decide": {

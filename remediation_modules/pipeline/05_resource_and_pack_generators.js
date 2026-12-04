@@ -604,9 +604,9 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               const qLbl = (bTitle || 'Reading') + ' — ' + partLbl;
               const rKey = String(item.id || 'simplified') + ':cloze:' + (n - 1) + ':cloze-blank';
               const ansAttr = (_clozeCanSelfCheck && ansObj && ansObj.text) ? ` data-cloze-answer="${_escTxt(ansObj.text)}"` : '';
-              return `<span class="alloflow-cloze-blank alloflow-cloze-blank-wrap" style="display:inline-flex;align-items:baseline;gap:4px;margin:0 2px;vertical-align:baseline;"><span style="font-size:max(12px, 0.72em);font-weight:700;color:#64748b;">${n}</span><input type="text" class="interactive-blank alloflow-response-input alloflow-cloze-input" data-allo-cloze-idx="${n}"${ansAttr} data-allo-response-key="${_escTxt(rKey)}" data-allo-response-type="cloze-blank" data-allo-part-label="${_escTxt(partLbl)}" data-allo-question="${_escTxt(qLbl)}" aria-label="${_uiL('export.cloze_blank_aria', 'Blank {n}', { n })}" placeholder="___" style="width:120px;min-width:90px;max-width:100%;padding:2px 6px;border:none;border-bottom:2px solid #2563eb;border-radius:4px 4px 0 0;background:#eff6ff;font:inherit;color:#0f172a;text-align:center;" /></span>`;
+              return `<span class="alloflow-cloze-blank alloflow-cloze-blank-wrap" style="display:inline-flex;align-items:baseline;gap:4px;margin:0 2px;vertical-align:baseline;"><span class="alloflow-cloze-num" style="font-size:max(12px, 0.72em);font-weight:700;color:#475569;">${n}</span><input type="text" class="interactive-blank alloflow-response-input alloflow-cloze-input" data-allo-cloze-idx="${n}"${ansAttr} data-allo-response-key="${_escTxt(rKey)}" data-allo-response-type="cloze-blank" data-allo-part-label="${_escTxt(partLbl)}" data-allo-question="${_escTxt(qLbl)}" aria-label="${_uiL('export.cloze_blank_aria', 'Blank {n}', { n })}" placeholder="___" style="width:120px;min-width:90px;min-height:36px;max-width:100%;padding:4px 8px;border:none;border-bottom:2px solid #1d4ed8;border-radius:4px 4px 0 0;background:#eff6ff;font:inherit;color:#0f172a;text-align:center;" /></span>`;
           }
-          return `<span class="alloflow-cloze-blank" style="display:inline-block;min-width:120px;max-width:100%;border-bottom:1.5px solid #475569;margin:0 0 0 4px;text-align:center;line-height:1.5;"><span style="font-size:max(12px, 0.72em);font-weight:700;color:#64748b;">${n}</span></span>`;
+          return `<span class="alloflow-cloze-blank" style="display:inline-block;min-width:120px;max-width:100%;border-bottom:1.5px solid #475569;margin:0 0 0 4px;text-align:center;line-height:1.5;"><span class="alloflow-cloze-num" style="font-size:max(12px, 0.72em);font-weight:700;color:#475569;">${n}</span></span>`;
       };
       const _clozeNormalizePassage = (rawValue, sectionTitle) => {
           let raw = typeof rawValue === 'string' ? rawValue : '';
@@ -739,42 +739,88 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           });
           if (entries.length === 0) return '';
           const ordered = _clozeShuffle(entries, entries.map(e => e.label).join('|'));
-          return `<div class="alloflow-cloze-word-bank" style="break-inside:avoid;margin:12px 0 14px;border:2px dashed #2563eb;border-radius:10px;background:#eff6ff;padding:12px 14px;">
-                  <div style="font-size:0.82em;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#1d4ed8;margin-bottom:8px;">${_escTxt(t('export.cloze_word_bank') || 'Word Bank')}</div>
+          return `<div class="alloflow-cloze-word-bank" style="break-inside:avoid;margin:12px 0 14px;border:2px dashed #1d4ed8;border-radius:10px;background:#eff6ff;padding:12px 14px;">
+                  <div class="alloflow-cloze-bank-title" style="font-size:0.82em;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#1e3a8a;margin-bottom:8px;">${_uiL('export.cloze_word_bank', 'Word Bank')}</div>
                   <div style="display:flex;flex-wrap:wrap;gap:8px;">${ordered.map(e => _clozeInteractive
-                      ? `<button type="button" class="alloflow-cloze-chip" data-cloze-word="${_escTxt(e.word)}" data-cloze-count="${e.count || 1}" style="display:inline-flex;align-items:center;gap:6px;background:#ffffff;border:1.5px solid #93c5fd;border-radius:9999px;padding:5px 12px;font-size:0.95em;color:#1e293b;font-weight:600;cursor:pointer;">${_escTxt(e.label)}</button>`
-                      : `<span style="display:inline-block;background:#ffffff;border:1px solid #93c5fd;border-radius:9999px;padding:4px 12px;font-size:0.95em;color:#1e293b;">☐ ${_escTxt(e.label)}</span>`).join('')}</div>
+                      ? `<button type="button" class="alloflow-cloze-chip" data-cloze-word="${_escTxt(e.word)}" data-cloze-count="${e.count || 1}" style="display:inline-flex;align-items:center;gap:6px;min-height:40px;background:#ffffff;border:1.5px solid #60a5fa;border-radius:9999px;padding:7px 14px;font-size:0.95em;color:#0f172a;font-weight:600;cursor:pointer;">${_escTxt(e.label)}</button>`
+                      : `<span class="alloflow-cloze-chip-static" style="display:inline-block;background:#ffffff;border:1px solid #60a5fa;border-radius:9999px;padding:4px 12px;font-size:0.95em;color:#1e293b;">☐ ${_escTxt(e.label)}</span>`).join('')}</div>
               </div>`;
       };
       const _inlineGlossaryFor = it => { const g = typeof cfg.__inlineGlossaryFor === 'function' ? cfg.__inlineGlossaryFor(it) : cfg.__clozeGlossary; return Array.isArray(g) ? g : []; };
       const _annotateInlineGlossary = (passageHtml, glossary) => {
           if (isWorksheet || isTeacher || originalReading || _clozeIsOn || cfg.clozeWorksheet === true || cfg.includeGlossary === false || !passageHtml || !Array.isArray(glossary) || glossary.length === 0) return passageHtml;
+          const _cleanInlineMd = (s) => String(s || '')
+              .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+              .replace(/__([^_\n]+)__/g, '$1')
+              .replace(/\*([^*\n]+)\*/g, '$1')
+              .replace(/`([^`\n]+)`/g, '$1')
+              .trim();
+          const _parseInlineTr = (rawVal) => {
+              let term = '', def = '', text = '';
+              if (rawVal && typeof rawVal === 'object' && !Array.isArray(rawVal)) {
+                  text = _cleanInlineMd(typeof rawVal.text === 'string' ? rawVal.text : (typeof rawVal.translation === 'string' ? rawVal.translation : ''));
+                  term = _cleanInlineMd(typeof rawVal.term === 'string' ? rawVal.term : (typeof rawVal.word === 'string' ? rawVal.word : ''));
+                  def = _cleanInlineMd(typeof rawVal.def === 'string' ? rawVal.def : (typeof rawVal.definition === 'string' ? rawVal.definition : (typeof rawVal.meaning === 'string' ? rawVal.meaning : '')));
+                  if (!text) text = [term, def].filter(Boolean).join(': ');
+              } else if (typeof rawVal === 'string') {
+                  text = _cleanInlineMd(rawVal);
+              }
+              if (!term && text) {
+                  const sp = text.search(/[:：]/);
+                  if (sp > 0) {
+                      term = text.slice(0, sp).trim();
+                      if (!def) def = text.slice(sp + 1).trim();
+                  } else if (!def) {
+                      term = text;
+                  }
+              }
+              return { term, def, text };
+          };
+          const selectedLangs = Array.isArray(cfg.glossaryLanguages)
+              ? cfg.glossaryLanguages.map(l => String(l || '').trim()).filter(Boolean)
+              : [];
           const termMap = new Map();
           const labelMap = new Map();
+          const metaMap = new Map();
           glossary.forEach(gItem => {
               if (!gItem || gItem.isSelected === false || !gItem.term) return;
-              const eng = String(gItem.term).trim();
+              const eng = _cleanInlineMd(gItem.term);
               if (eng.length < 2) return;
-              const rawDef = String(gItem.def || gItem.definition || '').trim();
+              const rawDef = _cleanInlineMd(gItem.def || gItem.definition || '');
+              const pos = _cleanInlineMd(gItem.partOfSpeech || gItem.pos || '');
+              const example = _cleanInlineMd(gItem.example || gItem.contextSentence || '');
               let transWord = '';
               let transInfo = '';
               if (leveledTextLanguage !== 'English' && gItem.translations && gItem.translations[leveledTextLanguage]) {
-                  const rawVal = gItem.translations[leveledTextLanguage];
-                  if (rawVal && typeof rawVal === 'object' && !Array.isArray(rawVal)) {
-                      const objText = typeof rawVal.text === 'string' ? rawVal.text.trim() : (typeof rawVal.translation === 'string' ? rawVal.translation.trim() : '');
-                      const objTerm = typeof rawVal.term === 'string' ? rawVal.term.trim() : (typeof rawVal.word === 'string' ? rawVal.word.trim() : '');
-                      const objDef = typeof rawVal.def === 'string' ? rawVal.def.trim() : (typeof rawVal.definition === 'string' ? rawVal.definition.trim() : (typeof rawVal.meaning === 'string' ? rawVal.meaning.trim() : ''));
-                      transInfo = objText || [objTerm, objDef].filter(Boolean).join(': ');
-                      if (objTerm) transWord = objTerm;
-                      else if (transInfo) {
-                          const sp = transInfo.search(/[:：]/);
-                          transWord = (sp >= 0 ? transInfo.slice(0, sp) : transInfo).trim();
+                  const parsed = _parseInlineTr(gItem.translations[leveledTextLanguage]);
+                  transWord = parsed.term;
+                  transInfo = parsed.text;
+              }
+              const trEntries = [];
+              if (gItem.translations && typeof gItem.translations === 'object') {
+                  const seenLang = new Set();
+                  const candidateLangs = [];
+                  if (leveledTextLanguage !== 'English') candidateLangs.push(leveledTextLanguage);
+                  if (selectedLangs.length > 0) {
+                      selectedLangs.forEach(l => candidateLangs.push(l));
+                  } else {
+                      Object.keys(gItem.translations).forEach(l => candidateLangs.push(l));
+                  }
+                  for (let li = 0; li < candidateLangs.length && trEntries.length < 4; li++) {
+                      const langKey = candidateLangs[li];
+                      if (!langKey || langKey === 'English' || seenLang.has(langKey)) continue;
+                      seenLang.add(langKey);
+                      const parsed = _parseInlineTr(gItem.translations[langKey]);
+                      if (!parsed.text && !parsed.term && !parsed.def) continue;
+                      const entryObj = { lang: langKey };
+                      if (parsed.term && parsed.def) {
+                          entryObj.term = parsed.term;
+                          entryObj.def = parsed.def;
+                      } else {
+                          entryObj.text = parsed.text || parsed.term || parsed.def;
                       }
-                  } else if (typeof rawVal === 'string') {
-                      const rawTr = rawVal.trim();
-                      const sp = rawTr.search(/[:：]/);
-                      transWord = (sp >= 0 ? rawTr.slice(0, sp) : rawTr).trim();
-                      transInfo = rawTr;
+                      if (isRtlLang(langKey)) entryObj.rtl = 1;
+                      trEntries.push(entryObj);
                   }
               }
               const infoParts = [];
@@ -785,6 +831,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               if (!infoText) return;
               termMap.set(eng.toLowerCase(), gItem);
               labelMap.set(gItem, infoText);
+              metaMap.set(gItem, { headword: eng, meaning: rawDef, pos, example, translations: trEntries });
               if (transWord && (transWord.length > 1 || /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u0e00-\u0e7f]/.test(transWord))) termMap.set(transWord.toLowerCase(), gItem);
           });
           const sortedTerms = Array.from(termMap.keys()).sort((a, b) => b.length - a.length);
@@ -827,7 +874,14 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   if (!entry || usedEntries.has(entry)) return fullMatch;
                   usedEntries.add(entry);
                   const info = labelMap.get(entry) || '';
-                  return `<button type="button" class="alloflow-inline-term" data-allo-term="${_escTxt(fullMatch)}" data-allo-def="${_escTxt(info)}" aria-expanded="false">${fullMatch}</button>`;
+                  const meta = metaMap.get(entry) || {};
+                  const extraAttrs =
+                      (meta.headword && meta.headword.toLowerCase() !== String(fullMatch).toLowerCase() ? ` data-allo-headword="${_escTxt(meta.headword)}"` : '')
+                      + (meta.pos ? ` data-allo-pos="${_escTxt(meta.pos)}"` : '')
+                      + (meta.meaning ? ` data-allo-meaning="${_escTxt(meta.meaning)}"` : '')
+                      + (meta.example ? ` data-allo-example="${_escTxt(meta.example)}"` : '')
+                      + (meta.translations && meta.translations.length ? ` data-allo-trans="${_escTxt(JSON.stringify(meta.translations))}"` : '');
+                  return `<button type="button" class="alloflow-inline-term" data-allo-term="${_escTxt(fullMatch)}" data-allo-def="${_escTxt(info)}"${extraAttrs} aria-expanded="false">${fullMatch}</button>`;
               });
           }).join('');
       };
@@ -1072,11 +1126,11 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               <div class="section" id="${_escTxt(item.id)}" style="border-left:4px solid #2563eb;border-radius:12px;">
                   ${enhancedHeader}
                   ${_readingRoleHtml}
-                  <p style="margin:0 4px 12px;padding:8px 12px;background:#f8fafc;border-left:3px solid #94a3b8;font-size:0.92em;color:#334155;">${_escTxt(t('export.cloze_instructions') || 'Fill in each blank with the correct word from the word bank.')}</p>
+                  <p class="alloflow-cloze-instructions" style="margin:0 4px 12px;padding:8px 12px;background:#f8fafc;border-left:3px solid #64748b;font-size:0.92em;color:#1e293b;">${_uiL('export.cloze_instructions', 'Fill in each blank with the correct word from the word bank.')}</p>
                   ${_bankOnTop ? _bankHtml : ''}
                   <div class="alloflow-own-font" style="${_ownFontInline("Georgia,'Times New Roman',serif")}font-size:1.05em;line-height:2.4;color:#1e293b;padding:8px 4px;">${_clozeTransHtml}</div>
                   ${_bankOnTop ? '' : _bankHtml}
-                  ${_clozeInteractive ? `<div class="alloflow-cloze-controls no-print" data-cloze-section="${_escTxt(item.id)}" data-cloze-copy-score="${_uiL('export.cloze_score', '{correct} of {total} correct')}" data-cloze-copy-perfect="${_uiL('export.cloze_perfect', 'All {total} blanks correct!')}" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 4px 4px;align-items:center;">${_clozeCanSelfCheck ? `<button type="button" class="alloflow-cloze-check-btn" style="padding:8px 16px;background:#2563eb;color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.9em;"><span aria-hidden="true">🎯 </span>${_uiL('export.cloze_check', 'Check answers')}</button>` : ''}<button type="button" class="alloflow-cloze-reset-btn" style="padding:8px 14px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;border-radius:8px;font-weight:600;cursor:pointer;font-size:0.85em;"><span aria-hidden="true">↻ </span>${_uiL('ui_common.reset', 'Reset')}</button><div class="alloflow-cloze-results" role="status" aria-live="polite" aria-atomic="true" style="font-size:0.95em;font-weight:700;color:#1e293b;margin-left:0.5rem;"></div></div>` : ''}
+                  ${_clozeInteractive ? `<div class="alloflow-cloze-controls no-print" data-cloze-section="${_escTxt(item.id)}" data-cloze-copy-score="${_uiL('export.cloze_score', '{correct} of {total} correct')}" data-cloze-copy-perfect="${_uiL('export.cloze_perfect', 'All {total} blanks correct!')}" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 4px 4px;align-items:center;">${_clozeCanSelfCheck ? `<button type="button" class="alloflow-cloze-check-btn" style="min-height:44px;padding:10px 18px;background:#1d4ed8;color:#ffffff;border:1px solid #1e40af;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.92em;"><span aria-hidden="true">🎯 </span>${_uiL('export.cloze_check', 'Check answers')}</button>` : ''}<button type="button" class="alloflow-cloze-reset-btn" style="min-height:44px;padding:10px 16px;background:#f1f5f9;color:#1e293b;border:1px solid #94a3b8;border-radius:8px;font-weight:600;cursor:pointer;font-size:0.88em;"><span aria-hidden="true">↻ </span>${_uiL('ui_common.reset', 'Reset')}</button><div class="alloflow-cloze-results" role="status" aria-live="polite" aria-atomic="true" style="font-size:0.95em;font-weight:700;color:#1e293b;margin-left:0.5rem;"></div></div>` : ''}
               </div>
               ${sourceExcerptsHTML}
           `;
@@ -1169,25 +1223,74 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               const wsHeading = showSolutions ? t('glossary.word_search_key') : _gl('glossary.word_search', 'Word Search');
               const wsDir = item.gameData.isRtl ? 'rtl' : 'ltr';
               const wsInteractive = !isWorksheet && !showSolutions;
-              let gridHtml = `<div class="alloflow-word-search${wsInteractive ? ' alloflow-word-search-interactive' : ''}" dir="${wsDir}" style="margin-top:20px; page-break-inside:avoid;"><style>.alloflow-ws-cell[aria-pressed="true"]{background:#fef08a !important;color:#0f172a !important;font-weight:700;outline:2px solid #ca8a04;outline-offset:-2px;}.alloflow-ws-word[aria-pressed="true"]{text-decoration:line-through;opacity:0.6;background:#dcfce7 !important;border-color:#86efac !important;}@media print{.alloflow-ws-cell{border-color:#94a3b8 !important;}}</style><h3>${_escTxt(wsHeading)}</h3><div class="alloflow-ws-grid" style="display:inline-block; border:2px solid #333; padding:2px;">`;
+              const wsWords = Array.isArray(item.gameData.words) ? item.gameData.words.filter(Boolean) : [];
+              const wsTotalWords = wsWords.length;
+              let gridHtml = `<div class="alloflow-word-search${wsInteractive ? ' alloflow-word-search-interactive' : ''}" dir="${wsDir}" style="margin-top:20px; page-break-inside:avoid;"><style>
+                .alloflow-ws-grid-scroll { max-width:100%; overflow-x:auto; padding:2px 0; }
+                .alloflow-ws-grid { display:inline-block; border:2px solid #334155; border-radius:6px; padding:2px; background:#ffffff; }
+                .alloflow-ws-cell { min-width:28px; min-height:28px; padding:0; display:flex; align-items:center; justify-content:center; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:13px; font-weight:600; cursor:pointer; }
+                .alloflow-ws-cell:focus-visible, .alloflow-ws-word:focus-visible, .alloflow-ws-reset:focus-visible { outline:3px solid #2563eb; outline-offset:1px; position:relative; z-index:2; }
+                .alloflow-ws-cell[aria-pressed="true"] { background:#fef08a !important; color:#0f172a !important; font-weight:800; outline:2px solid #a16207; outline-offset:-2px; }
+                .alloflow-ws-word { min-height:36px; padding:6px 12px; border:1px solid #94a3b8; border-radius:999px; background:#f8fafc; color:#0f172a; font-size:0.92em; font-weight:600; cursor:pointer; }
+                .alloflow-ws-word[aria-pressed="true"] { text-decoration:line-through; background:#dcfce7 !important; color:#14532d !important; border-color:#15803d !important; }
+                .alloflow-ws-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:8px 0 10px; }
+                .alloflow-ws-reset { min-height:44px; padding:6px 14px; border:1px solid #64748b; border-radius:8px; background:#f1f5f9; color:#0f172a; font:inherit; font-size:0.86em; font-weight:700; cursor:pointer; }
+                .alloflow-ws-progress { font-size:0.88em; font-weight:700; color:#065f46; }
+                .alloflow-ws-static-cell { width:22px; height:22px; display:flex; align-items:center; justify-content:center; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:11px; }
+                .alloflow-ws-static-cell.is-ws-sol { outline:2px solid #0f172a; outline-offset:-2px; background:#fef08a; color:#0f172a; font-weight:800; }
+                @media screen {
+                  html[data-alloflow-theme="dark"] .alloflow-ws-grid { background:#0f172a !important; border-color:#64748b !important; }
+                  html[data-alloflow-theme="dark"] .alloflow-ws-cell, html[data-alloflow-theme="dark"] .alloflow-ws-static-cell:not(#allo-ink-none) { background:#1e293b !important; color:#f8fafc !important; border-color:#475569 !important; }
+                  html[data-alloflow-theme="dark"] .alloflow-ws-cell[aria-pressed="true"], html[data-alloflow-theme="dark"] .alloflow-ws-static-cell.is-ws-sol:not(#allo-ink-none) { background:#facc15 !important; color:#0f172a !important; outline-color:#fde047 !important; }
+                  html[data-alloflow-theme="dark"] .alloflow-ws-word { background:#1e293b !important; color:#f8fafc !important; border-color:#64748b !important; }
+                  html[data-alloflow-theme="dark"] .alloflow-ws-word[aria-pressed="true"] { background:#064e3b !important; color:#a7f3d0 !important; border-color:#34d399 !important; }
+                  html[data-alloflow-theme="dark"] .alloflow-ws-reset { background:#1e293b !important; color:#f8fafc !important; border-color:#64748b !important; }
+                  html[data-alloflow-theme="dark"] .alloflow-ws-progress:not(#allo-ink-none) { color:#a7f3d0 !important; }
+                  html[data-alloflow-theme="sepia"] .alloflow-ws-grid { background:#ede0c4 !important; border-color:#8b6f4a !important; }
+                  html[data-alloflow-theme="sepia"] .alloflow-ws-cell, html[data-alloflow-theme="sepia"] .alloflow-ws-static-cell:not(#allo-ink-none) { background:#fdf6e3 !important; color:#4a3728 !important; border-color:#c9b791 !important; }
+                  html[data-alloflow-theme="sepia"] .alloflow-ws-cell[aria-pressed="true"], html[data-alloflow-theme="sepia"] .alloflow-ws-static-cell.is-ws-sol:not(#allo-ink-none) { background:#6e5636 !important; color:#fdf6e3 !important; outline-color:#4a3728 !important; }
+                  html[data-alloflow-theme="sepia"] .alloflow-ws-word { background:#fdf6e3 !important; color:#4a3728 !important; border-color:#b69f74 !important; }
+                  html[data-alloflow-theme="sepia"] .alloflow-ws-word[aria-pressed="true"] { background:#6e5636 !important; color:#fdf6e3 !important; border-color:#4a3728 !important; }
+                  html[data-alloflow-theme="sepia"] .alloflow-ws-reset { background:#ede0c4 !important; color:#4a3728 !important; border-color:#b69f74 !important; }
+                  html[data-alloflow-theme="sepia"] .alloflow-ws-progress:not(#allo-ink-none) { color:#4a3728 !important; }
+                  html[data-alloflow-theme="hc"] .alloflow-ws-grid { background:#ffffff !important; border:3px solid #000000 !important; }
+                  html[data-alloflow-theme="hc"] .alloflow-ws-cell, html[data-alloflow-theme="hc"] .alloflow-ws-static-cell:not(#allo-ink-none) { background:#ffffff !important; color:#000000 !important; border:1px solid #000000 !important; }
+                  html[data-alloflow-theme="hc"] .alloflow-ws-cell[aria-pressed="true"], html[data-alloflow-theme="hc"] .alloflow-ws-static-cell.is-ws-sol:not(#allo-ink-none) { background:#000000 !important; color:#ffff00 !important; outline:2px solid #000000 !important; }
+                  html[data-alloflow-theme="hc"] .alloflow-ws-word, html[data-alloflow-theme="hc"] .alloflow-ws-reset { background:#ffffff !important; color:#000000 !important; border:2px solid #000000 !important; }
+                  html[data-alloflow-theme="hc"] .alloflow-ws-word[aria-pressed="true"] { background:#000000 !important; color:#ffff00 !important; border:2px solid #000000 !important; }
+                  html[data-alloflow-theme="hc"] .alloflow-ws-progress:not(#allo-ink-none) { color:#000000 !important; }
+                }
+                @media print {
+                  .alloflow-ws-grid-scroll { overflow:visible !important; }
+                  .alloflow-ws-toolbar { display:none !important; }
+                  .alloflow-ws-cell { min-width:20px; min-height:20px; width:20px; height:20px; font-size:10px; border-color:#94a3b8 !important; }
+                  html[data-alloflow-theme] .alloflow-word-search:not(#allo-ink-none),
+                  html[data-alloflow-theme] .alloflow-word-search *:not(#allo-ink-none) { color:#000000 !important; }
+                  html[data-alloflow-theme] .alloflow-ws-grid:not(#allo-ink-none),
+                  html[data-alloflow-theme] .alloflow-ws-cell:not(#allo-ink-none),
+                  html[data-alloflow-theme] .alloflow-ws-static-cell:not(#allo-ink-none),
+                  html[data-alloflow-theme] .alloflow-ws-word:not(#allo-ink-none) { background:#ffffff !important; border-color:#64748b !important; }
+                  html[data-alloflow-theme] .alloflow-ws-static-cell.is-ws-sol:not(#allo-ink-none) { outline:2px solid #000000 !important; background:#e2e8f0 !important; }
+                }
+              </style><h3>${_escTxt(wsHeading)}</h3>${wsInteractive ? `<div class="alloflow-ws-toolbar no-print"><button type="button" class="alloflow-ws-reset">${_escTxt(_gl('ui_common.reset', 'Reset'))}</button>${wsTotalWords > 0 ? `<span class="alloflow-ws-progress" role="status" aria-live="polite" data-found-tpl="${_escTxt(_gl('glossary.ws_found_progress', '{found} / {total} words found'))}" data-done-tpl="${_escTxt(_gl('glossary.ws_all_found', 'All {total} words found!'))}">0 / ${wsTotalWords} words found</span>` : ''}</div>` : ''}<div class="alloflow-ws-grid-scroll"><div class="alloflow-ws-grid" role="group" aria-label="${_escTxt(wsHeading)}">`;
               item.gameData.grid.forEach((row, r) => {
                   gridHtml += '<div style="display:flex;">';
                   row.forEach((char, c) => {
                       const isSol = showSolutions && (item.gameData.solutions || []).includes(`${r}-${c}`);
                       if (wsInteractive) {
-                          gridHtml += `<button type="button" class="alloflow-ws-cell" data-r="${r}" data-c="${c}" aria-pressed="false" aria-label="${_escTxt(String(char) + ' row ' + (r + 1) + ' column ' + (c + 1))}" style="width:22px;height:22px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid #ccc;background:#ffffff;color:#0f172a;font-family:monospace;font-size:11px;cursor:pointer;">${_escTxt(char)}</button>`;
+                          gridHtml += `<button type="button" class="alloflow-ws-cell" data-r="${r}" data-c="${c}" aria-pressed="false" aria-label="${_escTxt(String(char) + ' row ' + (r + 1) + ' column ' + (c + 1))}">${_escTxt(char)}</button>`;
                       } else {
-                          gridHtml += `<div style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; border:1px solid #ccc; font-family:monospace; font-size:10px; ${isSol ? 'outline:2px solid #000; outline-offset:-2px; font-weight:bold;' : ''}">${_escTxt(char)}</div>`;
+                          gridHtml += `<div class="alloflow-ws-static-cell${isSol ? ' is-ws-sol' : ''}">${_escTxt(char)}</div>`;
                       }
                   });
                   gridHtml += '</div>';
               });
-              gridHtml += '</div>';
-              if (!showSolutions && Array.isArray(item.gameData.words) && item.gameData.words.length > 0) {
+              gridHtml += '</div></div>';
+              if (!showSolutions && wsTotalWords > 0) {
                   if (wsInteractive) {
-                      gridHtml += `<div class="alloflow-ws-words" dir="auto" style="margin-top:10px;font-size:0.9em;color:#334155;display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><strong>${_escTxt(_gl('glossary.words_to_find', 'Words to find'))}:</strong> ${item.gameData.words.map(w => `<button type="button" class="alloflow-ws-word" aria-pressed="false" data-word="${_escTxt(w)}" style="padding:2px 9px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#1e293b;font-size:0.95em;cursor:pointer;">${_escTxt(w)}</button>`).join('')}</div>`;
+                      gridHtml += `<div class="alloflow-ws-words" dir="auto" style="margin-top:10px;font-size:0.9em;color:#334155;display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><strong>${_escTxt(_gl('glossary.words_to_find', 'Words to find'))}:</strong> ${wsWords.map(w => `<button type="button" class="alloflow-ws-word" aria-pressed="false" data-word="${_escTxt(w)}">${_escTxt(w)}</button>`).join('')}</div>`;
                   } else {
-                      gridHtml += `<p dir="auto" style="margin-top:10px;font-size:0.9em;color:#334155;"><strong>${_escTxt(_gl('glossary.words_to_find', 'Words to find'))}:</strong> ${item.gameData.words.map(w => _escTxt(w)).join(' · ')}</p>`;
+                      gridHtml += `<p dir="auto" style="margin-top:10px;font-size:0.9em;color:#334155;"><strong>${_escTxt(_gl('glossary.words_to_find', 'Words to find'))}:</strong> ${wsWords.map(w => _escTxt(w)).join(' · ')}</p>`;
                   }
               }
               gridHtml += '</div>';
@@ -1214,7 +1317,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           if (isTeacher && cfg.glossaryDisplayMode === 'worksheet' && cfg.includeTeacherKey && cfg.assessmentMode !== true) {
               const plan = _glossWorksheetPlan();
               const keyRows = plan.words.map((gItem, i) => `<li><strong>${_glossTermHtml(gItem)}</strong>: ${_glossWorksheetVariant === 'matching' ? _escTxt(_glossLetter(plan.order.indexOf(i))) : _glossDefinitionHtml(gItem)}</li>`).join('');
-              return `<div class="section alloflow-glossary-worksheet-key" id="${_escTxt(item.id)}-key" data-glossary-worksheet-key="${_glossWorksheetVariant}"><h3>${_escTxt(_glp('glossary.worksheet_key_title', 'Answer key: {title}', { title }))}</h3><ol>${keyRows}</ol>${wordSearchHtml}</div>`;
+              return `<style>@media print { .alloflow-glossary-worksheet-key { padding:0 !important; border:0 !important; break-inside:auto !important; } html[data-alloflow-theme] .alloflow-glossary-worksheet-key:not(#allo-ink-none) { background:#ffffff !important; color:#000000 !important; } html[data-alloflow-theme] .alloflow-glossary-worksheet-key *:not(#allo-ink-none) { color:#000000 !important; } }</style><div class="section alloflow-glossary-worksheet-key" id="${_escTxt(item.id)}-key" data-glossary-worksheet-key="${_glossWorksheetVariant}"><h3>${_escTxt(_glp('glossary.worksheet_key_title', 'Answer key: {title}', { title }))}</h3><ol>${keyRows}</ol>${wordSearchHtml}</div>`;
           }
           if (isTeacher && !isIndependentMode) {
               return wordSearchHtml ? `<div class="section" id="${_escTxt(item.id)}-key">${wordSearchHtml}</div>` : '';
@@ -1263,6 +1366,17 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               return { term, definition, spoken, usable: !!(term || definition) };
           };
           const _glossTranslations = gItem => Object.keys(gItem.translations || {}).map(lang => ({ lang, ..._glossTranslation(gItem, lang) })).filter(value => value.usable);
+          const _glossTranslationHtml = value => {
+              const spoken = String(value && value.spoken || '');
+              if (!spoken) return '';
+              if (value.term && value.definition) {
+                  const splitIdx = spoken.search(/[:：]/);
+                  if (splitIdx > 0) {
+                      return `<strong class="alloflow-gloss-trans-term" style="font-style:normal;font-weight:700;">${_escTxt(spoken.slice(0, splitIdx))}</strong>${_escTxt(spoken.slice(splitIdx))}`;
+                  }
+              }
+              return _escTxt(spoken);
+          };
           const hasAnyTranslations = item.data.some(gItem => _glossTranslations(gItem).length > 0);
           // The credit drawn under a picked picture is unreadable at these sizes: a text
           // credit on each card, and every full credit once at the end of the section.
@@ -1303,13 +1417,13 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               item.data.forEach(gItem => Object.keys(gItem.translations || {}).forEach(lang => { if (!allLanguages.includes(lang) && _glossTranslationText(gItem, lang).trim()) allLanguages.push(lang); }));
               const languages = Array.isArray(cfg.glossaryBilingualLanguages) ? allLanguages.filter(lang => cfg.glossaryBilingualLanguages.includes(lang)) : allLanguages;
               const head = `<th scope="col">${_escTxt(_gl('output.col_term', 'Term'))}</th><th scope="col">${_escTxt(_gl('output.col_def', 'Definition'))}</th>${languages.map(lang => `<th scope="col">${_escTxt(lang)}</th>`).join('')}`;
-              const rows = item.data.map(gItem => `<tr><th scope="row">${_glossTermHtml(gItem)}</th><td>${_glossDefinitionHtml(gItem)}</td>${languages.map(lang => `<td${_glossLangAttrs(lang)}>${_escTxt(_glossTranslationText(gItem, lang))}</td>`).join('')}</tr>`).join('');
+              const rows = item.data.map(gItem => `<tr><th scope="row">${_glossTermHtml(gItem)}</th><td>${_glossDefinitionHtml(gItem)}</td>${languages.map(lang => `<td${_glossLangAttrs(lang)}>${_glossTranslationHtml(_glossTranslation(gItem, lang))}</td>`).join('')}</tr>`).join('');
               return `
                   <style>
                     .alloflow-glossary-bilingual table { width:100%; border-collapse:collapse; }
                     .alloflow-glossary-bilingual th, .alloflow-glossary-bilingual td { border:1px solid #cbd5e1; padding:0.5em 0.7em; vertical-align:top; text-align:start; overflow-wrap:anywhere; color:#1e293b; }
                     .alloflow-glossary-bilingual thead th { background:#ecfdf5; color:#065f46; }
-                    .alloflow-glossary-bilingual tbody th { color:#065f46; font-weight:700; }
+                    .alloflow-glossary-bilingual tbody th { color:#065f46; font-weight:700; min-width:8.5em; overflow-wrap:break-word; word-break:normal; hyphens:manual; -webkit-hyphens:manual; }
                     .alloflow-glossary-bilingual-scroll:focus-visible { outline:3px solid #065f46; outline-offset:2px; }
                     @media print {
                       .alloflow-glossary-bilingual { padding:0 !important; border:0 !important; break-inside:auto !important; }
@@ -1317,6 +1431,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       .alloflow-glossary-bilingual table { font-size:10.5pt; }
                       .alloflow-glossary-bilingual thead { display:table-header-group; }
                       .alloflow-glossary-bilingual tr { break-inside:avoid; page-break-inside:avoid; }
+                      html[data-alloflow-theme] .alloflow-glossary-bilingual :is(thead,tbody,tr,th,td):not(#allo-ink-none) { background:#ffffff !important; color:#000000 !important; border-color:#64748b !important; }
+                      html[data-alloflow-theme] .alloflow-glossary-bilingual :is(th,td) *:not(#allo-ink-none) { color:#000000 !important; }
                     }
                   </style>
                   <div class="section alloflow-glossary-bilingual" id="${_escTxt(item.id)}" data-glossary-bilingual="${languages.length}" style="border-left:4px solid #059669;border-radius:12px;">
@@ -1361,6 +1477,17 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                     .alloflow-word-wall-term { margin:0; font-size:clamp(2.25rem,7vw,4.5rem); font-weight:800; line-height:1.1; color:#064e3b; overflow-wrap:anywhere; hyphens:auto; }
                     .alloflow-word-wall-def { margin:0; font-size:1.15em; line-height:1.35; color:#1e293b; overflow-wrap:anywhere; }
                     .alloflow-word-wall-credit { margin:0; font-size:max(12px, 0.7em); color:#475569; overflow-wrap:anywhere; }
+                    @media screen {
+                      html[data-alloflow-theme="dark"] .alloflow-word-wall-card:not(#allo-ink-none) { background:#1e293b !important; border-color:#34d399 !important; }
+                      html[data-alloflow-theme="dark"] .alloflow-word-wall-term:not(#allo-ink-none), html[data-alloflow-theme="dark"] .alloflow-word-wall-term *:not(#allo-ink-none) { color:#a7f3d0 !important; }
+                      html[data-alloflow-theme="dark"] .alloflow-word-wall-def:not(#allo-ink-none), html[data-alloflow-theme="dark"] .alloflow-word-wall-def *:not(#allo-ink-none) { color:#e2e8f0 !important; }
+                      html[data-alloflow-theme="dark"] .alloflow-word-wall-credit:not(#allo-ink-none) { color:#cbd5e1 !important; }
+                      html[data-alloflow-theme="sepia"] .alloflow-word-wall-card:not(#allo-ink-none) { background:#fdf6e3 !important; border-color:#8b6f4a !important; }
+                      html[data-alloflow-theme="sepia"] .alloflow-word-wall-term:not(#allo-ink-none), html[data-alloflow-theme="sepia"] .alloflow-word-wall-term *:not(#allo-ink-none) { color:#4a3728 !important; }
+                      html[data-alloflow-theme="sepia"] .alloflow-word-wall-def:not(#allo-ink-none), html[data-alloflow-theme="sepia"] .alloflow-word-wall-def *:not(#allo-ink-none), html[data-alloflow-theme="sepia"] .alloflow-word-wall-credit:not(#allo-ink-none) { color:#5b4636 !important; }
+                      html[data-alloflow-theme="hc"] .alloflow-word-wall-card:not(#allo-ink-none) { background:#ffffff !important; border:3px solid #000000 !important; }
+                      html[data-alloflow-theme="hc"] :is(.alloflow-word-wall-term,.alloflow-word-wall-def,.alloflow-word-wall-credit):not(#allo-ink-none), html[data-alloflow-theme="hc"] :is(.alloflow-word-wall-term,.alloflow-word-wall-def) *:not(#allo-ink-none) { color:#000000 !important; }
+                    }
                     @media print {
                       .alloflow-word-wall-section { padding:0 !important; border:0 !important; break-inside:auto !important; }
                       .alloflow-word-wall-page { grid-template-columns:minmax(0,1fr); gap:0.18in; margin:0; break-inside:avoid; page-break-inside:avoid; break-after:page; page-break-after:always; }
@@ -1372,6 +1499,9 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       .alloflow-word-wall-card img { max-height:var(--wall-picture-height); width:auto; height:auto; }
                       .alloflow-word-wall-def { font-size:12pt; line-height:1.3; color:#000; }
                       .alloflow-word-wall-credit { font-size:9pt; line-height:1.3; color:#000; }
+                      html[data-alloflow-theme] .alloflow-word-wall-card:not(#allo-ink-none) { background:#ffffff !important; border-color:#000000 !important; }
+                      html[data-alloflow-theme] .alloflow-word-wall-card :is(.alloflow-word-wall-term,.alloflow-word-wall-def,.alloflow-word-wall-credit):not(#allo-ink-none),
+                      html[data-alloflow-theme] .alloflow-word-wall-card :is(.alloflow-word-wall-term,.alloflow-word-wall-def,.alloflow-word-wall-credit) *:not(#allo-ink-none) { color:#000000 !important; }
                     }
                   </style>
                   <div class="section alloflow-word-wall-section alloflow-word-wall-sheet" id="${_escTxt(item.id)}" style="border-left:4px solid #059669;border-radius:12px;">
@@ -1414,18 +1544,45 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   <style>
                     .alloflow-glossary-worksheet [data-glossary-worksheet-words],.alloflow-glossary-worksheet [data-glossary-worksheet-definitions] { min-width:0; overflow-wrap:anywhere; }
                     .alloflow-glossary-worksheet li,.alloflow-glossary-worksheet label,.alloflow-glossary-worksheet strong { min-width:0; max-width:100%; }
-                    .alloflow-glossary-worksheet [data-gloss-def-item].is-used-def { opacity:0.55; transition:opacity .15s; }
-                    .alloflow-glossary-worksheet .interactive-blank.is-duplicate-letter { border-color:#d97706 !important; background:#fffbeb !important; color:#92400e !important; }
+                    .alloflow-glossary-worksheet [data-gloss-def-item].is-used-def { opacity:0.72; text-decoration:line-through; transition:opacity .15s; }
+                    .alloflow-glossary-worksheet .interactive-blank.is-duplicate-letter { border-color:#b45309 !important; background:#fffbeb !important; color:#92400e !important; }
                     .alloflow-glossary-worksheet .interactive-blank.is-match-correct { border-color:#047857 !important; background:#ecfdf5 !important; color:#065f46 !important; }
-                    .alloflow-glossary-worksheet .interactive-blank.is-match-wrong { border-color:#dc2626 !important; background:#fef2f2 !important; color:#991b1b !important; }
-                    .alloflow-gm-controls button { padding:8px 14px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; font-weight:700; cursor:pointer; background:#f8fafc; color:#334155; }
-                    .alloflow-gm-controls .alloflow-gm-check-btn { background:#059669; border-color:#047857; color:#ffffff; }
-                    html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .alloflow-gm-status { color:#f8fafc !important; }
-                    html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .alloflow-gm-reset-btn { background:#1e293b !important; color:#f8fafc !important; border-color:#64748b !important; }
-                    html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .interactive-blank.is-duplicate-letter { background:#451a03 !important; color:#fde68a !important; border-color:#f59e0b !important; }
-                    html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .interactive-blank.is-match-correct { background:#064e3b !important; color:#a7f3d0 !important; border-color:#34d399 !important; }
-                    html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .interactive-blank.is-match-wrong { background:#7f1d1d !important; color:#fecaca !important; border-color:#f87171 !important; }
-                    @media print { .alloflow-glossary-worksheet { padding:0 !important; border:0 !important; break-inside:auto !important; } .alloflow-gm-controls { display:none !important; } }
+                    .alloflow-glossary-worksheet .interactive-blank.is-match-wrong { border-color:#b91c1c !important; background:#fef2f2 !important; color:#991b1b !important; }
+                    .alloflow-gm-controls button { min-height:44px; padding:8px 16px; border:1px solid #94a3b8; border-radius:8px; font:inherit; font-weight:700; cursor:pointer; background:#f8fafc; color:#1e293b; }
+                    .alloflow-gm-controls .alloflow-gm-check-btn { background:#047857; border-color:#065f46; color:#ffffff; }
+                    .alloflow-gm-controls button:focus-visible, .alloflow-glossary-worksheet .interactive-blank:focus-visible, .alloflow-glossary-worksheet .interactive-textarea:focus-visible { outline:3px solid #1e40af; outline-offset:2px; }
+                    @media screen {
+                      html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .alloflow-gm-status:not(#allo-ink-none) { color:#f8fafc !important; }
+                      html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .alloflow-gm-check-btn { background:#047857 !important; color:#ffffff !important; border-color:#34d399 !important; }
+                      html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .alloflow-gm-reset-btn { background:#1e293b !important; color:#f8fafc !important; border-color:#64748b !important; }
+                      html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .interactive-blank { background:#0f172a !important; color:#f8fafc !important; border-color:#64748b !important; }
+                      html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .interactive-blank.is-duplicate-letter { background:#451a03 !important; color:#fde68a !important; border-color:#f59e0b !important; }
+                      html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .interactive-blank.is-match-correct { background:#064e3b !important; color:#a7f3d0 !important; border-color:#34d399 !important; }
+                      html[data-alloflow-theme="dark"] .alloflow-glossary-worksheet .interactive-blank.is-match-wrong { background:#7f1d1d !important; color:#fecaca !important; border-color:#f87171 !important; }
+                      html[data-alloflow-theme="sepia"] .alloflow-glossary-worksheet .alloflow-gm-status:not(#allo-ink-none) { color:#4a3728 !important; }
+                      html[data-alloflow-theme="sepia"] .alloflow-glossary-worksheet .alloflow-gm-check-btn { background:#6e5636 !important; color:#fdf6e3 !important; border-color:#4a3728 !important; }
+                      html[data-alloflow-theme="sepia"] .alloflow-glossary-worksheet .alloflow-gm-reset-btn { background:#ede0c4 !important; color:#4a3728 !important; border-color:#b69f74 !important; }
+                      html[data-alloflow-theme="sepia"] .alloflow-glossary-worksheet .interactive-blank { background:#fdf6e3 !important; color:#4a3728 !important; border-color:#8b6f4a !important; }
+                      html[data-alloflow-theme="sepia"] .alloflow-glossary-worksheet .interactive-blank.is-duplicate-letter { background:#fef3c7 !important; color:#78350f !important; border-color:#b45309 !important; }
+                      html[data-alloflow-theme="sepia"] .alloflow-glossary-worksheet .interactive-blank.is-match-correct { background:#ecfdf5 !important; color:#065f46 !important; border-color:#047857 !important; }
+                      html[data-alloflow-theme="sepia"] .alloflow-glossary-worksheet .interactive-blank.is-match-wrong { background:#fef2f2 !important; color:#991b1b !important; border-color:#b91c1c !important; }
+                      html[data-alloflow-theme="hc"] .alloflow-glossary-worksheet .alloflow-gm-status:not(#allo-ink-none) { color:#000000 !important; }
+                      html[data-alloflow-theme="hc"] .alloflow-glossary-worksheet .alloflow-gm-check-btn { background:#000000 !important; color:#ffff00 !important; border:2px solid #000000 !important; }
+                      html[data-alloflow-theme="hc"] .alloflow-glossary-worksheet .alloflow-gm-reset-btn { background:#ffffff !important; color:#000000 !important; border:2px solid #000000 !important; }
+                      html[data-alloflow-theme="hc"] .alloflow-glossary-worksheet .interactive-blank { background:#ffffff !important; color:#000000 !important; border:2px solid #000000 !important; }
+                      html[data-alloflow-theme="hc"] .alloflow-glossary-worksheet .interactive-blank.is-duplicate-letter { background:#ffff00 !important; color:#000000 !important; border:3px double #000000 !important; }
+                      html[data-alloflow-theme="hc"] .alloflow-glossary-worksheet .interactive-blank.is-match-correct { background:#e0ffe0 !important; color:#000000 !important; border:3px solid #000000 !important; }
+                      html[data-alloflow-theme="hc"] .alloflow-glossary-worksheet .interactive-blank.is-match-wrong { background:#ffe0e0 !important; color:#000000 !important; border:3px dashed #000000 !important; }
+                      html[data-alloflow-theme="hc"] .alloflow-glossary-worksheet [data-gloss-def-item].is-used-def { opacity:1 !important; text-decoration:line-through !important; }
+                    }
+                    @media print {
+                      .alloflow-glossary-worksheet { padding:0 !important; border:0 !important; break-inside:auto !important; }
+                      .alloflow-gm-controls { display:none !important; }
+                      html[data-alloflow-theme] .alloflow-glossary-worksheet:not(#allo-ink-none),
+                      html[data-alloflow-theme] .alloflow-glossary-worksheet .interactive-blank:not(#allo-ink-none),
+                      html[data-alloflow-theme] .alloflow-glossary-worksheet .interactive-textarea:not(#allo-ink-none) { background:#ffffff !important; color:#000000 !important; border-color:#64748b !important; }
+                      html[data-alloflow-theme] .alloflow-glossary-worksheet *:not(#allo-ink-none) { color:#000000 !important; }
+                    }
                   </style>
                   <div class="section alloflow-glossary-worksheet" id="${_escTxt(item.id)}" data-glossary-worksheet="${_glossWorksheetVariant}" style="border-left:4px solid #059669;border-radius:12px;">
                       ${enhancedHeader}
@@ -1443,7 +1600,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               const cardsHtml = `
                   <div role="group" class="alloflow-glossary-card-list" aria-label="${_escTxt(_gl('glossary.export_cards_aria', 'Glossary flash cards'))}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:14px;margin-top:8px;">
                       ${item.data.map((gItem, idx) => {
-                          const translationsHtml = _glossTranslations(gItem).map(value => `<div style="margin-top:4px;font-size:0.85em;"><strong>${_escTxt(value.lang)}:</strong> <span${_glossLangAttrs(value.lang)}>${_escTxt(value.spoken)}</span></div>`).join('');
+                          const translationsHtml = _glossTranslations(gItem).map(value => `<div style="margin-top:4px;font-size:0.85em;"><strong>${_escTxt(value.lang)}:</strong> <span${_glossLangAttrs(value.lang)}>${_glossTranslationHtml(value)}</span></div>`).join('');
                           const imageHtml = gItem.image
                               ? `<img${isWorksheet ? '' : ' loading="lazy"'} src="${_escTxt(gItem.image)}" alt="${_escTxt(glossaryExportImageAlt(gItem))}"${glossaryExportImageAlt(gItem) ? '' : ' role="presentation"'} style="max-width: 100%; max-height: 80px; object-fit: contain; border-radius: 6px; margin-bottom: 8px;"/>`
                                 + (_glossCredit(gItem) ? `<div class="alloflow-glossary-card-credit" style="margin:-4px 0 8px;font-size:max(12px, 0.7em);line-height:1.3;color:#475569;overflow-wrap:anywhere;">${_escTxt(_glossCredit(gItem))}</div>` : '')
@@ -1464,9 +1621,9 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                       ${backContent}
                                   </div>
                                   ${!isWorksheet ? `<div class="alloflow-glossary-card-actions" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-top:1px solid #e2e8f0;background:#f8fafc;justify-content:center;">
-                                    <button type="button" class="flashcard-flip-btn" aria-expanded="false" style="padding:5px 10px;border:1px solid #93c5fd;border-radius:6px;background:#eff6ff;color:#1e40af;font-size:12px;font-weight:700;cursor:pointer;">${_escTxt(_gl('glossary.export_flip_btn', 'Flip card'))}</button>
-                                    <button type="button" class="flashcard-mark-btn" data-status="got-it" aria-pressed="false" style="padding:5px 10px;border:1px solid #86efac;border-radius:6px;background:#f0fdf4;color:#166534;font-size:12px;font-weight:600;cursor:pointer;">${_escTxt(_gl('glossary.export_got_it', 'Got it'))}</button>
-                                    <button type="button" class="flashcard-mark-btn" data-status="learning" aria-pressed="false" style="padding:5px 10px;border:1px solid #fcd34d;border-radius:6px;background:#fffbeb;color:#92400e;font-size:12px;font-weight:600;cursor:pointer;">${_escTxt(_gl('glossary.export_still_learning', 'Still learning'))}</button>
+                                    <button type="button" class="flashcard-flip-btn" aria-expanded="false" style="padding:6px 12px;border:1px solid #93c5fd;border-radius:6px;background:#eff6ff;color:#1e40af;font-size:12px;font-weight:700;cursor:pointer;">${_escTxt(_gl('glossary.export_flip_btn', 'Flip card'))}</button>
+                                    <button type="button" class="flashcard-mark-btn" data-status="got-it" aria-pressed="false" style="padding:6px 12px;border:1px solid #86efac;border-radius:6px;background:#f0fdf4;color:#166534;font-size:12px;font-weight:600;cursor:pointer;">${_escTxt(_gl('glossary.export_got_it', 'Got it'))}</button>
+                                    <button type="button" class="flashcard-mark-btn" data-status="learning" aria-pressed="false" style="padding:6px 12px;border:1px solid #fcd34d;border-radius:6px;background:#fffbeb;color:#92400e;font-size:12px;font-weight:600;cursor:pointer;">${_escTxt(_gl('glossary.export_still_learning', 'Still learning'))}</button>
                                   </div>` : ''}
                               </article>
                           `;
@@ -1475,48 +1632,61 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               `;
               // Teacher tip for paper use; on digital, JS hides the back side until clicked.
               const instructionsHtml = isWorksheet
-                  ? `<div style="background:#fefce8; border-left:4px solid #eab308; padding:12px 16px; border-radius:4px; margin-bottom:16px; font-size:0.9em; color:#713f12; break-inside:avoid;">
+                  ? `<div class="alloflow-glossary-card-instructions" style="background:#fefce8; border-left:4px solid #eab308; padding:12px 16px; border-radius:4px; margin-bottom:16px; font-size:0.9em; color:#713f12; break-inside:avoid;">
                        <strong>${_escTxt(_gl('glossary.export_howto_label', 'How to use:'))}</strong> ${_escTxt(showTranslations ? _gl('glossary.export_howto_paper_translation', "Cut around each card's dashed border. Fold along the middle dashed line so the term shows on one side and the translation on the other.") : _gl('glossary.export_howto_paper_definition', "Cut around each card's dashed border. Fold along the middle dashed line so the term shows on one side and the definition on the other."))}${hasAnyImages ? ' ' + _escTxt(_gl('glossary.export_images_cue', 'Cards with images give visual learners an extra cue.')) : ''}
                      </div>`
-                  : `<div style="background:#eff6ff; border-left:4px solid #2563eb; padding:10px 14px; border-radius:4px; margin-bottom:14px; font-size:0.88em; color:#1e40af;">
+                  : `<div class="alloflow-glossary-card-instructions alloflow-glossary-screen-instructions" style="background:#eff6ff; border-left:4px solid #2563eb; padding:10px 14px; border-radius:4px; margin-bottom:14px; font-size:0.88em; color:#1e40af;">
                        💡 ${_escTxt(showTranslations ? _gl('glossary.export_flip_help_translation', 'Use Flip card (or click a card) to reveal the translation, then mark Got it or Still learning.') : _gl('glossary.export_flip_help_definition', 'Use Flip card (or click a card) to reveal the definition, then mark Got it or Still learning.'))}
                      </div>
-                     <div class="alloflow-glossary-card-controls" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center;">
+                     <div class="alloflow-glossary-card-controls" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center;">
                        <button type="button" class="alloflow-glossary-show-all" style="padding:6px 14px; background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; border-radius:6px; font-size:0.85em; font-weight:600; cursor:pointer;">${_escTxt(_gl('glossary.export_show_all', 'Show all'))}</button>
                        <button type="button" class="alloflow-glossary-hide-all" style="padding:6px 14px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85em; font-weight:600; cursor:pointer;">${_escTxt(_gl('glossary.export_hide_all', 'Hide all'))}</button>
                        <button type="button" class="alloflow-glossary-shuffle" style="padding:6px 14px; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:6px; font-size:0.85em; font-weight:600; cursor:pointer;">🔀 ${_escTxt(_gl('glossary.export_shuffle', 'Shuffle'))}</button>
                        <button type="button" class="alloflow-glossary-filter-learning" aria-pressed="false" style="padding:6px 14px; background:#fffbeb; color:#92400e; border:1px solid #fcd34d; border-radius:6px; font-size:0.85em; font-weight:600; cursor:pointer;">${_escTxt(_gl('glossary.export_review_learning', 'Review still learning'))}</button>
                        <span class="alloflow-glossary-progress" role="status" aria-live="polite" style="font-size:0.85em;font-weight:600;color:#475569;"></span>
-                     </div>`;
+                     </div>
+                     <div class="alloflow-glossary-progress-bar" role="progressbar" aria-label="${_escTxt(_gl('flashcards.study_mastery_progress', 'Mastery progress'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height:8px;width:100%;max-width:420px;border-radius:999px;background:#e2e8f0;border:1px solid #cbd5e1;overflow:hidden;margin-bottom:10px;"><div class="alloflow-glossary-progress-fill" style="height:100%;width:0%;background:#16a34a;transition:width 0.2s ease;"></div></div>
+                     <div class="alloflow-glossary-mastered" role="status" aria-live="polite" hidden data-mastered-tpl="${_escTxt(_gl('flashcards.study_all_mastered', 'All {total} cards mastered!'))}" style="margin-bottom:12px;padding:8px 14px;border-radius:8px;background:#ecfdf5;border:1px solid #10b981;color:#065f46;font-size:0.88em;font-weight:700;"></div>`;
+              const emptyFilterHtml = !isWorksheet
+                  ? `<div class="alloflow-glossary-empty-filter" role="status" aria-live="polite" hidden data-empty-learning="${_escTxt(_gl('glossary.export_empty_learning', 'No cards are marked Still learning yet.'))}" data-empty-all-mastered="${_escTxt(_gl('glossary.export_empty_all_mastered', 'Every card is mastered — none need review!'))}" style="margin-top:12px;padding:18px 14px;border-radius:10px;border:2px dashed #cbd5e1;background:#f8fafc;text-align:center;color:#334155;">
+                       <div class="alloflow-glossary-empty-msg" style="font-weight:600;margin-bottom:10px;"></div>
+                       <button type="button" class="alloflow-glossary-reset-filter" style="min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #2563eb;background:#2563eb;color:#ffffff;font-weight:700;font-size:0.88em;cursor:pointer;">${_escTxt(_gl('flashcards.study_show_all_cards', 'Show all cards'))}</button>
+                     </div>`
+                  : '';
               return `
                   <style>
                     .alloflow-glossary-card { min-width:0; }
+                    .alloflow-glossary-card:focus-visible { outline:3px solid #2563eb; outline-offset:2px; }
                     .alloflow-glossary-card-front,.alloflow-glossary-card-back { min-width:0; overflow-wrap:anywhere; }
                     .alloflow-glossary-card-front > * { min-width:0; max-width:100%; }
-                    .alloflow-glossary-card-controls > button { min-height:44px; max-width:100%; overflow-wrap:anywhere; }
+                    .alloflow-glossary-card-controls > button, .alloflow-glossary-card-actions > button { min-height:44px; max-width:100%; overflow-wrap:anywhere; }
+                    .alloflow-glossary-card-controls > button:focus-visible, .alloflow-glossary-card-actions > button:focus-visible, .alloflow-glossary-reset-filter:focus-visible { outline:3px solid #1e40af; outline-offset:2px; }
                     .alloflow-glossary-card[data-self-check="got-it"] { border-color:#16a34a !important; }
                     .alloflow-glossary-card[data-self-check="learning"] { border-color:#d97706 !important; }
-                    .flashcard-mark-btn[aria-pressed="true"][data-status="got-it"] { background:#16a34a !important; color:#ffffff !important; border-color:#15803d !important; }
-                    .flashcard-mark-btn[aria-pressed="true"][data-status="learning"] { background:#d97706 !important; color:#ffffff !important; border-color:#b45309 !important; }
+                    .flashcard-mark-btn[aria-pressed="true"][data-status="got-it"] { background:#15803d !important; color:#ffffff !important; border-color:#166534 !important; }
+                    .flashcard-mark-btn[aria-pressed="true"][data-status="learning"] { background:#b45309 !important; color:#ffffff !important; border-color:#92400e !important; }
                     .alloflow-glossary-filter-learning[aria-pressed="true"] { background:#92400e !important; color:#ffffff !important; border-color:#78350f !important; }
                     .alloflow-glossary-card.alloflow-fc-filtered-out { display:none !important; }
+                    .alloflow-glossary-mastered[hidden], .alloflow-glossary-empty-filter[hidden] { display:none !important; }
+                    @media (prefers-reduced-motion: reduce) { .alloflow-glossary-progress-fill { transition:none !important; } }
                     @media print {
                       .alloflow-glossary-cards-section { padding:0 !important; border:0 !important; break-inside:auto !important; }
                       .alloflow-glossary-card-list { display:block !important; font-size:11pt !important; line-height:1.35 !important; }
                       .alloflow-glossary-card { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); border-radius:0 !important; overflow:visible !important; margin:0 0 12pt; }
                       .alloflow-glossary-card-front,.alloflow-glossary-card-back { min-width:0; overflow-wrap:anywhere; padding:12pt !important; }
                       .alloflow-glossary-card-back { display:block !important; border-inline-start:2px dashed #777; }
-                      .alloflow-glossary-card-fold, .alloflow-glossary-card-actions, .alloflow-glossary-card-controls, .alloflow-glossary-progress { display:none !important; }
+                      .alloflow-glossary-card-fold, .alloflow-glossary-card-actions, .alloflow-glossary-card-controls, .alloflow-glossary-screen-instructions, .alloflow-glossary-progress, .alloflow-glossary-progress-bar, .alloflow-glossary-mastered, .alloflow-glossary-empty-filter { display:none !important; }
                       .alloflow-glossary-card.alloflow-fc-filtered-out { display:grid !important; }
-                      html[data-alloflow-theme] .alloflow-glossary-card,
-                      html[data-alloflow-theme] .alloflow-glossary-card :is(.alloflow-glossary-card-front,.alloflow-glossary-card-back) { background:#ffffff !important; color:#000000 !important; border-color:#64748b !important; }
-                      html[data-alloflow-theme] .alloflow-glossary-card :is(.alloflow-glossary-card-front,.alloflow-glossary-card-back) * { color:inherit !important; }
+                      html[data-alloflow-theme] .alloflow-glossary-card:not(#allo-ink-none),
+                      html[data-alloflow-theme] .alloflow-glossary-card :is(.alloflow-glossary-card-front,.alloflow-glossary-card-back):not(#allo-ink-none) { background:#ffffff !important; color:#000000 !important; border-color:#64748b !important; }
+                      html[data-alloflow-theme] .alloflow-glossary-card :is(.alloflow-glossary-card-front,.alloflow-glossary-card-back) *:not(#allo-ink-none) { color:#000000 !important; }
                     }
                   </style>
                   <div class="section alloflow-glossary-cards-section" id="${_escTxt(item.id)}" style="border-left:4px solid #059669;border-radius:12px;">
                       ${enhancedHeader}
                       ${instructionsHtml}
                       ${cardsHtml}
+                      ${emptyFilterHtml}
                       ${_glossCreditsHtml}
                       ${wordSearchHtml}
                   </div>
@@ -1613,13 +1783,15 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       .alloflow-glossary-section tr { display: table-row !important; }
                       .alloflow-glossary-section td { display: table-cell !important; }
                       .alloflow-glossary-section td[data-gloss-label]::before { content: none !important; }
-                      html[data-alloflow-theme] .alloflow-glossary-section table :is(thead,tbody,tr,th,td,.gloss-term) { background:#ffffff !important; color:#000000 !important; border-color:#64748b !important; }
+                      html[data-alloflow-theme] .alloflow-glossary-section table :is(thead,tbody,tr,th,td,.gloss-term):not(#allo-ink-none) { background:#ffffff !important; color:#000000 !important; border-color:#64748b !important; }
+                      html[data-alloflow-theme] .alloflow-glossary-section table :is(th,td,.gloss-term) *:not(#allo-ink-none) { color:#000000 !important; }
                     }
                   </style>
                   ${_glossarySelfTest ? `
                     <div class="alloflow-glossary-controls" style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
-                        <button type="button" class="alloflow-glossary-reveal-all" data-glossary-target="${_escTxt(item.id)}" style="padding:6px 12px;font-size:12px;font-weight:600;background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;border-radius:9999px;cursor:pointer;">▾ ${_escTxt(_gl('glossary.export_reveal_all', 'Reveal all'))}</button>
-                        <button type="button" class="alloflow-glossary-hide-all-tbl" data-glossary-target="${_escTxt(item.id)}" style="padding:6px 12px;font-size:12px;font-weight:600;background:white;color:#475569;border:1px solid #cbd5e1;border-radius:9999px;cursor:pointer;">▸ ${_escTxt(_gl('glossary.export_hide_all', 'Hide all'))}</button>
+                        <button type="button" class="alloflow-glossary-reveal-all" data-glossary-target="${_escTxt(item.id)}" style="min-height:44px;padding:6px 14px;font-size:12px;font-weight:600;background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;border-radius:9999px;cursor:pointer;">▾ ${_escTxt(_gl('glossary.export_reveal_all', 'Reveal all'))}</button>
+                        <button type="button" class="alloflow-glossary-hide-all-tbl" data-glossary-target="${_escTxt(item.id)}" style="min-height:44px;padding:6px 14px;font-size:12px;font-weight:600;background:white;color:#475569;border:1px solid #cbd5e1;border-radius:9999px;cursor:pointer;">▸ ${_escTxt(_gl('glossary.export_hide_all', 'Hide all'))}</button>
+                        <span class="alloflow-glossary-selftest-progress" role="status" aria-live="polite" data-revealed-tpl="${_escTxt(_gl('glossary.export_selftest_progress', '{open} / {total} revealed'))}" style="font-size:12px;font-weight:700;color:#065f46;"></span>
                         <span style="font-size:12px;color:#64748b;font-style:italic;">${_escTxt(_gl('glossary.export_selftest_help', 'Self-test: try to recall each definition, then reveal to check.'))}</span>
                     </div>
                   ` : ''}
@@ -1648,7 +1820,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                             <strong class="gloss-term">${_glossTermHtml(gItem)}</strong>
                           </td>
                           <td data-gloss-label="${_lblDef}" style="text-align: ${align}">${_hideCell(_glossDefinitionHtml(gItem))}</td>
-                          ${hasAnyTranslations ? `<td data-gloss-label="${_lblTrans}" style="text-align: ${align}">${_hideCell(_glossTranslations(gItem).map(value => `<strong>${_escTxt(value.lang)}:</strong> <span${_glossLangAttrs(value.lang)}>${_escTxt(value.spoken)}</span>`).join('<br><br>'))}</td>` : ''}
+                          ${hasAnyTranslations ? `<td data-gloss-label="${_lblTrans}" style="text-align: ${align}">${_hideCell(_glossTranslations(gItem).map(value => `<strong>${_escTxt(value.lang)}:</strong> <span${_glossLangAttrs(value.lang)}>${_glossTranslationHtml(value)}</span>`).join('<br><br>'))}</td>` : ''}
                       </tr>
                       `).join('')}
                   </tbody>
@@ -1725,12 +1897,22 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                             var items = sec.querySelectorAll('details.alloflow-glossary-cell');
                             var btnShow = sec.querySelector('.alloflow-glossary-reveal-all');
                             var btnHide = sec.querySelector('.alloflow-glossary-hide-all-tbl');
-                            if (btnShow) btnShow.addEventListener('click', function () { items.forEach(function (d) { d.open = true; }); });
-                            if (btnHide) btnHide.addEventListener('click', function () { items.forEach(function (d) { d.open = false; }); });
+                            var stProg = sec.querySelector('.alloflow-glossary-selftest-progress');
+                            var printState = null;
+                            function updateRevealCount() {
+                                if (!stProg || printState) return;
+                                var openCount = 0;
+                                for (var idx = 0; idx < items.length; idx++) if (items[idx].open) openCount++;
+                                var tpl = stProg.getAttribute('data-revealed-tpl') || '{open} / {total} revealed';
+                                stProg.textContent = items.length ? tpl.replace('{open}', String(openCount)).replace('{total}', String(items.length)) : '';
+                            }
+                            items.forEach(function (d) { d.addEventListener('toggle', updateRevealCount); });
+                            if (btnShow) btnShow.addEventListener('click', function () { items.forEach(function (d) { d.open = true; }); updateRevealCount(); });
+                            if (btnHide) btnHide.addEventListener('click', function () { items.forEach(function (d) { d.open = false; }); updateRevealCount(); });
+                            updateRevealCount();
                             // Closed details are not printable content in Chromium,
                             // even when their child has display:block. Reveal only
                             // for the print lifecycle and then restore each choice.
-                            var printState = null;
                             function preparePrint() {
                                 if (printState) return;
                                 printState = Array.prototype.map.call(items, function (d) { return d.open; });
@@ -7082,7 +7264,7 @@ function projectStudentGuideData(data, mode) {
           saveWorkTitle: 'Save your work', saveWorkDescription: 'Enter a name or nickname so your teacher can identify this submission.', saveWorkConfirm: 'Save work', saveAnswersTitle: 'Save your answers', saveAnswersDescription: 'Enter a name or nickname so your teacher can identify this answer file.', saveAnswersConfirm: 'Save answers', cancel: 'Cancel', saveMyAnswers: 'Save my answers', savedAnswers: 'Saved! Send the file to your teacher', saveErrorPrefix: 'Could not save your answers: ',
           saveToolsLabel: 'Save and submit your work', doneTitle: 'Done with your work?', answerFileDescription: 'Save a file of your answers and send it to your teacher.', answerFileHelp: 'Saves a .json file your teacher opens in AlloFlow.', encryptedMailboxDescription: 'Send your encrypted work directly to your teacher’s Class Mailbox. If sending fails, an encrypted file downloads instead.', encryptedFileDescription: 'Save an encrypted file with your answers and send it to your teacher.', encryptionHelp: 'Your responses are encrypted with your class key. Only your teacher can open them.', saveMyWork: 'Save my work', saving: 'Saving…', savedDownload: 'Saved — download started', saveAgain: 'Save my work again', saveUnavailable: 'Save unavailable (key missing)', encryptionUnavailable: 'Encryption is not available in this browser. Use a newer browser to save submissions.', sending: 'Sending to your teacher…', sent: 'Sent to your teacher', sentToTeacher: 'Your encrypted work was sent to your teacher', sendAgain: 'Send my work again', mailboxFallback: 'Could not reach your teacher’s Class Mailbox. An encrypted file will download instead; send that file to your teacher.', workSaveErrorPrefix: 'Could not save your work: ',
           skipToContent: 'Skip to content', readingToolsLabel: 'Reading and annotation tools', toolsLabel: 'Tools', accessibilityInfoLabel: 'Accessibility information', accessibilityTitle: 'Accessibility features', accessibilityDescription: 'This document includes semantic structure, heading hierarchy, table headers, landmarks, language metadata, logical reading order, and print-optimized layout. This is not an independently validated WCAG or PDF/UA conformance claim; verify it with an accessibility checker before relying on it for compliance. Created with AlloFlow.', submissionFor: 'Submission for {name}', worksheetLabel: 'Worksheet', savedLabel: 'Saved', encryptedClassKey: 'Encrypted with class key', encryptedFileHelp: 'This file contains encrypted responses. Open it in AlloFlow (Document Builder → Import submissions) with the matching class key file to decrypt it.', resourceIdLabel: 'Resource ID', printLinksTitle: 'Web links for this resource',
-          hudJumpSection: 'Jump to section', hudAllSections: 'All sections ({n})', hudStepMode: 'Step-by-step', hudStepModeTitle: 'Toggle between viewing all sections and one section at a time', hudPrevStep: 'Previous', hudNextStep: 'Next', hudPinReading: 'Pin reading', hudPinReadingTitle: 'Pin reading and glossary beside activities on wide screens', hudAnsweredCount: '{done} / {total} answered', hudAutosaveOn: 'Autosave: {name}', hudOneTimeMode: 'One-time session', hudPrint: 'Print', hudSaveJump: 'Save', savedLearnersLabel: 'Continue as a previous learner on this device:', unansweredSaveNotice: '{n} item(s) still unanswered. You can save now or click Cancel to finish first.', glossaryTermLabel: 'Glossary term definition', closeDefinition: 'Close definition', dbqStatsCounter: '{words} words · {paras} paragraphs',
+          hudJumpSection: 'Jump to section', hudAllSections: 'All sections ({n})', hudStepMode: 'Step-by-step', hudStepModeTitle: 'Toggle between viewing all sections and one section at a time', hudPrevStep: 'Previous', hudNextStep: 'Next', hudPinReading: 'Pin reading', hudPinReadingTitle: 'Pin reading and glossary beside activities on wide screens', hudAnsweredCount: '{done} / {total} answered', hudAutosaveOn: 'Autosave: {name}', hudOneTimeMode: 'One-time session', hudPrint: 'Print', hudSaveJump: 'Save', savedLearnersLabel: 'Continue as a previous learner on this device:', unansweredSaveNotice: '{n} item(s) still unanswered. You can save now or click Cancel to finish first.', glossaryTermLabel: 'Glossary term definition', closeDefinition: 'Close definition', seeInGlossary: 'See in glossary', dbqStatsCounter: '{words} words · {paras} paragraphs',
           rtTheme: "Theme", rtLight: "Light", rtDark: "Dark", rtSepia: "Sepia", rtHighContrast: "High Contrast", rtThemeAria: "Reading theme", rtLightTitle: "Light (teacher default)", rtDarkTitle: "Dark mode", rtSepiaTitle: "Sepia (warm, low-glare)", rtHcTitle: "High Contrast (WCAG AAA)", rtFont: "Font", rtFontAria: "Font family", rtFontAlways: "Always available", rtFontInternet: "Needs internet", rtFontThisDoc: "This document", rtFontDocument: "Document font ({font})", rtFontOriginal: "Original", rtFontSans: "Sans", rtFontReadable: "Readable (Verdana)", rtFontHumanist: "Humanist (Tahoma)", rtFontSerif: "Serif (Georgia)", rtFontBookSerif: "Book serif (Palatino)", rtFontRounded: "Rounded (Trebuchet)", rtFontDyslexia: "Dyslexia-friendly (Comic Sans)", rtFontMono: "Monospace", rtText: "Text", rtTextAria: "Text display", rtSmaller: "Smaller text", rtResetSize: "Back to normal text size", rtLarger: "Larger text", rtSpacing: "Spacing", rtLineSpacing: "Line spacing", rtLineSpacingTitle: "Cycle line spacing", rtLetter: "Letter", rtLetterSpacing: "Letter spacing", rtLetterSpacingTitle: "Cycle letter spacing", rtGuide: "Guide", rtGuideAria: "Reading guide", rtOff: "Off", rtLine: "Line", rtFocus: "Focus", rtGuideOffTitle: "Turn reading guide off", rtGuideLineTitle: "Line reader follows your pointer", rtGuideFocusTitle: "Focus mask follows your pointer", rtAnnotate: "Annotate", rtAnnoAria: "Annotations", rtNote: "Note", rtHighlight: "Highlight", rtVoice: "Voice", rtDraw: "Draw", rtUndo: "Undo", rtEraseMine: "Erase my marks", rtList: "List", rtSaveMine: "Save mine", rtNoteTitle: "Add a sticky note", rtHighlightTitle: "Highlight text", rtVoiceTitle: "Voice note: click to start recording (max 60s, stays on your device)", rtDrawTitle: "Draw: press and drag to draw freehand on the page", rtUndoTitle: "Undo last annotation (Ctrl/Cmd+Z)", rtEraseMineTitle: "Erase everything you have marked on this page. Your teacher's marks stay.", rtListTitle: "Show all annotations", rtSaveMineTitle: "Download my annotations as JSON", rtPen: "Pen:", rtSize: "Size:", rtThin: "Thin", rtMedium: "Medium", rtThick: "Thick", rtThinTitle: "Thin pen", rtMediumTitle: "Medium pen", rtThickTitle: "Thick pen", rtPenRed: "Red pen", rtPenBlue: "Blue pen", rtPenGreen: "Green pen", rtPenYellow: "Yellow pen", rtPenBlack: "Black pen", rtNoteColor: "Note color:", rtNoteYellow: "Yellow note", rtNoteGreen: "Green note", rtNoteBlue: "Blue note", rtNotePink: "Pink note", rtHighlightColor: "Highlight color:", rtHlYellow: "Yellow highlight", rtHlGreen: "Green highlight", rtHlBlue: "Blue highlight", rtHlPink: "Pink highlight", rtNoReadAloud: "Browser read-aloud is not available here.", rtAnnoSaveFailed: "Could not save annotations. Try a different browser.", rtMicDenied: "Microphone access was denied. Allow microphone access in your browser settings to record voice notes.", rtNoAnnotations: "No annotations to save yet — add a note or highlight first.", rtVoiceTooLong: "Voice note too long to save (over 500KB). Try a shorter clip.", rtVoiceUnsupportedBrowser: "Voice recording is not supported in this browser.", rtVoiceUnsupportedDevice: "Voice recording is not supported on this device.", rtVoiceEmpty: "Voice recording was empty.",
           rtReadAloud: "Read aloud", rtStopReadAloud: "Stop read aloud", rtTeacherNote: "Teacher note", rtYourNote: "Your note", rtCloseNote: "Close note", rtStickyNote: "Sticky note: {content}", rtStickyNoteFrom: "Sticky note from {author}: {content}", rtEmptyNote: "(empty)", rtVoiceNote: "Voice note", rtVoiceNoteFrom: "Voice note from {author}", rtTeacherVoiceNote: "Teacher voice note", rtCloseVoiceNote: "Close voice note", rtDrawing: "Drawing", rtDrawingFrom: "Drawing from {author}", rtTeacherFeedback: "Teacher feedback", rtYou: "You", rtEraseNothing: "Nothing to erase yet. Your highlights, notes and drawings will show up here.", rtEraseOne: "Erase your 1 mark on this page. Your teacher’s marks stay.", rtEraseCount: "Erase all {count} of your own marks on this page. Your teacher’s marks stay.", rtNoteToolActive: "Note tool active. Press Enter here to add a note.", rtHighlightToolActive: "Highlight tool active. Select text, then press Enter to highlight it.", rtSaveNote: "Save note", rtSaveClose: "Save and close", rtDeleteNote: "Delete note", rtDelete: "Delete", rtNoteContent: "Note content", rtRemoveAnnoTitle: "Remove all of your annotations?", rtRemoveAnnoOne: "This will permanently remove 1 note, highlight, sticker, or voice note. Teacher annotations will stay.", rtRemoveAnnoMany: "This will permanently remove {count} notes, highlights, stickers, and voice notes. Teacher annotations will stay.", rtRemoveAnnoConfirm: "Remove my annotations", rtConfirmTitle: "Please confirm", rtContinue: "Continue", rtCharLimit: "Character limit reached. Edit your response to make room for more text.",
           rtDownloadRequested: "Download requested — check your Downloads", rtDownloadFramedHelp: "If no file appeared, this page may be inside a system that blocks downloads. Open it in its own tab, then save again.", rtOpenInOwnTab: "Open this page in its own tab", rtNoStorage: "This browser will not keep your work on this device. Use Save my answers before you close the page.",
@@ -7833,8 +8015,14 @@ function projectStudentGuideData(data, mode) {
           .interactive-textarea:focus { outline: 2px solid #6366f1; border-color: #6366f1; }
           .interactive-blank { border: none; border-bottom: 2px solid #cbd5e1; padding: 0 5px; background: transparent; font-family: inherit; width: 150px; transition: border-color 0.2s; font-weight: bold; color: #1e40af; }
           .interactive-blank:focus { border-bottom-color: #4f46e5; outline: 2px solid #4f46e5; outline-offset: 2px; }
+          .alloflow-cloze-input::placeholder { color: #64748b; opacity: 1; }
           .alloflow-cloze-input.is-cloze-correct { border-bottom-color: #16a34a !important; background: #f0fdf4 !important; color: #14532d !important; }
           .alloflow-cloze-input.is-cloze-wrong { border-bottom-color: #dc2626 !important; background: #fef2f2 !important; color: #991b1b !important; }
+          .alloflow-cloze-chip:hover { background: #dbeafe !important; border-color: #1d4ed8 !important; }
+          .alloflow-cloze-chip:focus-visible, .alloflow-cloze-check-btn:focus-visible, .alloflow-cloze-reset-btn:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+          .alloflow-cloze-chip.alloflow-cloze-chip-used { background: #e2e8f0 !important; border-color: #64748b !important; border-style: dashed !important; color: #334155 !important; text-decoration: line-through; opacity: 0.82; }
+          .alloflow-cloze-check-btn:hover { background: #1e40af !important; }
+          .alloflow-cloze-reset-btn:hover { background: #e2e8f0 !important; }
           .alloflow-response-group { border: 0; padding: 0; margin: 0.75rem 0; min-width: 0; break-inside: avoid; }
           .alloflow-response-group legend { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.35rem; padding: 0; color: inherit; }
           .alloflow-choice-label { display: inline-flex; align-items: center; gap: 7px; margin: 0 0.75rem 0.4rem 0; line-height: 1.45; }
@@ -8282,10 +8470,18 @@ function projectStudentGuideData(data, mode) {
           html[data-alloflow-theme="dark"] .interactive-blank { color: #93c5fd !important; border-bottom-color: #475569 !important; }
           html[data-alloflow-theme="dark"] input.alloflow-response-input, html[data-alloflow-theme="dark"] .alloflow-response-select { background: #0f172a !important; color: #ffffff !important; border-color: #64748b !important; }
           html[data-alloflow-theme="dark"] .alloflow-cloze-input { background: #0f172a !important; color: #f8fafc !important; border-bottom-color: #60a5fa !important; }
+          html[data-alloflow-theme="dark"] .alloflow-cloze-input::placeholder { color: #94a3b8; opacity: 1; }
+          html[data-alloflow-theme="dark"] .alloflow-cloze-input.is-cloze-wrong::placeholder { color: #fecaca; opacity: 0.9; }
+          html[data-alloflow-theme="dark"] .alloflow-cloze-num { color: #cbd5e1 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-cloze-instructions { background: #1e293b !important; color: #e2e8f0 !important; border-left-color: #60a5fa !important; }
           html[data-alloflow-theme="dark"] .alloflow-cloze-input.is-cloze-correct { background: #064e3b !important; color: #a7f3d0 !important; border-bottom-color: #34d399 !important; }
           html[data-alloflow-theme="dark"] .alloflow-cloze-input.is-cloze-wrong { background: #7f1d1d !important; color: #fecaca !important; border-bottom-color: #f87171 !important; }
           html[data-alloflow-theme="dark"] .alloflow-cloze-word-bank { background: #1e293b !important; border-color: #60a5fa !important; color: #f8fafc !important; }
-          html[data-alloflow-theme="dark"] .alloflow-cloze-chip { background: #0f172a !important; color: #f8fafc !important; border-color: #60a5fa !important; }
+          html[data-alloflow-theme="dark"] .alloflow-cloze-bank-title { color: #93c5fd !important; }
+          html[data-alloflow-theme="dark"] .alloflow-cloze-chip, html[data-alloflow-theme="dark"] .alloflow-cloze-chip-static { background: #0f172a !important; color: #f8fafc !important; border-color: #60a5fa !important; }
+          html[data-alloflow-theme="dark"] .alloflow-cloze-chip:hover { background: #1e3a8a !important; color: #ffffff !important; }
+          html[data-alloflow-theme="dark"] .alloflow-cloze-chip.alloflow-cloze-chip-used { background: #1e293b !important; color: #cbd5e1 !important; border-color: #64748b !important; }
+          html[data-alloflow-theme="dark"] .alloflow-cloze-check-btn { background: #2563eb !important; color: #ffffff !important; border-color: #60a5fa !important; }
           html[data-alloflow-theme="dark"] .alloflow-cloze-reset-btn { background: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }
           html[data-alloflow-theme="dark"] .alloflow-cloze-results { color: #f8fafc !important; }
           html[data-alloflow-theme="dark"] .mcq-label { color: #ffffff !important; }
@@ -8316,13 +8512,33 @@ function projectStudentGuideData(data, mode) {
           html[data-alloflow-theme="dark"] .alloflow-glossary-card-front { background: #1e293b !important; color: #ffffff !important; }
           html[data-alloflow-theme="dark"] .alloflow-glossary-card-back { background: #0f172a !important; color: #ffffff !important; }
           html[data-alloflow-theme="dark"] .alloflow-glossary-card-fold { background: #0f172a !important; color: #94a3b8 !important; border-top-color: #334155 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-card-actions { background: #0f172a !important; border-top-color: #334155 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-card-actions .flashcard-flip-btn { background: #1e3a8a !important; color: #dbeafe !important; border-color: #3b82f6 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-card-actions .flashcard-mark-btn[data-status="got-it"] { background: #064e3b !important; color: #a7f3d0 !important; border-color: #10b981 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-card-actions .flashcard-mark-btn[data-status="got-it"][aria-pressed="true"] { background: #10b981 !important; color: #022c22 !important; border-color: #34d399 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-card-actions .flashcard-mark-btn[data-status="learning"] { background: #451a03 !important; color: #fde68a !important; border-color: #f59e0b !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-card-actions .flashcard-mark-btn[data-status="learning"][aria-pressed="true"] { background: #f59e0b !important; color: #1c1917 !important; border-color: #fbbf24 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-card-instructions { background: #172554 !important; color: #dbeafe !important; border-left-color: #60a5fa !important; }
           html[data-alloflow-theme="dark"] .alloflow-glossary-show-all { background: #1e3a8a !important; color: #bfdbfe !important; border-color: #2563eb !important; }
           html[data-alloflow-theme="dark"] .alloflow-glossary-hide-all { background: #334155 !important; color: #cbd5e1 !important; border-color: #475569 !important; }
           html[data-alloflow-theme="dark"] .alloflow-glossary-shuffle { background: #78350f !important; color: #fde68a !important; border-color: #d97706 !important; }
-          html[data-alloflow-theme="dark"] .alloflow-glossary-cell details summary { background: #064e3b !important; color: #a7f3d0 !important; border-color: #059669 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-filter-learning { background: #451a03 !important; color: #fde68a !important; border-color: #f59e0b !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-filter-learning[aria-pressed="true"] { background: #f59e0b !important; color: #111827 !important; border-color: #fbbf24 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-progress, html[data-alloflow-theme="dark"] .alloflow-glossary-selftest-progress { color: #e2e8f0 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-progress-bar { background: #334155 !important; border-color: #475569 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-progress-fill { background: #34d399 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-mastered { background: #064e3b !important; color: #a7f3d0 !important; border-color: #10b981 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-empty-filter { background: #1e293b !important; color: #e2e8f0 !important; border-color: #475569 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-reset-filter { background: #1e3a8a !important; color: #dbeafe !important; border-color: #3b82f6 !important; }
+          html[data-alloflow-theme="dark"] details.alloflow-glossary-cell > summary, html[data-alloflow-theme="dark"] .alloflow-glossary-cell details summary { background: #064e3b !important; color: #a7f3d0 !important; border-color: #059669 !important; }
           html[data-alloflow-theme="dark"] .alloflow-glossary-controls button { background: #1e293b !important; color: #cbd5e1 !important; border-color: #475569 !important; }
           html[data-alloflow-theme="dark"] .alloflow-glossary-controls .alloflow-glossary-reveal-all { background: #064e3b !important; color: #a7f3d0 !important; border-color: #059669 !important; }
-          html[data-alloflow-theme="dark"] .alloflow-glossary-controls span { color: #94a3b8 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-controls span { color: #cbd5e1 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-bilingual th, html[data-alloflow-theme="dark"] .alloflow-glossary-bilingual td { border-color: #475569 !important; color: #e2e8f0 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-bilingual thead th { background: #064e3b !important; color: #a7f3d0 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-bilingual tbody tr { background-color: #1e293b !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-bilingual tbody tr:nth-child(even) { background-color: #0f172a !important; }
+          html[data-alloflow-theme="dark"] .alloflow-glossary-bilingual tbody th { color: #a7f3d0 !important; }
           html[data-alloflow-theme="dark"] .alloflow-glossary-section table { box-shadow: 0 1px 3px rgba(0,0,0,0.4); border-color: #334155 !important; }
           html[data-alloflow-theme="dark"] .alloflow-glossary-section thead tr { background: linear-gradient(180deg, #064e3b, #022c22) !important; }
           html[data-alloflow-theme="dark"] .alloflow-glossary-section thead th { color: #a7f3d0 !important; border-bottom: 2px solid #065f46 !important; }
@@ -8408,13 +8624,20 @@ function projectStudentGuideData(data, mode) {
           html[data-alloflow-theme="sepia"] tbody tr:hover { background: #ede0c4 !important; }
           html[data-alloflow-theme="sepia"] .interactive-textarea { background: #fdf6e3 !important; color: #5b4636 !important; }
           html[data-alloflow-theme="sepia"] input.alloflow-response-input, html[data-alloflow-theme="sepia"] .alloflow-response-select { background: #fdf6e3 !important; color: #5b4636 !important; border-color: #a58b62 !important; }
-          html[data-alloflow-theme="sepia"] .alloflow-cloze-input { background: #fdf6e3 !important; color: #5b4636 !important; border-bottom-color: #a58b62 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-input { background: #fdf6e3 !important; color: #3d2e1e !important; border-bottom-color: #8c7352 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-input::placeholder { color: #5b4636; opacity: 0.85; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-num { color: #4a3a2a !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-instructions { background: #f5ecd9 !important; color: #3d2e1e !important; border-left-color: #8c7352 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-cloze-input.is-cloze-correct { background: #ecfdf5 !important; color: #065f46 !important; border-bottom-color: #047857 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-cloze-input.is-cloze-wrong { background: #fef2f2 !important; color: #991b1b !important; border-bottom-color: #b91c1c !important; }
-          html[data-alloflow-theme="sepia"] .alloflow-cloze-word-bank { background: #ede0c4 !important; border-color: #a58b62 !important; color: #4a3a2a !important; }
-          html[data-alloflow-theme="sepia"] .alloflow-cloze-chip { background: #fdf6e3 !important; color: #4a3a2a !important; border-color: #a58b62 !important; }
-          html[data-alloflow-theme="sepia"] .alloflow-cloze-reset-btn { background: #ede0c4 !important; color: #4a3a2a !important; border-color: #a58b62 !important; }
-          html[data-alloflow-theme="sepia"] .alloflow-cloze-results { color: #4a3a2a !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-word-bank { background: #ede0c4 !important; border-color: #8c7352 !important; color: #3d2e1e !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-bank-title { color: #3d2e1e !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-chip, html[data-alloflow-theme="sepia"] .alloflow-cloze-chip-static { background: #fdf6e3 !important; color: #3d2e1e !important; border-color: #8c7352 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-chip:hover { background: #e2d2b0 !important; color: #2a1f13 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-chip.alloflow-cloze-chip-used { background: #e5d6b8 !important; color: #4a3a2a !important; border-color: #8c7352 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-check-btn { background: #4a3a2a !important; color: #fdf6e3 !important; border-color: #3d2e1e !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-reset-btn { background: #ede0c4 !important; color: #3d2e1e !important; border-color: #8c7352 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-cloze-results { color: #3d2e1e !important; }
           html[data-alloflow-theme="sepia"] .alloflow-reading-tools { background: rgba(245,236,217,0.96); border-bottom-color: #d4c5a0; }
           html[data-alloflow-theme="sepia"] .alloflow-reading-tools-group { background: #fdf6e3; border-color: #d4c5a0; }
           html[data-alloflow-theme="sepia"] .alloflow-reading-tools-label { background: #ede0c4; color: #6b5334; border-right-color: #d4c5a0; }
@@ -8427,13 +8650,30 @@ function projectStudentGuideData(data, mode) {
           html[data-alloflow-theme="sepia"] .alloflow-glossary-card-front { background: #fdf6e3 !important; color: #5b4636 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-glossary-card-back { background: #f5ecd9 !important; color: #5b4636 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-glossary-card-fold { background: #f5ecd9 !important; color: #5b4636 !important; border-top-color: #d4c5a0 !important; }
-          html[data-alloflow-theme="sepia"] .alloflow-glossary-show-all { background: #ede0c4 !important; color: #5b4636 !important; border-color: #cbd5e1 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-card-actions { background: #f5ecd9 !important; border-top-color: #d4c5a0 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-card-actions button { background: #fdf6e3 !important; color: #4a3728 !important; border-color: #b69f74 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-card-actions .flashcard-mark-btn[aria-pressed="true"] { background: #6e5636 !important; color: #fdf6e3 !important; border-color: #5b4636 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-card-instructions { background: #f5ecd9 !important; color: #4a3728 !important; border-left-color: #8b6f4a !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-show-all { background: #ede0c4 !important; color: #5b4636 !important; border-color: #c9b791 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-glossary-hide-all { background: #fdf6e3 !important; color: #5b4636 !important; border-color: #d4c5a0 !important; }
-          html[data-alloflow-theme="sepia"] .alloflow-glossary-shuffle { background: #ede0c4 !important; color: #5b4636 !important; border-color: #cbd5e1 !important; }
-          html[data-alloflow-theme="sepia"] .alloflow-glossary-cell details summary { background: #ede0c4 !important; color: #5b4636 !important; border-color: #d4c5a0 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-shuffle { background: #ede0c4 !important; color: #5b4636 !important; border-color: #c9b791 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-filter-learning { background: #fdf6e3 !important; color: #4a3728 !important; border-color: #b69f74 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-filter-learning[aria-pressed="true"] { background: #6e5636 !important; color: #fdf6e3 !important; border-color: #5b4636 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-progress, html[data-alloflow-theme="sepia"] .alloflow-glossary-selftest-progress { color: #4a3728 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-progress-bar { background: #ede0c4 !important; border-color: #c9b791 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-progress-fill { background: #15753d !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-mastered { background: #ede0c4 !important; color: #2f4f2f !important; border-color: #8b6f4a !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-empty-filter { background: #fdf6e3 !important; color: #4a3728 !important; border-color: #c9b791 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-reset-filter { background: #6e5636 !important; color: #fdf6e3 !important; border-color: #5b4636 !important; }
+          html[data-alloflow-theme="sepia"] details.alloflow-glossary-cell > summary, html[data-alloflow-theme="sepia"] .alloflow-glossary-cell details summary { background: #ede0c4 !important; color: #4a3728 !important; border-color: #b69f74 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-glossary-controls button { background: #fdf6e3 !important; color: #5b4636 !important; border-color: #d4c5a0 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-glossary-controls .alloflow-glossary-reveal-all { background: #ede0c4 !important; color: #5b4636 !important; border-color: #d4c5a0 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-glossary-controls span { color: #5b4636 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-bilingual th, html[data-alloflow-theme="sepia"] .alloflow-glossary-bilingual td { border-color: #d4c5a0 !important; color: #5b4636 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-bilingual thead th { background: #ede0c4 !important; color: #4a3728 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-bilingual tbody tr { background-color: #fdf6e3 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-bilingual tbody tr:nth-child(even) { background-color: #f5ecd9 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-glossary-bilingual tbody th { color: #4a3728 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-glossary-section table { border-color: #d4c5a0 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-glossary-section thead tr { background: linear-gradient(180deg, #ede0c4, #e4d3b2) !important; }
           html[data-alloflow-theme="sepia"] .alloflow-glossary-section thead th { color: #5b4636 !important; border-bottom: 2px solid #d4c5a0 !important; }
@@ -8486,6 +8726,15 @@ function projectStudentGuideData(data, mode) {
           html[data-alloflow-theme="hc"] .alloflow-fluency-word.is-stumbled, html[data-alloflow-theme="hc"] .alloflow-fluency-key-stumbled { color: #713f12 !important; }
           html[data-alloflow-theme="hc"] .alloflow-fluency-word.is-missed, html[data-alloflow-theme="hc"] .alloflow-fluency-key-missed { color: #7f1d1d !important; }
           html[data-alloflow-theme="hc"] .alloflow-glossary-section tbody .gloss-term, html[data-alloflow-theme="hc"] .alloflow-glossary-section tbody .gloss-term * { color: #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-glossary-card, html[data-alloflow-theme="hc"] .alloflow-glossary-card-front, html[data-alloflow-theme="hc"] .alloflow-glossary-card-back, html[data-alloflow-theme="hc"] .alloflow-glossary-card-fold, html[data-alloflow-theme="hc"] .alloflow-glossary-card-actions { background: #ffffff !important; color: #000000 !important; border-color: #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-glossary-card-instructions, html[data-alloflow-theme="hc"] .alloflow-glossary-mastered, html[data-alloflow-theme="hc"] .alloflow-glossary-empty-filter { background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-glossary-card-controls button, html[data-alloflow-theme="hc"] .alloflow-glossary-card-actions button, html[data-alloflow-theme="hc"] .alloflow-glossary-controls button, html[data-alloflow-theme="hc"] details.alloflow-glossary-cell > summary { background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-glossary-card-controls button[aria-pressed="true"], html[data-alloflow-theme="hc"] .alloflow-glossary-card-actions button[aria-pressed="true"], html[data-alloflow-theme="hc"] .alloflow-glossary-reset-filter { background: #000000 !important; color: #ffff00 !important; border: 2px solid #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-glossary-progress, html[data-alloflow-theme="hc"] .alloflow-glossary-selftest-progress { color: #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-glossary-progress-bar { background: #ffffff !important; border: 2px solid #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-glossary-progress-fill { background: #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-glossary-bilingual thead th { background: #000000 !important; color: #ffffff !important; border: 2px solid #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-glossary-bilingual tbody th, html[data-alloflow-theme="hc"] .alloflow-glossary-bilingual tbody td { background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; }
           html[data-alloflow-theme="hc"] h1, html[data-alloflow-theme="hc"] h2, html[data-alloflow-theme="hc"] h3, html[data-alloflow-theme="hc"] h4 { color: #000000 !important; }
           html[data-alloflow-theme="hc"] .section, html[data-alloflow-theme="hc"] .card, html[data-alloflow-theme="hc"] .quiz-box, html[data-alloflow-theme="hc"] .alloflow-bs-card { background: #ffffff !important; border: 2px solid #000000 !important; color: #000000 !important; }
           html[data-alloflow-theme="hc"] th { background: #000000 !important; color: #ffffff !important; border: 2px solid #000000 !important; }
@@ -8497,11 +8746,17 @@ function projectStudentGuideData(data, mode) {
           html[data-alloflow-theme="hc"] .interactive-textarea { background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; }
           html[data-alloflow-theme="hc"] input.alloflow-response-input, html[data-alloflow-theme="hc"] .alloflow-response-select { background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; }
           html[data-alloflow-theme="hc"] .alloflow-cloze-input { background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-cloze-input::placeholder { color: #000000; opacity: 1; }
+          html[data-alloflow-theme="hc"] .alloflow-cloze-num { color: #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-cloze-instructions { background: #ffffff !important; color: #000000 !important; border-left: 3px solid #000000 !important; }
           html[data-alloflow-theme="hc"] .alloflow-cloze-input.is-cloze-correct { background: #e0ffe0 !important; color: #000000 !important; border: 3px solid #000000 !important; }
           html[data-alloflow-theme="hc"] .alloflow-cloze-input.is-cloze-wrong { background: #ffe0e0 !important; color: #000000 !important; border: 3px dashed #000000 !important; }
           html[data-alloflow-theme="hc"] .alloflow-cloze-word-bank { background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; }
-          html[data-alloflow-theme="hc"] .alloflow-cloze-chip, html[data-alloflow-theme="hc"] .alloflow-cloze-reset-btn { background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; }
-          html[data-alloflow-theme="hc"] .alloflow-cloze-check-btn { background: #000000 !important; color: #ffffff !important; border: 2px solid #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-cloze-bank-title { color: #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-cloze-chip, html[data-alloflow-theme="hc"] .alloflow-cloze-chip-static, html[data-alloflow-theme="hc"] .alloflow-cloze-reset-btn { background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-cloze-chip:hover { background: #ffff00 !important; color: #000000 !important; }
+          html[data-alloflow-theme="hc"] .alloflow-cloze-chip.alloflow-cloze-chip-used { background: #ffffff !important; color: #000000 !important; border: 2px dashed #000000 !important; opacity: 1; }
+          html[data-alloflow-theme="hc"] .alloflow-cloze-check-btn { background: #000000 !important; color: #ffff00 !important; border: 2px solid #000000 !important; }
           html[data-alloflow-theme="hc"] .alloflow-cloze-results { color: #000000 !important; }
           html[data-alloflow-theme="hc"] .alloflow-reading-tools-group { background: #ffffff; border: 2px solid #000000; }
           html[data-alloflow-theme="hc"] .alloflow-reading-tools-label { background: #ffffff; color: #000000; border-right: 2px solid #000000; }
@@ -8550,7 +8805,8 @@ function projectStudentGuideData(data, mode) {
                when inkGuard sampled the previous theme during a color transition. */
             html[data-alloflow-theme="dark"] .alloflow-glossary-card :is(.alloflow-glossary-card-front,.alloflow-glossary-card-back):not(#allo-ink-none) { color: #ffffff !important; }
             html[data-alloflow-theme="sepia"] .alloflow-glossary-card :is(.alloflow-glossary-card-front,.alloflow-glossary-card-back):not(#allo-ink-none) { color: #5b4636 !important; }
-            html:is([data-alloflow-theme="dark"],[data-alloflow-theme="sepia"]) .alloflow-glossary-card :is(.alloflow-glossary-card-front,.alloflow-glossary-card-back) *:not(#allo-ink-none) { color: inherit !important; }
+            html[data-alloflow-theme="hc"] .alloflow-glossary-card :is(.alloflow-glossary-card-front,.alloflow-glossary-card-back):not(#allo-ink-none) { color: #000000 !important; }
+            html:is([data-alloflow-theme="dark"],[data-alloflow-theme="sepia"],[data-alloflow-theme="hc"]) .alloflow-glossary-card :is(.alloflow-glossary-card-front,.alloflow-glossary-card-back) *:not(#allo-ink-none) { color: inherit !important; }
           }
           /* Theme coverage for export-only chrome and inline-styled resource helpers. */
           html[data-alloflow-theme="dark"] .alloflow-rt-select { background: #1e293b !important; color: #e2e8f0 !important; }
@@ -8638,14 +8894,30 @@ function projectStudentGuideData(data, mode) {
           .alloflow-hud-spacer { flex: 1 1 auto; }
           .alloflow-hud-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 9999px; background: #e2e8f0; color: #0f172a; font-size: 12px; font-weight: 700; white-space: nowrap; }
           .alloflow-resource-wrap[data-alloflow-step-hidden] { display: none; }
-          @media print { .alloflow-resource-wrap[data-alloflow-step-hidden] { display: block !important; } .alloflow-term-popover { display: none !important; } .alloflow-inline-term { border: 0 !important; padding: 0 !important; background: none !important; color: inherit !important; } }
+          @media print { .alloflow-resource-wrap[data-alloflow-step-hidden] { display: block !important; } .alloflow-term-popover { display: none !important; } .alloflow-inline-term { border: 0 !important; padding: 0 !important; background: none !important; color: inherit !important; } html[data-alloflow-theme]:not([data-alloflow-base-theme="dark"]) .section:has(.alloflow-cloze-num):not(#allo-ink-none) { background: #ffffff !important; color: #111827 !important; border-color: #64748b !important; } html[data-alloflow-theme]:not([data-alloflow-base-theme="dark"]) .section:has(.alloflow-cloze-num) :is(.resource-header,p,span,strong,em,li,div):not(#allo-ink-none) { color: #111827 !important; } html[data-alloflow-theme]:not([data-alloflow-base-theme="dark"]) .section:has(.alloflow-cloze-num) .resource-header:not(#allo-ink-none) { background: #ffffff !important; } html[data-alloflow-theme]:not([data-alloflow-base-theme="dark"]) :is(.alloflow-cloze-word-bank,.alloflow-cloze-instructions,.alloflow-cloze-chip,.alloflow-cloze-chip-static,.alloflow-cloze-input):not(#allo-ink-none) { background: #ffffff !important; color: #000000 !important; border-color: #334155 !important; } html[data-alloflow-theme]:not([data-alloflow-base-theme="dark"]) :is(.alloflow-cloze-bank-title,.alloflow-cloze-num,.alloflow-cloze-results):not(#allo-ink-none) { color: #000000 !important; } }
           .alloflow-inline-term { background: transparent; color: inherit; border: 0; border-bottom: 2px dotted #2563eb; padding: 0 1px; margin: 0; font: inherit; line-height: inherit; cursor: help; display: inline; text-align: inherit; }
           .alloflow-inline-term:hover, .alloflow-inline-term:focus-visible { background: rgba(37,99,235,0.12); outline: 2px solid #2563eb; outline-offset: 1px; border-radius: 3px; }
           @media (max-width: 767px) { .alloflow-hud-bar { padding: 6px 8px; gap: 4px 6px; max-height: 36vh; overflow-y: auto; } .alloflow-hud-select { max-width: 100%; flex: 1 1 140px; } .alloflow-hud-btn, .alloflow-hud-select { min-height: 36px; font-size: 12px; } }
-          .alloflow-term-popover { box-sizing: border-box; position: fixed; z-index: 100001; max-width: min(360px, calc(100vw - 24px)); background: #ffffff; color: #0f172a; border: 2px solid #2563eb; border-radius: 12px; padding: 12px 14px; box-shadow: 0 14px 36px rgba(15,23,42,0.22); font-size: 0.92rem; line-height: 1.5; }
-          .alloflow-term-popover-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-          .alloflow-term-popover-title { font-weight: 800; color: #1e3a8a; font-size: 1rem; }
-          .alloflow-term-popover-close { min-width: 36px; min-height: 36px; border: 1px solid #64748b; border-radius: 6px; background: #f8fafc; color: #0f172a; font-weight: 700; cursor: pointer; }
+          .alloflow-term-popover { box-sizing: border-box; position: fixed; z-index: 100001; width: min(380px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow-y: auto; background: #ffffff; color: #0f172a; border: 2px solid #2563eb; border-radius: 12px; padding: 12px 14px; box-shadow: 0 14px 36px rgba(15,23,42,0.22); font-size: 0.92rem; line-height: 1.5; }
+          .alloflow-term-popover-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+          .alloflow-term-popover-title-wrap { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+          .alloflow-term-popover-title { font-weight: 800; color: #1e3a8a; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+          .alloflow-term-popover-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.78rem; color: #475569; }
+          .alloflow-term-popover-pos { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 9999px; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; font-weight: 700; font-style: italic; }
+          .alloflow-term-popover-close { flex: 0 0 auto; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #64748b; border-radius: 8px; background: #f8fafc; color: #0f172a; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+          .alloflow-term-popover-close:hover { background: #e2e8f0; }
+          .alloflow-term-popover-close:focus-visible, .alloflow-term-popover-jump:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+          .alloflow-term-popover-body { display: flex; flex-direction: column; gap: 8px; }
+          .alloflow-term-popover-def { margin: 0; color: inherit; overflow-wrap: anywhere; }
+          .alloflow-term-popover-example { margin: 0; padding-inline-start: 10px; border-inline-start: 3px solid #cbd5e1; color: #334155; font-size: 0.86rem; font-style: italic; overflow-wrap: anywhere; }
+          .alloflow-term-popover-trans { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid #e2e8f0; }
+          .alloflow-term-popover-trans-row { display: flex; flex-direction: column; gap: 2px; }
+          .alloflow-term-popover-lang { align-self: flex-start; display: inline-block; padding: 1px 7px; border-radius: 9999px; background: #eff6ff; color: #1e3a8a; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+          .alloflow-term-popover-trans-text { display: block; color: inherit; overflow-wrap: anywhere; }
+          .alloflow-term-popover-headword { font-style: normal; font-weight: 800; }
+          .alloflow-term-popover-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; }
+          .alloflow-term-popover-jump { min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid #2563eb; background: #eff6ff; color: #1e3a8a; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+          .alloflow-term-popover-jump:hover { background: #dbeafe; }
           html[data-alloflow-theme="dark"] .alloflow-hud-bar { background: #0f172a; color: #f8fafc; border-bottom-color: #475569; }
           html[data-alloflow-theme="dark"] .alloflow-hud-btn, html[data-alloflow-theme="dark"] .alloflow-hud-select { background: #1e293b; color: #ffffff; border-color: #64748b; }
           html[data-alloflow-theme="dark"] .alloflow-hud-btn:hover, html[data-alloflow-theme="dark"] .alloflow-hud-select:hover { background: #334155; }
@@ -8654,9 +8926,18 @@ function projectStudentGuideData(data, mode) {
           html[data-alloflow-theme="dark"] .mcq-label { background: #1e293b !important; border-color: #475569 !important; }
           html[data-alloflow-theme="dark"] .alloflow-keycap { background: #334155; color: #f8fafc; border-color: #64748b; }
           html[data-alloflow-theme="dark"] .alloflow-inline-term { border-bottom-color: #93c5fd; }
+          html[data-alloflow-theme="dark"] .alloflow-inline-term:hover, html[data-alloflow-theme="dark"] .alloflow-inline-term:focus-visible { background: rgba(147,197,253,0.18); outline-color: #93c5fd; }
           html[data-alloflow-theme="dark"] .alloflow-term-popover { background: #1e293b; color: #f8fafc; border-color: #93c5fd; }
           html[data-alloflow-theme="dark"] .alloflow-term-popover-title { color: #bfdbfe; }
+          html[data-alloflow-theme="dark"] .alloflow-term-popover-meta { color: #cbd5e1; }
+          html[data-alloflow-theme="dark"] .alloflow-term-popover-pos, html[data-alloflow-theme="dark"] .alloflow-term-popover-lang { background: #0f172a; color: #93c5fd; border-color: #3b82f6; }
+          html[data-alloflow-theme="dark"] .alloflow-term-popover-example { border-inline-start-color: #64748b; color: #e2e8f0; }
+          html[data-alloflow-theme="dark"] .alloflow-term-popover-trans, html[data-alloflow-theme="dark"] .alloflow-term-popover-foot { border-top-color: #334155; }
           html[data-alloflow-theme="dark"] .alloflow-term-popover-close { background: #0f172a; color: #ffffff; border-color: #64748b; }
+          html[data-alloflow-theme="dark"] .alloflow-term-popover-close:hover { background: #334155; }
+          html[data-alloflow-theme="dark"] .alloflow-term-popover-jump { background: #0f172a; color: #bfdbfe; border-color: #60a5fa; }
+          html[data-alloflow-theme="dark"] .alloflow-term-popover-jump:hover { background: #1e3a8a; color: #ffffff; }
+          html[data-alloflow-theme="dark"] .alloflow-term-popover-close:focus-visible, html[data-alloflow-theme="dark"] .alloflow-term-popover-jump:focus-visible { outline-color: #93c5fd; }
           html[data-alloflow-theme="dark"] .alloflow-faq-section details.alloflow-faq-item { background: #1e293b !important; border-color: #334155 !important; color: #f8fafc !important; }
           html[data-alloflow-theme="dark"] .alloflow-faq-section details[open] { background: #0f172a !important; border-color: #22d3ee !important; border-left: 3px solid #22d3ee !important; }
           html[data-alloflow-theme="dark"] .alloflow-faq-section details summary h3 { color: #67e8f9 !important; }
@@ -8689,8 +8970,18 @@ function projectStudentGuideData(data, mode) {
           html[data-alloflow-theme="sepia"] .mcq-label:has(input:checked) { background: #ede0c4 !important; border-color: #8c7352 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-keycap { background: #ede0c4; color: #4a3a2a; border-color: #8c7352; }
           html[data-alloflow-theme="sepia"] .alloflow-inline-term { border-bottom-color: #1d4ed8; }
-          html[data-alloflow-theme="sepia"] .alloflow-term-popover { background: #fdf6e3; color: #4a3a2a; border-color: #8c7352; }
-          html[data-alloflow-theme="sepia"] .alloflow-term-popover-title { color: #4a3a2a; }
+          html[data-alloflow-theme="sepia"] .alloflow-inline-term:hover, html[data-alloflow-theme="sepia"] .alloflow-inline-term:focus-visible { background: rgba(140,115,82,0.18); outline-color: #1d4ed8; }
+          html[data-alloflow-theme="sepia"] .alloflow-term-popover { background: #fdf6e3; color: #3d2e1e; border-color: #8c7352; }
+          html[data-alloflow-theme="sepia"] .alloflow-term-popover-title { color: #3d2e1e; }
+          html[data-alloflow-theme="sepia"] .alloflow-term-popover-meta { color: #5b4636; }
+          html[data-alloflow-theme="sepia"] .alloflow-term-popover-pos, html[data-alloflow-theme="sepia"] .alloflow-term-popover-lang { background: #ede0c4; color: #3d2e1e; border-color: #8c7352; }
+          html[data-alloflow-theme="sepia"] .alloflow-term-popover-example { border-inline-start-color: #c2b08a; color: #4a3a2a; }
+          html[data-alloflow-theme="sepia"] .alloflow-term-popover-trans, html[data-alloflow-theme="sepia"] .alloflow-term-popover-foot { border-top-color: #d4c5a0; }
+          html[data-alloflow-theme="sepia"] .alloflow-term-popover-close { background: #ede0c4; color: #3d2e1e; border-color: #8c7352; }
+          html[data-alloflow-theme="sepia"] .alloflow-term-popover-close:hover { background: #e2d2b0; }
+          html[data-alloflow-theme="sepia"] .alloflow-term-popover-jump { background: #ede0c4; color: #3d2e1e; border-color: #8c7352; }
+          html[data-alloflow-theme="sepia"] .alloflow-term-popover-jump:hover { background: #4a3a2a; color: #fdf6e3; }
+          html[data-alloflow-theme="sepia"] .alloflow-term-popover-close:focus-visible, html[data-alloflow-theme="sepia"] .alloflow-term-popover-jump:focus-visible { outline-color: #1d4ed8; }
           html[data-alloflow-theme="hc"] .alloflow-hud-bar { background: #ffffff; color: #000000; border-bottom: 2px solid #000000; }
           html[data-alloflow-theme="hc"] .alloflow-hud-btn, html[data-alloflow-theme="hc"] .alloflow-hud-select { background: #ffffff; color: #000000; border: 2px solid #000000; }
           html[data-alloflow-theme="hc"] .alloflow-hud-btn[aria-pressed="true"], html[data-alloflow-theme="hc"] .alloflow-hud-primary { background: #000000; color: #ffff00; border: 2px solid #000000; }
@@ -8699,9 +8990,17 @@ function projectStudentGuideData(data, mode) {
           html[data-alloflow-theme="hc"] .mcq-label:has(input:checked) { background: #ffff00 !important; color: #000000 !important; border-color: #000000 !important; }
           html[data-alloflow-theme="hc"] .alloflow-keycap { background: #ffffff; color: #000000; border: 2px solid #000000; }
           html[data-alloflow-theme="hc"] .alloflow-inline-term { border-bottom: 2px solid #0000ee; font-weight: 700; }
-          html[data-alloflow-theme="hc"] .alloflow-term-popover { background: #ffffff; color: #000000; border: 3px solid #000000; }
+          html[data-alloflow-theme="hc"] .alloflow-inline-term:hover, html[data-alloflow-theme="hc"] .alloflow-inline-term:focus-visible { background: #ffff00; color: #000000; outline: 3px solid #000000; }
+          html[data-alloflow-theme="hc"] .alloflow-term-popover { background: #ffffff; color: #000000; border: 3px solid #000000; box-shadow: none; }
           html[data-alloflow-theme="hc"] .alloflow-term-popover-title { color: #000000; }
+          html[data-alloflow-theme="hc"] .alloflow-term-popover-meta, html[data-alloflow-theme="hc"] .alloflow-term-popover-example { color: #000000; border-inline-start-color: #000000; }
+          html[data-alloflow-theme="hc"] .alloflow-term-popover-pos, html[data-alloflow-theme="hc"] .alloflow-term-popover-lang { background: #ffff00; color: #000000; border: 1.5px solid #000000; }
+          html[data-alloflow-theme="hc"] .alloflow-term-popover-trans, html[data-alloflow-theme="hc"] .alloflow-term-popover-foot { border-top: 2px solid #000000; }
           html[data-alloflow-theme="hc"] .alloflow-term-popover-close { background: #000000; color: #ffffff; border: 2px solid #000000; }
+          html[data-alloflow-theme="hc"] .alloflow-term-popover-close:hover { background: #ffff00; color: #000000; }
+          html[data-alloflow-theme="hc"] .alloflow-term-popover-jump { background: #000000; color: #ffff00; border: 2px solid #000000; }
+          html[data-alloflow-theme="hc"] .alloflow-term-popover-jump:hover { background: #ffff00; color: #000000; }
+          html[data-alloflow-theme="hc"] .alloflow-term-popover-close:focus-visible, html[data-alloflow-theme="hc"] .alloflow-term-popover-jump:focus-visible { outline: 3px solid #0000ee; outline-offset: 2px; }
           html[data-alloflow-theme="hc"] .alloflow-toc h2,
           html[data-alloflow-theme="hc"] .alloflow-toc a,
           html[data-alloflow-theme="hc"] .alloflow-toc li,
@@ -11852,17 +12151,13 @@ function projectStudentGuideData(data, mode) {
                             chip.classList.toggle('alloflow-cloze-chip-used', used);
                             if (used) {
                                 chip.setAttribute('data-chip-used', 'true');
-                                chip.style.opacity = '0.45';
-                                chip.style.textDecoration = 'line-through';
-                                chip.style.background = '#f1f5f9';
-                                chip.style.borderColor = '#cbd5e1';
                             } else {
                                 chip.removeAttribute('data-chip-used');
-                                chip.style.opacity = '';
-                                chip.style.textDecoration = '';
-                                chip.style.background = '#ffffff';
-                                chip.style.borderColor = '#93c5fd';
                             }
+                            chip.style.opacity = '';
+                            chip.style.textDecoration = '';
+                            chip.style.background = '';
+                            chip.style.borderColor = '';
                         });
                     };
                     var isWordBoundaryChar = function(c) {
@@ -11990,6 +12285,21 @@ function projectStudentGuideData(data, mode) {
                                 updateGlossaryMatching(sec);
                             });
                         }
+                        if (!sec.getAttribute('data-gm-keys-bound')) {
+                            sec.setAttribute('data-gm-keys-bound', '1');
+                            sec.addEventListener('keydown', function(e) {
+                                if (e.key !== 'Enter') return;
+                                var cur = e.target;
+                                if (!cur || cur.tagName !== 'INPUT' || cur.getAttribute('data-allo-response-type') !== 'match') return;
+                                var inputs = Array.from(sec.querySelectorAll('input[data-allo-response-type="match"]'));
+                                var idx = inputs.indexOf(cur);
+                                if (idx >= 0 && idx < inputs.length - 1) {
+                                    e.preventDefault();
+                                    inputs[idx + 1].focus();
+                                    try { inputs[idx + 1].select(); } catch (_) {}
+                                }
+                            });
+                        }
                         updateGlossaryMatching(sec);
                     };
                     var initWave7And12 = function() {
@@ -12004,6 +12314,21 @@ function projectStudentGuideData(data, mode) {
                     initWave7And12();
                     document.addEventListener('DOMContentLoaded', initWave7And12);
                     window.addEventListener('alloflow-responses-restored', initWave7And12);
+                    document.addEventListener('keydown', function(e) {
+                        if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+                        var t = e.target;
+                        if (!t || !t.classList || !t.classList.contains('alloflow-cloze-input')) return;
+                        var sec = t.closest('.section');
+                        if (!sec) return;
+                        var inputs = Array.prototype.slice.call(sec.querySelectorAll('.alloflow-cloze-input'));
+                        var idx = inputs.indexOf(t);
+                        if (idx < 0) return;
+                        e.preventDefault();
+                        var next = inputs.slice(idx + 1).find(function(inp) { return !String(inp.value || '').trim(); }) || inputs[idx + 1];
+                        if (next && next.focus) { next.focus(); return; }
+                        var checkBtn = sec.querySelector('.alloflow-cloze-check-btn');
+                        if (checkBtn && checkBtn.focus) checkBtn.focus();
+                    });
                     var syncFieldState = function(el) {
                         if (!el || !el.closest) return;
                         if (el.tagName === 'TEXTAREA' && el.closest('.alloflow-dbq-synthesis')) {
@@ -12922,24 +13247,55 @@ function projectStudentGuideData(data, mode) {
                       if (!grid) return;
                       var cards = grid.querySelectorAll('.alloflow-glossary-card');
                       var progressEl = section.querySelector('.alloflow-glossary-progress');
+                    var progressBar = section.querySelector('.alloflow-glossary-progress-bar');
+                    var progressFill = section.querySelector('.alloflow-glossary-progress-fill');
+                    var masteredEl = section.querySelector('.alloflow-glossary-mastered');
+                    var emptyEl = section.querySelector('.alloflow-glossary-empty-filter');
+                    var emptyMsgEl = section.querySelector('.alloflow-glossary-empty-msg');
+                    var resetFilterBtn = section.querySelector('.alloflow-glossary-reset-filter');
                     var filterBtn = section.querySelector('.alloflow-glossary-filter-learning');
                     var updateCardProgress = function() {
-                        var total = cards.length, gotIt = 0, learning = 0;
+                        var total = cards.length, gotIt = 0, learning = 0, visible = 0;
                         var onlyLearning = filterBtn && filterBtn.getAttribute('aria-pressed') === 'true';
                         cards.forEach(function(c) {
                             var st = c.getAttribute('data-self-check') || '';
                             if (st === 'got-it') gotIt++;
                             else if (st === 'learning') learning++;
-                            c.classList.toggle('alloflow-fc-filtered-out', !!(onlyLearning && st !== 'learning'));
+                            var hide = !!(onlyLearning && st !== 'learning');
+                            c.classList.toggle('alloflow-fc-filtered-out', hide);
+                            if (!hide) visible++;
                         });
                         if (progressEl) progressEl.textContent = (gotIt || learning) ? (gotIt + ' / ' + total + ' got it · ' + learning + ' still learning') : '';
+                        var pct = total > 0 ? Math.round((gotIt / total) * 100) : 0;
+                        if (progressBar) progressBar.setAttribute('aria-valuenow', String(pct));
+                        if (progressFill) progressFill.style.width = pct + '%';
+                        if (masteredEl) {
+                            var allDone = total > 0 && gotIt === total;
+                            masteredEl.hidden = !allDone;
+                            if (allDone) {
+                                var tpl = masteredEl.getAttribute('data-mastered-tpl') || 'All {total} cards mastered!';
+                                masteredEl.textContent = tpl.replace(/\{total\}/g, String(total));
+                            }
+                        }
+                        if (emptyEl) {
+                            var showEmpty = !!(onlyLearning && visible === 0 && total > 0);
+                            emptyEl.hidden = !showEmpty;
+                            if (showEmpty && emptyMsgEl) {
+                                emptyMsgEl.textContent = (gotIt === total)
+                                    ? (emptyEl.getAttribute('data-empty-all-mastered') || 'Every card is mastered — none need review!')
+                                    : (emptyEl.getAttribute('data-empty-learning') || 'No cards are marked Still learning yet.');
+                            }
+                        }
                     };
                     var setCardOpen = function(c, open) {
                         c.classList.toggle(BACK_HIDDEN_CLASS, !open);
+                        c.setAttribute('aria-pressed', open ? 'true' : 'false');
                         var flipBtn = c.querySelector('.flashcard-flip-btn');
                         if (flipBtn) flipBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
                     };
                     cards.forEach(function(c) {
+                        c.setAttribute('role', 'button');
+                        if (!c.hasAttribute('tabindex')) c.setAttribute('tabindex', '0');
                         setCardOpen(c, false);
                         var flipBtn = c.querySelector('.flashcard-flip-btn');
                         var toggle = function() { setCardOpen(c, c.classList.contains(BACK_HIDDEN_CLASS)); };
@@ -12947,6 +13303,13 @@ function projectStudentGuideData(data, mode) {
                         c.addEventListener('click', function(e) {
                             if (e.target && e.target.closest && e.target.closest('button, a, input, select, textarea')) return;
                             toggle();
+                        });
+                        c.addEventListener('keydown', function(e) {
+                            if (e.target && e.target !== c && e.target.closest && e.target.closest('button, a, input, select, textarea')) return;
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                toggle();
+                            }
                         });
                         Array.prototype.forEach.call(c.querySelectorAll('.flashcard-mark-btn'), function(mb) {
                             mb.addEventListener('click', function(e) {
@@ -12967,6 +13330,12 @@ function projectStudentGuideData(data, mode) {
                         filterBtn.setAttribute('aria-pressed', filterBtn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
                         updateCardProgress();
                     });
+                    if (resetFilterBtn && filterBtn) resetFilterBtn.addEventListener('click', function() {
+                        filterBtn.setAttribute('aria-pressed', 'false');
+                        updateCardProgress();
+                        try { filterBtn.focus(); } catch (_) {}
+                    });
+                    updateCardProgress();
                     var showBtn = section.querySelector('.alloflow-glossary-show-all');
                     var hideBtn = section.querySelector('.alloflow-glossary-hide-all');
                     var shufBtn = section.querySelector('.alloflow-glossary-shuffle');
@@ -12987,10 +13356,60 @@ function projectStudentGuideData(data, mode) {
                     });
                     });
                 })();
-                document.addEventListener('click', function(e) {
-                    var wsTarget = e.target && e.target.closest ? e.target.closest('.alloflow-ws-cell, .alloflow-ws-word') : null;
-                    if (wsTarget) wsTarget.setAttribute('aria-pressed', wsTarget.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-                });
+                (function() {
+                    var updateWsProgress = function(ws) {
+                        if (!ws) return;
+                        var words = ws.querySelectorAll('.alloflow-ws-word');
+                        var prog = ws.querySelector('.alloflow-ws-progress');
+                        if (!prog || !words.length) return;
+                        var found = 0;
+                        for (var i = 0; i < words.length; i++) if (words[i].getAttribute('aria-pressed') === 'true') found++;
+                        var total = words.length;
+                        if (found === total) {
+                            var doneTpl = prog.getAttribute('data-done-tpl') || 'All {total} words found!';
+                            prog.textContent = doneTpl.replace(/\{total\}/g, String(total));
+                        } else {
+                            var tpl = prog.getAttribute('data-found-tpl') || '{found} / {total} words found';
+                            prog.textContent = tpl.replace(/\{found\}/g, String(found)).replace(/\{total\}/g, String(total));
+                        }
+                    };
+                    document.addEventListener('click', function(e) {
+                        var resetBtn = e.target && e.target.closest ? e.target.closest('.alloflow-ws-reset') : null;
+                        if (resetBtn) {
+                            var ws = resetBtn.closest('.alloflow-word-search');
+                            if (!ws) return;
+                            ws.querySelectorAll('.alloflow-ws-cell, .alloflow-ws-word').forEach(function(el) { el.setAttribute('aria-pressed', 'false'); });
+                            updateWsProgress(ws);
+                            return;
+                        }
+                        var wsTarget = e.target && e.target.closest ? e.target.closest('.alloflow-ws-cell, .alloflow-ws-word') : null;
+                        if (wsTarget) {
+                            wsTarget.setAttribute('aria-pressed', wsTarget.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+                            if (wsTarget.classList.contains('alloflow-ws-word')) updateWsProgress(wsTarget.closest('.alloflow-word-search'));
+                        }
+                    });
+                    document.addEventListener('keydown', function(e) {
+                        var cell = e.target && e.target.closest ? e.target.closest('.alloflow-ws-cell') : null;
+                        if (!cell) return;
+                        var ws = cell.closest('.alloflow-word-search');
+                        if (!ws) return;
+                        var isRtl = ws.getAttribute('dir') === 'rtl';
+                        var dr = 0, dc = 0;
+                        if (e.key === 'ArrowUp') dr = -1;
+                        else if (e.key === 'ArrowDown') dr = 1;
+                        else if (e.key === 'ArrowLeft') dc = isRtl ? 1 : -1;
+                        else if (e.key === 'ArrowRight') dc = isRtl ? -1 : 1;
+                        else return;
+                        var r = parseInt(cell.getAttribute('data-r'), 10);
+                        var c = parseInt(cell.getAttribute('data-c'), 10);
+                        if (isNaN(r) || isNaN(c)) return;
+                        var nextCell = ws.querySelector('.alloflow-ws-cell[data-r="' + (r + dr) + '"][data-c="' + (c + dc) + '"]');
+                        if (nextCell) {
+                            e.preventDefault();
+                            nextCell.focus();
+                        }
+                    });
+                })();
                 // ── Concept-sort tap-to-place interaction (May 11 2026) ──
                 // Each section with .alloflow-cs-strips gets:
                 //   1. Click on a strip to select it (visual highlight).
@@ -13558,19 +13977,32 @@ function projectStudentGuideData(data, mode) {
                     var activeTermBtn = null;
                     var termPopover = null;
                     var closePopover = function (restoreFocus) {
-                        if (activeTermBtn) { activeTermBtn.setAttribute('aria-expanded', 'false'); }
+                        if (activeTermBtn) {
+                            activeTermBtn.setAttribute('aria-expanded', 'false');
+                            activeTermBtn.removeAttribute('aria-controls');
+                        }
                         var prev = activeTermBtn;
                         activeTermBtn = null;
                         if (termPopover) termPopover.hidden = true;
                         if (restoreFocus && prev && prev.focus) { try { prev.focus(); } catch (e) {} }
                     };
+                    var findGlossaryTarget = function () {
+                        for (var gi = 0; gi < studentWraps.length; gi++) {
+                            if (studentWraps[gi].getAttribute('data-alloflow-resource-type') === 'glossary') return studentWraps[gi];
+                        }
+                        return document.querySelector('[data-alloflow-resource-type="glossary"], .alloflow-glossary-bilingual, .alloflow-glossary-worksheet, .alloflow-word-wall');
+                    };
                     document.addEventListener('click', function (e) {
                         var tbtn = e.target && e.target.closest ? e.target.closest('.alloflow-inline-term') : null;
                         if (tbtn) {
                             if (activeTermBtn === tbtn && termPopover && !termPopover.hidden) { closePopover(false); return; }
-                            if (activeTermBtn) activeTermBtn.setAttribute('aria-expanded', 'false');
+                            if (activeTermBtn) {
+                                activeTermBtn.setAttribute('aria-expanded', 'false');
+                                activeTermBtn.removeAttribute('aria-controls');
+                            }
                             activeTermBtn = tbtn;
                             tbtn.setAttribute('aria-expanded', 'true');
+                            tbtn.setAttribute('aria-controls', 'alloflow-term-popover');
                             var hostMain = document.body || document.getElementById('main-export-content');
                             if (!termPopover) {
                                 termPopover = document.createElement('div');
@@ -13580,19 +14012,97 @@ function projectStudentGuideData(data, mode) {
                                 termPopover.setAttribute('aria-modal', 'false');
                                 termPopover.setAttribute('aria-labelledby', 'alloflow-term-popover-title');
                                 var head = document.createElement('div'); head.className = 'alloflow-term-popover-head';
-                                var ttl = document.createElement('span'); ttl.id = 'alloflow-term-popover-title'; ttl.className = 'alloflow-term-popover-title';
+                                var titleWrap = document.createElement('div'); titleWrap.className = 'alloflow-term-popover-title-wrap';
+                                var ttl = document.createElement('span'); ttl.id = 'alloflow-term-popover-title'; ttl.className = 'alloflow-term-popover-title'; ttl.setAttribute('dir', 'auto');
+                                var metaRow = document.createElement('div'); metaRow.className = 'alloflow-term-popover-meta'; metaRow.hidden = true;
+                                titleWrap.appendChild(ttl); titleWrap.appendChild(metaRow);
                                 var cls = document.createElement('button'); cls.type = 'button'; cls.className = 'alloflow-term-popover-close'; cls.textContent = '✕';
                                 cls.setAttribute('aria-label', window.__alloflowText('closeDefinition', 'Close definition'));
                                 cls.addEventListener('click', function () { closePopover(true); });
-                                head.appendChild(ttl); head.appendChild(cls);
+                                head.appendChild(titleWrap); head.appendChild(cls);
                                 var body = document.createElement('div'); body.className = 'alloflow-term-popover-body';
-                                termPopover.appendChild(head); termPopover.appendChild(body);
+                                var foot = document.createElement('div'); foot.className = 'alloflow-term-popover-foot'; foot.hidden = true;
+                                var jumpBtn = document.createElement('button'); jumpBtn.type = 'button'; jumpBtn.className = 'alloflow-term-popover-jump';
+                                jumpBtn.textContent = window.__alloflowText('seeInGlossary', 'See in glossary');
+                                jumpBtn.addEventListener('click', function () {
+                                    var gTarget = findGlossaryTarget();
+                                    closePopover(false);
+                                    if (!gTarget) return;
+                                    var gIdx = studentWraps.indexOf(gTarget);
+                                    if (stepOn && gIdx >= 0) applyStep(true, gIdx);
+                                    try {
+                                        var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                                        gTarget.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'start' });
+                                    } catch (err) { try { gTarget.scrollIntoView(); } catch (_) {} }
+                                });
+                                foot.appendChild(jumpBtn);
+                                termPopover.appendChild(head); termPopover.appendChild(body); termPopover.appendChild(foot);
                                 hostMain.appendChild(termPopover);
                             } else if (termPopover.parentNode !== hostMain) {
                                 hostMain.appendChild(termPopover);
                             }
+                            var isRtlAnchor = (document.documentElement.dir === 'rtl') || (window.getComputedStyle && window.getComputedStyle(tbtn).direction === 'rtl');
+                            termPopover.setAttribute('dir', isRtlAnchor ? 'rtl' : 'ltr');
                             termPopover.querySelector('#alloflow-term-popover-title').textContent = tbtn.getAttribute('data-allo-term') || tbtn.textContent || '';
-                            termPopover.querySelector('.alloflow-term-popover-body').textContent = tbtn.getAttribute('data-allo-def') || '';
+                            var metaEl = termPopover.querySelector('.alloflow-term-popover-meta');
+                            if (metaEl) {
+                                metaEl.textContent = '';
+                                var hw = tbtn.getAttribute('data-allo-headword') || '';
+                                var posVal = tbtn.getAttribute('data-allo-pos') || '';
+                                if (hw) {
+                                    var hwSpan = document.createElement('span'); hwSpan.className = 'alloflow-term-popover-headword-ref'; hwSpan.setAttribute('dir', 'auto'); hwSpan.textContent = hw;
+                                    metaEl.appendChild(hwSpan);
+                                }
+                                if (posVal) {
+                                    var posSpan = document.createElement('span'); posSpan.className = 'alloflow-term-popover-pos'; posSpan.setAttribute('dir', 'auto'); posSpan.textContent = posVal;
+                                    metaEl.appendChild(posSpan);
+                                }
+                                metaEl.hidden = !hw && !posVal;
+                            }
+                            var bodyEl = termPopover.querySelector('.alloflow-term-popover-body');
+                            bodyEl.textContent = '';
+                            var meaning = tbtn.getAttribute('data-allo-meaning') || '';
+                            var example = tbtn.getAttribute('data-allo-example') || '';
+                            var trList = [];
+                            var rawTrans = tbtn.getAttribute('data-allo-trans');
+                            if (rawTrans) { try { var parsedTr = JSON.parse(rawTrans); if (Array.isArray(parsedTr)) trList = parsedTr; } catch (err) {} }
+                            if (meaning || example || trList.length) {
+                                if (meaning) {
+                                    var defP = document.createElement('p'); defP.className = 'alloflow-term-popover-def'; defP.setAttribute('dir', 'auto'); defP.textContent = meaning;
+                                    bodyEl.appendChild(defP);
+                                }
+                                if (example) {
+                                    var exP = document.createElement('p'); exP.className = 'alloflow-term-popover-example'; exP.setAttribute('dir', 'auto'); exP.textContent = '"' + example + '"';
+                                    bodyEl.appendChild(exP);
+                                }
+                                if (trList.length) {
+                                    var trWrap = document.createElement('div'); trWrap.className = 'alloflow-term-popover-trans';
+                                    trList.forEach(function (tr) {
+                                        if (!tr) return;
+                                        var row = document.createElement('div'); row.className = 'alloflow-term-popover-trans-row';
+                                        if (tr.lang) {
+                                            var lg = document.createElement('span'); lg.className = 'alloflow-term-popover-lang'; lg.textContent = tr.lang;
+                                            row.appendChild(lg);
+                                        }
+                                        var tx = document.createElement('span'); tx.className = 'alloflow-term-popover-trans-text'; tx.setAttribute('dir', tr.rtl ? 'rtl' : 'auto');
+                                        if (tr.term && tr.def) {
+                                            var st = document.createElement('strong'); st.className = 'alloflow-term-popover-headword'; st.textContent = tr.term;
+                                            tx.appendChild(st);
+                                            tx.appendChild(document.createTextNode(': ' + tr.def));
+                                        } else {
+                                            tx.textContent = tr.text || tr.term || tr.def || '';
+                                        }
+                                        row.appendChild(tx);
+                                        trWrap.appendChild(row);
+                                    });
+                                    bodyEl.appendChild(trWrap);
+                                }
+                            } else {
+                                var fallbackP = document.createElement('p'); fallbackP.className = 'alloflow-term-popover-def'; fallbackP.setAttribute('dir', 'auto'); fallbackP.textContent = tbtn.getAttribute('data-allo-def') || '';
+                                bodyEl.appendChild(fallbackP);
+                            }
+                            var footEl = termPopover.querySelector('.alloflow-term-popover-foot');
+                            if (footEl) footEl.hidden = !findGlossaryTarget();
                             termPopover.hidden = false;
                             var rect = tbtn.getBoundingClientRect();
                             var popRect = termPopover.getBoundingClientRect();
@@ -13600,7 +14110,8 @@ function projectStudentGuideData(data, mode) {
                             var popH = popRect.height || 140;
                             var vw = window.innerWidth || 800;
                             var vh = window.innerHeight || 600;
-                            var left = Math.max(12, Math.min(vw - popW - 12, rect.left));
+                            var rawLeft = isRtlAnchor ? (rect.right - popW) : rect.left;
+                            var left = Math.max(12, Math.min(vw - popW - 12, rawLeft));
                             var rawTop = (rect.bottom + 8 + popH > vh) ? (rect.top - popH - 8) : (rect.bottom + 8);
                             var top = Math.max(12, Math.min(vh - popH - 12, rawTop));
                             termPopover.style.left = left + 'px';

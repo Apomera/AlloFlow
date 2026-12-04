@@ -17,7 +17,7 @@
   }
   function remember(s){if(K.evidence(s).status==='Completed independently'){var id=s.id+'|'+s.scenario;if(!achievements[id]||s.log.length<achievements[id].log.length)achievements[id]=s;}}
   try{
-    var saved=JSON.parse(localStorage.getItem(key)||'null');
+    var saved=JSON.parse(localStorage.getItem(key)||'null',function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});
     if(saved&&saved.version===1){
       K.missions.forEach(function(m){var d=saved.drafts&&restore(saved.drafts[m.id]);if(d&&d.id===m.id)drafts[m.id]=d;});
       attempts=(Array.isArray(saved.attempts)?saved.attempts.slice(-60):[]).map(restore).filter(Boolean);

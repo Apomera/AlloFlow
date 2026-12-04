@@ -12,16 +12,27 @@ function _ensureTextUtilityA11yCss() {
   if (document.getElementById("allo-text-utility-a11y-css")) return;
   const st = document.createElement("style");
   st.id = "allo-text-utility-a11y-css";
-  st.textContent = '.allo-glossary-term,[data-glossary-tooltip] button,[data-glossary-tooltip] a{touch-action:manipulation;}.allo-glossary-term:focus-visible,[data-glossary-tooltip] button:focus-visible,[data-glossary-tooltip] a:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}@media (forced-colors: active){.allo-glossary-term:focus-visible,[data-glossary-tooltip] button:focus-visible,[data-glossary-tooltip] a:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]){background-color:#1e293b;color:#e2e8f0;border-color:#475569;border-top-color:#818cf8;}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) [data-glossary-tooltip-title]{color:#c7d2fe;border-bottom-color:#475569;}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) [data-glossary-tooltip-translation]{color:#c7d2fe;border-top-color:#475569;}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) img{border-color:#475569;}[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]){background-color:#000000;color:#ffff00;border:2px solid #ffff00;border-top-width:3px;}[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-title],[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-translation]{color:#ffff00;border-color:#ffff00;}[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) img{border-color:#ffff00;}@media (prefers-reduced-motion: reduce){.allo-glossary-term,[data-glossary-tooltip],[data-glossary-tooltip] *,[data-glossary-tooltip] *::before,[data-glossary-tooltip] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+  st.textContent = '.allo-glossary-term,[data-glossary-tooltip] button,[data-glossary-tooltip] a{touch-action:manipulation;}.allo-glossary-term:focus-visible,[data-glossary-tooltip] button:focus-visible,[data-glossary-tooltip] a:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}@media (forced-colors: active){.allo-glossary-term:focus-visible,[data-glossary-tooltip] button:focus-visible,[data-glossary-tooltip] a:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]){background-color:#1e293b !important;color:#f8fafc !important;border-color:#475569 !important;border-top-color:#818cf8 !important;}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) [data-glossary-tooltip-title]{color:#fde047 !important;border-bottom-color:#475569 !important;}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) [data-glossary-tooltip-pos]{background-color:#0f172a !important;color:#93c5fd !important;border-color:#3b82f6 !important;}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) [data-glossary-tooltip-body]{color:#f8fafc !important;}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) [data-glossary-tooltip-example]{color:#e2e8f0 !important;border-inline-start-color:#64748b !important;}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) [data-glossary-tooltip-translation]{color:#c7d2fe !important;border-top-color:#475569 !important;}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) [data-glossary-tooltip-headword]{color:#f8fafc !important;}[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) img{border-color:#475569 !important;}[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]){background-color:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important;border-top-width:3px !important;}[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-title]{color:#ffff00 !important;border-bottom-color:#ffff00 !important;}[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-pos]{background-color:#ffff00 !important;color:#000000 !important;border-color:#ffff00 !important;}[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-body],[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-example]{color:#ffffff !important;border-inline-start-color:#ffff00 !important;}[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-translation]{color:#00ffff !important;border-top-color:#ffff00 !important;}[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-headword]{color:#ffff00 !important;}[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) img{border-color:#ffff00 !important;}@media (prefers-reduced-motion: reduce){.allo-glossary-term,[data-glossary-tooltip],[data-glossary-tooltip] *,[data-glossary-tooltip] *::before,[data-glossary-tooltip] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
 _ensureTextUtilityA11yCss();
 let _glossaryTipSeq = 0;
+const _cleanGlossaryTooltipMd = (raw) => String(raw || "").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/__([^_\n]+)__/g, "$1").replace(/\*([^*\n]+)\*/g, "$1").replace(/`([^`\n]+)`/g, "$1").trim();
 const _glossaryTranslationParts = (value) => {
-  if (value && typeof value === "object") return { term: String(value.term || value.word || ""), definition: String(value.definition || value.def || value.text || "") };
-  const text = typeof value === "string" ? value : "";
-  const separator = text.indexOf(":");
-  return separator >= 0 ? { term: text.slice(0, separator).trim(), definition: text.slice(separator + 1).trim() } : { term: text, definition: "" };
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    const objTerm = _cleanGlossaryTooltipMd(typeof value.term === "string" ? value.term : typeof value.word === "string" ? value.word : "");
+    const objDef = _cleanGlossaryTooltipMd(typeof value.definition === "string" ? value.definition : typeof value.def === "string" ? value.def : typeof value.meaning === "string" ? value.meaning : "");
+    const objText = _cleanGlossaryTooltipMd(typeof value.text === "string" ? value.text : typeof value.translation === "string" ? value.translation : "");
+    if (objTerm || objDef) return { term: objTerm, definition: objDef };
+    if (objText) {
+      const sp = objText.search(/[:：]/);
+      return sp > 0 ? { term: objText.slice(0, sp).trim(), definition: objText.slice(sp + 1).trim() } : { term: objText, definition: "" };
+    }
+    return { term: "", definition: "" };
+  }
+  const text = typeof value === "string" ? _cleanGlossaryTooltipMd(value) : "";
+  const separator = text.search(/[:：]/);
+  return separator > 0 ? { term: text.slice(0, separator).trim(), definition: text.slice(separator + 1).trim() } : { term: text, definition: "" };
 };
 const _glossaryFieldAttributes = (language) => {
   const helpers = typeof window !== "undefined" ? window.AlloModules?.TextPipelineHelpers : null;
@@ -53,6 +64,9 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
   const isBaseTerm = childText && childText === String(safeItem.term || "").trim().toLowerCase();
   const passageLanguage = isSourceTerm && (!isBaseTerm || leveledTextLanguage === safeItem.sourceLanguage) ? safeItem.sourceLanguage || leveledTextLanguage || termLanguage : isBaseTerm ? termLanguage : leveledTextLanguage || termLanguage;
   const translation = leveledTextLanguage !== definitionLanguage ? _glossaryTranslationParts(safeItem.translations?.[leveledTextLanguage]) : null;
+  const tooltipDef = _cleanGlossaryTooltipMd(safeItem.def || safeItem.definition || safeItem.explanation || safeItem.text || "");
+  const tooltipPos = _cleanGlossaryTooltipMd(safeItem.pos || safeItem.partOfSpeech || "");
+  const tooltipExample = _cleanGlossaryTooltipMd(safeItem.example || safeItem.contextSentence || "");
   const safeImgSrc = _safeGlossaryImageSrc(safeItem.image);
   const [tip, setTip] = React.useState(null);
   const termRef = React.useRef(null), tipRef = React.useRef(null), hideTimer = React.useRef(null);
@@ -162,7 +176,7 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
       if (!termRef.current?.contains(event.target) && !document.getElementById(tipIdRef.current)?.contains(event.target)) close();
     };
     const escape = (event) => {
-      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") close();
     };
     window.addEventListener("scroll", close, true);
@@ -253,7 +267,15 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
             className: "block mb-2 pb-1.5 text-lg font-bold tracking-tight text-indigo-900 border-b border-indigo-100",
             style: { textAlign: "start", ...tip.scaledPx ? { fontSize: "1.15em" } : {} }
           },
-          safeItem.term
+          safeItem.term,
+          tooltipPos && /* @__PURE__ */ React.createElement(
+            "span",
+            {
+              "data-glossary-tooltip-pos": "true",
+              className: "ms-2 inline-block align-middle rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-semibold not-italic text-indigo-800"
+            },
+            tooltipPos
+          )
         ),
         safeImgSrc && /* @__PURE__ */ React.createElement(
           "img",
@@ -273,17 +295,29 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
             className: "block leading-relaxed",
             style: { textAlign: "start" }
           },
-          safeItem.def || safeItem.definition || safeItem.explanation || safeItem.text
+          tooltipDef
+        ),
+        tooltipExample && /* @__PURE__ */ React.createElement(
+          "span",
+          {
+            ..._glossaryFieldAttributes(definitionLanguage),
+            "data-glossary-tooltip-example": "true",
+            className: "block mt-2 ps-2.5 border-s-2 border-indigo-200 text-sm italic text-slate-700",
+            style: { textAlign: "start", ...tip.scaledPx ? { fontSize: "0.9em" } : {} }
+          },
+          "\u201C",
+          tooltipExample,
+          "\u201D"
         ),
         translation && (translation.term || translation.definition) && /* @__PURE__ */ React.createElement(
           "span",
           {
             ..._glossaryFieldAttributes(leveledTextLanguage),
             "data-glossary-tooltip-translation": "true",
-            className: "block mt-2.5 pt-2 border-t border-indigo-100 text-sm italic text-indigo-800",
+            className: "block mt-2.5 pt-2 border-t border-indigo-100 text-sm not-italic text-indigo-800",
             style: { textAlign: "start", ...tip.scaledPx ? { fontSize: "0.9em" } : {} }
           },
-          [translation.term, translation.definition].filter(Boolean).join(": ")
+          translation.term && translation.definition ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("strong", { "data-glossary-tooltip-headword": "true", className: "font-bold not-italic" }, translation.term), ": " + translation.definition) : translation.term || translation.definition
         )
       ),
       document.body

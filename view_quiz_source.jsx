@@ -7970,7 +7970,7 @@ var _lazyIcon = function (name) {
     React.useEffect(function () {
       if (!quizGamesOpen) return;
       function dismiss(event) {
-        if (event.type === 'keydown') { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); closeQuizGames(); } }
+        if (event.type === 'keydown') { if (event.key === 'Escape' && !event.defaultPrevented && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); closeQuizGames(); } }
         else if (!quizGamesPanelRef.current?.contains(event.target) && !quizGamesButtonRef.current?.contains(event.target)) setQuizGamesOpen(false);
       }
       document.addEventListener('pointerdown', dismiss);
@@ -8096,12 +8096,37 @@ var _lazyIcon = function (name) {
         if (note && note.trim()) lines.push('  Notes: ' + note.trim());
       });
       var text = lines.join('\n');
-      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(text).then(function () { setReviewNotesCopied(true); }).catch(function () { setReviewNotesCopied(true); });
-      } else {
-        setReviewNotesCopied(true);
-      }
-      if (typeof addToast === 'function') addToast(_quizGradedCopy('quiz.ui.revisit_notes_copied', 'Revisit notes copied'), 'success');
+      (async function () {
+        var copied = false;
+        try {
+          if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+            copied = !!(await window.alloCopyText(text));
+          } else {
+            try {
+              if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(text);
+                copied = true;
+              }
+            } catch (_) {}
+            if (!copied && typeof document !== 'undefined' && document.body) {
+              var ta = document.createElement('textarea');
+              ta.value = text;
+              ta.setAttribute('readonly', '');
+              ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+              document.body.appendChild(ta);
+              ta.select();
+              copied = !!(typeof document.execCommand === 'function' && document.execCommand('copy'));
+              document.body.removeChild(ta);
+            }
+          }
+        } catch (_) { copied = false; }
+        if (copied) {
+          setReviewNotesCopied(true);
+          if (typeof addToast === 'function') addToast(_quizGradedCopy('quiz.ui.revisit_notes_copied', 'Revisit notes copied'), 'success');
+        } else if (typeof addToast === 'function') {
+          addToast(_quizGradedCopy('quiz.ui.revisit_notes_copy_failed', 'Could not copy revisit notes automatically.'), 'info');
+        }
+      })();
     }
     function buildGroupedReviewCategories(baseCategories, grouping) {
       if (grouping === 'default' || !Array.isArray(baseCategories)) return baseCategories;
@@ -9961,7 +9986,7 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
     var showScoreSummary = (includeAnswerKey || allowStudentFeedback) && audit.scorePct !== null;
 
     return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">'
       + '<title>Quiz Portfolio: ' + esc(title) + '</title>'
       + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #0f766e;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#134e4a}h2{font-size:15px;margin:0;color:#1e293b}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;white-space:nowrap}.badge.correct{background:#dcfce7;color:#166534;border-color:#86efac}.badge.incorrect{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.badge.recorded{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}.ans{background:#f8fafc;border-left:3px solid #0d9488;padding:9px 12px;border-radius:6px;font-size:13px}.ans-body{white-space:pre-wrap;margin-top:4px}.key{margin-top:8px;padding:8px 10px;border-radius:6px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:12px;color:#065f46}.key p{margin:2px 0}.ref{border-top:1px solid #e2e8f0;padding-top:8px;margin-top:8px}.ref:first-child{border-top:none;padding-top:0;margin-top:0}.muted{color:#64748b;font-size:12px;font-style:italic;margin:8px 0 0}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>'
       + '</head><body><header><h1>&#128221; ' + esc(title) + '</h1><div class="meta">'

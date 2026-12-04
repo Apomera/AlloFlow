@@ -155,7 +155,7 @@ async function readBoundedJson(response) {
     }
   }
   try {
-    return JSON.parse(text);
+    return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch {
     throw new Error("canary_response_invalid");
   }

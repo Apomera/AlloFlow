@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co https://download.moonshine.ai; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co https://download.moonshine.ai; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f3f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#11181f" media="(prefers-color-scheme: dark)">
@@ -220,7 +221,7 @@ var MOONSHINE_WORKER = [
   '      var downloader = { downloadManifest: async function (json) {',
   '        var out = new Map(); var store = null;',
   '        try { store = await caches.open(m.cache); } catch (_) {}',
-  '        var groups = JSON.parse(json).groups || [];',
+  '        var groups = (JSON.parse(json, function (k, v) { return (k === "__proto__" || k === "constructor" || k === "prototype") ? undefined : v; }) || {}).groups || [];',
   '        for (var g of groups) for (var f of g.files) {',
   '          var base = String(g.base_url || "");',
   '          var u = f.url || (base.charAt(base.length - 1) === "/" ? base + f.name : base + "/" + f.name);',

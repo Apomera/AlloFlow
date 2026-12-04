@@ -240,7 +240,9 @@ function meetdocsLoad(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw, function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    });
     return parsed == null ? fallback : parsed;
   } catch (_) {
     return fallback;
@@ -360,7 +362,9 @@ function meetdocsParseAiJson(raw) {
   const end = text.lastIndexOf("}");
   if (start === -1 || end <= start) return null;
   try {
-    const obj = JSON.parse(text.slice(start, end + 1));
+    const obj = JSON.parse(text.slice(start, end + 1), function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    });
     return obj && typeof obj === "object" ? obj : null;
   } catch (_) {
     return null;
@@ -446,7 +450,14 @@ function meetdocsMeetingHtml(meeting, template) {
   }).filter(Boolean).join("\n");
   const decisions = (meeting.decisions || []).map((d) => "<li>" + esc(d.text) + (d.verified === false ? " <em>(unverified against notes)</em>" : "") + "</li>").join("\n");
   const actions = (meeting.actionItems || []).map((a) => "<li>" + esc(a.text) + (a.owner ? " — <strong>" + esc(a.owner) + "</strong>" : "") + (a.due ? " (due " + esc(a.due) + ")" : "") + (a.verified === false ? " <em>(unverified against notes)</em>" : "") + "</li>").join("\n");
-  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(meeting.title || "Meeting record") + " — " + esc(meeting.date || "") + '</title>\n<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.5}\nh1{font-size:1.35rem;border-bottom:2px solid #0f766e;padding-bottom:.4rem}\nh2{font-size:1.05rem;margin-top:1.3rem}\n.meta{color:#475569;font-size:.9rem}\n.body{white-space:pre-wrap}\nul{padding-left:1.2rem}\nli{margin:.3rem 0}\nfooter{margin-top:2rem;border-top:1px solid #cbd5e1;padding-top:.6rem;font-size:.75rem;color:#64748b}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n<h1>' + esc(meeting.title || "Meeting record") + '</h1>\n<p class="meta">' + esc(meeting.templateName || "") + " · " + esc(meeting.date || "") + "</p>\n" + secs + "\n" + (decisions ? "<h2>Decisions</h2>\n<ul>\n" + decisions + "\n</ul>\n" : "") + (actions ? "<h2>Action items</h2>\n<ul>\n" + actions + "\n</ul>\n" : "") + "<footer>Prepared with AlloFlow Meeting Documentation. Content was reviewed and certified by the preparer; automated formatting never adds information that is not in the meeting notes.</footer>\n</body>\n</html>\n";
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
+<title>` + esc(meeting.title || "Meeting record") + " — " + esc(meeting.date || "") + '</title>\n<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.5}\nh1{font-size:1.35rem;border-bottom:2px solid #0f766e;padding-bottom:.4rem}\nh2{font-size:1.05rem;margin-top:1.3rem}\n.meta{color:#475569;font-size:.9rem}\n.body{white-space:pre-wrap}\nul{padding-left:1.2rem}\nli{margin:.3rem 0}\nfooter{margin-top:2rem;border-top:1px solid #cbd5e1;padding-top:.6rem;font-size:.75rem;color:#64748b}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n<h1>' + esc(meeting.title || "Meeting record") + '</h1>\n<p class="meta">' + esc(meeting.templateName || "") + " · " + esc(meeting.date || "") + "</p>\n" + secs + "\n" + (decisions ? "<h2>Decisions</h2>\n<ul>\n" + decisions + "\n</ul>\n" : "") + (actions ? "<h2>Action items</h2>\n<ul>\n" + actions + "\n</ul>\n" : "") + "<footer>Prepared with AlloFlow Meeting Documentation. Content was reviewed and certified by the preparer; automated formatting never adds information that is not in the meeting notes.</footer>\n</body>\n</html>\n";
 }
 function meetdocsDownload(filename, mime, content, addToast, okMsg, failMsg) {
   try {

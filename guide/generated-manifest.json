@@ -11,39 +11,39 @@
     },
     {
       "path": "guide/accessibility-and-udl.html",
-      "sha256": "c01fa5a6f88d02c38f247bcb24dea2a099ab0f8dd2f912c9746a5e505fb0c5fc"
+      "sha256": "19cd6eb54ffd2bae3d03ad15dd21af63920fb7d963d6d33dbf78fd32016a0078"
     },
     {
       "path": "guide/adventure-mode.html",
-      "sha256": "72902f157bff0cbbd7b484e1a86f9e3839c0184e87e34d921f32ac961b42cfe3"
+      "sha256": "14829ef1f4c0e9acece4b6331f146fc706a939765f629548659d6271f7a12526"
     },
     {
       "path": "guide/allobot-assistant.html",
-      "sha256": "3f524f4715b8357bbb07bdc426970423738216b09bf3d422682b1a73d99f54a3"
+      "sha256": "8d799c7fa12a9de4c5a4df4ae0aa3a9bb865efcea7c68c0579f76fe1e204564c"
     },
     {
       "path": "guide/classroom-workflows.html",
-      "sha256": "a41b1ba65ef1580e7084c6b421a5d270751ff5148eca662061aa0074d5c181a7"
+      "sha256": "3a75142f62a1ef1c637bf3317003c7e6b494ba4a6640c289f9acd3624e91433c"
     },
     {
       "path": "guide/documents-and-printing.html",
-      "sha256": "f5831b01510eac436f06f15c279b2638ac9cb23f5c9b8133c4a077a446cf7e1e"
+      "sha256": "c16271c9dbc4bece17dcbc0b8a7447c61eda02872bc527b29b6c80a3d139d1f0"
     },
     {
       "path": "guide/family-mode.html",
-      "sha256": "7bf9b14e71697d41e8b28e1d0dbd6159a201118c87e799985b5ed75175220e24"
+      "sha256": "57c8761794b0b744ec9ed02e5087f462207e5d3190688f3a8650d80207fbf06b"
     },
     {
       "path": "guide/for-school-leaders.html",
-      "sha256": "1717a3eee5a98ff6e93c5ec0b6326a24697cb985feaf6c892baa270dd6705472"
+      "sha256": "effc833f907b619a41cc599fac8fb0c01155d3f0a615afcc125392036ed4dada"
     },
     {
       "path": "guide/for-your-it-department.html",
-      "sha256": "c9172ddae06e0fa84969e90b3a3f30161a65dd2c011764a26a9d9b89e9b01d1a"
+      "sha256": "5e618ecb002d06562198ec4b7fd5b556b7a83360caebd58f1128e8e546a35788"
     },
     {
       "path": "guide/guide-search.js",
-      "sha256": "837188ca36e9bd72cb4c65594341f6e76555f1b948870bf95504456d4dacd89f"
+      "sha256": "2639f9879ca94b669df68a001785b83faae842e06279a647a72aae57a96862b7"
     },
     {
       "path": "guide/guide.css",
@@ -51,47 +51,47 @@
     },
     {
       "path": "guide/index.html",
-      "sha256": "0985b54f232fc184187aca5a222eb52faef075576cdb00a33a1d30a42d647034"
+      "sha256": "c7fb9e99611b6d0253e24aca5c908529ec29c719cd720e551d2621783d84374e"
     },
     {
       "path": "guide/live-sessions.html",
-      "sha256": "521e2178f48a852331fa257bbf08aae5047b17f979805b2ddb9d517cb4833843"
+      "sha256": "0506716e562cdcb69ca6cdba253437ef58adc29a06b37799c50505aac20976b5"
     },
     {
       "path": "guide/make-a-document-accessible.html",
-      "sha256": "17796b8e282cca0be8841ce24557d5d507ed5f8312ba6e84b147c84927207596"
+      "sha256": "a1fdbfa7e3b5aa6ede8d575a8e65d2b69b95dbaf3a37c4b1cc04ac9c4053549b"
     },
     {
       "path": "guide/math-fluency.html",
-      "sha256": "0bd10a95b75e7ec23f1b3e6a793a8467e3fb23a0da4953b71ddf65f23d97b5ca"
+      "sha256": "d6002eb8c1c536e46e42b9b8fd0cba33b66567efff318db397e541ded7b1221c"
     },
     {
       "path": "guide/offline.html",
-      "sha256": "da0891ed28c1cc813e17cb0f2f34aef4046d594e7850d477f0b45abd1d719b3f"
+      "sha256": "a0dd54b18b1e6b2dfe5f06edfaeb1a57c25c69574350b9162f56d8c012be2c61"
     },
     {
       "path": "guide/prepare-a-lesson.html",
-      "sha256": "54696c7f7c8447e09718ec40e55ca84a853ad003974417f485bc3eb73abdbbee"
+      "sha256": "45197fc4b7faa603ea0b832afbae45f7fd106d1cee4d1fd6ee9d32a97f0b948e"
     },
     {
       "path": "guide/privacy-and-responsible-ai.html",
-      "sha256": "d511376a77ed2b393e06e22827b172242f13b19aaf0c878ec922d13987e3f9d8"
+      "sha256": "a83b680ac81c5277cbf8b017f875e80ad956ac6d816eb4d7c77ec82522865b09"
     },
     {
       "path": "guide/quick-reference.html",
-      "sha256": "eeb39bce39a9533eba2453b65c1a8f580a428759b076c0b35e4b11a5a0a52fa8"
+      "sha256": "1ca60182d791fb413d4ecde4f4cf8faa63742efc0e90d428cdf2da5be39e8c97"
     },
     {
       "path": "guide/review-and-next-steps.html",
-      "sha256": "874ebaf740077c4aa0e1ad771e22017cba27fe5841d8f7bf5b73db2611099e45"
+      "sha256": "1236a08510d66232b6977f8e0e1bb05208b929df2fa5367c8281117923f8e3c9"
     },
     {
       "path": "guide/saving-and-storage.html",
-      "sha256": "db0eae1735a82d131420faec8caddf9f443e79d1fc2e5bc5926fd1c3086a4690"
+      "sha256": "7cbc60fe0739735f330ec3a681975dc13c46be44acce2ea41983b702abbd5c93"
     },
     {
       "path": "guide/school-rollout-and-coaching.html",
-      "sha256": "fc540914ce3ad5088d925e941c448f705fd3bcbbbea5473276e266c8ebcf9e8a"
+      "sha256": "6b5b74617e8087a6fe4538838676a9c7791a9c3a9f655bc409f6e3d5f41fb7c8"
     },
     {
       "path": "guide/search-index.json",
@@ -99,47 +99,47 @@
     },
     {
       "path": "guide/settings-and-help.html",
-      "sha256": "2f7968c85343623b59a3003a96a2955e97002897278be04804bbcaaddaee1e0a"
+      "sha256": "ba202b7ff1d275ab313b56fe879efbc5e45a887f4f7770bed3eef343d09fa3ad"
     },
     {
       "path": "guide/specialist-reference.html",
-      "sha256": "36ef0f6d61883e0626b706f4086d5db0a682591c21029ccba73c6623c11acd73"
+      "sha256": "3318e2f3dfe2f9cdb060c9080cd29b32faa44aab76a5e946a27ca4db46fabe73"
     },
     {
       "path": "guide/start-here.html",
-      "sha256": "05bacb8960538d97b5931f20a38baf5e052ad00ec27817144ecd7793b2a9d1d9"
+      "sha256": "26f10cade8642a1887d11a70e1352005d9298410eda40bd559022e59d9c57dbd"
     },
     {
       "path": "guide/steam-lab.html",
-      "sha256": "72355aefdb785c650f02d51c48232270dc0bce7a293721478019da1974195e07"
+      "sha256": "04aff818e5df457acadfbeefe497d869562c111cbb6c0677bfb902a35d2a11f2"
     },
     {
       "path": "guide/the-workspace.html",
-      "sha256": "0c3b0efa19567dd0f7301a5a0c0b34c9c41ee67f6a2fcddf39576f3d2caad62b"
+      "sha256": "12c11168da1f11fb1a6a978d3121827e6b89f03b2d62e7ee47ea7b8eb2f5c258"
     },
     {
       "path": "guide/tool-reference.html",
-      "sha256": "434a1ed0b07b91b0dc308c5f2578743bb2bf9ab88a071b30385970907346c944"
+      "sha256": "6dd4843b81e9872924fdcd8da63f9a22f7fa083ed43c075e63bc624ae07d63c1"
     },
     {
       "path": "guide/troubleshooting.html",
-      "sha256": "1166dbc4cef4eb0fd90ab169a780bf55c52f4fad660c24756f0480545e827279"
+      "sha256": "76ae38696123ab3c05572791abf7fc847e643f23b3ef912d87c324d1c0683e00"
     },
     {
       "path": "guide/universal-settings.html",
-      "sha256": "95d4e5ac6a8d76f5bab212de1c98fee33d1595828e0c17b0ffc88a1226ba4ae7"
+      "sha256": "45a4245272922d60cb75f352c9a84c2a083e3d1e3e191fc00df2d36bdc9da8c3"
     },
     {
       "path": "guide/worked-assessment-access-vignette.html",
-      "sha256": "1e80485bbd5ff4d2356315e0512c66b1051d47ab6057545f1c925c74cf9df1c8"
+      "sha256": "ca292eb3b9b4ea135d52ce7ce06e6c072ef7ec2d9fc293f6eb5ed907aecc6bd3"
     },
     {
       "path": "guide/worked-multilingual-vignette.html",
-      "sha256": "eff94521d61ae8875d5192c1e014a27e614d855514576ed9b7e18134eafda466"
+      "sha256": "ef4efc2262b790c5ba58df1062c95aa23d59a2bff289cb96a1a7a02bc3354d2e"
     },
     {
       "path": "guide/worked-student-vignette.html",
-      "sha256": "50568f495ea02f159a193c9fcd2d8d3cd457e844c505d08cc72a8014c3fc795e"
+      "sha256": "c86efa27985634b24ca5580974616c8d777563e16a99abb57b8582aa885d4aa5"
     }
   ]
 }

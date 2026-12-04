@@ -3232,7 +3232,7 @@
     if (raw == null) return { ok: true, kind: 'empty', data: {}, raw: raw };
     var data;
     try {
-      data = JSON.parse(raw);
+      data = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (e) {
       return { ok: false, kind: 'malformed', error: e, raw: raw };
     }
@@ -6140,7 +6140,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
           var livingFunctionPaused = !!d.livingFunctionPaused;
           var livingFunctionSpeed = ['slow', 'normal', 'fast'].indexOf(d.livingFunctionSpeed) >= 0 ? d.livingFunctionSpeed : 'normal';
           var storedAccessibilityPreferences = {};
-          try { storedAccessibilityPreferences = JSON.parse(localStorage.getItem('dissection_accessibility_preferences') || '{}') || {}; } catch (e) { storedAccessibilityPreferences = {}; }
+          try { storedAccessibilityPreferences = JSON.parse(localStorage.getItem('dissection_accessibility_preferences') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {}; } catch (e) { storedAccessibilityPreferences = {}; }
           var highContrastEnabled = !!d.highContrast || !!storedAccessibilityPreferences.highContrast;
           var reducedMotionEnabled = !!d.reducedMotion || !!storedAccessibilityPreferences.reducedMotion;
           var physiologyMotionReduced = reducedMotionEnabled;

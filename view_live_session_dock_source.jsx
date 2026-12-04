@@ -916,6 +916,15 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                                 data-live-dock-roster-search="true"
                                 value={rosterSearch}
                                 onChange={event => setRosterSearch(event.target.value)}
+                                onKeyDown={event => {
+                                  if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+                                  if (event.key === 'Escape' && rosterSearch) {
+                                    event.preventDefault();
+                                    event.stopPropagation();
+                                    if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
+                                    setRosterSearch('');
+                                  }
+                                }}
                                 aria-label={t('live_dock.find_student_aria') || 'Find student by codename'}
                                 placeholder={t('live_dock.find_student_placeholder') || 'Find student…'}
                                 className="focus-visible:ring-2 focus-visible:ring-indigo-600"
@@ -925,7 +934,7 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                                 <button
                                   type="button"
                                   data-live-dock-roster-clear="true"
-                                  onClick={() => setRosterSearch('')}
+                                  onClick={event => { const prev = event.currentTarget.previousElementSibling; setRosterSearch(''); try { prev && typeof prev.focus === 'function' && prev.focus(); } catch (_) {} }}
                                   className="focus-visible:ring-2 focus-visible:ring-indigo-600"
                                   style={{minHeight:44,padding:'0.25rem 0.55rem',borderRadius:8,border:'1px solid #cbd5e1',background:'#ffffff',color:'#334155',fontSize:'0.72rem',fontWeight:700,cursor:'pointer'}}
                                 >

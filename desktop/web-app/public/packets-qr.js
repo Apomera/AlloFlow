@@ -6,7 +6,10 @@
   var doc = root.document;
   if (!doc) return;
 
+  var booted = false;
   function boot() {
+    if (booted) return;
+    booted = true;
     var Q = root.AlloPacketQrCrypto;
     var TH = root.AlloWordSoundsTakeHome;
     var ZIP = root.AlloPacketZip;
@@ -216,28 +219,40 @@
       if (typeof root.TextDecoder === 'function') return new root.TextDecoder('utf-8').decode(bytes);
       var s = '';
       for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-      return decodeURIComponent(escape(s));
+      try { return decodeURIComponent(escape(s)); } catch (_) { return s; }
     }
 
     // Universal ZIP reader supporting BOTH STORE (method 0) and DEFLATE (method 8 via DecompressionStream).
-    function inflateRaw(compBytes) {
+    var MAX_ZIP_ENTRY_DEFLATED_BYTES = 32 * 1024 * 1024;
+    function inflateRaw(compBytes, maxBytes) {
       if (typeof root.DecompressionStream !== 'function') {
         return Promise.reject(new Error('no_deflate'));
       }
+      var limit = (typeof maxBytes === 'number' && maxBytes > 0) ? maxBytes : MAX_ZIP_ENTRY_DEFLATED_BYTES;
       try {
         var ds = new root.DecompressionStream('deflate-raw');
         var writer = ds.writable.getWriter();
-        var writeDone = writer.write(compBytes).then(function () { return writer.close(); });
+        var writeDone = writer.write(compBytes).then(function () { return writer.close(); }).catch(function () {});
         var reader = ds.readable.getReader();
         var chunks = [];
+        var totalBytes = 0;
         var pump = function () {
           return reader.read().then(function (step) {
             if (step.done) return concatUint8(chunks);
-            chunks.push(step.value);
+            if (step.value) {
+              totalBytes += step.value.byteLength;
+              if (totalBytes > limit) {
+                try { reader.cancel('ZIP entry exceeds maximum decoded size').catch(function () {}); } catch (_) {}
+                return Promise.reject(new Error('ZIP entry exceeds maximum decoded size'));
+              }
+              chunks.push(step.value);
+            }
             return pump();
           });
         };
-        return Promise.all([pump(), writeDone]).then(function (res) { return res[0]; });
+        return pump().then(function (out) {
+          return writeDone.then(function () { return out; });
+        });
       } catch (err) {
         return Promise.reject(err);
       }
@@ -460,14 +475,23 @@
     loadKeyBtn.addEventListener('click', triggerLoadKey);
     loadKeyAgainBtn.addEventListener('click', function () { if (confirmDrop('load', 'Load another key')) triggerLoadKey(); });
 
+    var MAX_KEY_FILE_BYTES = 1024 * 1024;
     loadKeyFile.addEventListener('change', function () {
       var file = loadKeyFile.files && loadKeyFile.files[0];
       if (!file) return;
+      if (typeof file.size === 'number' && file.size > MAX_KEY_FILE_BYTES) {
+        setStatus(keyStatus, 'That file is too large to be an AlloFlow teacher key (.json). Choose the small key file you saved earlier.', 'warn');
+        return;
+      }
       readAsText(file).then(function (text) {
         var raw = text.trim();
         var parsedObj = null;
         if (raw.charAt(0) === '{') {
-          try { parsedObj = JSON.parse(raw); } catch (_) { parsedObj = null; }
+          try {
+            parsedObj = JSON.parse(raw, function (k, v) {
+              return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+            });
+          } catch (_) { parsedObj = null; }
         }
         var sk = Q.parseSecretKey(parsedObj || raw);
         if (!sk) {
@@ -928,6 +952,73 @@
       return shown.join(', ');
     }
 
+    var QR_SUPPORT_LABELS = {
+      workedexample: 'Worked example',
+      worked_example: 'Worked example',
+      planningtip: 'Planning tip',
+      plantip: 'Planning tip',
+      choiceplan: 'Planning tip',
+      bilingualbridge: 'Bilingual bridge',
+      bilingual: 'Bilingual bridge',
+      hints: 'Worked hint',
+      hint: 'Worked hint',
+      hint_shown: 'Worked hint',
+      slowaudio: 'Slower audio (0.75x)',
+      slow_audio: 'Slower audio (0.75x)',
+      replay: 'Heard again',
+      hear_again: 'Heard again',
+      readaloud: 'Read aloud',
+      read_aloud: 'Read aloud',
+      switchscan: 'Switch auto-scan',
+      aac_scan_used: 'Switch auto-scan',
+      biggertext: 'Bigger text',
+      highcontrast: 'High contrast',
+      readingguide: 'Reading guide',
+    };
+    function formatQrSupportLabel(key) {
+      var raw = String(key || '').trim();
+      if (!raw) return '';
+      var low = raw.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(QR_SUPPORT_LABELS, low)) return QR_SUPPORT_LABELS[low];
+      return raw.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
+    }
+    function qrSupportSummaryItems(res) {
+      if (!res || typeof res !== 'object') return [];
+      var counts = Object.create(null);
+      var order = [];
+      var addKey = function (k, n) {
+        var num = Number(n);
+        if (!isFinite(num) || num <= 0) return;
+        var label = formatQrSupportLabel(k);
+        if (!label) return;
+        if (!Object.prototype.hasOwnProperty.call(counts, label)) {
+          counts[label] = 0;
+          order.push(label);
+        }
+        counts[label] += num;
+      };
+      if (res.qrSupports && typeof res.qrSupports === 'object') {
+        Object.keys(res.qrSupports).forEach(function (k) { addKey(k, res.qrSupports[k]); });
+      }
+      if (!order.length && Array.isArray(res.items)) {
+        res.items.forEach(function (it) {
+          if (!it || !it.supports || typeof it.supports !== 'object') return;
+          Object.keys(it.supports).forEach(function (k) { addKey(k, it.supports[k]); });
+        });
+      }
+      var out = order.map(function (label) { return label + ' (' + counts[label] + ')'; });
+      if (res.score && Array.isArray(res.score.tools)) {
+        res.score.tools.forEach(function (t) {
+          var label = formatQrSupportLabel(t);
+          if (label && !Object.prototype.hasOwnProperty.call(counts, label)) {
+            counts[label] = 1;
+            out.push(label);
+          }
+        });
+      }
+      return out;
+    }
+
     function detailLinesOf(res) {
       var lines = [];
       var ra = readAlongStatsOf(res);
@@ -945,8 +1036,8 @@
         if (it.target != null && String(it.target) !== '') detail += ' (expected ' + it.target + ')';
         lines.push(detail);
       });
-      var sup = res.qrSupports && typeof res.qrSupports === 'object' ? Object.keys(res.qrSupports) : [];
-      if (sup.length) lines.push('Supports used: ' + sup.map(function (k) { return k + ' (' + res.qrSupports[k] + ')'; }).join(', '));
+      var supList = qrSupportSummaryItems(res);
+      if (supList.length) lines.push('Supports used: ' + supList.join(', '));
       if (res.score && Array.isArray(res.score.flags) && res.score.flags.length) {
         lines.push('Check flags: ' + res.score.flags.join(', '));
       }
@@ -1050,7 +1141,10 @@
         var isCheck = !!(res.packet && res.packet.mode === 'check');
         var fileLabel = res.lessonTitle || res.lessonId || 'File';
         var focus = focusSummary(res);
-        lines.push((idx + 1) + '. ' + who + ' \u2014 ' + fileLabel + ' (' + (isCheck ? 'Check' : 'Practice') + '): ' + summarizeResult(res) + (focus && focus !== 'None' ? (' | Review: ' + focus) : ''));
+        var supList = qrSupportSummaryItems(res);
+        lines.push((idx + 1) + '. ' + who + ' \u2014 ' + fileLabel + ' (' + (isCheck ? 'Check' : 'Practice') + '): ' + summarizeResult(res)
+          + (focus && focus !== 'None' ? (' | Review: ' + focus) : '')
+          + (supList.length ? (' | Supports: ' + supList.join(', ')) : ''));
       });
       lines.push('Code names only. Unlocked locally in this browser tab without AI.');
       return lines.join('\n');
@@ -1128,8 +1222,10 @@
         ]);
         var detailLines = detailLinesOf(res);
         if (leftOutLine(res)) detailLines.push(leftOutLine(res));
+        var rowSupList = qrSupportSummaryItems(res);
         var focusCell = makeEl('td', {}, [
           makeEl('span', { text: focusSummary(res) }),
+          rowSupList.length ? makeEl('div', { class: 'qr-row-supports hint', 'data-qr-row-supports': '1', text: 'Supports: ' + rowSupList.join(', ') }) : null,
           detailLines.length ? makeEl('details', { class: 'qr-row-details' }, [
             makeEl('summary', { text: 'Details (' + detailLines.length + ')' }),
             makeEl('ul', { class: 'qr-row-detail-list' }, detailLines.map(function (ln) { return makeEl('li', { text: ln }); })),

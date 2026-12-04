@@ -44,7 +44,7 @@ function readEnvelope(storage, appId, owner) {
   if (raw === null) return { raw, reports: [] };
   try {
     if (raw.length > 2000000) throw Error();
-    const data = JSON.parse(raw), who = identity(appId, owner);
+    const data = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), who = identity(appId, owner);
     if (data.version !== 1 || data.appId !== who.appId || data.owner !== who.owner || !Array.isArray(data.reports) || data.reports.length > 12 || data.reports.some(report => !validReport(report) || typeof report.id !== 'string')) throw Error();
     return { raw, reports: data.reports };
   } catch (_) { throw Error('Saved learning reports could not be read. Existing reports have been kept.'); }

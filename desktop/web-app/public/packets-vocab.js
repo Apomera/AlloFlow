@@ -265,7 +265,11 @@
     { code: 'zh', label: 'Chinese (\u4e2d\u6587)' },
     { code: 'ar', label: 'Arabic (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)' },
     { code: 'vi', label: 'Vietnamese (Ti\u1ebfng Vi\u1ec7t)' },
-    { code: 'pt', label: 'Portuguese (Portugu\u00eas)' }
+    { code: 'pt', label: 'Portuguese (Portugu\u00eas)' },
+    { code: 'so', label: 'Somali (Soomaali)' },
+    { code: 'ht', label: 'Haitian Creole (Krey\u00f2l Ayisyen)' },
+    { code: 'sw', label: 'Swahili (Kiswahili)' },
+    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' }
   ];
   function syncStationBilingualUi() {
     var box = $('f-station-mode');
@@ -2211,7 +2215,7 @@
     if (state.stationMode) packetOpts.stationMode = true;
     var homeLangs = cleanHomeLanguages(state.homeLanguages);
     if (homeLangs.length) packetOpts.homeLanguages = homeLangs;
-    if (state.bilingualGlossary && typeof state.bilingualGlossary === 'object' && Object.keys(state.bilingualGlossary).length) {
+    if (state.mode !== 'check' && state.bilingualGlossary && typeof state.bilingualGlossary === 'object' && Object.keys(state.bilingualGlossary).length) {
       packetOpts.bilingualGlossary = state.bilingualGlossary;
     }
     if ((packetOpts.stationMode || packetOpts.homeLanguages || packetOpts.bilingualGlossary) && window.AlloPacketStationBilingual) {
@@ -2470,7 +2474,7 @@
           });
           if (built.codeName) lines.push('Code name: ' + built.codeName);
           lines.push('File: ' + (built.name || 'vocabulary.html'));
-          var glossN = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
+          var glossN = state.mode !== 'check' ? Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length : 0;
           lines.push('Home languages: ' + langTxt + (glossN ? (' \u00b7 Glossary: ' + count(glossN, 'term')) : '') + ' \u00b7 Station Mode: ' + (state.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
           lines.push('Runs offline in any browser with no internet connection.');
           return lines.join('\n');
@@ -3402,6 +3406,9 @@
         syllablesTable: (window.AlloModules && window.AlloModules.SyllableTableEn) || null,
         loadPictures: loadVocabPictures,
         own: ownVocabPictures,
+        homeLanguages: cleanHomeLanguages(state.homeLanguages),
+        mode: state.mode === 'check' ? 'probe' : 'practice',
+        bilingualGlossary: state.mode !== 'check' ? cleanGlossaryObj(state.bilingualGlossary) : null,
         creditLine: myWords && typeof myWords.creditLine === 'function' ? myWords.creditLine : null,
         lesson: built && built.lesson ? built.lesson : null,
         wordClips: built && built.clips ? built.clips : myClips,
@@ -3460,9 +3467,12 @@
         var po = activeVocabPrintOpts();
         var html = cards.buildVocabFrayerHtml(wsState, {
           pictures: true,
+          mode: wsState.mode,
           fontFamily: po.fontFamily,
           pageSize: po.pageSize,
           bilingualLang: po.bilingualLang,
+          homeLanguages: wsState.homeLanguages,
+          bilingualGlossary: wsState.bilingualGlossary,
           selfReflection: po.selfReflection
         });
         saveTextHtmlDownload(html, fileName(wsState.title || state.title || 'vocabulary', '-frayer-models.html'));
@@ -3492,9 +3502,15 @@
               pictureUri: e.picture || ''
             };
           }),
+          mode: wsState.mode,
           fontFamily: po.fontFamily,
           pageSize: po.pageSize,
           bilingualLang: po.bilingualLang,
+          homeLanguages: wsState.homeLanguages,
+          bilingualGlossary: wsState.bilingualGlossary,
+          workedExamples: wsState.mode !== 'probe' ? [
+            { label: 'Frayer Model Example ("Mammal")', text: 'Definition: Warm-blooded animal with hair or fur. Characteristics: Feeds milk to its young. Examples: Dog, whale, bat. Non-Examples: Frog, snake, robin.' }
+          ] : undefined,
           selfReflection: po.selfReflection
         };
         var loadDocx = typeof cards.ensureDocx === 'function'
@@ -3578,9 +3594,12 @@
             try {
               var frayerHtml = cards.buildVocabFrayerHtml(wsState, {
                 pictures: true,
+                mode: wsState.mode,
                 fontFamily: po.fontFamily,
                 pageSize: po.pageSize,
                 bilingualLang: po.bilingualLang,
+                homeLanguages: wsState.homeLanguages,
+                bilingualGlossary: wsState.bilingualGlossary,
                 selfReflection: po.selfReflection
               });
               if (frayerHtml) zip.add('09-Frayer-Model' + ext, frayerHtml);
@@ -3686,9 +3705,15 @@
                   pictureUri: e.picture || ''
                 };
               }),
+              mode: wsState.mode,
               fontFamily: po.fontFamily,
               pageSize: po.pageSize,
               bilingualLang: po.bilingualLang,
+              homeLanguages: wsState.homeLanguages,
+              bilingualGlossary: wsState.bilingualGlossary,
+              workedExamples: wsState.mode !== 'probe' && wsState.mode !== 'check' ? [
+                { label: 'Frayer Model Example ("Mammal")', text: 'Definition: Warm-blooded animal with hair or fur. Characteristics: Feeds milk to its young. Examples: Dog, whale, bat. Non-Examples: Frog, snake, robin.' }
+              ] : undefined,
               selfReflection: po.selfReflection
             };
             jobs.push(prep(bundleFrayerModel).then(function (prepared) {

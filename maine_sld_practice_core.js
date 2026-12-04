@@ -115,7 +115,7 @@
   function importWorksheet(value, data) {
     if (typeof value === 'string') {
       if (value.length > 1000000) throw new Error('The worksheet is too large. Choose a Case Lab worksheet under 1 MB.');
-      try { value = JSON.parse(value); } catch (_) { throw new Error('This file is not a readable JSON worksheet.'); }
+      try { value = JSON.parse(value, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw new Error('This file is not a readable JSON worksheet.'); }
     }
     value = object(value);
     if (value.format !== 'alloflow-maine-sld-practice' || value.schemaVersion !== 1) throw new Error('Choose a worksheet downloaded from the Maine SLD Case Lab.');
@@ -127,7 +127,7 @@
   }
   function loadSession(storage, data) {
     try {
-      var saved = JSON.parse(storage.getItem(SESSION_KEY) || 'null');
+      var saved = JSON.parse(storage.getItem(SESSION_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!saved) return createState(data);
       if (!compatibleVersion(saved.moduleVersion, data) || !Number.isFinite(saved.at) || Date.now() - saved.at > 43200000 || saved.at > Date.now() + 60000) {
         storage.removeItem(SESSION_KEY); return createState(data);

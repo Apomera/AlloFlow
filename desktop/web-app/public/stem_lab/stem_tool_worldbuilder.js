@@ -3725,7 +3725,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
           try {
             var cleaned = aiText(result).trim();
             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-            var npc = JSON.parse(cleaned);
+            var npc = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             placeNpc(npc);
           } catch(e) {
             placeNpc(WRITECRAFT_ENGINE.buildOfflineNPC(descClean, selectedWorld, currentRoom, gmCharacters.length + 1));
@@ -3904,7 +3904,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
           try {
             var cleaned = aiText(result).trim();
             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-            var item = JSON.parse(cleaned);
+            var item = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             item.signals = localCraft.signals;
             item.engineMode = 'ai';
             finalizeCraft(item);
@@ -3950,7 +3950,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
               try {
                 var cleaned = aiText(result).trim();
                 if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-                var quests = JSON.parse(cleaned);
+                var quests = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 if (Array.isArray(quests) && quests.length > 0) {
                   upd('npcQuests', _wbSafeCloneAssign(npcQuests, npcKey, quests));
                 }
@@ -4074,7 +4074,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
           try {
             var cleaned = aiText(result).trim();
             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-            var r = JSON.parse(cleaned);
+            var r = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             r.signals = localSel.signals;
             r.engineMode = 'ai';
             finalizeNPC(r);
@@ -4168,7 +4168,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
             try {
               var cleaned = rawText;
               if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-              var parsed = JSON.parse(cleaned);
+              var parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
               var ocrText = String((parsed && parsed.text) || '');
               if (ocrText && wbSafetyGate(ocrText, 'handwriting_ocr', false)) {
                 updMulti({ hwLoading: false, hwResult: null });
@@ -4301,7 +4301,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
           try {
             var cleaned = aiText(result).trim();
             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-            var s = JSON.parse(cleaned);
+            var s = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             s.signals = localBuild.signals;
             s.engineMode = 'ai';
             finalizeBuild(s);
@@ -4497,7 +4497,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
           try {
             var cleaned = aiText(result).trim();
             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-            var action = JSON.parse(cleaned);
+            var action = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             action.engineMode = 'ai';
             finalizeBattle(action);
           } catch(e) {
@@ -4601,7 +4601,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
           try {
             var cleaned = aiText(result).trim();
             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-            var action = JSON.parse(cleaned);
+            var action = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             action.engineMode = 'ai';
             finalizeAction(action);
           } catch (e) {
@@ -5992,7 +5992,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
                           try {
                             var cleaned = aiText(result).trim();
                             if (cleaned.indexOf('```') !== -1) { var parts = cleaned.split('```'); cleaned = parts[1] || parts[0]; if (cleaned.indexOf('\n') !== -1) cleaned = cleaned.split('\n').slice(1).join('\n'); if (cleaned.lastIndexOf('```') !== -1) cleaned = cleaned.substring(0, cleaned.lastIndexOf('```')); }
-                            var npcs = JSON.parse(cleaned);
+                            var npcs = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                             if (Array.isArray(npcs) && npcs.length > 0) {
                               updMulti({ gmCharacters: gmCharacters.concat(npcs), actionLoading: false });
                               sfxWbMagic(); if (addToast) addToast(wbFmt(t('stem.worldBuilder.toast_scenario_created', '{value1} scenario created — {value2} characters!'), { value1: tmpl.label, value2: npcs.length }), 'success');

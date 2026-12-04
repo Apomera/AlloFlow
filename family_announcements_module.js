@@ -50,7 +50,9 @@ function famannLoad(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw, function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    });
     return parsed == null ? fallback : parsed;
   } catch (_) {
     return fallback;
@@ -114,12 +116,25 @@ function famannPacketHtml(announcement, entries) {
   const esc = famannEscHtml;
   const sections = entries.map((e) => famannSection(e)).join("\n<hr>\n");
   const englishBody = esc(announcement.text).replace(/\r?\n\r?\n/g, "</p>\n<p>").replace(/\r?\n/g, "<br>");
-  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(announcement.title || "School announcement") + " — " + esc(announcement.date || "") + '</title>\n<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.6}\nh1{font-size:1.35rem;border-bottom:2px solid #047857;padding-bottom:.4rem}\nh2{font-size:1.1rem;margin-top:1.4rem}\n.lang-en{font-weight:400;color:#475569;font-size:.85em}\n.meta{color:#475569;font-size:.9rem}\n.disclaimer{font-size:.78rem;color:#64748b;border-top:1px dotted #cbd5e1;padding-top:.4rem}\nhr{border:none;border-top:2px solid #e2e8f0;margin:1.5rem 0}\nsection[dir="rtl"]{text-align:right}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n<h1>' + esc(announcement.title || "School announcement") + '</h1>\n<p class="meta">' + esc(announcement.date || "") + '</p>\n<section lang="en">\n<h2>English</h2>\n<p>' + englishBody + "</p>\n</section>\n" + (sections ? "<hr>\n" + sections + "\n" : "") + "</body>\n</html>\n";
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
+<title>` + esc(announcement.title || "School announcement") + " — " + esc(announcement.date || "") + '</title>\n<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.6}\nh1{font-size:1.35rem;border-bottom:2px solid #047857;padding-bottom:.4rem}\nh2{font-size:1.1rem;margin-top:1.4rem}\n.lang-en{font-weight:400;color:#475569;font-size:.85em}\n.meta{color:#475569;font-size:.9rem}\n.disclaimer{font-size:.78rem;color:#64748b;border-top:1px dotted #cbd5e1;padding-top:.4rem}\nhr{border:none;border-top:2px solid #e2e8f0;margin:1.5rem 0}\nsection[dir="rtl"]{text-align:right}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n<h1>' + esc(announcement.title || "School announcement") + '</h1>\n<p class="meta">' + esc(announcement.date || "") + '</p>\n<section lang="en">\n<h2>English</h2>\n<p>' + englishBody + "</p>\n</section>\n" + (sections ? "<hr>\n" + sections + "\n" : "") + "</body>\n</html>\n";
 }
 function famannSingleHtml(announcement, entry) {
   const esc = famannEscHtml;
   const englishBody = esc(announcement.text).replace(/\r?\n\r?\n/g, "</p>\n<p>").replace(/\r?\n/g, "<br>");
-  return '<!DOCTYPE html>\n<html lang="' + esc(entry.lang.tag) + '"' + (entry.lang.rtl ? ' dir="rtl"' : "") + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(announcement.title || "School announcement") + " — " + esc(entry.lang.native) + '</title>\n<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.6}\nh1{font-size:1.3rem}\n.disclaimer{font-size:.78rem;color:#64748b;border-top:1px dotted #cbd5e1;padding-top:.4rem}\nsection[lang="en"]{border-top:2px solid #e2e8f0;margin-top:1.5rem;padding-top:.5rem;text-align:left}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n' + famannSection(entry) + '\n<section lang="en" dir="ltr">\n<h2>English</h2>\n<p>' + englishBody + "</p>\n</section>\n</body>\n</html>\n";
+  return '<!DOCTYPE html>\n<html lang="' + esc(entry.lang.tag) + '"' + (entry.lang.rtl ? ' dir="rtl"' : "") + `>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
+<title>` + esc(announcement.title || "School announcement") + " — " + esc(entry.lang.native) + '</title>\n<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.6}\nh1{font-size:1.3rem}\n.disclaimer{font-size:.78rem;color:#64748b;border-top:1px dotted #cbd5e1;padding-top:.4rem}\nsection[lang="en"]{border-top:2px solid #e2e8f0;margin-top:1.5rem;padding-top:.5rem;text-align:left}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n' + famannSection(entry) + '\n<section lang="en" dir="ltr">\n<h2>English</h2>\n<p>' + englishBody + "</p>\n</section>\n</body>\n</html>\n";
 }
 function famannDownload(filename, mime, content, addToast, okMsg, failMsg) {
   try {

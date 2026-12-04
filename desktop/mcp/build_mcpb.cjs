@@ -68,7 +68,7 @@ function copyRecursive(src, dest) {
 function materializeAndVerifyVendorBundle(vendorRoot) {
   const root = path.resolve(vendorRoot);
   const manifestPath = path.join(root, 'manifest.json');
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   if (!manifest || manifest.schema !== 1 || !Array.isArray(manifest.files) || !manifest.files.length) {
     throw new Error('Unsupported staged vendor manifest: ' + manifestPath);
   }
@@ -258,7 +258,7 @@ async function main() {
 
   if (!LEAN) {
     log('installing pinned Playwright and Ace runtimes (browser downloads disabled)…');
-    const runtimeManifest = JSON.parse(fs.readFileSync(path.join(MCP_DIR,'runtime','package.json'),'utf8'));
+    const runtimeManifest = JSON.parse(fs.readFileSync(path.join(MCP_DIR,'runtime','package.json'),'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     copyRecursive(path.join(MCP_DIR,'runtime','disabled-extract-zip'),path.join(STAGING,'disabled-extract-zip'));
     fs.writeFileSync(path.join(STAGING, 'package.json'), JSON.stringify({
       name: 'alloflow-remediation-mcpb', private: true, version: require('./connector_version.cjs'),

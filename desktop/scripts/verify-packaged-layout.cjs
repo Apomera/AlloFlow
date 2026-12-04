@@ -7,7 +7,7 @@ const asar = require('@electron/asar');
 
 const desktopRoot = path.resolve(__dirname, '..');
 const distDir = path.resolve(process.env.ALLOFLOW_DESKTOP_DIST_DIR || path.join(desktopRoot, 'dist'));
-const sourcePackage = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'package.json'), 'utf8'));
+const sourcePackage = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'package.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 const platformArg = process.argv.find((arg) => arg.startsWith('--platform='))
   || (process.argv.includes('--platform') ? '--platform=' + process.argv[process.argv.indexOf('--platform') + 1] : '');
 const requestedPlatform = platformArg.replace('--platform=', '').toLowerCase();
@@ -124,7 +124,7 @@ function verifyLayout(layout) {
     assert(entries.has(entry), layout.arch + ' app.asar is missing ' + entry);
   }
 
-  const packagedPackage = JSON.parse(asar.extractFile(appAsar, 'package.json').toString('utf8'));
+  const packagedPackage = JSON.parse(asar.extractFile(appAsar, 'package.json').toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   assert(packagedPackage.version === sourcePackage.version,
     layout.arch + ' packaged version ' + packagedPackage.version + ' does not match source ' + sourcePackage.version);
   assert(packagedPackage.main === 'electron/main.cjs', layout.arch + ' package has an unexpected Electron entry point.');

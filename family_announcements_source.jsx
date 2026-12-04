@@ -49,7 +49,7 @@ function famannLoad(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return parsed == null ? fallback : parsed;
   } catch (_) { return fallback; }
 }
@@ -147,6 +147,8 @@ function famannPacketHtml(announcement, entries) {
   const englishBody = esc(announcement.text).replace(/\r?\n\r?\n/g, '</p>\n<p>').replace(/\r?\n/g, '<br>');
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
     + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">\n'
+    + '<meta name="referrer" content="no-referrer">\n'
     + '<title>' + esc(announcement.title || 'School announcement') + ' — ' + esc(announcement.date || '') + '</title>\n'
     + '<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.6}\n'
     + 'h1{font-size:1.35rem;border-bottom:2px solid #047857;padding-bottom:.4rem}\nh2{font-size:1.1rem;margin-top:1.4rem}\n'
@@ -168,6 +170,8 @@ function famannSingleHtml(announcement, entry) {
   const englishBody = esc(announcement.text).replace(/\r?\n\r?\n/g, '</p>\n<p>').replace(/\r?\n/g, '<br>');
   return '<!DOCTYPE html>\n<html lang="' + esc(entry.lang.tag) + '"' + (entry.lang.rtl ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n'
     + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">\n'
+    + '<meta name="referrer" content="no-referrer">\n'
     + '<title>' + esc(announcement.title || 'School announcement') + ' — ' + esc(entry.lang.native) + '</title>\n'
     + '<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.6}\n'
     + 'h1{font-size:1.3rem}\n.disclaimer{font-size:.78rem;color:#64748b;border-top:1px dotted #cbd5e1;padding-top:.4rem}\n'

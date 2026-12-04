@@ -16,9 +16,9 @@ describe('Story Forge export accessibility', () => {
     expect(source).not.toMatch(/\bwindow\.confirm\s*\(/);
     expect(source.match(/await requestExportConsent\(/g)).toHaveLength(6);
     for (const label of ['Export comic script', 'Export production pack', 'Export slideshow', 'Export full draft', 'Export project']) {
-      expect(source).toContain(`confirmLabel: '${label}'`);
+      expect(source).toMatch(new RegExp(`confirmLabel:\\s*(?:'${label}'|_alloE2T\\([^,]+,\\s*"${label}"\\))`));
     }
-    expect(source).toContain("confirmLabel: isComic ? 'Export comic' : 'Export storybook'");
+    expect(source).toMatch(/confirmLabel:\s*isComic\s*\?\s*(?:'Export comic'|_alloE2T\([^,]+,\s*"Export comic"\))\s*:\s*(?:'Export storybook'|_alloE2T\([^,]+,\s*"Export storybook"\))/);
   });
 
   it('uses a focus-managed named and described alert dialog', () => {

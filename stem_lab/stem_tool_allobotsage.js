@@ -1513,7 +1513,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       if (startIdx < 0 || endIdx <= startIdx) return [];
       var sliced = raw.substring(startIdx, endIdx + 1);
       var parsed;
-      try { parsed = JSON.parse(sliced); } catch (e) { return []; }
+      try { parsed = JSON.parse(sliced, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return []; }
       if (!Array.isArray(parsed)) return [];
       // Validate each question. Reject malformed entries silently.
       return parsed.filter(function(q) {

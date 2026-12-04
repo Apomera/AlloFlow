@@ -338,7 +338,11 @@
     { code: 'zh', label: 'Chinese (\u4e2d\u6587)' },
     { code: 'ar', label: 'Arabic (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)' },
     { code: 'vi', label: 'Vietnamese (Ti\u1ebfng Vi\u1ec7t)' },
-    { code: 'pt', label: 'Portuguese (Portugu\u00eas)' }
+    { code: 'pt', label: 'Portuguese (Portugu\u00eas)' },
+    { code: 'so', label: 'Somali (Soomaali)' },
+    { code: 'ht', label: 'Haitian Creole (Krey\u00f2l Ayisyen)' },
+    { code: 'sw', label: 'Swahili (Kiswahili)' },
+    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' }
   ];
   function syncStationBilingualUi() {
     var box = $('f-station-mode');
@@ -2333,7 +2337,11 @@
       var reader = new FileReader();
       reader.onload = function () {
         var data = null;
-        try { data = JSON.parse(String(reader.result || '')); } catch (_) { data = null; }
+        try {
+          data = JSON.parse(String(reader.result || ''), function (k, v) {
+            return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+          });
+        } catch (_) { data = null; }
         myWords.importAll(data).then(function (done) {
           setText('my-words-said', 'Put back: ' + count(done.kept.length, 'word') + '.' + (done.refused.length ? ' Left out (they did not pass the checks): ' + done.refused.slice(0, 6).join(', ') + '.' : ''));
           drawMyWords();
@@ -3961,8 +3969,10 @@
   // plan: { words, activities, seed, title, picked }.
   function packetOptions(plan, withWords, pictures, own, learner) {
     var homeLangs = cleanHomeLanguages(state.homeLanguages);
-    var glossObj = cleanGlossaryObj(state.bilingualGlossary);
-    var hasGloss = Object.keys(glossObj).length > 0;
+    var helpPlanForOpts = currentHelpPlan();
+    var isCheckHelp = state.helpMode === 'check' || (helpPlanForOpts && helpPlanForOpts.mode === 'check');
+    var glossObj = isCheckHelp ? {} : cleanGlossaryObj(state.bilingualGlossary);
+    var hasGloss = !isCheckHelp && Object.keys(glossObj).length > 0;
     var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
     if (state.stationMode || homeLangs.length || hasGloss) {
       var baseActive = activeLoader;
@@ -4992,8 +5002,13 @@
           ];
           if (actsTxt) lines.push('Activities: ' + actsTxt);
           if (helpTxt) lines.push(helpTxt);
+          var hpCur = currentHelpPlan();
+          var isWsCheck = !!(hpCur && hpCur.mode === 'check');
+          lines.push(isWsCheck
+            ? 'Check integrity: hints, worked examples, and bilingual glossary omitted in Check mode.'
+            : 'Practice scaffolds: optional worked-example toggle available across activities.');
           lines.push('File: ' + (built.name || 'word-sounds.html'));
-          var glossN = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
+          var glossN = isWsCheck ? 0 : Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
           lines.push('Home languages: ' + langTxt + (glossN ? (' \u00b7 Glossary: ' + count(glossN, 'term')) : '') + ' \u00b7 Station Mode: ' + (state.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
           lines.push('Runs offline in any browser with no internet connection.');
           return lines.join('\n');
@@ -6169,11 +6184,18 @@
     }
     picturesChoice = (carriedPics > 0 || state.activities.indexOf('decoding') >= 0) ? 'on' : '';
     picturesNote = '';
+    if (Array.isArray(draft.homeLanguages) && draft.homeLanguages.length) {
+      state.homeLanguages = cleanHomeLanguages(draft.homeLanguages);
+    }
+    if (draft.bilingualGlossary && typeof draft.bilingualGlossary === 'object' && !Array.isArray(draft.bilingualGlossary)) {
+      state.bilingualGlossary = cleanGlossaryObj(draft.bilingualGlossary);
+    }
     if ($('f-own')) $('f-own').value = state.own;
     syncActivities();
     openStrands();
     syncMode();
     drawOwn();
+    if (typeof syncStationBilingualUi === 'function') syncStationBilingualUi();
     remember();
     if (myWords) readMine();
     var wsCodes = (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.cleanStudentCodes === 'function')
@@ -6621,7 +6643,10 @@
         own: ownFor,
         dictionary: dictionary,
         core: core,
-        tracing: state.tracing
+        tracing: state.tracing,
+        mode: state.helpMode === 'check' ? 'probe' : 'practice',
+        homeLanguages: cleanHomeLanguages(state.homeLanguages),
+        bilingualGlossary: state.helpMode !== 'check' ? cleanGlossaryObj(state.bilingualGlossary) : null
       };
     };
     if (cards && typeof cards.wireWorksheet === 'function') cards.wireWorksheet($('print-worksheet'), wordSoundsWorksheetState);

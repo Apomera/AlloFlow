@@ -848,7 +848,7 @@ function buildAlloCommandContext(deps) { if (deps && typeof deps.t === 'function
       if (arrayStart >= 0 && arrayEnd > arrayStart) candidates.push(text.slice(arrayStart, arrayEnd + 1));
       for (const candidate of candidates) {
         try {
-          const parsed = typeof __live.safeJsonParse === 'function' ? __live.safeJsonParse(candidate) : JSON.parse(candidate);
+          const parsed = typeof __live.safeJsonParse === 'function' ? __live.safeJsonParse(candidate) : JSON.parse(candidate, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           if (parsed) return parsed;
         } catch (_) {}
       }

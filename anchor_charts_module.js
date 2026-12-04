@@ -1364,7 +1364,11 @@ ${bulletText}`;
       let txt = String(raw || "").trim();
       txt = txt.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
       const m = txt.match(/\{[\s\S]*\}/);
-      const parsed = _ac_normalizeGrading(m ? JSON.parse(m[0]) : JSON.parse(txt));
+      const parsed = _ac_normalizeGrading(m ? JSON.parse(m[0], function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      }) : JSON.parse(txt, function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      }));
       if (!parsed) throw new Error("Grading reply had no usable feedback");
       const xpRaw = parsed.xp;
       const delta = sameDraft ? 0 : Math.max(0, xpRaw - awardedXp);

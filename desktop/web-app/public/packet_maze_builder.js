@@ -4701,6 +4701,46 @@
     root.appendChild(headerRow);
     root.appendChild(passageBox);
     root.appendChild(hintLine);
+    if (!isCheck) {
+      var mzExText = (typeof item.workedExample === 'string' && item.workedExample.trim())
+        ? item.workedExample.trim()
+        : 'Parallel example: "The heavy rain made the dirt trail [muddy / purple / loud] before noon." Read the whole sentence with each choice, rule out words that break meaning or grammar, and pick "muddy."';
+      var mzExOpen = false;
+      var mzExLogged = false;
+      var mzExBox = el('div', {
+        class: 'mz-example',
+        'data-mz-example': '',
+        role: 'status',
+        'aria-live': 'polite',
+        hidden: true,
+      }, [
+        el('strong', { text: 'Worked example: ' }),
+        el('span', { text: mzExText }),
+      ]);
+      var mzExBtn = el('button', {
+        type: 'button',
+        class: 'mz-example-btn',
+        'data-mz-example-btn': '1',
+        'aria-expanded': 'false',
+        on: {
+          click: function () {
+            mzExOpen = !mzExOpen;
+            mzExBox.hidden = !mzExOpen;
+            mzExBtn.setAttribute('aria-expanded', mzExOpen ? 'true' : 'false');
+            mzExBtn.textContent = mzExOpen ? 'Hide worked example' : 'See worked example';
+            if (mzExOpen) {
+              if (!mzExLogged) {
+                mzExLogged = true;
+                if (typeof ctx.support === 'function') ctx.support('workedExample');
+              }
+              if (typeof ctx.announce === 'function') ctx.announce('Worked example: ' + mzExText);
+            }
+          },
+        },
+      }, ['See worked example']);
+      root.appendChild(el('div', { class: 'row mz-example-row' }, [mzExBtn]));
+      root.appendChild(mzExBox);
+    }
 
     if (typeof ctx.keys === 'function') {
       ctx.keys(function (k) {
@@ -4771,6 +4811,9 @@
     '.mz-opt.is-tried{border-style:dashed;border-color:var(--warn);background:var(--warn-bg);color:var(--warn);opacity:.72}',
     '.mz-key{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.78rem;font-weight:700;color:var(--muted)}',
     '.mz-hint{margin:10px 0 0;font-size:.88rem}',
+    '.mz-example-row{margin:10px 0 0}',
+    '.mz-example-btn{min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:.9rem}',
+    '.mz-example{margin:8px 0 0;padding:10px 12px;border-radius:10px;border-inline-start:4px solid var(--accent);background:var(--soft);font-size:.92rem;line-height:1.5}',
     '@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}',
     '@media (forced-colors:active){.mz-inline-group,.mz-opt.is-right{forced-color-adjust:none;border:2px solid Highlight}}',
     '@media print{.mz-hint,.progress{display:none!important}.card{border:0;box-shadow:none;padding:0}.mz-passage{border:1px solid #000;background:#fff}.mz-inline-group{border:1px solid #000}}',
@@ -4847,7 +4890,7 @@
       ctx.support('readAloud');
       var slowTool = !!(typeof ctx.toolPref === 'function' && ctx.toolPref('audioSpeed'));
       var rate = typeof ctx.speedRate === 'function' ? Number(ctx.speedRate()) : 1;
-      if ((slowTool && !voiceCountsSlow) || (!slowTool && rate > 0 && rate < 1)) ctx.support('slowAudio');
+      if (!slowTool && rate > 0 && rate < 1) ctx.support('slowAudio');
     };
     // One recorded clip: true when it ended, false when it did not play (the player says so on screen), null when
     // it was cut off. onStart runs once the clip is heard.
@@ -5354,7 +5397,7 @@
     var rawLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
     var rawGloss = opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary;
-    var hasGloss = !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
+    var hasGloss = !isProbe && !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
 
     // Read aloud travels only in a practice file made with it. The device voice goes in only when a sentence has no
     // recording (a teacher's own passage), and reads only those sentences.

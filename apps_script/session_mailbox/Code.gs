@@ -118,7 +118,7 @@ function countAction(action) {
     var key = 'st:' + Math.floor(Date.now() / 60000);
     var counts = Object.create(null);
     try {
-      var parsedCounts = JSON.parse(cache.get(key) || '{}');
+      var parsedCounts = JSON.parse(cache.get(key) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (parsedCounts && typeof parsedCounts === 'object' && !Array.isArray(parsedCounts)) {
         Object.keys(parsedCounts).forEach(function (k) {
           if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') counts[k] = Number(parsedCounts[k]) || 0;
@@ -141,7 +141,7 @@ function recentLoad() {
     var perMinute = [], totals = {};
     keys.forEach(function(k) {
       var counts = {};
-      try { counts = JSON.parse(got[k] || '{}') || {}; } catch (e) { counts = {}; }
+      try { counts = JSON.parse(got[k] || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {}; } catch (e) { counts = {}; }
       var n = 0;
       Object.keys(counts).forEach(function(a) { n += counts[a]; totals[a] = (totals[a] || 0) + counts[a]; });
       perMinute.push(n);
@@ -154,7 +154,7 @@ function doPost(e) {
   var raw = (e && e.postData && typeof e.postData.contents === 'string') ? e.postData.contents : '{}';
   if (raw.length > MAX_POST_CHARS) return out({ ok: false, e: 'too-big' });
   var p = null;
-  try { p = JSON.parse(raw || '{}'); } catch (err) { p = null; }
+  try { p = JSON.parse(raw || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (err) { p = null; }
   if (!p || typeof p !== 'object' || Array.isArray(p)) return out({ ok: false, e: 'bad-request' });
   countAction(String(p.a || ''));
   try {
@@ -567,7 +567,7 @@ function sessionSecretFor(code, cache, props) {
   var cached = cache.get('s:' + code);
   if (cached) {
     try {
-      var envelope = JSON.parse(cached);
+      var envelope = JSON.parse(cached, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (envelope && envelope.v === 1 && validSessionWindow(envelope, Date.now())) return envelope.k;
     } catch (e) { /* migrate a legacy plain-secret cache from its marker */ }
   }
@@ -702,7 +702,7 @@ function recv(cache, code, p, actor) {
       cursor = since + 1 + j;
       var raw = found[keys[j]];
       if (!raw) continue; // expired gap
-      try { var parsed = JSON.parse(raw); if (parsed.i === cursor) msgs.push([cursor, parsed]); } catch (err2) {}
+      try { var parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); if (parsed.i === cursor) msgs.push([cursor, parsed]); } catch (err2) {}
     }
     result[box] = { n: Math.max(cursor, since), m: msgs, latest: latest };
   }
@@ -771,7 +771,7 @@ function validatePatchUpdates(updates) {
 function readDocEnvelope(cache, code, p) {
   var raw = cache.get('d:' + code + ':' + p);
   if (!raw) return null;
-  try { return JSON.parse(raw); } catch (e) { return null; }
+  try { return JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; }
 }
 
 function writeDocEnvelope(cache, code, p, env) {
@@ -1474,7 +1474,7 @@ function replacePackFileV7(name, body, mime) {
 function normalizeAssignmentRatingLabels(value, minValue, maxValue) {
   var source = value;
   if (typeof source === 'string') {
-    try { source = JSON.parse(source); } catch (e) { source = []; }
+    try { source = JSON.parse(source, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { source = []; }
   }
   var labels = [];
   for (var rating = minValue; rating <= maxValue; rating++) {
@@ -1489,7 +1489,7 @@ function normalizeAssignmentRatingLabels(value, minValue, maxValue) {
 function normalizeAssignmentActivityConfig(value, expiresAt) {
   var source = value;
   if (typeof source === 'string') {
-    try { source = JSON.parse(source); } catch (e) { return null; }
+    try { source = JSON.parse(source, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; }
   }
   if (!source || typeof source !== 'object' || Array.isArray(source)) return null;
   var activityId = String(source.activityId || '');
@@ -1663,7 +1663,7 @@ function normalizeAssignmentActivityConfig(value, expiresAt) {
 function normalizeAssignmentActivityConfigs(value, expiresAt) {
   var source = value;
   if (typeof source === 'string') {
-    try { source = JSON.parse(source); } catch (e) { return null; }
+    try { source = JSON.parse(source, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; }
   }
   if (source === undefined || source === null) return [];
   var list = Array.isArray(source) ? source : [source];
@@ -1701,7 +1701,7 @@ function readPackManifestForActivity(packId) {
   var file = findPackFile(packId);
   if (!file) return { error: 'no-pack' };
   var manifest;
-  try { manifest = JSON.parse(file.getBlob().getDataAsString()); } catch (e) { return { error: 'corrupt' }; }
+  try { manifest = JSON.parse(file.getBlob().getDataAsString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return { error: 'corrupt' }; }
   if (manifest.expiresAt && Date.parse(manifest.expiresAt) <= Date.now()) return { error: 'expired' };
   return { manifest: manifest };
 }
@@ -1764,7 +1764,7 @@ function readAssignmentActivityState(context) {
   var file = findAssignmentActivityFile(context.packId, context.activityId);
   if (!file) return newAssignmentActivityState(context);
   try {
-    var state = JSON.parse(file.getBlob().getDataAsString());
+    var state = JSON.parse(file.getBlob().getDataAsString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (!state || typeof state !== 'object' || Array.isArray(state)
         || !state.responses || typeof state.responses !== 'object' || Array.isArray(state.responses)) {
       return newAssignmentActivityState(context);
@@ -1884,7 +1884,7 @@ var MAX_POLL_OPTIONS = 50;
 // the slots that do still exist.
 function normalizeAvailabilityPicks(value, config) {
   var source = value;
-  if (typeof source === 'string') { try { source = JSON.parse(source); } catch (e) { return null; } }
+  if (typeof source === 'string') { try { source = JSON.parse(source, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; } }
   if (!source || typeof source !== 'object' || Array.isArray(source)) return null;
   var allowed = Object.create(null);
   for (var ai = 0; ai < config.options.length; ai++) allowed[config.options[ai].id] = true;
@@ -1997,7 +1997,7 @@ function signupTakenCounts(config, responses, exceptUid) {
 // Deduped, known ids only, capped at what one person may hold.
 function normalizeSignupClaims(value, config) {
   var source = value;
-  if (typeof source === 'string') { try { source = JSON.parse(source); } catch (e) { return null; } }
+  if (typeof source === 'string') { try { source = JSON.parse(source, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; } }
   if (!Array.isArray(source)) return null;
   var allowed = Object.create(null);
   for (var i = 0; i < config.options.length; i++) allowed[config.options[i].id] = true;
@@ -2086,7 +2086,7 @@ function availabilityIsClosed(config) {
 
 function normalizeSurveyItems(value) {
   var source = value;
-  if (typeof source === 'string') { try { source = JSON.parse(source); } catch (e) { return null; } }
+  if (typeof source === 'string') { try { source = JSON.parse(source, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; } }
   if (!Array.isArray(source) || !source.length || source.length > MAX_SURVEY_ITEMS) return null;
   var items = [];
   for (var i = 0; i < source.length; i++) {
@@ -2144,7 +2144,7 @@ function normalizeSurveyItems(value) {
 // the submission: recording a corrupted answer would poison the aggregate.
 function normalizeSurveyAnswers(value, config) {
   var source = value;
-  if (typeof source === 'string') { try { source = JSON.parse(source); } catch (e) { return null; } }
+  if (typeof source === 'string') { try { source = JSON.parse(source, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; } }
   if (!source || typeof source !== 'object' || Array.isArray(source)) return null;
   var answers = {};
   var count = 0;
@@ -2519,7 +2519,7 @@ function assignmentActivitySummaryFor(cache, context, uid) {
     cache.remove(ownKey);
     if (publicRaw && cache.get(publicKey + ':erased') === '1') {
       try {
-        var erasedCached = JSON.parse(publicRaw);
+        var erasedCached = JSON.parse(publicRaw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         erasedCached.own = null;
         return erasedCached;
       } catch (e) {}
@@ -2528,8 +2528,8 @@ function assignmentActivitySummaryFor(cache, context, uid) {
     var ownRaw = cache.get(ownKey);
     if (publicRaw && ownRaw) {
       try {
-        var cached = JSON.parse(publicRaw);
-        cached.own = JSON.parse(ownRaw);
+        var cached = JSON.parse(publicRaw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+        cached.own = JSON.parse(ownRaw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         return cached;
       } catch (e) {}
     }
@@ -2943,7 +2943,7 @@ function putSubmission(cache, props, p, admin) {
     var manifest = findPackFile(packId);
     if (!manifest) return out({ ok: false, e: 'no-pack' });
     var packMeta;
-    try { packMeta = JSON.parse(manifest.getBlob().getDataAsString()); } catch (e) { return out({ ok: false, e: 'corrupt' }); }
+    try { packMeta = JSON.parse(manifest.getBlob().getDataAsString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return out({ ok: false, e: 'corrupt' }); }
     if (!mbTimingSafeEq_(String(p.k || ''), String(packMeta.k || ''))) return out({ ok: false, e: 'denied' });
     if (packMeta.expiresAt && Date.parse(packMeta.expiresAt) <= Date.now()) return out({ ok: false, e: 'expired' });
     sourceKind = 'homework';
@@ -2962,7 +2962,7 @@ function putSubmission(cache, props, p, admin) {
   var receiptKey = 'sr:' + sourceKind + ':' + sourceId + ':' + sid;
   var priorReceipt = cache.get(receiptKey);
   if (priorReceipt) {
-    try { return out(JSON.parse(priorReceipt)); } catch (receiptErr) { cache.remove(receiptKey); }
+    try { return out(JSON.parse(priorReceipt, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (receiptErr) { cache.remove(receiptKey); }
   }
   var cachePrefix = 'su:' + sourceKind + ':' + sourceId.slice(-12) + ':'
     + (sourceKind === 'live' && actor && actor.uid ? actor.uid.slice(-16) + ':' : '') + sid + ':';
@@ -2973,7 +2973,7 @@ function putSubmission(cache, props, p, admin) {
   try {
     var lockedReceipt = cache.get(receiptKey);
     if (lockedReceipt) {
-      try { return out(JSON.parse(lockedReceipt)); } catch (lockedReceiptErr) { cache.remove(receiptKey); }
+      try { return out(JSON.parse(lockedReceipt, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (lockedReceiptErr) { cache.remove(receiptKey); }
     }
     var keys = [];
     for (var i = 1; i <= of; i++) keys.push(cachePrefix + i);
@@ -2987,7 +2987,7 @@ function putSubmission(cache, props, p, admin) {
     var assembled = pieces.join('');
     if (assembled.length > MAX_PACK_CHARS) return out({ ok: false, e: 'too-big' });
     var payload;
-    try { payload = JSON.parse(assembled); } catch (parseErr) { return out({ ok: false, e: 'bad-data' }); }
+    try { payload = JSON.parse(assembled, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (parseErr) { return out({ ok: false, e: 'bad-data' }); }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)
         || typeof payload.studentName !== 'string' || payload.studentName.length > 80
         || !validateJsonValue(payload, 0)) return out({ ok: false, e: 'bad-data' });
@@ -3024,7 +3024,7 @@ function readSubmissionIndex() {
   var file = findNamedPackFileV7(SUBMISSION_INDEX);
   if (!file) return null;
   try {
-    var idx = JSON.parse(file.getBlob().getDataAsString());
+    var idx = JSON.parse(file.getBlob().getDataAsString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return idx && Array.isArray(idx.items) ? idx : null;
   } catch (e) { return null; }
 }
@@ -3145,7 +3145,7 @@ function putPack(cache, p) {
     var oldManifest = findPackFile(id);
     if (oldManifest) {
       try {
-        var oldManifestBody = JSON.parse(oldManifest.getBlob().getDataAsString());
+        var oldManifestBody = JSON.parse(oldManifest.getBlob().getDataAsString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         oldCount = parseInt(oldManifestBody.of, 10) || 0;
         oldActivities = assignmentActivitiesFromManifest(oldManifestBody);
       } catch (e) {}
@@ -3210,7 +3210,7 @@ function extendPack(cache, p) {
     var file = findPackFile(id);
     if (!file) return out({ ok: false, e: 'no-pack' });
     var manifest;
-    try { manifest = JSON.parse(file.getBlob().getDataAsString()); } catch (e) { return out({ ok: false, e: 'corrupt' }); }
+    try { manifest = JSON.parse(file.getBlob().getDataAsString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return out({ ok: false, e: 'corrupt' }); }
     var currentExpiry = Date.parse(String(manifest.expiresAt || ''));
     if (isFinite(currentExpiry) && currentExpiry <= Date.now()) return out({ ok: false, e: 'expired' });
     var nextExpiry = Date.parse(expiresAt);
@@ -3241,7 +3241,7 @@ function clonePack(cache, p) {
     var sourceFile = findPackFile(sourceId);
     if (!sourceFile) return out({ ok: false, e: 'no-pack' });
     var source;
-    try { source = JSON.parse(sourceFile.getBlob().getDataAsString()); } catch (e) { return out({ ok: false, e: 'corrupt' }); }
+    try { source = JSON.parse(sourceFile.getBlob().getDataAsString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return out({ ok: false, e: 'corrupt' }); }
     var parts = [];
     if (source.data !== undefined) {
       var legacy = String(source.data || '');
@@ -3285,7 +3285,7 @@ function getPack(cache, p) {
   var file = findPackFile(id);
   if (!file) return out({ ok: false, e: 'no-pack' });
   var body;
-  try { body = JSON.parse(file.getBlob().getDataAsString()); } catch (err) { return out({ ok: false, e: 'corrupt' }); }
+  try { body = JSON.parse(file.getBlob().getDataAsString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (err) { return out({ ok: false, e: 'corrupt' }); }
   if (!mbTimingSafeEq_(String(p.k || ''), String(body.k || ''))) return out({ ok: false, e: 'denied' });
   if (body.expiresAt && Date.parse(body.expiresAt) <= Date.now()) return out({ ok: false, e: 'expired' });
   var part = Math.max(1, parseInt(p.part, 10) || 1);
@@ -3315,7 +3315,7 @@ function delPack(cache, p) {
     var activities = [];
     if (file) {
       try {
-        var manifest = JSON.parse(file.getBlob().getDataAsString());
+        var manifest = JSON.parse(file.getBlob().getDataAsString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         count = Math.min(200, Math.max(0, parseInt(manifest.of, 10) || 0));
         activities = assignmentActivitiesFromManifest(manifest);
       } catch (e) {}
@@ -3410,7 +3410,7 @@ function driveCreateConverted(bytes, sourceMime, name, targetMime, folderId) {
   }
   var code = res.getResponseCode();
   var body = {};
-  try { body = JSON.parse(res.getContentText() || '{}'); } catch (err) {}
+  try { body = JSON.parse(res.getContentText() || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (err) {}
   if (code < 200 || code >= 300 || !body.id) {
     var detail = (body.error && body.error.message) || ('HTTP ' + code);
     return { e: 'drive-error', d: String(detail).slice(0, 200), status: code };

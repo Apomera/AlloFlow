@@ -55,7 +55,7 @@ function _adminHubEvalInSampleMode() {
   try {
     const raw = localStorage.getItem('allo_educator_evaluation_workspace_v1');
     if (!raw) return true;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     return !!(parsed && parsed.config && parsed.config.sampleMode === true);
   } catch (_) { return true; }
 }
@@ -87,27 +87,29 @@ function _adminHubCollectBackup() {
   const keys = {};
   let count = 0;
   const vault = _adminHubVaultInfo();
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (!_adminHubKeyAllowed(key)) continue;
-    // Never leak SensitiveWorkspace-protected prefixes out of plaintext localStorage while the vault is active.
-    if (vault.active && _adminHubVaultFeatureFor(key)) continue;
-    if (key === 'allo_educator_evaluation_real_stash_v1' && _adminHubEvalInSampleMode()) continue;
-    let value = localStorage.getItem(key);
-    if (typeof value !== 'string') continue;
-    if (key === 'allo_wcop_delivery_v1') {
-      try {
-        const parsed = JSON.parse(value);
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          const clean = { ...parsed };
-          delete clean.token;
-          delete clean.wr_admin_token;
-          value = JSON.stringify(clean);
-        }
-      } catch (_) {}
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!_adminHubKeyAllowed(key)) continue;
+      // Never leak SensitiveWorkspace-protected prefixes out of plaintext localStorage while the vault is active.
+      if (vault.active && _adminHubVaultFeatureFor(key)) continue;
+      if (key === 'allo_educator_evaluation_real_stash_v1' && _adminHubEvalInSampleMode()) continue;
+      let value = localStorage.getItem(key);
+      if (typeof value !== 'string') continue;
+      if (key === 'allo_wcop_delivery_v1') {
+        try {
+          const parsed = JSON.parse(value, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            const clean = { ...parsed };
+            delete clean.token;
+            delete clean.wr_admin_token;
+            value = JSON.stringify(clean);
+          }
+        } catch (_) {}
+      }
+      keys[key] = value; count++;
     }
-    keys[key] = value; count++;
-  }
+  } catch (_) {}
   return { format: ADMIN_HUB_BACKUP_FORMAT, version: 1, exportedAt: new Date().toISOString(), keyCount: count, keys };
 }
 
@@ -136,7 +138,7 @@ function _adminHubSafeDriveUrl(raw) {
 
 function _adminHubDriveCfg() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(ADMIN_HUB_DRIVE_CFG_KEY) || 'null');
+    const parsed = JSON.parse(localStorage.getItem(ADMIN_HUB_DRIVE_CFG_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (!parsed || typeof parsed !== 'object' || typeof parsed.url !== 'string' || typeof parsed.token !== 'string') return null;
     const safeUrl = _adminHubSafeDriveUrl(parsed.url);
     return safeUrl ? { ...parsed, url: safeUrl } : null;

@@ -89,14 +89,14 @@
 
     function parseStoredArray(value) {
         if (!value) return [];
-        var parsed = JSON.parse(value);
+        var parsed = JSON.parse(value, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         return Array.isArray(parsed) ? parsed : [];
     }
 
     function parseDirtyMarker(value) {
         if (!value) return null;
         var parsed;
-        try { parsed = JSON.parse(value); } catch (_) { return null; }
+        try { parsed = JSON.parse(value, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return null; }
         if (!parsed || typeof parsed !== 'object' || parsed.pending !== true) return null;
         return {
             pending: true,
@@ -151,7 +151,7 @@
             var key = storage.key(index);
             if (!key || key.indexOf(prefix) !== 0) continue;
             try {
-                var parsed = JSON.parse(storage.getItem(key));
+                var parsed = JSON.parse(storage.getItem(key), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 if (!hasWorkspaceData(parsed)) continue;
                 var timestamp = Date.parse(parsed.savedAt || '') || 0;
                 if (!latest || timestamp >= latest.timestamp) {
@@ -1331,7 +1331,7 @@
         var currentWorkspace = null;
         var currentRaw = storage.getItem(options.workspaceKey);
         if (currentRaw) {
-            currentWorkspace = JSON.parse(currentRaw);
+            currentWorkspace = JSON.parse(currentRaw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (!currentWorkspace || typeof currentWorkspace !== 'object' || Array.isArray(currentWorkspace)) {
                 throw new Error('The saved browser workspace is invalid');
             }
@@ -1439,7 +1439,7 @@
             try {
                 var savedWorkspace = storage.getItem(options.workspaceKey);
                 if (savedWorkspace) {
-                    var parsed = JSON.parse(savedWorkspace);
+                    var parsed = JSON.parse(savedWorkspace, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                     if (parsed && typeof parsed === 'object') parsedWorkspace = parsed;
                 }
                 dirtyMarker = options.dirtyKey ? parseDirtyMarker(storage.getItem(options.dirtyKey)) : null;

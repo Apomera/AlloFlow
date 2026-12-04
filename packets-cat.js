@@ -111,8 +111,24 @@
         copyBtn.textContent = 'Copied';
         window.setTimeout(function () { copyBtn.textContent = 'Copy family note'; }, 2000);
       };
+      var execFallback = function () {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = copyPayload;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand && document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) done();
+        } catch (_) {}
+      };
       if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-        window.navigator.clipboard.writeText(copyPayload).then(done, function () {});
+        window.navigator.clipboard.writeText(copyPayload).then(done, execFallback);
+      } else {
+        execFallback();
       }
     });
     bar.appendChild(copyBtn);
@@ -994,8 +1010,14 @@
         var f = $('cat-local-pool-file').files && $('cat-local-pool-file').files[0];
         $('cat-local-pool-file').value = '';
         if (!f || typeof f.text !== 'function') return;
+        if (typeof f.size === 'number' && f.size > 50 * 1024 * 1024) {
+          if ($('cat-setup-said')) $('cat-setup-said').textContent = 'That pool file is too large (max 50 MB).';
+          return;
+        }
         f.text().then(function (txt) {
-          var parsed = JSON.parse(txt);
+          var parsed = JSON.parse(txt, function (k, v) {
+            return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+          });
           if (!parsed || parsed.format !== 'alloflow-cat-pool/1' || !Array.isArray(parsed.items) || !parsed.items.length) {
             throw new Error('Not a valid CAT audio pool JSON');
           }
@@ -1260,6 +1282,7 @@
       } else {
         lines.push('Suggested next step: All checked decoding tiers were solid and quick.');
       }
+      lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted during adaptive screening.');
       lines.push('Informal classroom progress check generated offline without AI.');
       return lines.join('\n');
     }

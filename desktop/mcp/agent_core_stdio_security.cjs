@@ -35,7 +35,7 @@ function readConfigurationJson(filePath, limits = LIMITS) {
     }
     const after = fs.fstatSync(fd);
     if (used !== before.size || after.size !== before.size || after.mtimeMs !== before.mtimeMs) throw new Error();
-    const value = JSON.parse(utf8Decoder().decode(bytes.subarray(0, used)));
+    const value = JSON.parse(utf8Decoder().decode(bytes.subarray(0, used)), function (k, v) { if (k === '__proto__' || k === 'constructor' || k === 'prototype') throw new Error(); return v; });
     const stack = [[value, 0]]; let count = 1;
     while (stack.length) {
       const [item, depth] = stack.pop();

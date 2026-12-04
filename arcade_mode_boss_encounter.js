@@ -187,7 +187,7 @@
     var lastBrace = cleaned.lastIndexOf('}');
     if (firstBrace === -1 || lastBrace === -1) return defaults;
     try {
-      var p = JSON.parse(cleaned.substring(firstBrace, lastBrace + 1));
+      var p = JSON.parse(cleaned.substring(firstBrace, lastBrace + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       var s = Number(p.score);
       if (!isFinite(s) || s < 1) s = 1; if (s > 20) s = 20;
       return {

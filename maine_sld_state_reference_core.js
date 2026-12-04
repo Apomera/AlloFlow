@@ -148,7 +148,7 @@
     return normalizeWorkspace({...workspace,byState:{...workspace.byState,[state]:{sources:getSources(workspace,state).filter(s=>s.id!==id),comparison}}});
   }
   function serializeWorkspace(workspace){return JSON.stringify(normalizeWorkspace(workspace),null,2);}
-  function parseWorkspace(text){if(typeof text!=='string'||text.length>LIMITS.json)throw new Error('Choose a State references JSON file smaller than 4 million characters.');try{return normalizeWorkspace(JSON.parse(text.replace(/^\uFEFF/,'')));}catch(error){if(error instanceof SyntaxError)throw new Error('The reference file is not valid JSON. Your current references are unchanged.');throw error;}}
+  function parseWorkspace(text){if(typeof text!=='string'||text.length>LIMITS.json)throw new Error('Choose a State references JSON file smaller than 4 million characters.');try{return normalizeWorkspace(JSON.parse(text.replace(/^\uFEFF/,''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));}catch(error){if(error instanceof SyntaxError)throw new Error('The reference file is not valid JSON. Your current references are unchanged.');throw error;}}
   function searchQuery(state){return stateName(state)+' department of education specific learning disability eligibility requirements official state rule';}
   function externalSearchUrl(state){return 'https://www.google.com/search?q='+encodeURIComponent(searchQuery(state));}
   function normalizeSearchResults(response){

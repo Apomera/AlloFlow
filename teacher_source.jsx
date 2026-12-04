@@ -907,7 +907,7 @@ const alloPlanTeacherRosterUpdate = (currentRoster, incomingRoster) => {
   });
   current.byId.forEach(entry => { if (!incoming.byId.has(entry.learnerId)) retainedAbsences.push(entry); });
   if (current.byId.size + additions.length > ALLO_ROSTER_MAX_STUDENTS) conflicts.push({ code: 'CLASS_SIZE_LIMIT', message: 'Keeping all existing learners and adding these learners would exceed 500 codenames.' });
-  const candidate = JSON.parse(baseSnapshot);
+  const candidate = JSON.parse(baseSnapshot, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   additions.forEach(entry => {
     candidate.students[entry.codename] = '';
     candidate.learnerIds[entry.codename] = entry.learnerId;
@@ -928,7 +928,7 @@ const alloApplyTeacherRosterUpdate = (preview, currentRoster) => {
   if (!preview.canApply) throw new Error('Resolve the identity conflicts before updating this roster.');
   // Compare the entire canonical snapshot, rather than a lossy hash or only IDs.
   if (alloTeacherRosterUpdateSnapshot(currentRoster) !== plan.baseSnapshot) throw new Error('The roster changed after this preview. Choose the file again to review the latest roster.');
-  return JSON.parse(plan.candidateSnapshot);
+  return JSON.parse(plan.candidateSnapshot, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 };
 const alloCancelTeacherRosterUpdate = preview => { if (preview) alloTeacherRosterUpdatePlans.delete(preview); };
 const ALLO_TEACHER_CLASSROOM_IMPORT_URL = (() => {
@@ -1278,7 +1278,7 @@ const buildRosterCodenameWorksheetHtml = (roster, options) => {
   const rowHeight = settings.rowSize === 'compact' ? 8 : settings.rowSize === 'large' ? 16 : 12;
   const pageSize = settings.sortBy === 'group' ? 'landscape' : 'portrait';
   const privacySummary = settings.sortBy === 'group' ? 'AlloFlow printed codenames and roster group labels only.' : 'AlloFlow printed codenames only.';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>AlloFlow Codename Roster Worksheet</title><style>@page{size:${pageSize};margin:12mm}body{font-family:Arial,sans-serif;color:#111}h1{font-size:20pt}.line{display:inline-block;width:50mm;border-bottom:1px solid #111}.notice{border:1px solid #555;padding:3mm}table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #222;padding:2.5mm;text-align:left;height:${rowHeight}mm}thead th{background:#eee}</style></head><body><h1>Class roster worksheet</h1><p>Class / period: <span class="line"></span> &nbsp; Date: <span class="line"></span></p><p class="notice"><strong>Privacy note:</strong> ${privacySummary} Write names and locations by hand; handwriting is not saved in AlloFlow. Keep the completed private teacher record secure.</p><table><caption>Codename-to-student reference</caption><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>AlloFlow Codename Roster Worksheet</title><style>@page{size:${pageSize};margin:12mm}body{font-family:Arial,sans-serif;color:#111}h1{font-size:20pt}.line{display:inline-block;width:50mm;border-bottom:1px solid #111}.notice{border:1px solid #555;padding:3mm}table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #222;padding:2.5mm;text-align:left;height:${rowHeight}mm}thead th{background:#eee}</style></head><body><h1>Class roster worksheet</h1><p>Class / period: <span class="line"></span> &nbsp; Date: <span class="line"></span></p><p class="notice"><strong>Privacy note:</strong> ${privacySummary} Write names and locations by hand; handwriting is not saved in AlloFlow. Keep the completed private teacher record secure.</p><table><caption>Codename-to-student reference</caption><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table></body></html>`;
 };
 
 const rosterSessionCsvCell = (value) => {
@@ -2678,9 +2678,9 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
           {(studentCodenames.length > 10 || normalizedStudentQuery) && (
             <section className="rounded-xl border border-slate-300 bg-white p-3" aria-label={_alloW2DT("teacher.ui.find_a_roster_codename", "Find a roster codename")}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                <label htmlFor="roster-student-search" className="flex-1 text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.find_codename", "Find codename")}<input id="roster-student-search" type="search" value={rosterStudentQuery} maxLength={80} aria-describedby="roster-student-search-status" onChange={event => setRosterStudentQuery(event.target.value)} placeholder={_alloW2DT("teacher.ui.search_codenames", "Search codenames…")} className="mt-1 min-h-10 w-full rounded-lg border border-slate-400 px-3 text-sm font-normal text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                <label htmlFor="roster-student-search" className="flex-1 text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.find_codename", "Find codename")}<input id="roster-student-search" type="search" value={rosterStudentQuery} maxLength={80} aria-describedby="roster-student-search-status" onChange={event => setRosterStudentQuery(event.target.value)} onKeyDown={event => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape' && rosterStudentQuery) { event.preventDefault(); event.stopPropagation(); if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation(); setRosterStudentQuery(''); } }} placeholder={_alloW2DT("teacher.ui.search_codenames", "Search codenames…")} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3 text-sm font-normal text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
                 </label>
-                {normalizedStudentQuery && <button type="button" onClick={() => setRosterStudentQuery('')} className="min-h-10 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:bg-slate-100">{_alloW2DT("teacher.ui.clear_search", "Clear search")}</button>}
+                {normalizedStudentQuery && <button type="button" onClick={() => { setRosterStudentQuery(''); try { document.getElementById('roster-student-search')?.focus(); } catch (_) {} }} className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{_alloW2DT("teacher.ui.clear_search", "Clear search")}</button>}
               </div>
               <p id="roster-student-search-status" role="status" aria-live="polite" className="mt-2 text-xs text-slate-600">{normalizedStudentQuery ? _alloW2DT("teacher.ui.of_codenames_match", "{v1} of {v2} codenames match.", { v1: studentMatchCount, v2: studentCodenames.length }) : _alloW2DT("teacher.ui.codenames_available", "{v1} codenames available.", { v1: studentCodenames.length })}</p>
             </section>
@@ -7404,7 +7404,7 @@ const _tdRenderClassAdventureWritingReportHtml = (aw, escFn) => {
 
 const _tdDownloadHtmlDocument = (filename, title, bodyHtml) => {
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const fullHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${esc(title)}</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:920px;margin:28px auto;padding:0 18px;color:#0f172a;background:#f8fafc;}@media print{body{background:#fff;margin:0;padding:12px;}.page-break{page-break-before:always;}}</style></head><body>${bodyHtml}</body></html>`;
+  const fullHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"/><meta name="referrer" content="no-referrer"/><title>${esc(title)}</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:920px;margin:28px auto;padding:0 18px;color:#0f172a;background:#f8fafc;}@media print{body{background:#fff;margin:0;padding:12px;}.page-break{page-break-before:always;}}</style></head><body>${bodyHtml}</body></html>`;
   const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -8521,7 +8521,7 @@ const DbqReviewCard = React.memo(({ item, studentName, studentId, studentRespons
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>DBQ Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4f46e5;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin:14px 0}.essay{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-radius:6px}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Words:</strong> ${wordCount} &bull; <strong>Docs Cited:</strong> ${verified.citedDocs.length}/${docs.length}</p>${teacherOverride && (teacherOverride.score || teacherOverride.note) ? `<div class="card"><strong>Teacher Final Grade:</strong> ${esc(teacherOverride.score || '')} ${teacherOverride.note ? '— ' + esc(teacherOverride.note) : ''}</div>` : ''}${dbqData.synthesisPrompt ? `<div class="card"><strong>Prompt:</strong> ${esc(dbqData.synthesisPrompt)}</div>` : ''}<div class="card"><h2>Synthesis Essay</h2><div class="essay">${esc(essayText || '(No essay draft written yet.)')}</div></div>${aiFeedback ? `<div class="card"><strong>AI Score:</strong> ${esc(aiFeedback.overallScore)}/4 (UDL 0% conventions penalty)</div>` : ''}</body></html>`;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>DBQ Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4f46e5;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin:14px 0}.essay{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-radius:6px}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Words:</strong> ${wordCount} &bull; <strong>Docs Cited:</strong> ${verified.citedDocs.length}/${docs.length}</p>${teacherOverride && (teacherOverride.score || teacherOverride.note) ? `<div class="card"><strong>Teacher Final Grade:</strong> ${esc(teacherOverride.score || '')} ${teacherOverride.note ? '— ' + esc(teacherOverride.note) : ''}</div>` : ''}${dbqData.synthesisPrompt ? `<div class="card"><strong>Prompt:</strong> ${esc(dbqData.synthesisPrompt)}</div>` : ''}<div class="card"><h2>Synthesis Essay</h2><div class="essay">${esc(essayText || '(No essay draft written yet.)')}</div></div>${aiFeedback ? `<div class="card"><strong>AI Score:</strong> ${esc(aiFeedback.overallScore)}/4 (UDL 0% conventions penalty)</div>` : ''}</body></html>`;
     }
     const safeSlug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -8804,7 +8804,7 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Activity Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4f46e5;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.a{white-space:pre-wrap;background:#f8fafc;padding:8px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Answered:</strong> ${audit.answeredCount}/${audit.totalPrompts} &bull; <strong>Evidence/Reasoning:</strong> ${audit.reasoningCount}</p>${audit.prompts.map((p, i) => `<div class="card"><p><strong>${i + 1}. ${esc(p.question)}</strong></p><div class="a">${esc(p.response || '(No response)')}</div>${p.answerKey ? `<p><em>Key: ${esc(p.answerKey)}</em></p>` : ''}</div>`).join('')}</body></html>`;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Activity Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4f46e5;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.a{white-space:pre-wrap;background:#f8fafc;padding:8px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Answered:</strong> ${audit.answeredCount}/${audit.totalPrompts} &bull; <strong>Evidence/Reasoning:</strong> ${audit.reasoningCount}</p>${audit.prompts.map((p, i) => `<div class="card"><p><strong>${i + 1}. ${esc(p.question)}</strong></p><div class="a">${esc(p.response || '(No response)')}</div>${p.answerKey ? `<p><em>Key: ${esc(p.answerKey)}</em></p>` : ''}</div>`).join('')}</body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -9254,7 +9254,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Writing Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#4c0519;border-bottom:2px solid #be123c;padding-bottom:8px}.draft{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-left:3px solid #e11d48}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%) &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="card"><h2>Assembled Draft</h2><div class="draft">${esc(audit.assembled || '(No responses written yet.)')}</div></div></body></html>`;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Writing Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#4c0519;border-bottom:2px solid #be123c;padding-bottom:8px}.draft{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-left:3px solid #e11d48}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%) &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="card"><h2>Assembled Draft</h2><div class="draft">${esc(audit.assembled || '(No responses written yet.)')}</div></div></body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -9437,7 +9437,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Math Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.work{white-space:pre-wrap;font-family:monospace;background:#f8fafc;padding:8px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Attempted:</strong> ${audit.attemptedCount}/${audit.totalProblems}${audit.avgScore !== null ? ' &bull; <strong>Checked Avg:</strong> ' + audit.avgScore + '%' : ''} &bull; <strong>Hints Used:</strong> ${audit.totalHintsUsed}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.rows.map(r => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.title)}</strong> (${esc(r.verdict || 'Unchecked')}${r.score !== null ? ' ' + r.score + '%' : ''})</p><p>${esc(r.question)}</p><div class="work">${esc(r.studentWork || '(No work entered)')}</div>${r.answer ? `<p><em>Verified Answer: ${esc(r.answer)}</em></p>` : ''}</div>`).join('')}</body></html>`;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Math Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.work{white-space:pre-wrap;font-family:monospace;background:#f8fafc;padding:8px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Attempted:</strong> ${audit.attemptedCount}/${audit.totalProblems}${audit.avgScore !== null ? ' &bull; <strong>Checked Avg:</strong> ' + audit.avgScore + '%' : ''} &bull; <strong>Hints Used:</strong> ${audit.totalHintsUsed}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.rows.map(r => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.title)}</strong> (${esc(r.verdict || 'Unchecked')}${r.score !== null ? ' ' + r.score + '%' : ''})</p><p>${esc(r.question)}</p><div class="work">${esc(r.studentWork || '(No work entered)')}</div>${r.answer ? `<p><em>Verified Answer: ${esc(r.answer)}</em></p>` : ''}</div>`).join('')}</body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -9650,7 +9650,7 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Concept Sort Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Categories Referenced:</strong> ${audit.matchedCategories.length}/${audit.totalCategories} &bull; <strong>Cards Referenced:</strong> ${audit.matchedItems.length}/${audit.totalItems}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="box">${esc(reasoningText || '(No reasoning notes recorded yet.)')}</div></body></html>`;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Concept Sort Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Categories Referenced:</strong> ${audit.matchedCategories.length}/${audit.totalCategories} &bull; <strong>Cards Referenced:</strong> ${audit.matchedItems.length}/${audit.totalItems}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="box">${esc(reasoningText || '(No reasoning notes recorded yet.)')}</div></body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -9851,7 +9851,7 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Timeline Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="box">${esc(reasoningText || '(No reasoning notes recorded yet.)')}</div></body></html>`;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Timeline Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="box">${esc(reasoningText || '(No reasoning notes recorded yet.)')}</div></body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -10313,7 +10313,7 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   }).join('') : '<p class="muted">No student history entries recorded yet.</p>';
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`
-    + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">`
+    + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer">`
     + `<title>Student Master Portfolio: ${esc(studentName)}</title>`
     + `<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:24px 18px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #4338ca;padding-bottom:12px;margin-bottom:16px}h1{margin:0 0 6px;font-size:21px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.status-ok{display:inline-block;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;margin-top:8px}.status-flag{display:inline-block;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:4px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 18px}.stat{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:18px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.item{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:10px;page-break-inside:avoid}.item-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}.badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}.summary{margin:4px 0;font-size:13px;color:#334155}.grade{margin-top:6px;padding:6px 10px;border-radius:6px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:12px;color:#065f46}.notes{margin-top:6px;padding:6px 10px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.notes ul{margin:4px 0 0;padding-left:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:20px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:8px}}</style>`
     + `</head><body>`
@@ -10366,7 +10366,7 @@ const _tdBuildClassTriageSummaryHtml = (students, opts) => {
     : `<tr><td colspan="6" class="muted">No students loaded.</td></tr>`;
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`
-    + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">`
+    + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer">`
     + `<title>Class Support Triage &amp; Small-Group Plan</title>`
     + `<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.5;background:#f8fafc}header{border-bottom:3px solid #d97706;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 4px;font-size:20px;color:#78350f}.meta{font-size:12px;color:#475569}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.stat{flex:1;min-width:120px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:19px;font-weight:800;color:#0f172a}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#92400e}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#fef3c7;color:#78350f}.plan-col{min-width:180px}.flag{color:#b45309;font-weight:700}.ok{color:#047857;font-weight:700}.muted{color:#64748b;font-style:italic}footer{margin-top:16px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style>`
     + `</head><body>`
@@ -10425,7 +10425,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Quiz Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#134e4a;border-bottom:2px solid #0f766e;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.ans{white-space:pre-wrap;background:#f8fafc;padding:8px;border-left:3px solid #0d9488}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Answered:</strong> ${audit.answeredCount}/${audit.totalQuestions}${audit.scorePct !== null ? ' &bull; <strong>Auto-Scored:</strong> ' + audit.correctCount + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)' : ''} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.rows.map(r => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.question)}</strong> (${esc(r.status)})</p><div class="ans">${esc(r.studentAnswer || '(No response)')}</div>${r.answerKey ? `<p><em>Answer Guide: ${esc(r.answerKey)}</em></p>` : ''}</div>`).join('')}</body></html>`;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Quiz Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#134e4a;border-bottom:2px solid #0f766e;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.ans{white-space:pre-wrap;background:#f8fafc;padding:8px;border-left:3px solid #0d9488}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Answered:</strong> ${audit.answeredCount}/${audit.totalQuestions}${audit.scorePct !== null ? ' &bull; <strong>Auto-Scored:</strong> ' + audit.correctCount + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)' : ''} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.rows.map(r => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.question)}</strong> (${esc(r.status)})</p><div class="ans">${esc(r.studentAnswer || '(No response)')}</div>${r.answerKey ? `<p><em>Answer Guide: ${esc(r.answerKey)}</em></p>` : ''}</div>`).join('')}</body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -10595,7 +10595,7 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, teacherOve
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Concept Outline: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#7c2d12;border-bottom:2px solid #ea580c;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Sections:</strong> ${audit.branchCount} &bull; <strong>Key Points:</strong> ${audit.itemCount}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.branches.map((b, i) => `<div class="card"><h2>${i + 1}. ${esc(b.title)}</h2><ul>${b.items.map(it => `<li>${esc(it)}</li>`).join('')}</ul></div>`).join('')}</body></html>`;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Concept Outline: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#7c2d12;border-bottom:2px solid #ea580c;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Sections:</strong> ${audit.branchCount} &bull; <strong>Key Points:</strong> ${audit.itemCount}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.branches.map((b, i) => `<div class="card"><h2>${i + 1}. ${esc(b.title)}</h2><ul>${b.items.map(it => `<li>${esc(it)}</li>`).join('')}</ul></div>`).join('')}</body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -10748,7 +10748,7 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Applied Challenge: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#7c2d12;border-bottom:2px solid #c2410c;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-left:3px solid #c2410c}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Stages Filled:</strong> ${audit.completedStageFields}/${audit.totalStageFields} &bull; <strong>Evidence Links:</strong> ${audit.evidenceLedgerCount} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<h2>Student Response</h2><div class="box">${esc(audit.responseText || '(No response recorded yet.)')}</div></body></html>`;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Applied Challenge: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#7c2d12;border-bottom:2px solid #c2410c;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-left:3px solid #c2410c}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Stages Filled:</strong> ${audit.completedStageFields}/${audit.totalStageFields} &bull; <strong>Evidence Links:</strong> ${audit.evidenceLedgerCount} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<h2>Student Response</h2><div class="box">${esc(audit.responseText || '(No response recorded yet.)')}</div></body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -11049,7 +11049,7 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
     const coachHtml = audit.feedback && (audit.feedback.strength || audit.feedback.growthNudge)
       ? `<div class="coach">${audit.feedback.strength ? `<p><strong>Strength:</strong> ${esc(audit.feedback.strength)}</p>` : ''}${audit.feedback.growthNudge ? `<p><strong>Next Step:</strong> ${esc(audit.feedback.growthNudge)}</p>` : ''}</div>`
       : '';
-    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Notebook: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#3b0764;border-bottom:2px solid #7c3aed;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}.sec{background:#f8fafc;border-left:3px solid #7c3aed;padding:10px 12px;margin-bottom:10px;border-radius:0 8px 8px 0}.sec h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;color:#5b21b6}.sec p{margin:0;white-space:pre-wrap;font-size:14px}.coach{background:#ecfdf5;border:1px solid #6ee7b7;padding:10px 12px;border-radius:8px;font-size:13px;margin-top:12px}.muted{color:#64748b;font-style:italic}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Template:</strong> ${esc(audit.templateLabel)} &bull; <strong>Fields Completed:</strong> ${audit.filledFields}/${audit.totalFields} (${audit.completionPct}%) &bull; <strong>Words:</strong> ${audit.totalWords} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${rowsHtml}${coachHtml}</body></html>`;
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Notebook: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#3b0764;border-bottom:2px solid #7c3aed;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}.sec{background:#f8fafc;border-left:3px solid #7c3aed;padding:10px 12px;margin-bottom:10px;border-radius:0 8px 8px 0}.sec h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;color:#5b21b6}.sec p{margin:0;white-space:pre-wrap;font-size:14px}.coach{background:#ecfdf5;border:1px solid #6ee7b7;padding:10px 12px;border-radius:8px;font-size:13px;margin-top:12px}.muted{color:#64748b;font-style:italic}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Template:</strong> ${esc(audit.templateLabel)} &bull; <strong>Fields Completed:</strong> ${audit.filledFields}/${audit.totalFields} (${audit.completionPct}%) &bull; <strong>Words:</strong> ${audit.totalWords} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${rowsHtml}${coachHtml}</body></html>`;
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -11192,7 +11192,7 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, teacherOv
     const esc = _tdEscapeHtml;
     const title = item.title || 'Vocabulary Study Sheet';
     const rowsHtml = audit.entries.map(e => `<tr><td><strong>${esc(e.term)}</strong>${e.mastered ? ' <span class="ok">&#10003;</span>' : ''}</td><td>${esc(e.definition || '—')}</td><td>${esc(e.example || '—')}</td></tr>`).join('');
-    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Glossary: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:840px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.5}h1{font-size:20px;color:#0c4a6e;border-bottom:2px solid #0284c7;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f0f9ff;color:#075985}.ok{color:#059669;font-weight:700}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Terms:</strong> ${audit.termCount} &bull; <strong>Mastered:</strong> ${audit.masteredCount}/${audit.termCount} (${audit.masteryPct}%)${audit.languages.length ? ' &bull; <strong>Languages:</strong> ' + esc(audit.languages.join(', ')) : ''}</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<table><thead><tr><th>Term</th><th>Definition</th><th>Context / Example</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Glossary: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:840px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.5}h1{font-size:20px;color:#0c4a6e;border-bottom:2px solid #0284c7;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f0f9ff;color:#075985}.ok{color:#059669;font-weight:700}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Terms:</strong> ${audit.termCount} &bull; <strong>Mastered:</strong> ${audit.masteredCount}/${audit.termCount} (${audit.masteryPct}%)${audit.languages.length ? ' &bull; <strong>Languages:</strong> ' + esc(audit.languages.join(', ')) : ''}</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<table><thead><tr><th>Term</th><th>Definition</th><th>Context / Example</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -11384,7 +11384,7 @@ const _tdBuildBulkMasterPortfoliosHtml = (students, opts) => {
   }).join('\n');
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`
-    + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">`
+    + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer">`
     + `<title>Class Master Portfolios (${list.length} students)</title>`
     + `<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}.packet-cover{border-bottom:3px solid #312e81;padding-bottom:12px;margin-bottom:20px}.packet-cover h1{margin:0 0 4px;font-size:22px;color:#1e1b4b}.packet-cover p{margin:0;font-size:12px;color:#475569}.packet-student{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:18px;margin-bottom:20px}header{border-bottom:2px solid #4338ca;padding-bottom:10px;margin-bottom:14px}header h1{margin:0 0 6px;font-size:19px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.status-ok{display:inline-block;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;margin-top:8px}.status-flag{display:inline-block;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:4px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0 14px}.stat{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}.stat-val{font-size:17px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:10.5px;color:#64748b;text-transform:uppercase}.item{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:8px;page-break-inside:avoid}.item-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}.badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}.summary{margin:3px 0;font-size:12.5px;color:#334155}.grade{margin-top:5px;padding:5px 8px;border-radius:6px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:12px;color:#065f46}.notes{margin-top:5px;padding:5px 8px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.notes ul{margin:3px 0 0;padding-left:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}.packet-student{border:none;padding:0}.page-break{page-break-after:always}}</style>`
     + `</head><body>`
@@ -11429,7 +11429,7 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
     const checksHtml = audit.checkRows.length
       ? `<h2>Comprehension Check-Ins (${audit.answeredCheckIns}/${audit.checkInCount})</h2><ul>` + audit.checkRows.map(r => `<li><strong>${esc(r.question)}</strong><br>${esc(r.answer || '(No response recorded)')}</li>`).join('') + `</ul>`
       : '';
-    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Adapted Reading: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.65}h1{font-size:20px;color:#1e3a8a;border-bottom:2px solid #2563eb;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}.passage{font-family:Georgia,serif;background:#f8fafc;padding:14px;border-left:3px solid #2563eb;white-space:pre-wrap}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')}${audit.readingLevel ? ' &bull; <strong>Level:</strong> ' + esc(audit.readingLevel) : ''} &bull; <strong>Language:</strong> ${esc(audit.language)} &bull; <strong>Words:</strong> ${audit.wordCount} &bull; <strong>Highlights:</strong> ${audit.highlightCount}</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${checksHtml}<h2>Reading Passage</h2><div class="passage">${esc(audit.plainText || '(No passage text recorded.)')}</div></body></html>`;
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Adapted Reading: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.65}h1{font-size:20px;color:#1e3a8a;border-bottom:2px solid #2563eb;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}.passage{font-family:Georgia,serif;background:#f8fafc;padding:14px;border-left:3px solid #2563eb;white-space:pre-wrap}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')}${audit.readingLevel ? ' &bull; <strong>Level:</strong> ' + esc(audit.readingLevel) : ''} &bull; <strong>Language:</strong> ${esc(audit.language)} &bull; <strong>Words:</strong> ${audit.wordCount} &bull; <strong>Highlights:</strong> ${audit.highlightCount}</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${checksHtml}<h2>Reading Passage</h2><div class="passage">${esc(audit.plainText || '(No passage text recorded.)')}</div></body></html>`;
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -11590,7 +11590,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Directions: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.55}h1{font-size:20px;color:#78350f;border-bottom:2px solid #d97706;padding-bottom:8px}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Progress:</strong> ${audit.doneGoals}/${audit.totalGoals} (${audit.completionPct}%)</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<ul>${audit.goals.map(g => `<li>${g.done ? '&#9745;' : '&#9744;'} ${esc(g.label)}</li>`).join('')}</ul></body></html>`;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Directions: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.55}h1{font-size:20px;color:#78350f;border-bottom:2px solid #d97706;padding-bottom:8px}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Progress:</strong> ${audit.doneGoals}/${audit.totalGoals} (${audit.completionPct}%)</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<ul>${audit.goals.map(g => `<li>${g.done ? '&#9745;' : '&#9744;'} ${esc(g.label)}</li>`).join('')}</ul></body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -12163,12 +12163,34 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
       ? api.buildTeacherFeedbackBlurb(portfolio, { studentName, teacherOverride })
       : `${studentName || 'Student'} completed ${portfolio.ratedTurnCount} Adventure writing task(s) with an AI rubric average of ${portfolio.avgOverallScore !== null ? portfolio.avgOverallScore.toFixed(2) : 'N/A'}/4.`;
     if (!blurb) return;
+    let copied = false;
     try {
-      if (navigator?.clipboard?.writeText) await navigator.clipboard.writeText(blurb);
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        copied = !!(await window.alloCopyText(blurb));
+      } else {
+        try {
+          if (navigator?.clipboard?.writeText) {
+            await navigator.clipboard.writeText(blurb);
+            copied = true;
+          }
+        } catch (_) {}
+        if (!copied && typeof document !== 'undefined' && document.body) {
+          const ta = document.createElement('textarea');
+          ta.value = blurb;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+          document.body.appendChild(ta);
+          ta.select();
+          copied = !!(typeof document.execCommand === 'function' && document.execCommand('copy'));
+          document.body.removeChild(ta);
+        }
+      }
+    } catch (_) { copied = false; }
+    if (copied) {
       setCopiedBlurb(true);
       setTimeout(() => setCopiedBlurb(false), 2200);
       if (addToast) addToast('Teacher writing summary copied to clipboard.', 'success');
-    } catch (_) {
+    } else {
       if (addToast) addToast('Could not copy automatically — export the HTML portfolio instead.', 'info');
     }
   };
@@ -13418,8 +13440,8 @@ const LearnerProgressView = React.memo(({
                 </div>
             </>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
-                <button type="button"
-                    onClick={() => {
+                {(() => {
+                    const buildLearnerProgressReportHtml = () => {
                         const escapePrintText = value => String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                         const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
                         const metricBar = (label, value, max, unit, icon) => {
@@ -13428,8 +13450,8 @@ const LearnerProgressView = React.memo(({
                             return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><span style="font-size:13px;font-weight:600;color:#334155">${escapePrintText(icon)} ${escapePrintText(label)}</span><span style="font-size:14px;font-weight:800;color:${barColor}">${escapePrintText(value)}${escapePrintText(unit)}</span></div><div style="background:#f1f5f9;border-radius:6px;height:10px;overflow:hidden"><div style="background:${barColor};height:100%;border-radius:6px;width:${pct}%"></div></div></div>`;
                         };
                         const masteredCount = Object.entries(phonemeMastery).filter(([_,v]) => isPhonemeMastered(v)).length;
-                        const masteredList = Object.entries(phonemeMastery).filter(([_,v]) => isPhonemeMastered(v)).map(([p]) => '/' + p + '/').join(', ');
-                        const html = `<!DOCTYPE html><html lang="${String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')}"${document.documentElement.dir === 'rtl' ? ' dir="rtl"' : ''}><head><meta charset="UTF-8">` +
+                        return `<!DOCTYPE html><html lang="${String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')}"${document.documentElement.dir === 'rtl' ? ' dir="rtl"' : ''}><head><meta charset="UTF-8">` +
+                          `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer">` +
                           `<title>${escapePrintText(t('learner.progress_report'))}</title>` +
                           `<style>` +
                           `*{box-sizing:border-box;margin:0;padding:0}` +
@@ -13443,14 +13465,12 @@ const LearnerProgressView = React.memo(({
                           `.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}` +
                           `.badge{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#fef9c3;border:1px solid #fcd34d;border-radius:10px;font-size:12px;font-weight:700;color:#92400e}` +
                           `.footer{padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;font-size:11px;color:#94a3b8}` +
-                          `.print-btn{display:block;margin:16px auto;padding:10px 28px;background:#4f46e5;color:white;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}` +
-                          `.print-btn:hover{background:#4338ca}` +
-                          `@media print{body{padding:0;background:white}.report{box-shadow:none;border-radius:0}.print-btn{display:none!important}.header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}` +
+                          `@media print{body{padding:0;background:white}.report{box-shadow:none;border-radius:0}.header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}` +
                           `</style></head>` +
                           `<body><div class="report">` +
                           `<div class="header">` +
                           `<h1>🌟 ${isParentMode ? "Your Child's" : 'My'} Learning Progress Report</h1>` +
-                          `<p>${isParentMode ? 'Family Progress Overview' : 'Personal Progress Overview'} &bull; ${date}</p>` +
+                          `<p>${isParentMode ? 'Family Progress Overview' : 'Personal Progress Overview'} &bull; ${escapePrintText(date)}</p>` +
                           `</div>` +
                           `<div class="content">` +
                           `<div style="display:flex;align-items:center;gap:16px;padding:16px;background:linear-gradient(135deg,#fef3c7,#fef9c3);border:2px solid #fcd34d;border-radius:12px;margin-bottom:20px">` +
@@ -13481,17 +13501,51 @@ const LearnerProgressView = React.memo(({
                           `${stats.masteredPhonemes.length >= 5 ? '<div class="badge">🎵 Sound Master</div>' : ''}` +
                           `${stats.sessionCount >= 3 ? '<div class="badge">📅 Consistent</div>' : ''}` +
                           `</div></div>` +
-                          `<div class="footer">Generated ${date} &bull; Created with AlloFlow &bull; Learning Progress Report</div>` +
-                          `</div>` +
-                          `<button type="button" class="print-btn" onclick="window.print()">🖨️ Print This Report</button>` +
-                          `</body></html>`;
-                        const w = window.open('', '_blank');
-                        if (w) { try { w.opener = null; } catch (_) {} w.document.write(html); w.document.close(); }
-                    }}
-                    className="px-5 py-2.5 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all motion-reduce:transition-none hover:scale-[1.02] flex items-center gap-2 text-sm"
-                    data-help-key="learner_progress_print_report_btn"
-                >
-                    <Printer size={16} /> {_alloW2DT("teacher.ui.print_progress_report", "Print Progress Report")}</button>
+                          `<div class="footer">Generated ${escapePrintText(date)} &bull; Created with AlloFlow &bull; Offline-safe CSP Learning Progress Report</div>` +
+                          `</div></body></html>`;
+                    };
+                    const canDownloadReport = typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+                    return (
+                        <>
+                            <button type="button"
+                                onClick={() => {
+                                    const html = buildLearnerProgressReportHtml();
+                                    const w = window.open('', '_blank');
+                                    if (w) {
+                                        try { w.opener = null; } catch (_) {}
+                                        w.document.write(html);
+                                        w.document.close();
+                                        try { w.focus(); w.print(); } catch (_) {}
+                                    }
+                                }}
+                                className="px-5 py-2.5 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all motion-reduce:transition-none hover:scale-[1.02] flex items-center gap-2 text-sm"
+                                data-help-key="learner_progress_print_report_btn"
+                            >
+                                <Printer size={16} /> {_alloW2DT("teacher.ui.print_progress_report", "Print Progress Report")}</button>
+                            <button type="button"
+                                data-testid="learner-progress-download-html"
+                                disabled={!canDownloadReport}
+                                onClick={() => {
+                                    if (!canDownloadReport) return;
+                                    try {
+                                        const html = buildLearnerProgressReportHtml();
+                                        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                                        const url = URL.createObjectURL(blob);
+                                        const a = document.createElement('a');
+                                        a.href = url;
+                                        a.download = `learning-progress-report-${new Date().toISOString().split('T')[0]}.html`;
+                                        document.body.appendChild(a);
+                                        a.click();
+                                        document.body.removeChild(a);
+                                        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                                    } catch (_) {}
+                                }}
+                                className="px-4 py-2.5 bg-white hover:bg-emerald-50 text-emerald-900 border-2 border-emerald-300 font-bold rounded-xl shadow-sm transition-all motion-reduce:transition-none flex items-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <FileDown size={16} /> Download HTML</button>
+                        </>
+                    );
+                })()}
                 {isParentMode && onShareWithTeacher && (
                     <button type="button"
                         onClick={onShareWithTeacher}
@@ -13602,6 +13656,8 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       if (addToast) addToast(overrideData && (overrideData.score || overrideData.note) ? 'Teacher grade override saved.' : 'Teacher grade override cleared.', 'success');
   }, [addToast]);
   const [studentFilter, setStudentFilter] = useState('all');
+  const [studentSearch, setStudentSearch] = useState('');
+  const [studentSort, setStudentSort] = useState('default');
   const [activeTab, setActiveTab] = useState('students');
   const dashboardTabIds = ['students', 'insights', 'behavior', 'stems'];
   const dashboardTabRefs = useRef({});
@@ -13649,22 +13705,61 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   // notebooks to a single PDF, or generate AI feedback messages for all of
   // them in batch.
   const getCurrentFilteredStudents = React.useCallback(() => {
-      const triageSet = studentFilter === 'needs-support'
-          ? new Set(_tdBuildCrossToolSupportTriage(dashboardData).flagged.map(f => f.studentId))
+      const needTriageMap = studentFilter === 'needs-support' || studentSort === 'priority' || Boolean(studentSearch.trim());
+      const triageMap = needTriageMap
+          ? new Map(_tdBuildCrossToolSupportTriage(dashboardData).flagged.map(f => [f.studentId, f]))
           : null;
-      return (dashboardData || []).filter(s => {
-          if (studentFilter === 'needs-support') return triageSet.has(s.id);
-          if (studentFilter === 'probes') return s.probeHistory && Object.keys(s.probeHistory).length > 0;
-          if (studentFilter === 'surveys') return _tdNormalizeSurveyList(s.surveyResponses).length > 0;
-          if (studentFilter === 'notebook') return (s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart'));
-          if (studentFilter === 'dbq') return (s.history || []).some(h => h && h.type === 'dbq');
-          if (studentFilter === 'adventure-writing') return !!_tdGetStudentAdventurePortfolio(s)?.hasRubricData;
-          if (studentFilter === 'adventure-needs-support') return !!_tdGetStudentAdventurePortfolio(s)?.needsSupport;
-          if (studentFilter === 'graded') return gradedIds.has(s.id);
-          if (studentFilter === 'ungraded') return !gradedIds.has(s.id);
+      const query = studentSearch.trim().toLowerCase();
+      const filtered = (dashboardData || []).filter(s => {
+          if (studentFilter === 'needs-support' && !triageMap.has(s.id)) return false;
+          if (studentFilter === 'probes' && !(s.probeHistory && Object.keys(s.probeHistory).length > 0)) return false;
+          if (studentFilter === 'surveys' && !(_tdNormalizeSurveyList(s.surveyResponses).length > 0)) return false;
+          if (studentFilter === 'notebook' && !(s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart'))) return false;
+          if (studentFilter === 'dbq' && !(s.history || []).some(h => h && h.type === 'dbq')) return false;
+          if (studentFilter === 'adventure-writing' && !_tdGetStudentAdventurePortfolio(s)?.hasRubricData) return false;
+          if (studentFilter === 'adventure-needs-support' && !_tdGetStudentAdventurePortfolio(s)?.needsSupport) return false;
+          if (studentFilter === 'graded' && !gradedIds.has(s.id)) return false;
+          if (studentFilter === 'ungraded' && gradedIds.has(s.id)) return false;
+          if (query) {
+              const name = String(s.studentNickname || '').toLowerCase();
+              const reasons = triageMap && triageMap.has(s.id) ? triageMap.get(s.id).reasons.join(' ').toLowerCase() : '';
+              if (!name.includes(query) && !reasons.includes(query)) return false;
+          }
           return true;
       });
-  }, [dashboardData, studentFilter, gradedIds]);
+      if (studentSort === 'default') return filtered;
+      const quizAvgFor = (st) => {
+          const hist = Array.isArray(st.history) ? st.history : [];
+          const resps = (st.responses && typeof st.responses === 'object') ? st.responses : {};
+          let sum = 0, n = 0;
+          hist.forEach(h => {
+              if (h && h.type === 'quiz') {
+                  const ev = _tdEvaluateQuizForStudent(h, resps);
+                  if (ev.total > 0 && ev.scorePct !== null) { sum += ev.scorePct; n += 1; }
+              }
+          });
+          return n > 0 ? Math.round(sum / n) : null;
+      };
+      return filtered.slice().sort((a, b) => {
+          if (studentSort === 'name-asc') return String(a.studentNickname || '').localeCompare(String(b.studentNickname || ''));
+          if (studentSort === 'recent') return (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0);
+          if (studentSort === 'priority') {
+              const fa = triageMap && triageMap.has(a.id) ? triageMap.get(a.id).reasons.length : 0;
+              const fb = triageMap && triageMap.has(b.id) ? triageMap.get(b.id).reasons.length : 0;
+              if (fb !== fa) return fb - fa;
+              return String(a.studentNickname || '').localeCompare(String(b.studentNickname || ''));
+          }
+          if (studentSort === 'score-asc' || studentSort === 'score-desc') {
+              const sa = quizAvgFor(a);
+              const sb = quizAvgFor(b);
+              if (sa === null && sb === null) return String(a.studentNickname || '').localeCompare(String(b.studentNickname || ''));
+              if (sa === null) return 1;
+              if (sb === null) return -1;
+              return studentSort === 'score-asc' ? (sa - sb) : (sb - sa);
+          }
+          return 0;
+      });
+  }, [dashboardData, studentFilter, studentSearch, studentSort, gradedIds]);
   const handleBulkExportTriageSummaryHtml = () => {
       const students = getCurrentFilteredStudents();
       if (students.length === 0) {
@@ -13958,7 +14053,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           html = dbqHelpers.dbqBuildClassroomPortfoliosHtml(entries, { classLabel });
       } else {
           const esc = _tdEscapeHtml;
-          html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>${esc(classLabel)}</title><style>body{font-family:system-ui,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}.sheet{border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin-bottom:18px;page-break-after:always}.essay{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:10px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(classLabel)}</h1>${entries.map(e => `<article class="sheet"><h2>${esc(e.studentName)} &mdash; ${esc(e.title)}</h2><p>Docs Cited: ${e.verifiedEvidence.citedDocs.length}/${e.docs.length}${e.aiFeedback ? ' &bull; AI Score: ' + esc(e.aiFeedback.overallScore) + '/4' : ''}${e.teacherOverride?.score ? ' &bull; Teacher Grade: ' + esc(e.teacherOverride.score) : ''}</p><div class="essay">${esc(e.essayText || '(No essay draft written yet.)')}</div></article>`).join('')}</body></html>`;
+          html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${esc(classLabel)}</title><style>body{font-family:system-ui,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}.sheet{border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin-bottom:18px;page-break-after:always}.essay{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:10px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(classLabel)}</h1>${entries.map(e => `<article class="sheet"><h2>${esc(e.studentName)} &mdash; ${esc(e.title)}</h2><p>Docs Cited: ${e.verifiedEvidence.citedDocs.length}/${e.docs.length}${e.aiFeedback ? ' &bull; AI Score: ' + esc(e.aiFeedback.overallScore) + '/4' : ''}${e.teacherOverride?.score ? ' &bull; Teacher Grade: ' + esc(e.teacherOverride.score) : ''}</p><div class="essay">${esc(e.essayText || '(No essay draft written yet.)')}</div></article>`).join('')}</body></html>`;
       }
       const dateStr = new Date().toISOString().split('T')[0];
       try {
@@ -14025,7 +14120,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           const breakCls = idx < students.length - 1 ? 'sheet sheet-break' : 'sheet';
           return `<article class="${breakCls}"><h2>${esc(student.studentNickname || 'Anonymous')} &mdash; Study Notebook (${notebookEntries.length} ${notebookEntries.length === 1 ? 'entry' : 'entries'})</h2>${entryHtml}</article>`;
       }).join('\n');
-      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Class Study Notebooks (${students.length} students)</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #6d28d9;padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 4px;font-size:20px;color:#2e1065}.sub{margin:0;font-size:12px;color:#475569}.sheet{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:18px}.sheet h2{margin:0 0 12px;font-size:16px;color:#312e81;border-bottom:1px solid #e2e8f0;padding-bottom:6px}.note-card{border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid}.kind{font-size:10px;font-weight:700;letter-spacing:.05em;color:#6d28d9}.note-card h3{margin:2px 0 6px;font-size:14px}.body p{margin:3px 0;font-size:13px;white-space:pre-wrap}.coach{margin-top:8px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px}.tnotes{margin-bottom:10px;padding:7px 9px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.tnotes ul{margin:4px 0 0;padding-left:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:10px}.sheet-break{page-break-after:always}}</style></head><body><header><h1>&#128211; Class Study Notebooks (${students.length} student${students.length === 1 ? '' : 's'})</h1><p class="sub">${esc(dateStr)} &bull; Offline-safe CSP HTML study pack &bull; UDL 0% conventions penalty.</p></header><main>${sections}</main><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP Export</footer></body></html>`;
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Class Study Notebooks (${students.length} students)</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #6d28d9;padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 4px;font-size:20px;color:#2e1065}.sub{margin:0;font-size:12px;color:#475569}.sheet{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:18px}.sheet h2{margin:0 0 12px;font-size:16px;color:#312e81;border-bottom:1px solid #e2e8f0;padding-bottom:6px}.note-card{border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid}.kind{font-size:10px;font-weight:700;letter-spacing:.05em;color:#6d28d9}.note-card h3{margin:2px 0 6px;font-size:14px}.body p{margin:3px 0;font-size:13px;white-space:pre-wrap}.coach{margin-top:8px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px}.tnotes{margin-bottom:10px;padding:7px 9px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.tnotes ul{margin:4px 0 0;padding-left:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:10px}.sheet-break{page-break-after:always}}</style></head><body><header><h1>&#128211; Class Study Notebooks (${students.length} student${students.length === 1 ? '' : 's'})</h1><p class="sub">${esc(dateStr)} &bull; Offline-safe CSP HTML study pack &bull; UDL 0% conventions penalty.</p></header><main>${sections}</main><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP Export</footer></body></html>`;
       try {
           const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
           const url = URL.createObjectURL(blob);
@@ -14878,6 +14973,41 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                          </div>
                      </div>
                      <div className="flex flex-wrap items-center gap-2">
+                         {(() => {
+                             const filtered = getCurrentFilteredStudents();
+                             const navList = filtered.some(s => s.id === selectedStudent.id) ? filtered : (dashboardData || []);
+                             const navIdx = navList.findIndex(s => s.id === selectedStudent.id);
+                             if (navList.length <= 1 || navIdx < 0) return null;
+                             const prevStu = navIdx > 0 ? navList[navIdx - 1] : null;
+                             const nextStu = navIdx < navList.length - 1 ? navList[navIdx + 1] : null;
+                             return (
+                                 <div className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 px-1.5 py-1" role="group" aria-label="Navigate between students">
+                                     <button
+                                         type="button"
+                                         data-testid="teacher-detail-prev-student"
+                                         disabled={!prevStu}
+                                         onClick={() => prevStu && setSelectedStudentId(prevStu.id)}
+                                         className="px-2 py-1 rounded-full text-xs font-bold text-slate-700 hover:bg-white hover:text-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none"
+                                         title={prevStu ? `Previous: ${prevStu.studentNickname}` : 'First student'}
+                                     >
+                                         ◀ Prev
+                                     </button>
+                                     <span data-testid="teacher-detail-student-position" className="text-xs font-mono font-bold text-slate-600 px-1">
+                                         {navIdx + 1} / {navList.length}
+                                     </span>
+                                     <button
+                                         type="button"
+                                         data-testid="teacher-detail-next-student"
+                                         disabled={!nextStu}
+                                         onClick={() => nextStu && setSelectedStudentId(nextStu.id)}
+                                         className="px-2 py-1 rounded-full text-xs font-bold text-slate-700 hover:bg-white hover:text-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none"
+                                         title={nextStu ? `Next: ${nextStu.studentNickname}` : 'Last student'}
+                                     >
+                                         Next ▶
+                                     </button>
+                                 </div>
+                             );
+                         })()}
                          <button
                              type="button"
                              onClick={() => handleExportStudentFullPortfolioHtml(selectedStudent)}
@@ -15419,6 +15549,47 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  </div>
                              );
                          })()}
+                         <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-300 rounded-xl p-2.5 shadow-sm">
+                             <div className="relative flex-1 min-w-[180px]">
+                                 <input
+                                     type="search"
+                                     value={studentSearch}
+                                     onChange={(e) => setStudentSearch(e.target.value)}
+                                     onKeyDown={(e) => { if (e.key === 'Escape' && studentSearch) { e.stopPropagation(); setStudentSearch(''); } }}
+                                     placeholder="Search students or support flags..."
+                                     aria-label="Search students or support flags"
+                                     data-testid="teacher-roster-search"
+                                     className="w-full min-h-9 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                 />
+                             </div>
+                             <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 shrink-0">
+                                 <span>Sort:</span>
+                                 <select
+                                     value={studentSort}
+                                     onChange={(e) => setStudentSort(e.target.value)}
+                                     aria-label="Sort students"
+                                     data-testid="teacher-roster-sort"
+                                     className="min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                 >
+                                     <option value="default">Default order</option>
+                                     <option value="priority">Support priority first</option>
+                                     <option value="name-asc">Name (A–Z)</option>
+                                     <option value="score-asc">Quiz Avg (Low → High)</option>
+                                     <option value="score-desc">Quiz Avg (High → Low)</option>
+                                     <option value="recent">Most Recent</option>
+                                 </select>
+                             </label>
+                             {studentSearch.trim() && (
+                                 <button
+                                     type="button"
+                                     onClick={() => setStudentSearch('')}
+                                     className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                     data-testid="teacher-roster-search-clear"
+                                 >
+                                     Clear ({getCurrentFilteredStudents().length}/{dashboardData.length})
+                                 </button>
+                             )}
+                         </div>
                          <div className="flex items-center gap-2 flex-wrap">
                              {[
                                  ["all", "👥 All", dashboardData.length],
@@ -15953,7 +16124,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  {(() => {
                                      const readLocalArray = (key) => {
                                          try {
-                                             const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+                                             const parsed = JSON.parse(localStorage.getItem(key) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                                              return Array.isArray(parsed) ? parsed : [];
                                          } catch (_) { return []; }
                                      };
@@ -16134,7 +16305,7 @@ const alloCicoNormalize = (raw) => {
   return out;
 };
 const alloCicoLoad = () => {
-  try { return alloCicoNormalize(JSON.parse(localStorage.getItem(ALLO_CICO_KEY) || 'null')); } catch (_) { return alloCicoNormalize(null); }
+  try { return alloCicoNormalize(JSON.parse(localStorage.getItem(ALLO_CICO_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (_) { return alloCicoNormalize(null); }
 };
 const alloCicoSave = (store) => {
   try { localStorage.setItem(ALLO_CICO_KEY, JSON.stringify(store)); return true; } catch (_) { return false; }
@@ -16156,7 +16327,7 @@ const alloCicoTrend = (student, settings, limit = 10) => Object.keys(student && 
 // Adds one worksheet row per student per day; a second tap is a no-op.
 const alloCicoAddToStoreWorksheet = (classId, learnerId, codename, date, now = Date.now()) => {
   let log;
-  try { log = JSON.parse(localStorage.getItem(ALLO_CICO_RECOGNITION_LOG_KEY) || 'null'); } catch (_) { log = null; }
+  try { log = JSON.parse(localStorage.getItem(ALLO_CICO_RECOGNITION_LOG_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { log = null; }
   if (!log || typeof log !== 'object' || !log.sessions || typeof log.sessions !== 'object') log = { sessions: {} };
   const key = 'daily-goal-' + date, id = 'daily-goal:' + classId + ':' + learnerId + ':' + date, name = String(codename || 'Student').slice(0, 80);
   const session = log.sessions[key] && typeof log.sessions[key] === 'object' && log.sessions[key].rows ? log.sessions[key] : { rows: {}, updatedAt: 0 };

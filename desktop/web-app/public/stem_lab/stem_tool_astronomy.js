@@ -3232,7 +3232,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var resolved = props.resolved, window = observingNightWindow(resolved.utcMs, resolved.timeZone);
     var targetsKey = JSON.stringify(normalizeObsTargets(props.targets));
     var plan = React.useMemo(function() {
-      return props.deepTime ? null : observatoryNightPlan(JSON.parse(targetsKey), resolved.utcMs, resolved.lat, resolved.lon, resolved.timeZone);
+      return props.deepTime ? null : observatoryNightPlan(JSON.parse(targetsKey, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), resolved.utcMs, resolved.lat, resolved.lon, resolved.timeZone);
     }, [window && window.start, resolved.lat, resolved.lon, resolved.timeZone, targetsKey, !!props.deepTime]);
     var surface = props.surface || {}, panel = props.contrast ? surface.panel : '#111a2e', border = props.contrast ? surface.border : '#334155';
     var style = { padding: 12, border: '1px solid ' + border, borderRadius: 10, background: panel, color: '#e2e8f0', minWidth: 0 };

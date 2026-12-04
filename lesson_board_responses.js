@@ -5,7 +5,7 @@ const MAX_GAMES = 20, MAX_CHARS = 600000;
 export const responseStoreKey = (appId, owner) => 'allo-board-responses-v1:' + encodeURIComponent(String(appId || 'alloflow-local')) + ':' + encodeURIComponent(String(owner || 'local'));
 const object = value => !!value && typeof value === 'object' && !Array.isArray(value);
 function readStore(storage, appId, owner) {
-  try { const data = JSON.parse(storage.getItem(responseStoreKey(appId, owner)) || 'null'); return object(data) && data.version === 1 && object(data.games) ? data : { version: 1, games: {} }; }
+  try { const data = JSON.parse(storage.getItem(responseStoreKey(appId, owner)) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); return object(data) && data.version === 1 && object(data.games) ? data : { version: 1, games: {} }; }
   catch (_) { return { version: 1, games: {} }; }
 }
 function writeStore(storage, appId, owner, data) {

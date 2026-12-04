@@ -780,7 +780,7 @@ const executeStartAdventure = async (contextOverride = null, deps) => {
       if (launchEpoch !== adventureRunEpoch) return;
       let sceneData;
       try {
-          sceneData = JSON.parse(cleanJson(result));
+          sceneData = JSON.parse(cleanJson(result), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       } catch (fastParseErr) {
           if (typeof resilientJsonParse === 'function') {
               try {
@@ -2619,7 +2619,7 @@ Return ONLY valid JSON:
     if (turnEpoch !== adventureRunEpoch) return false;
     const parsed = await (typeof resilientJsonParse === 'function'
       ? resilientJsonParse(response)
-      : JSON.parse(response));
+      : JSON.parse(response, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
     if (turnEpoch !== adventureRunEpoch) return false;
     const knowledgeDrop = String(parsed?.knowledgeDrop || '').trim();
     const sceneText = String(parsed?.scene?.text || '').trim();
@@ -2827,7 +2827,7 @@ Return ONLY JSON:
 {"notice":"...","connect":"...","try":"...","starter":"..."}`;
     const resp = await callGemini(prompt, true, false, 0.7);
     if (hintEpoch !== adventureRunEpoch) return;
-    const parsed = (typeof resilientJsonParse === 'function' ? await resilientJsonParse(resp) : JSON.parse(resp)) || {};
+    const parsed = (typeof resilientJsonParse === 'function' ? await resilientJsonParse(resp) : JSON.parse(resp, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) || {};
     if (hintEpoch !== adventureRunEpoch) return;
     const notice = String(parsed.notice || parsed.clue || '').trim();
     const connect = String(parsed.connect || parsed.question || '').trim();

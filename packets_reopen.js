@@ -74,16 +74,18 @@
   var SAFE_AUDIO_URI = /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3);base64,([A-Za-z0-9+/]+={0,2})$/i;
   var SAFE_IMAGE_URI = /^data:image\/(png|jpeg|svg\+xml);base64,([A-Za-z0-9+/]+={0,2})$/i;
   function decodeUtf8Base64(b64) {
-    if (typeof atob === 'function') {
-      var bin = atob(b64);
-      if (typeof TextDecoder === 'function') {
-        var bytes = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return new TextDecoder('utf-8').decode(bytes);
+    try {
+      if (typeof atob === 'function') {
+        var bin = atob(b64);
+        if (typeof TextDecoder === 'function') {
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new TextDecoder('utf-8').decode(bytes);
+        }
+        return decodeURIComponent(escape(bin));
       }
-      return decodeURIComponent(escape(bin));
-    }
-    if (typeof Buffer !== 'undefined') return Buffer.from(b64, 'base64').toString('utf8');
+      if (typeof Buffer !== 'undefined') return Buffer.from(b64, 'base64').toString('utf8');
+    } catch (_) {}
     return '';
   }
   function isSafeSvgText(svg) {

@@ -7,7 +7,7 @@ export function readReflection(storage, room, scope) {
   try {
     const raw = storage?.getItem(key);
     if (!raw) return { text: '', status: 'empty' };
-    const data = JSON.parse(raw);
+    const data = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (data.version !== 1 || typeof data.text !== 'string' || data.text.length > 4000) return { text: '', status: 'unavailable' };
     return { text: data.text, status: 'saved' };
   } catch (_) { return { text: '', status: 'unavailable' }; }

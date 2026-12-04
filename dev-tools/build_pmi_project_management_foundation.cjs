@@ -3,8 +3,8 @@
 
 // Builder for PMI Project Management (PMP / CAPM Foundations) Independent Foundation Pilot Pack
 // (pmi-project-management-foundation-pilot) and its companion Native Learning Library.
-// 220 original text-accessible items (People=80 [40+40], Process=100 [50+50], Business Env=40),
-// exact [55,55,55,55] A-D balance, 44 five-item banks, >= 45 Node-verified PM routines.
+// 320 original text-accessible items (People=115 [58+57], Process=145 [73+72], Business Env=60),
+// exact [80,80,80,80] A-D balance, 64 five-item banks, >= 90 Node-verified PM routines.
 // Canonical ap-native outputs: <stem>.json, <stem>_learning_library.json (NO _pack/_items).
 
 const path = require('node:path');
@@ -25,6 +25,8 @@ const { PMI_CHAPTER_SPECS, buildPmiDiagrams } = require('./pmi_project_managemen
 const { buildPmiStudyLayers } = require('./pmi_project_management_study_layers.cjs');
 const { PMI_ITEMS_PEOPLE_BIZ } = require('./pmi_project_management_items_people_biz.cjs');
 const { PMI_ITEMS_PROCESS } = require('./pmi_project_management_items_process.cjs');
+const { PMI_WAVE2_PEOPLE_BIZ } = require('./pmi_project_management_items_wave2_people_biz.cjs');
+const { PMI_WAVE2_PROCESS } = require('./pmi_project_management_items_wave2_process.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'pmi-project-management-foundation-pilot';
@@ -222,16 +224,22 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Items ordered cleanly by domain (Units 1, 2, 3, 4, 5)
+  // 3. Build 320 Original Items: keep original 220 in exact order (pmi-d1-001..pmi-d5-220)
+  // and append 100 Wave 2 items ordered cleanly by domain (pmi-d1-221..pmi-d5-320).
   const rawItems = [
     ...PMI_ITEMS_PEOPLE_BIZ.filter((it) => it.unit === 1),
     ...PMI_ITEMS_PEOPLE_BIZ.filter((it) => it.unit === 2),
     ...PMI_ITEMS_PROCESS.filter((it) => it.unit === 3),
     ...PMI_ITEMS_PROCESS.filter((it) => it.unit === 4),
     ...PMI_ITEMS_PEOPLE_BIZ.filter((it) => it.unit === 5),
+    ...PMI_WAVE2_PEOPLE_BIZ.filter((it) => it.unit === 1),
+    ...PMI_WAVE2_PEOPLE_BIZ.filter((it) => it.unit === 2),
+    ...PMI_WAVE2_PROCESS.filter((it) => it.unit === 3),
+    ...PMI_WAVE2_PROCESS.filter((it) => it.unit === 4),
+    ...PMI_WAVE2_PEOPLE_BIZ.filter((it) => it.unit === 5),
   ];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 PMI items, got ${rawItems.length}.`);
+  if (rawItems.length !== 320) {
+    throw new Error(`Expected 320 PMI items, got ${rawItems.length}.`);
   }
 
   let itemMathChecks = 0;
@@ -301,11 +309,11 @@ function main() {
   });
 
   const totalVerifiedRoutines = coreChecks.length + itemMathChecks;
-  if (totalVerifiedRoutines < 45) {
-    throw new Error(`Expected >= 45 verified PMI PM routines, got ${totalVerifiedRoutines}.`);
+  if (totalVerifiedRoutines < 90) {
+    throw new Error(`Expected >= 90 verified PMI PM routines, got ${totalVerifiedRoutines}.`);
   }
 
-  // 4. Build 44 Five-Item Practice Banks
+  // 4. Build 64 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -355,6 +363,7 @@ function main() {
     releaseEligible: false,
     officialItem: false,
     calibrated: false,
+    batchSize: 5,
     disclaimer: 'Unofficial independent PMI Project Management (PMP and CAPM Foundations) practice pack created natively for educational preparation. PMI, PMP, CAPM, and PMBOK are registered trademarks of the Project Management Institute, Inc., which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.',
     officialBlueprintUrl: PMI_PMP_URL,
     officialCourseUrl: PMI_PMBOK_URL,
@@ -367,7 +376,7 @@ function main() {
     items,
     blueprint: {
       examName: 'PMI Project Management (PMP / CAPM Foundations)',
-      cedLabel: 'PMI ECO 3-Domain Blueprint (People=80, Process=100, Business Environment=40 across 5 Study Domains, 20 Topics)',
+      cedLabel: 'PMI ECO 3-Domain Blueprint (People=115, Process=145, Business Environment=60 across 5 Study Domains, 20 Topics)',
       officialBlueprintUrl: PMI_PMP_URL,
       officialCourseUrl: PMI_PMBOK_URL,
       officialExamUrl: PMI_AGILE_URL,
@@ -469,8 +478,11 @@ function main() {
   writeGeneratedFile(packPath, JSON.stringify(pack, null, 2) + '\n');
   writeGeneratedFile(libraryPath, JSON.stringify(library, null, 2) + '\n');
 
+  const peopleCount = (domainCounts['pmi-d1-people-leadership'] || 0) + (domainCounts['pmi-d2-people-stakeholders'] || 0);
+  const processCount = (domainCounts['pmi-d3-process-scope-schedule'] || 0) + (domainCounts['pmi-d4-process-cost-quality-risk'] || 0);
+  const bizCount = domainCounts['pmi-d5-business-environment'] || 0;
   process.stdout.write(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items (People=80, Process=100, BizEnv=40), ` +
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items (People=${peopleCount}, Process=${processCount}, BizEnv=${bizCount}), ` +
     `${sections.length} banks, ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ` +
     `${totalVerifiedRoutines} verified PMI PM quantitative routines.\n`
   );

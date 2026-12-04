@@ -498,7 +498,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       var _savedStateRef = useRef(undefined);
       if (_savedStateRef.current === undefined) {
         var storedState = null;
-        try { storedState = JSON.parse(localStorage.getItem('printingPress.state.v1') || 'null'); } catch (e) {}
+        try { storedState = JSON.parse(localStorage.getItem('printingPress.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
         _savedStateRef.current = (typeof window !== 'undefined' && window.__alloflowPrintingPress) || storedState || {};
       }
       var savedState = _savedStateRef.current;
@@ -6786,7 +6786,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     return;
                   }
                   var parsed;
-                  try { parsed = JSON.parse(braceMatch[0]); }
+                  try { parsed = JSON.parse(braceMatch[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                   catch (e) {
                     setProofGenState({ loading: false, error: __alloT('stem.printingpress.ai_returned_an_unparseable_response_tr', 'AI returned an unparseable response. Try again.') });
                     return;
@@ -10201,7 +10201,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     return;
                   }
                   var parsed;
-                  try { parsed = JSON.parse(braceMatch[0]); }
+                  try { parsed = JSON.parse(braceMatch[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                   catch (e) {
                     setDetGenState({ loading: false, error: __alloT('stem.printingpress.ai_returned_an_unparseable_response_tr', 'AI returned an unparseable response. Try again.') });
                     return;
@@ -10772,7 +10772,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     return;
                   }
                   var parsed;
-                  try { parsed = JSON.parse(braceMatch[0]); }
+                  try { parsed = JSON.parse(braceMatch[0], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
                   catch (e) {
                     setPplGenState({ loading: false, error: __alloT('stem.printingpress.ai_returned_an_unparseable_response_tr', 'AI returned an unparseable response. Try again.') });
                     return;

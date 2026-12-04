@@ -116,6 +116,7 @@
           domain: st.domain || '',
           label: st.label || '',
           summary: st.summary || '',
+          mode: (st.mode === 'probe' || st.mode === 'check') ? st.mode : undefined,
           maxItems: st.maxItems != null ? st.maxItems : 0,
         };
       });
@@ -694,6 +695,51 @@
       + '.paper-pl-sheet { font-family: ' + opts.font.css + '; ' + extra + ' }';
   }
 
+  function collectPlaylistWorkedExamples(resultArg) {
+    var res = resultArg || built;
+    if (!res || !res.lesson || !Array.isArray(res.lesson.blocks)) return [];
+    var CHECK_ONLY_ACTS = {
+      maze_reading: true,
+      math_computation: true,
+      missing_number: true,
+      quantity_discrimination: true,
+      sound_check: true,
+      word_reading_cat: true,
+    };
+    var stateStages = Array.isArray(state && state.stages) ? state.stages : [];
+    var metaStages = Array.isArray(res.stages) ? res.stages : [];
+    var out = [];
+    var seen = Object.create(null);
+    var pushEx = function (label, text) {
+      var clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean || seen[clean] || out.length >= 4) return;
+      seen[clean] = true;
+      out.push({ label: String(label || 'Worked example').replace(/\s+/g, ' ').trim().slice(0, 72), text: clean.slice(0, 260) });
+    };
+    var stageIdx = 0;
+    res.lesson.blocks.forEach(function (blk) {
+      if (!blk || blk.activity === 'playlist_roadmap') return;
+      var stMeta = metaStages[stageIdx] || {};
+      var stSrc = stateStages[stageIdx] || {};
+      stageIdx++;
+      if (CHECK_ONLY_ACTS[blk.activity]) return;
+      if (stMeta.mode === 'probe' || stMeta.mode === 'check' || stSrc.mode === 'probe' || stSrc.mode === 'check') return;
+      var stageTitle = stMeta.label || stSrc.label || (res.lesson.activityTitles && res.lesson.activityTitles[blk.activity]) || ('Stage ' + stageIdx);
+      (Array.isArray(blk.items) ? blk.items : []).forEach(function (it) {
+        if (!it || typeof it !== 'object') return;
+        if (it.workedExample) pushEx(stageTitle, it.workedExample);
+        if (Array.isArray(it.pathways)) {
+          it.pathways.forEach(function (pw) {
+            if (pw && pw.data && pw.data.workedExample) {
+              pushEx(stageTitle + (pw.title ? (' \u2014 ' + pw.title) : ''), pw.data.workedExample);
+            }
+          });
+        }
+      });
+    });
+    return out;
+  }
+
   function buildPrintablePassportHtml(resultArg, overrides) {
     var res = resultArg || built;
     var stages = (res && Array.isArray(res.stages) && res.stages.length)
@@ -714,6 +760,14 @@
       '.ws-title { margin: 0; font-size: 1.35em; font-weight: 700; color: #000000; }',
       '.ws-fields { margin: 0; font-size: 0.92em; font-weight: 600; color: #000000; }',
       '.ws-intro { margin: 8px 0 12px; padding: 8px 10px; border-left: 3px solid #000000; background: #ffffff; color: #000000; }',
+      '.paper-glossary { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-glossary-head { margin: 0 0 4px; font-weight: 700; font-size: 0.92em; }',
+      '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 0.9em; }',
+      '.paper-glossary-item { margin: 0; break-inside: avoid; }',
+      '.paper-examples { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-examples-head { margin: 0 0 4px; font-weight: 700; font-size: 0.92em; }',
+      '.paper-examples-list { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 0.9em; }',
+      '.paper-examples-item { margin: 0; break-inside: avoid; }',
       '.ws-stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }',
       '.ws-stage { padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
       '.ws-stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }',
@@ -739,6 +793,19 @@
     body.push('<main class="ws-sheet" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '">');
     body.push('<header class="ws-head"><h1 class="ws-title">' + wsEsc(titleText + ' \u2014 Unit Passport') + '</h1><p class="ws-fields">Name: ________________________ &nbsp; Date: ______________</p></header>');
     body.push('<p class="ws-intro">' + wsEsc(supportsLine) + '</p>');
+    var allCheck = stages.length > 0 && stages.every(function (st) {
+      return st && (st.mode === 'probe' || st.mode === 'check');
+    });
+    var plGlossObj = allCheck ? {} : parseGlossaryText(state && state.glossaryText);
+    if (!allCheck && Object.keys(plGlossObj).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var plGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(plGlossObj, { homeLanguages: state && state.homeLanguages });
+      if (plGlossHtml) body.push(plGlossHtml);
+    }
+    var plExList = allCheck ? [] : collectPlaylistWorkedExamples(res);
+    if (!allCheck && plExList.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+      var plExHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml(plExList, { mode: 'practice' });
+      if (plExHtml) body.push(plExHtml);
+    }
     body.push('<ol class="ws-stages">');
     stages.forEach(function (st, idx) {
       var countTxt = st.itemCount ? (st.itemCount + (st.itemCount === 1 ? ' item' : ' items')) : '';
@@ -797,9 +864,16 @@
       supportsLine += ' Step-by-step hints and stretch challenges are turned on.';
     }
     sheet.appendChild(el('p', 'paper-pl-intro', supportsLine));
-    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
+    var sheetAllCheck = result.stages.length > 0 && result.stages.every(function (st) {
+      return st && (st.mode === 'probe' || st.mode === 'check');
+    });
+    if (!sheetAllCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
       var plGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, parseGlossaryText(state.glossaryText), { homeLanguages: state.homeLanguages });
       if (plGlossCard) sheet.appendChild(plGlossCard);
+    }
+    if (!sheetAllCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesCard === 'function') {
+      var plExCard = window.AlloPacketHandoff.renderPaperWorkedExamplesCard(document, collectPlaylistWorkedExamples(result), { mode: 'practice' });
+      if (plExCard) sheet.appendChild(plExCard);
     }
 
     var list = el('ol', 'paper-pl-stages');
@@ -899,8 +973,12 @@
     if (!built || !Array.isArray(built.stages) || !built.stages.length) return null;
     var opts = getPrintOpts(overrides);
     var titleText = String(state.title || '').trim() || 'Unit Learning Playlist';
+    var allCheckStages = built.stages.length > 0 && built.stages.every(function (st) {
+      return st && (st.mode === 'probe' || st.mode === 'check');
+    });
     return {
       title: titleText,
+      mode: allCheckStages ? 'probe' : 'practice',
       stages: built.stages.map(function (st, idx) {
         var srcSt = (state.stages && state.stages[idx]) || {};
         return {
@@ -913,7 +991,8 @@
       }),
       adaptiveScaffold: !!state.adaptiveScaffold,
       homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
-      bilingualGlossary: Object.keys(parseGlossaryText(state.glossaryText)).length ? parseGlossaryText(state.glossaryText) : undefined,
+      bilingualGlossary: !allCheckStages && Object.keys(parseGlossaryText(state.glossaryText)).length ? parseGlossaryText(state.glossaryText) : undefined,
+      workedExamples: allCheckStages ? undefined : collectPlaylistWorkedExamples(built),
       stationMode: !!state.stationMode,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
@@ -1063,8 +1142,18 @@
     });
     lines.push('');
     var langs = state && Array.isArray(state.homeLanguages) && state.homeLanguages.length ? state.homeLanguages.join(', ').toUpperCase() : 'English only';
-    var glossN = Object.keys(parseGlossaryText(state && state.glossaryText)).length;
+    var allCheckOutline = result.stages.length > 0 && result.stages.every(function (s) {
+      return s && (s.mode === 'probe' || s.mode === 'check');
+    });
+    var glossN = allCheckOutline ? 0 : Object.keys(parseGlossaryText(state && state.glossaryText)).length;
     lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Mastery branching: ' + (state && state.adaptiveScaffold ? 'On' : 'Off') + (state && state.stationMode ? ' \u00b7 Station Mode on' : ''));
+    var hasCheckStage = result.stages.some(function (s) {
+      return s && (s.mode === 'probe' || s.mode === 'check');
+    });
+    lines.push('Scaffolds: Practice worked examples and stage roadmap included in Practice stages' + (state && state.adaptiveScaffold ? ' (adaptive hints on)' : '') + '.');
+    if (hasCheckStage) {
+      lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted in scored Check stages.');
+    }
     lines.push('Runs offline with zero AI and zero network connections.');
     return lines.join('\n');
   }
@@ -1142,6 +1231,9 @@
       var list = batchList();
       var singleCode = list.names.length === 1 ? list.names[0] : '';
       var qrKey = String(state.qrPublicKey || '').trim() || undefined;
+      var allCheckBuild = Array.isArray(state.stages) && state.stages.length > 0 && state.stages.every(function (st) {
+        return st && (st.mode === 'probe' || st.mode === 'check');
+      });
       var result = builder.buildPlaylistPacket({
         loader: loader,
         core: window.WS_CORE || undefined,
@@ -1150,7 +1242,7 @@
         stages: state.stages,
         adaptiveScaffold: !!state.adaptiveScaffold,
         homeLanguages: state.homeLanguages.slice(),
-        bilingualGlossary: parseGlossaryText(state.glossaryText),
+        bilingualGlossary: allCheckBuild ? undefined : parseGlossaryText(state.glossaryText),
         stationMode: !!state.stationMode,
         qrPublicKey: qrKey,
         qrCrypto: window.AlloPacketQrCrypto,
@@ -1666,6 +1758,7 @@
   window.AlloPlaylistPrint = {
     WS_PRINT_FONTS: WS_PRINT_FONTS,
     getPrintOpts: getPrintOpts,
+    collectPlaylistWorkedExamples: collectPlaylistWorkedExamples,
     buildPrintablePassportHtml: buildPrintablePassportHtml,
     buildDocxPayload: buildPlaylistDocxPayload,
     downloadPlaylistDocx: downloadPlaylistDocx,

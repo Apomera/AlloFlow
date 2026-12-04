@@ -3,14 +3,14 @@
 
 var warnLog = window.warnLog || function() { console.warn.apply(console, arguments); };
 var cleanJson = window.__alloUtils && window.__alloUtils.cleanJson;
-if (!cleanJson) cleanJson = function(t) { try { return JSON.parse(t); } catch(e) { return null; } };
+if (!cleanJson) cleanJson = function(t) { try { return JSON.parse(t, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch(e) { return null; } };
 var processGrounding = window.__alloUtils && window.__alloUtils.processGrounding;
 if (!processGrounding) processGrounding = function(t) { return t; };
 // This is a SEPARATELY-loaded CDN module, so the main bundle's `let safeJsonParse` is not in scope — a
 // bare call ReferenceErrors (swallowed by the dialogue try/catch → Dialogue mode silently never produced
 // its formatted SPEAKER: script). Shim from window.__alloUtils like cleanJson/processGrounding above.
 var safeJsonParse = window.__alloUtils && window.__alloUtils.safeJsonParse;
-if (!safeJsonParse) safeJsonParse = function(t) { try { return t ? JSON.parse(t) : null; } catch(e) { return null; } };
+if (!safeJsonParse) safeJsonParse = function(t) { try { return t ? JSON.parse(t, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch(e) { return null; } };
 
 // React setters are stable across host renders, even when the engine factory is
 // recreated. Keep lookup ownership with that popup, not a render's factory.
@@ -344,7 +344,7 @@ var SourceResearchReview = (function() {
   var escape = function(value) { return String(value || '').replace(/[\\`*_{}\[\]<>#]/g, '\\$&'); };
   var parse = function(value) {
     if (value && typeof value === 'object' && typeof value.text === 'string') value = value.text;
-    if (typeof value === 'string') { try { value = JSON.parse(value.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '')); } catch (_) { throw new Error('The reviewed draft was incomplete. Your source is unchanged; try writing again.'); } }
+    if (typeof value === 'string') { try { value = JSON.parse(value.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw new Error('The reviewed draft was incomplete. Your source is unchanged; try writing again.'); } }
     return value;
   };
   // Model-supplied URLs/markers never establish attribution. Only explicit IDs
@@ -1667,7 +1667,7 @@ var createContentEngine = function(deps) {
             .replace(/https?:\/\/\S+/g, '')
             .trim();
         try {
-            const metadata = JSON.parse(body);
+            const metadata = JSON.parse(body, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             if (metadata && typeof metadata === 'object') return false;
         } catch (_) {}
         return /[\p{L}\p{N}]/u.test(body);
@@ -2036,7 +2036,7 @@ var createContentEngine = function(deps) {
                `;
                const outlineResult = await callGemini(outlinePrompt, true);
                try {
-                   sections = JSON.parse(cleanJson(outlineResult));
+                   sections = JSON.parse(cleanJson(outlineResult), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                    if (!Array.isArray(sections) || sections.length === 0) throw new Error("Invalid outline");
                } catch (e) {
                    sections = Array.from({length: numChunks}, (_, i) => `Part ${i+1}`);
@@ -3546,7 +3546,7 @@ FALLBACK MODE: Web search is unavailable. Do not invent citations, URLs, source 
                const jsonStr = await callGemini(prompt, true);
                if (!requestIsCurrent()) return;
                try {
-                   const data = JSON.parse(cleanJson(jsonStr));
+                   const data = JSON.parse(cleanJson(jsonStr), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                    const doc = _revisionDocument(currentFullText);
                    if (!data || !Array.isArray(data.replacements) || data.replacements.length !== 2
                        || typeof data.primaryRevision !== 'string') throw new Error('Incomplete bilingual pair');
@@ -3955,7 +3955,7 @@ FALLBACK MODE: Web search is unavailable. Do not invent citations, URLs, source 
                   return;
               }
               const cleaned = cleanJson(result);
-              const parsed = typeof cleaned === 'string' ? JSON.parse(cleaned) : cleaned;
+              const parsed = typeof cleaned === 'string' ? JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : cleaned;
               if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') throw new Error('Invalid phonics');
               const data = {
                   ipa: typeof parsed.ipa === 'string' ? parsed.ipa.trim() : '',

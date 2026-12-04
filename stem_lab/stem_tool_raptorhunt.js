@@ -24541,7 +24541,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var controlScheme = raptorInvertPitchScheme((function() {
           var id = canvasEl.dataset ? canvasEl.dataset.raptorControlScheme : '';
           if (id === 'custom' && canvasEl.dataset.raptorControlKeys) {
-            try { return raptorCustomScheme(JSON.parse(canvasEl.dataset.raptorControlKeys)); } catch (error) { /* fall through to the preset */ }
+            try { return raptorCustomScheme(JSON.parse(canvasEl.dataset.raptorControlKeys, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (error) { /* fall through to the preset */ }
           }
           return raptorControlScheme(id);
         })(), invertPitch);

@@ -630,6 +630,25 @@
       items = items.slice(0, maxItems);
     }
 
+    var stageMode = (spec && (spec.mode === 'probe' || spec.mode === 'check'))
+      ? spec.mode
+      : ((cat && (cat.mode === 'probe' || cat.mode === 'check')) ? cat.mode : undefined);
+    if (stageMode === 'probe' || stageMode === 'check') {
+      stretchItems = [];
+      items.forEach(function (it) {
+        if (!it || typeof it !== 'object') return;
+        delete it.workedExample;
+        delete it.hint;
+        if (Array.isArray(it.pathways)) {
+          it.pathways.forEach(function (pw) {
+            if (pw && pw.data && typeof pw.data === 'object') {
+              delete pw.data.workedExample;
+              delete pw.data.hint;
+            }
+          });
+        }
+      });
+    }
     return {
       stageId: (cat && cat.id) || (spec && spec.stageId) || '',
       source: source,
@@ -638,6 +657,7 @@
       domain: domain,
       label: label || (adapter && adapter.title) || activity,
       summary: summary,
+      mode: stageMode,
       maxItems: maxItems,
       items: items,
       stretchItems: stretchItems,
@@ -761,6 +781,7 @@
       stage: {
         stageId: '',
         importedPacket: true,
+        mode: lesson.mode === 'probe' ? 'probe' : 'practice',
         source: blocks.length === 1 ? ((primaryMeta && primaryMeta.source) || 'imported') : 'imported',
         activity: firstAct,
         starterId: '',
@@ -910,6 +931,7 @@
         }
       }
 
+      var isStageCheck = st.mode === 'probe' || st.mode === 'check';
       var stBlocks = (st.blocks && st.blocks.length) ? st.blocks : [{ activity: st.activity, items: st.items }];
       var stageItemCount = 0;
       stBlocks.forEach(function (b) {
@@ -919,7 +941,18 @@
           if (seenIds[rawId]) rawId = 's' + (sIdx + 1) + '-' + rawId;
           seenIds[rawId] = true;
           it.id = rawId;
-          if (adaptiveOn) {
+          if (isStageCheck) {
+            delete it.workedExample;
+            delete it.hint;
+            if (Array.isArray(it.pathways)) {
+              it.pathways.forEach(function (pw) {
+                if (pw && pw.data && typeof pw.data === 'object') {
+                  delete pw.data.workedExample;
+                  delete pw.data.hint;
+                }
+              });
+            }
+          } else if (adaptiveOn) {
             if (!it.skill && !it.skillTag) it.skill = b.activity;
             if (!it.hint) it.hint = 'Re-read the prompt carefully and check each part of your answer before trying again.';
           }
@@ -937,18 +970,23 @@
         domain: st.domain,
         label: st.label,
         summary: st.summary || '',
+        mode: st.mode || undefined,
         maxItems: st.maxItems,
         itemCount: stageItemCount,
         importedPacket: !!st.importedPacket,
         blockCount: stBlocks.length,
       });
-      if (adaptiveOn && Array.isArray(st.stretchItems) && st.stretchItems.length) {
+      if (adaptiveOn && !isStageCheck && Array.isArray(st.stretchItems) && st.stretchItems.length) {
         stretchMap[st.activity] = (stretchMap[st.activity] || []).concat(st.stretchItems.slice(0, 2).map(function (si, siIdx) {
           var cp = clone(si);
           cp.id = str(cp.id, 40) || ('stretch-' + st.activity + '-' + (siIdx + 1));
           return cp;
         }));
       }
+    });
+
+    var allStagesCheck = stageMeta.length > 0 && stageMeta.every(function (m) {
+      return m && (m.mode === 'probe' || m.mode === 'check');
     });
 
     // Prepend Stage 0 Visual Roadmap Banner block.
@@ -961,7 +999,7 @@
         stages: stageMeta.map(function (m) {
           return { domain: m.domain, label: m.label, itemCount: m.itemCount, activity: m.activity };
         }),
-        adaptiveScaffold: adaptiveOn,
+        adaptiveScaffold: adaptiveOn && !allStagesCheck,
       }],
     };
     var allBlocks = [roadmapBlock].concat(blocks);
@@ -1041,12 +1079,12 @@
     if (mergedReadAlongMeta.showLetters) lesson.showLetters = true;
     if (mergedReadAlongMeta.glossary) lesson.glossary = mergedReadAlongMeta.glossary;
     if (mergedReadAlongMeta.pos) lesson.pos = mergedReadAlongMeta.pos;
-    if (adaptiveOn) {
+    if (adaptiveOn && !allStagesCheck) {
       lesson.adaptiveScaffold = { missThreshold: 2, streakThreshold: 4, maxReinforcements: 4 };
       if (Object.keys(stretchMap).length) lesson.stretchItems = stretchMap;
     }
     if (homeLanguages.length) lesson.homeLanguages = homeLanguages;
-    if (hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
+    if (lesson.mode !== 'probe' && !allStagesCheck && hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
     if (cfg.stationMode === true) lesson.stationMode = true;
 
     return {
@@ -1055,6 +1093,7 @@
       extraCss: cssParts.join('\n'),
       labels: mergedLabels,
       stages: stageMeta,
+      allStagesCheck: allStagesCheck,
       sourcesUsed: Object.keys(seenSources),
       needsWsCore: needsWsCore,
     };
@@ -1070,10 +1109,12 @@
     var builders = resolveBuilders(opts.builders);
     var assembled = assemblePlaylist(Object.assign({}, opts, { loader: loader, builders: builders }));
     var lesson = assembled.lesson;
+    var isProbe = lesson.mode === 'probe' || assembled.allStagesCheck === true;
+    if (isProbe && lesson.bilingualGlossary) delete lesson.bilingualGlossary;
     var rawLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
-    var rawGloss = opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary;
-    var hasGloss = !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
+    var rawGloss = isProbe ? null : (opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary);
+    var hasGloss = !isProbe && !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
     var readAloudOn = opts.readAloud !== false;
     var extraAdapters = Object.assign({}, assembled.extraAdapters);
     var extraCss = assembled.extraCss;

@@ -338,7 +338,7 @@ function readDocumentRuntime(root = ASSETS_ROOT) {
     return fs.readFileSync(real);
   };
   const sourceFiles = ['document_runtime_integrity.json', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js'];
-  const manifest = JSON.parse(read(sourceFiles[0], 2 * 1024 * 1024).toString('utf8'));
+  const manifest = JSON.parse(read(sourceFiles[0], 2 * 1024 * 1024).toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   if (manifest.schemaVersion !== 1 || !manifest.assets || Array.isArray(manifest.assets)
     || !Object.keys(manifest.assets).length || !manifest.graphs) throw new Error('Invalid document runtime manifest');
   const files = new Map();
@@ -382,7 +382,7 @@ function prehashVendorBundle() {
   vendorPrehashPromise = new Promise((resolve) => {
     let manifest;
     const root = resolveVendorRoot();
-    try { manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8')); } catch (_) { return resolve(null); }
+    try { manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return resolve(null); }
     const entries = (manifest && Array.isArray(manifest.files) ? manifest.files : [])
       .filter((e) => e && typeof e.path === 'string' && e.normalization === undefined && !e.path.includes('..'))
       .map((e) => ({ path: e.path, absolute: path.resolve(root, e.path) }));
@@ -471,7 +471,7 @@ function loadVendorBundle() {
   const root = resolveVendorRoot();
   const manifestPath = path.join(root, 'manifest.json');
   let manifest;
-  try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); } catch (error) {
+  try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (error) {
     throw new Error('AlloFlow MCP vendor manifest is missing or invalid: ' + manifestPath + ' (' + error.message + ')');
   }
   if (!manifest || manifest.schema !== 1 || !Array.isArray(manifest.files) || !manifest.files.length) {
@@ -998,7 +998,7 @@ function providerRetryAfterMs(headers, bodyText, now = Date.now()) {
     if (Number.isFinite(date)) candidates.push(Math.max(0, date - now));
   }
   try {
-    const body = JSON.parse(String(bodyText || ''));
+    const body = JSON.parse(String(bodyText || ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     const details = body && body.error && Array.isArray(body.error.details) ? body.error.details : [];
     for (const detail of details) {
       if (!detail || typeof detail !== 'object' || !/google\.rpc\.RetryInfo$/.test(String(detail['@type'] || detail.type || ''))) continue;
@@ -1188,7 +1188,7 @@ async function geminiGenerateLocked({ apiKey, model, parts, log, signal, transpo
     state.notBeforeAt = 0;
   }
   let body;
-  try { body = JSON.parse(bodyText); } catch (_) { return { ok: true, text: '' }; } // empty/garbled 200 → empty (pipeline counts it transient by design)
+  try { body = JSON.parse(bodyText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return { ok: true, text: '' }; } // empty/garbled 200 → empty (pipeline counts it transient by design)
   const cand = body && body.candidates && body.candidates[0];
   if (cand && cand.finishReason === 'RECITATION') {
     return { ok: false, error: { message: 'RECITATION: content filter refused this content', originalMessage: 'finishReason=RECITATION', classification: { kind: 'content' } } };
@@ -3072,7 +3072,7 @@ function createDriver(options) {
           if (terminationError) return finish(reject, terminationError);
           if (settled) return;
           let parsed;
-          try { parsed = JSON.parse(stdout); } catch (_) {
+          try { parsed = JSON.parse(stdout, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {
             const errDetail = stderr.replace(/\s+/g, ' ').trim().slice(0, 500);
             return finish(reject, new Error('veraPDF CLI returned no valid JSON (exit ' + code + (errDetail ? ': ' + errDetail : '') + ')'));
           }
@@ -3395,7 +3395,7 @@ function createDriver(options) {
         calls++;
         let prompt = '';
         try {
-          const j = JSON.parse(raw);
+          const j = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           prompt = (((j.contents || [])[0] || {}).parts || []).map((p) => p.text || '').join('\n');
         } catch (_) {}
         res.writeHead(200, { 'Content-Type': 'application/json' });

@@ -33,7 +33,7 @@ function _alloLanConfig() {
     const raw = typeof window !== 'undefined' && window.localStorage
       ? window.localStorage.getItem(ALLO_LAN_CONFIG_KEY) : null;
     if (raw) {
-      const parsed = JSON.parse(raw);
+      const parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       const mode = parsed && parsed.mode;
       const rawBase = parsed && typeof parsed.lanApiBase === 'string'
         ? parsed.lanApiBase.trim().replace(/\/+$/, '') : '';
@@ -249,7 +249,7 @@ function _applyLanSessionAdapter() {
     const handle = (event) => {
       if (closed) return;
       let payload = null;
-      try { payload = JSON.parse(event.data); } catch (_) { payload = null; }
+      try { payload = JSON.parse(event.data, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { payload = null; }
       try { cb(_alloLanSnap(ref, payload)); } catch (e) { console.warn('[LAN] snapshot callback failed', e); }
     };
     es.addEventListener('session', handle);

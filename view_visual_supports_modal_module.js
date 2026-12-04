@@ -178,20 +178,26 @@ function readVisualSupportSnapshot() {
     const explicitProfileId = arguments.length > 0 && typeof arguments[0] === "string" && arguments[0].trim() ? arguments[0].trim() : null;
     let profiles = [];
     try {
-      const parsedProfiles = JSON.parse(localStorage.getItem("alloStudentProfiles") || "[]");
+      const parsedProfiles = JSON.parse(localStorage.getItem("alloStudentProfiles") || "[]", function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       profiles = Array.isArray(parsedProfiles) ? parsedProfiles : [];
     } catch (e) {
     }
     let savedProfileId = null;
     try {
-      savedProfileId = JSON.parse(localStorage.getItem("alloActiveProfileId") || "null");
+      savedProfileId = JSON.parse(localStorage.getItem("alloActiveProfileId") || "null", function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
     } catch (e) {
     }
     const profileId = explicitProfileId || (savedProfileId && profiles.some((profile) => profile && profile.id === savedProfileId) ? savedProfileId : profiles[0] && profiles[0].id ? profiles[0].id : "default");
     const readCollection = function(base) {
       try {
         const scoped = localStorage.getItem(base + "__" + profileId);
-        const parsed = JSON.parse((scoped != null ? scoped : localStorage.getItem(base)) || "[]");
+        const parsed = JSON.parse((scoped != null ? scoped : localStorage.getItem(base)) || "[]", function(k, v) {
+          return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+        });
         return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
         return [];
@@ -246,7 +252,9 @@ function persistVisualScheduleProgress(profileId, scheduleId, nextNowId, nextCom
     const scopedKey = "alloSchedules__" + (profileId || "default");
     const scopedRaw = storage.getItem(scopedKey);
     const fallbackRaw = scopedRaw != null ? scopedRaw : storage.getItem("alloSchedules");
-    const parsed = JSON.parse(fallbackRaw || "[]");
+    const parsed = JSON.parse(fallbackRaw || "[]", function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    });
     if (!Array.isArray(parsed)) return false;
     let changed = false;
     const updated = parsed.map(function(sched) {
@@ -434,7 +442,7 @@ function VisualSupportScheduleCard(props) {
   React.useEffect(() => {
     if (!armReset) return void 0;
     const onKey = (e) => {
-      if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
@@ -654,6 +662,7 @@ function VisualSupportsModal(props) {
     const first = getFocusable()[0];
     (first || dialog).focus();
     const onKeyDown = function(event) {
+      if (event.defaultPrevented) return;
       if (!dialog.isConnected || event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || !isTopTrap()) return;
       if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (event.key === "Escape") {
@@ -1064,7 +1073,33 @@ function VisualSupportsModal(props) {
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, pauseAnim ? "\u25B6" : "\u23F8"),
       /* @__PURE__ */ React.createElement("span", null, pauseAnim ? tr("resume_animations", "Resume animations") : tr("pause_animations", "Pause animations"))
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowVisualSupports(false), "aria-label": tr("close", "Close Visual Supports"), className: "min-h-11 min-w-11 text-white/90 hover:text-white text-2xl font-bold flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" }, "\xD7"))), /* @__PURE__ */ React.createElement("div", { "data-help-key": "visual_supports_tabs", className: "flex border-b border-slate-200 bg-slate-50 flex-shrink-0", role: "tablist", "aria-label": tr("type_label", "Visual support type") }, /* @__PURE__ */ React.createElement("button", { type: "button", id: "visual-supports-tab-boards", role: "tab", "aria-selected": vsTab === "boards", "aria-controls": "visual-supports-panel-boards", tabIndex: vsTab === "boards" ? 0 : -1, onKeyDown: handleTabKeyDown, onClick: () => setVsTab("boards"), className: `flex-1 min-h-11 py-3 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-purple-700 ${vsTab === "boards" ? "text-purple-700 border-b-2 border-purple-600 bg-white" : "text-slate-600 hover:text-slate-700"}` }, "\u{1F4CB} ", tr("boards_tab", "Boards ({count})", { count: vsBoards.length })), /* @__PURE__ */ React.createElement("button", { type: "button", id: "visual-supports-tab-schedules", role: "tab", "aria-selected": vsTab === "schedules", "aria-controls": "visual-supports-panel-schedules", tabIndex: vsTab === "schedules" ? 0 : -1, onKeyDown: handleTabKeyDown, onClick: () => setVsTab("schedules"), className: `flex-1 min-h-11 py-3 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-purple-700 ${vsTab === "schedules" ? "text-purple-700 border-b-2 border-purple-600 bg-white" : "text-slate-600 hover:text-slate-700"}` }, "\u{1F4C5} ", tr("schedules_tab", "Schedules ({count})", { count: vsSchedules.length }))), /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-200 bg-white flex-shrink-0" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "visual-supports-search", className: "sr-only" }, tr("search_label", "Search saved visual supports")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("input", { id: "visual-supports-search", "data-help-key": "visual_supports_search", type: "search", value: searchQuery, onChange: (event) => setSearchQuery(event.target.value), placeholder: vsTab === "boards" ? tr("search_boards", "Search boards or symbols") : tr("search_schedules", "Search schedules or steps"), className: "w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700" }), searchQuery && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setSearchQuery(""), className: "min-h-11 px-3 rounded-lg border border-slate-400 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700", "aria-label": tr("clear_search", "Clear visual supports search") }, tr("clear", "Clear"))), /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs text-slate-600 mt-1" }, vsTab === "boards" ? tr("boards_shown", "{shown} of {total} boards shown", { shown: visibleBoards.length, total: vsBoards.length }) : tr("schedules_shown", "{shown} of {total} schedules shown", { shown: visibleSchedules.length, total: vsSchedules.length })), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, statusMessage)), /* @__PURE__ */ React.createElement("div", { id: `visual-supports-panel-${vsTab}`, role: "tabpanel", "aria-labelledby": `visual-supports-tab-${vsTab}`, tabIndex: 0, className: "flex-1 overflow-y-auto p-4 space-y-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-purple-700" }, vsTab === "boards" && (visibleBoards.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-16 text-slate-600" }, /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3", "aria-hidden": "true" }, "\u{1F4CB}"), /* @__PURE__ */ React.createElement("p", { className: "font-semibold" }, vsBoards.length === 0 ? tr("no_boards", "No saved boards yet") : tr("no_boards_match", "No boards match your search")), /* @__PURE__ */ React.createElement("p", { className: "text-sm mt-1" }, bt(vsBoards.length === 0 ? tr("no_boards_hint", "Save boards in Symbol Studio to see them here") : tr("no_boards_match_hint", "Try a board title or symbol name")))) : visibleBoards.map((board, boardIndex) => /* @__PURE__ */ React.createElement(VisualSupportBoardCard, { key: board.id + "-" + boardIndex, board, cardIndex: boardIndex, categoryBackgrounds: CAT_BG, pauseAnimations: pauseAnim, onSpeak: speakSupportText, onStopSpeak: stopSupportSpeech, speakingKey, bt, tr }))), vsTab === "schedules" && (visibleSchedules.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-16 text-slate-600" }, /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3", "aria-hidden": "true" }, "\u{1F4C5}"), /* @__PURE__ */ React.createElement("p", { className: "font-semibold" }, vsSchedules.length === 0 ? tr("no_schedules", "No saved schedules yet") : tr("no_schedules_match", "No schedules match your search")), /* @__PURE__ */ React.createElement("p", { className: "text-sm mt-1" }, bt(vsSchedules.length === 0 ? tr("no_schedules_hint", "Save schedules in Symbol Studio to see them here") : tr("no_schedules_match_hint", "Try a schedule title or step name")))) : visibleSchedules.map((schedule, scheduleIndex) => /* @__PURE__ */ React.createElement(VisualSupportScheduleCard, { key: schedule.id + "-" + scheduleIndex, schedule, cardIndex: scheduleIndex, progress: hasOwnProgress(scheduleProgress, schedule.id) ? scheduleProgress[schedule.id] : void 0, pauseAnimations: pauseAnim, onSpeak: speakSupportText, onStopSpeak: stopSupportSpeech, speakingKey, bt, onSetCurrent: setCurrentScheduleStep, onToggleComplete: toggleScheduleStepComplete, onResetSchedule: resetScheduleProgress, tr })))))
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowVisualSupports(false), "aria-label": tr("close", "Close Visual Supports"), className: "min-h-11 min-w-11 text-white/90 hover:text-white text-2xl font-bold flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" }, "\xD7"))), /* @__PURE__ */ React.createElement("div", { "data-help-key": "visual_supports_tabs", className: "flex border-b border-slate-200 bg-slate-50 flex-shrink-0", role: "tablist", "aria-label": tr("type_label", "Visual support type") }, /* @__PURE__ */ React.createElement("button", { type: "button", id: "visual-supports-tab-boards", role: "tab", "aria-selected": vsTab === "boards", "aria-controls": "visual-supports-panel-boards", tabIndex: vsTab === "boards" ? 0 : -1, onKeyDown: handleTabKeyDown, onClick: () => setVsTab("boards"), className: `flex-1 min-h-11 py-3 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-purple-700 ${vsTab === "boards" ? "text-purple-700 border-b-2 border-purple-600 bg-white" : "text-slate-600 hover:text-slate-700"}` }, "\u{1F4CB} ", tr("boards_tab", "Boards ({count})", { count: vsBoards.length })), /* @__PURE__ */ React.createElement("button", { type: "button", id: "visual-supports-tab-schedules", role: "tab", "aria-selected": vsTab === "schedules", "aria-controls": "visual-supports-panel-schedules", tabIndex: vsTab === "schedules" ? 0 : -1, onKeyDown: handleTabKeyDown, onClick: () => setVsTab("schedules"), className: `flex-1 min-h-11 py-3 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-purple-700 ${vsTab === "schedules" ? "text-purple-700 border-b-2 border-purple-600 bg-white" : "text-slate-600 hover:text-slate-700"}` }, "\u{1F4C5} ", tr("schedules_tab", "Schedules ({count})", { count: vsSchedules.length }))), /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-200 bg-white flex-shrink-0" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "visual-supports-search", className: "sr-only" }, tr("search_label", "Search saved visual supports")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        id: "visual-supports-search",
+        "data-help-key": "visual_supports_search",
+        type: "search",
+        value: searchQuery,
+        onChange: (event) => setSearchQuery(event.target.value),
+        onKeyDown: (event) => {
+          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.key === "Escape" && searchQuery) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === "function") event.nativeEvent.stopPropagation();
+            setSearchQuery("");
+          }
+        },
+        placeholder: vsTab === "boards" ? tr("search_boards", "Search boards or symbols") : tr("search_schedules", "Search schedules or steps"),
+        className: "w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
+      }
+    ), searchQuery && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      setSearchQuery("");
+      try {
+        document.getElementById("visual-supports-search")?.focus();
+      } catch (_) {
+      }
+    }, className: "min-h-11 px-3 rounded-lg border border-slate-400 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700", "aria-label": tr("clear_search", "Clear visual supports search") }, tr("clear", "Clear"))), /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs text-slate-600 mt-1" }, vsTab === "boards" ? tr("boards_shown", "{shown} of {total} boards shown", { shown: visibleBoards.length, total: vsBoards.length }) : tr("schedules_shown", "{shown} of {total} schedules shown", { shown: visibleSchedules.length, total: vsSchedules.length })), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, statusMessage)), /* @__PURE__ */ React.createElement("div", { id: `visual-supports-panel-${vsTab}`, role: "tabpanel", "aria-labelledby": `visual-supports-tab-${vsTab}`, tabIndex: 0, className: "flex-1 overflow-y-auto p-4 space-y-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-purple-700" }, vsTab === "boards" && (visibleBoards.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-16 text-slate-600" }, /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3", "aria-hidden": "true" }, "\u{1F4CB}"), /* @__PURE__ */ React.createElement("p", { className: "font-semibold" }, vsBoards.length === 0 ? tr("no_boards", "No saved boards yet") : tr("no_boards_match", "No boards match your search")), /* @__PURE__ */ React.createElement("p", { className: "text-sm mt-1" }, bt(vsBoards.length === 0 ? tr("no_boards_hint", "Save boards in Symbol Studio to see them here") : tr("no_boards_match_hint", "Try a board title or symbol name")))) : visibleBoards.map((board, boardIndex) => /* @__PURE__ */ React.createElement(VisualSupportBoardCard, { key: board.id + "-" + boardIndex, board, cardIndex: boardIndex, categoryBackgrounds: CAT_BG, pauseAnimations: pauseAnim, onSpeak: speakSupportText, onStopSpeak: stopSupportSpeech, speakingKey, bt, tr }))), vsTab === "schedules" && (visibleSchedules.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-16 text-slate-600" }, /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3", "aria-hidden": "true" }, "\u{1F4C5}"), /* @__PURE__ */ React.createElement("p", { className: "font-semibold" }, vsSchedules.length === 0 ? tr("no_schedules", "No saved schedules yet") : tr("no_schedules_match", "No schedules match your search")), /* @__PURE__ */ React.createElement("p", { className: "text-sm mt-1" }, bt(vsSchedules.length === 0 ? tr("no_schedules_hint", "Save schedules in Symbol Studio to see them here") : tr("no_schedules_match_hint", "Try a schedule title or step name")))) : visibleSchedules.map((schedule, scheduleIndex) => /* @__PURE__ */ React.createElement(VisualSupportScheduleCard, { key: schedule.id + "-" + scheduleIndex, schedule, cardIndex: scheduleIndex, progress: hasOwnProgress(scheduleProgress, schedule.id) ? scheduleProgress[schedule.id] : void 0, pauseAnimations: pauseAnim, onSpeak: speakSupportText, onStopSpeak: stopSupportSpeech, speakingKey, bt, onSetCurrent: setCurrentScheduleStep, onToggleComplete: toggleScheduleStepComplete, onResetSchedule: resetScheduleProgress, tr })))))
   );
 }
 

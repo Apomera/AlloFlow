@@ -3688,7 +3688,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               var jsonStart = cleaned.indexOf('{');
               var jsonEnd = cleaned.lastIndexOf('}');
               if (jsonStart >= 0 && jsonEnd > jsonStart) cleaned = cleaned.substring(jsonStart, jsonEnd + 1);
-              event = sanitizeAiMissionEvent(JSON.parse(cleaned), localEvent);
+              event = sanitizeAiMissionEvent(JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), localEvent);
             } catch (e) {
               console.warn('[SpaceExplorer] Event parse failed:', e);
               event = null;

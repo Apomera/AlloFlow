@@ -144,6 +144,10 @@
     return !!candidate && typeof candidate === 'object' && !Array.isArray(candidate);
   }
 
+  function safeJsonReviver(k, v) {
+    return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+  }
+
   function parseJsonObject(value) {
     if (isPlainJsonObject(value)) return value;
     if (value && typeof value === 'object') {
@@ -154,14 +158,14 @@
       .replace(/```\s*/g, '')
       .trim();
     try {
-      var direct = JSON.parse(text);
+      var direct = JSON.parse(text, safeJsonReviver);
       if (isPlainJsonObject(direct)) return direct;
     } catch (_) {}
     var start = text.indexOf('{');
     var end = text.lastIndexOf('}');
     if (start >= 0 && end > start) {
       try {
-        var sliced = JSON.parse(text.slice(start, end + 1));
+        var sliced = JSON.parse(text.slice(start, end + 1), safeJsonReviver);
         if (isPlainJsonObject(sliced)) return sliced;
       } catch (_) {}
     }

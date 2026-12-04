@@ -341,7 +341,7 @@ function _lessonPlanSummaryHtml(plan, { t, normalizeMaterialItem, title, gradeLe
   ].join('');
   const question = _lessonPlanPlain(data.essentialQuestion);
   const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
-  return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>${esc(title + ' · ' + tr('summary_title', 'One-page summary'))}</title><style>`
+  return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${esc(title + ' · ' + tr('summary_title', 'One-page summary'))}</title><style>`
     + '@page{margin:12mm}body{font:10.5pt/1.35 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#111;margin:0}h1{font-size:15pt;margin:0 0 2px}'
     + '.meta{color:#444;margin:0 0 8px}.eq{border-left:3px solid #4338ca;background:#eef2ff;padding:4px 8px;margin:0 0 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}'
     + 'section{break-inside:avoid}h2{font-size:11pt;margin:0 0 3px;color:#312e81}ul,ol{margin:0;padding-left:16px}li{margin:0 0 2px}.total{font-weight:700;margin:3px 0 0}footer{margin-top:10px;font-size:8.5pt;color:#555}'
@@ -375,7 +375,7 @@ function _lessonPlanStudyHtml(plan, { t, normalizeMaterialItem, title, gradeLeve
     section(tr('overview_materials', 'Materials Needed'), materials),
     section(tr('activities_heading', 'Activities & Practice'), activities, true),
   ].join('');
-  return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>${esc(safeTitle + ' · ' + modeLabel)}</title><style>`
+  return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${esc(safeTitle + ' · ' + modeLabel)}</title><style>`
     + '@page{margin:12mm}body{font:11pt/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#0f172a;background:#f8fafc;max-width:800px;margin:0 auto;padding:22px 16px}'
     + 'header{border-bottom:3px solid #4f46e5;padding-bottom:10px;margin-bottom:16px}h1{font-size:18pt;margin:0 0 4px;color:#1e1b4b}.meta{color:#475569;font-size:10pt;margin:0}'
     + '.eq{border-left:4px solid #4338ca;background:#eef2ff;padding:8px 12px;border-radius:0 8px 8px 0;margin:0 0 14px}'
@@ -627,7 +627,7 @@ function LessonPlanView(props) {
   var readCheckedMaterials = function (key) {
     try {
       var raw = typeof window !== 'undefined' && window.localStorage ? window.localStorage.getItem(key) : null;
-      var parsed = raw ? JSON.parse(raw) : null;
+      var parsed = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null;
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
     } catch (_) { return {}; }
   };
@@ -1236,7 +1236,7 @@ function LessonPlanView(props) {
                                                 lessonTitle: _lessonPlanText(generatedContent.data.essentialQuestion) || sourceTopic || ''
                                             };
                                             try {
-                                                const existing = JSON.parse(localStorage.getItem('alloflow_stem_stations') || '[]');
+                                                const existing = JSON.parse(localStorage.getItem('alloflow_stem_stations') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                                                 if (!Array.isArray(existing)) throw new Error('Station storage is not a list');
                                                 localStorage.setItem('alloflow_stem_stations', JSON.stringify(existing.concat(station)));
                                             } catch (_) {

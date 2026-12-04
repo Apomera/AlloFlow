@@ -3,9 +3,9 @@
 
 // Builder for Microsoft Azure Fundamentals (AZ-900) Independent Foundation Pilot Pack
 // (azure-fundamentals-foundation-pilot) and its companion Native Learning Library.
-// 220 original text-accessible items (Cloud Concepts=60, Architecture & Services=90 [45+45],
-// Management & Governance=70), exact [55,55,55,55] A-D balance, 44 five-item banks,
-// >= 45 Node-verified Azure routines.
+// 320 original text-accessible items (Cloud Concepts=85, Architecture & Services=135 [68+67],
+// Management & Governance=100), exact [80,80,80,80] A-D balance, 64 five-item banks,
+// >= 90 Node-verified Azure routines.
 // Canonical ap-native outputs: <stem>.json, <stem>_learning_library.json (NO _pack/_items).
 
 const path = require('node:path');
@@ -26,6 +26,8 @@ const { AZURE_CHAPTER_SPECS, buildAzureDiagrams } = require('./azure_fundamental
 const { buildAzureStudyLayers } = require('./azure_fundamentals_study_layers.cjs');
 const { AZURE_ITEMS_CONCEPTS_ARCH } = require('./azure_fundamentals_items_concepts_arch.cjs');
 const { AZURE_ITEMS_MGMT_GOV } = require('./azure_fundamentals_items_mgmt_gov.cjs');
+const { AZURE_WAVE2_CONCEPTS_ARCH } = require('./azure_fundamentals_items_wave2_concepts_arch.cjs');
+const { AZURE_WAVE2_STORAGE_GOV } = require('./azure_fundamentals_items_wave2_storage_gov.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'azure-fundamentals-foundation-pilot';
@@ -223,15 +225,20 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Items ordered cleanly by domain (Units 1, 2, 3, 4)
+  // 3. Build 320 Original Items: keep original 220 in exact order (az900-d1-001..az900-d4-220)
+  // and append 100 Wave 2 items ordered cleanly by domain (az900-d1-221..az900-d4-320).
   const rawItems = [
     ...AZURE_ITEMS_CONCEPTS_ARCH.filter((it) => it.unit === 1),
     ...AZURE_ITEMS_CONCEPTS_ARCH.filter((it) => it.unit === 2),
     ...AZURE_ITEMS_CONCEPTS_ARCH.filter((it) => it.unit === 3),
     ...AZURE_ITEMS_MGMT_GOV.filter((it) => it.unit === 4),
+    ...AZURE_WAVE2_CONCEPTS_ARCH.filter((it) => it.unit === 1),
+    ...AZURE_WAVE2_CONCEPTS_ARCH.filter((it) => it.unit === 2),
+    ...AZURE_WAVE2_STORAGE_GOV.filter((it) => it.unit === 3),
+    ...AZURE_WAVE2_STORAGE_GOV.filter((it) => it.unit === 4),
   ];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 Azure AZ-900 items, got ${rawItems.length}.`);
+  if (rawItems.length !== 320) {
+    throw new Error(`Expected 320 Azure AZ-900 items, got ${rawItems.length}.`);
   }
 
   let itemMathChecks = 0;
@@ -301,11 +308,11 @@ function main() {
   });
 
   const totalVerifiedRoutines = coreChecks.length + itemMathChecks;
-  if (totalVerifiedRoutines < 45) {
-    throw new Error(`Expected >= 45 verified Azure AZ-900 routines, got ${totalVerifiedRoutines}.`);
+  if (totalVerifiedRoutines < 90) {
+    throw new Error(`Expected >= 90 verified Azure AZ-900 routines, got ${totalVerifiedRoutines}.`);
   }
 
-  // 4. Build 44 Five-Item Practice Banks
+  // 4. Build 64 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -355,6 +362,7 @@ function main() {
     releaseEligible: false,
     officialItem: false,
     calibrated: false,
+    batchSize: 5,
     disclaimer: 'Unofficial independent Microsoft Azure Fundamentals (AZ-900) practice pack created natively for educational preparation. Microsoft, Azure, and Microsoft Entra are trademarks of the Microsoft group of companies, which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.',
     officialBlueprintUrl: AZURE_STUDY_GUIDE_URL,
     officialCourseUrl: AZURE_CLOUD_CONCEPTS_URL,
@@ -367,7 +375,7 @@ function main() {
     items,
     blueprint: {
       examName: 'Microsoft Azure Fundamentals (AZ-900)',
-      cedLabel: 'Microsoft AZ-900 3-Domain Blueprint (Cloud Concepts=60, Architecture & Services=90 [45+45], Management & Governance=70 across 4 Study Domains, 16 Topics)',
+      cedLabel: 'Microsoft AZ-900 3-Domain Blueprint (Cloud Concepts=85, Architecture & Services=135 [68+67], Management & Governance=100 across 4 Study Domains, 16 Topics)',
       officialBlueprintUrl: AZURE_STUDY_GUIDE_URL,
       officialCourseUrl: AZURE_CLOUD_CONCEPTS_URL,
       officialExamUrl: AZURE_EXAM_URL,
@@ -469,8 +477,12 @@ function main() {
   writeGeneratedFile(packPath, JSON.stringify(pack, null, 2) + '\n');
   writeGeneratedFile(libraryPath, JSON.stringify(library, null, 2) + '\n');
 
+  const ccCount = domainCounts['az900-d1-cloud-concepts'] || 0;
+  const a1Count = domainCounts['az900-d2-arch-compute-net'] || 0;
+  const a2Count = domainCounts['az900-d3-arch-storage-identity'] || 0;
+  const mgCount = domainCounts['az900-d4-mgmt-governance'] || 0;
   process.stdout.write(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items (CloudConcepts=60, ArchServices=90 [45+45], MgmtGov=70), ` +
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items (CloudConcepts=${ccCount}, ArchServices=${a1Count + a2Count} [${a1Count}+${a2Count}], MgmtGov=${mgCount}), ` +
     `${sections.length} banks, ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ` +
     `${totalVerifiedRoutines} verified Azure AZ-900 quantitative/technical routines.\n`
   );

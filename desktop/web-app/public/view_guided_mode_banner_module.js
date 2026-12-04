@@ -728,7 +728,9 @@ function guidedStudentDeviceVoice(text, onEnd) {
   } catch (_) {
   }
   try {
-    if (JSON.parse(window.localStorage.getItem("alloflow_ai_config") || "{}").ttsProvider === "off") return false;
+    if (JSON.parse(window.localStorage.getItem("alloflow_ai_config") || "{}", function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    }).ttsProvider === "off") return false;
   } catch (_) {
   }
   const synth = window.speechSynthesis;
@@ -1065,7 +1067,9 @@ function GuidedModeBanner({
   const [aiPlannerAnswers, setAiPlannerAnswers] = React.useState({});
   const [savedAiPlans, setSavedAiPlans] = React.useState(() => {
     try {
-      return normalizeSavedGuidedPlans(JSON.parse(localStorage.getItem("allo_guided_saved_plans") || "[]"));
+      return normalizeSavedGuidedPlans(JSON.parse(localStorage.getItem("allo_guided_saved_plans") || "[]", function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      }));
     } catch (_) {
       return [];
     }
@@ -1107,7 +1111,9 @@ function GuidedModeBanner({
   }, [inputText, history, guidedCreatedHistoryIds, guidedSelectedIds, allGuidedSteps, GUIDED_STEPS, guidedPlanBrief?.goal, deliverySetting, deliveryPriority, guidedDocumentKey, guidedLiveSessionKey]);
   const [readinessState, setReadinessState] = React.useState(() => {
     try {
-      const value = JSON.parse(localStorage.getItem("allo_guided_readiness_checks") || "{}");
+      const value = JSON.parse(localStorage.getItem("allo_guided_readiness_checks") || "{}", function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       if (value?.version === 2 && typeof value.contextKey === "string") return { contextKey: value.contextKey, checks: normalizeReadinessChecks(value.checks) };
     } catch (_) {
     }
@@ -1213,7 +1219,9 @@ function GuidedModeBanner({
   }, [classroomContext]);
   const checkSavedAiPlansFresh = () => {
     try {
-      const stored = JSON.parse(localStorage.getItem("allo_guided_saved_plans") || "[]");
+      const stored = JSON.parse(localStorage.getItem("allo_guided_saved_plans") || "[]", function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       if (!Array.isArray(stored)) throw new Error("Unsupported saved-plan data");
       const latest = normalizeSavedGuidedPlans(stored);
       if (JSON.stringify(latest) === JSON.stringify(savedAiPlans)) return true;
@@ -1266,7 +1274,9 @@ function GuidedModeBanner({
     return () => clearTimeout(timer);
   }, [showAiPlanner, plannerDirty, aiPlannerGoal, aiPlannerPlan, aiPlannerAnswers, aiPlannerMessages, aiPlannerRefinement, savedAiPlanName, activeSavedAiPlanId, classroomContext]);
   React.useEffect(() => {
-    const fingerprint = sourceWarningFingerprint(inputText), ids = JSON.parse(sourceWarningIdsKey);
+    const fingerprint = sourceWarningFingerprint(inputText), ids = JSON.parse(sourceWarningIdsKey, function(k, v) {
+      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    });
     const hasEarlier = sourceWarningHasEarlier;
     const hasResources = hasEarlier || ids.length > 0;
     if (!hasResources) {
@@ -1280,7 +1290,9 @@ function GuidedModeBanner({
     if (!matches(baseline)) {
       let saved;
       try {
-        const data = JSON.parse(localStorage.getItem("allo_guided_source_baseline") || "null");
+        const data = JSON.parse(localStorage.getItem("allo_guided_source_baseline") || "null", function(k, v) {
+          return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+        });
         saved = data?.version === 1 && Array.isArray(data.records) ? data.records.find(matches) : null;
       } catch (_) {
       }
@@ -1292,7 +1304,9 @@ function GuidedModeBanner({
     try {
       let data;
       try {
-        data = JSON.parse(localStorage.getItem("allo_guided_source_baseline") || "null");
+        data = JSON.parse(localStorage.getItem("allo_guided_source_baseline") || "null", function(k, v) {
+          return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+        });
       } catch (_) {
       }
       const records = data?.version === 1 && Array.isArray(data.records) ? data.records.filter((record) => !matches(record) && typeof record?.fingerprint === "string" && Array.isArray(record.ids)).slice(0, 19) : [];
@@ -1310,7 +1324,9 @@ function GuidedModeBanner({
     try {
       let data;
       try {
-        data = JSON.parse(localStorage.getItem("allo_guided_source_baseline") || "null");
+        data = JSON.parse(localStorage.getItem("allo_guided_source_baseline") || "null", function(k, v) {
+          return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+        });
       } catch (_) {
       }
       const records = data?.version === 1 && Array.isArray(data.records) ? data.records.filter((record) => record && typeof record.fingerprint === "string" && Array.isArray(record.ids) && !record.ids.some((id) => baseline.ids.includes(id))).slice(0, 19) : [];
@@ -1989,7 +2005,9 @@ function GuidedModeBanner({
   const openAiPlanner = () => {
     let recovered = null;
     try {
-      recovered = normalizeGuidedPlannerDraft(JSON.parse(localStorage.getItem("allo_guided_planner_draft") || "null"));
+      recovered = normalizeGuidedPlannerDraft(JSON.parse(localStorage.getItem("allo_guided_planner_draft") || "null", function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      }));
     } catch (_) {
       recovered = null;
     }

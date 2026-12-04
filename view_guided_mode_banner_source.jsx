@@ -528,7 +528,7 @@ function _gbIsGlobalMuted() {
 function guidedStudentDeviceVoice(text, onEnd) {
   if (typeof window === 'undefined' || window.__alloStudentAiDisabled !== true) return false;
   try { if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : (window.__alloGlobalMute || window._alloGlobalMute)) return false; } catch (_) {}
-  try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off') return false; } catch (_) {}
+  try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') return false; } catch (_) {}
   const synth = window.speechSynthesis;
   const phrase = String(text == null ? '' : text).trim();
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !phrase) return false;
@@ -802,7 +802,7 @@ function GuidedModeBanner({
   const _aiPlanImportRef = React.useRef(null);
   const [aiPlannerQuestions, setAiPlannerQuestions] = React.useState([]);
   const [aiPlannerAnswers, setAiPlannerAnswers] = React.useState({});
-  const [savedAiPlans, setSavedAiPlans] = React.useState(() => { try { return normalizeSavedGuidedPlans(JSON.parse(localStorage.getItem('allo_guided_saved_plans') || '[]')); } catch (_) { return []; } });
+  const [savedAiPlans, setSavedAiPlans] = React.useState(() => { try { return normalizeSavedGuidedPlans(JSON.parse(localStorage.getItem('allo_guided_saved_plans') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (_) { return []; } });
   const [savedAiPlanName, setSavedAiPlanName] = React.useState('');
   const [activeSavedAiPlanId, setActiveSavedAiPlanId] = React.useState(null);
   const [savedAiPlanStatus, setSavedAiPlanStatus] = React.useState('');
@@ -835,7 +835,7 @@ function GuidedModeBanner({
   }, [inputText, history, guidedCreatedHistoryIds, guidedSelectedIds, allGuidedSteps, GUIDED_STEPS, guidedPlanBrief?.goal, deliverySetting, deliveryPriority, guidedDocumentKey, guidedLiveSessionKey]);
   const [readinessState, setReadinessState] = React.useState(() => {
     try {
-      const value = JSON.parse(localStorage.getItem('allo_guided_readiness_checks') || '{}');
+      const value = JSON.parse(localStorage.getItem('allo_guided_readiness_checks') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (value?.version === 2 && typeof value.contextKey === 'string') return { contextKey: value.contextKey, checks: normalizeReadinessChecks(value.checks) };
     } catch (_) {}
     // Unscoped confirmations from older versions cannot verify this lesson.
@@ -900,7 +900,7 @@ function GuidedModeBanner({
   React.useEffect(() => { if (_skipPersistRef.current.context) { _skipPersistRef.current.context = false; return; } try { localStorage.setItem('allo_guided_classroom_context', JSON.stringify(classroomContext)); } catch (_) {} }, [classroomContext]);
   const checkSavedAiPlansFresh = () => {
     try {
-      const stored = JSON.parse(localStorage.getItem('allo_guided_saved_plans') || '[]');
+      const stored = JSON.parse(localStorage.getItem('allo_guided_saved_plans') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!Array.isArray(stored)) throw new Error('Unsupported saved-plan data');
       const latest = normalizeSavedGuidedPlans(stored);
       if (JSON.stringify(latest) === JSON.stringify(savedAiPlans)) return true;
@@ -931,7 +931,7 @@ function GuidedModeBanner({
     return () => clearTimeout(timer);
   }, [showAiPlanner, plannerDirty, aiPlannerGoal, aiPlannerPlan, aiPlannerAnswers, aiPlannerMessages, aiPlannerRefinement, savedAiPlanName, activeSavedAiPlanId, classroomContext]);
   React.useEffect(() => {
-    const fingerprint = sourceWarningFingerprint(inputText), ids = JSON.parse(sourceWarningIdsKey);
+    const fingerprint = sourceWarningFingerprint(inputText), ids = JSON.parse(sourceWarningIdsKey, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     const hasEarlier = sourceWarningHasEarlier;
     const hasResources = hasEarlier || ids.length > 0;
     if (!hasResources) {
@@ -943,13 +943,13 @@ function GuidedModeBanner({
       && Array.isArray(record.ids) && (ids.length ? record.ids.some(id => ids.includes(id)) : hasEarlier && record.ids.length > 0);
     let baseline = _sourceBaselineRef.current;
     if (!matches(baseline)) {
-      let saved; try { const data = JSON.parse(localStorage.getItem('allo_guided_source_baseline') || 'null'); saved = data?.version === 1 && Array.isArray(data.records) ? data.records.find(matches) : null; } catch (_) {}
+      let saved; try { const data = JSON.parse(localStorage.getItem('allo_guided_source_baseline') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); saved = data?.version === 1 && Array.isArray(data.records) ? data.records.find(matches) : null; } catch (_) {}
       baseline = saved || { fingerprint: baseline?.ids.length ? fingerprint : baseline.fingerprint, ids };
     }
     baseline = { fingerprint: baseline.fingerprint, ids: ids.length ? ids : baseline.ids };
     _sourceBaselineRef.current = baseline; setSourceStale(fingerprint !== baseline.fingerprint);
     try {
-      let data; try { data = JSON.parse(localStorage.getItem('allo_guided_source_baseline') || 'null'); } catch (_) {}
+      let data; try { data = JSON.parse(localStorage.getItem('allo_guided_source_baseline') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
       const records = data?.version === 1 && Array.isArray(data.records) ? data.records.filter(record => !matches(record) && typeof record?.fingerprint === 'string' && Array.isArray(record.ids)).slice(0, 19) : [];
       localStorage.setItem('allo_guided_source_baseline', JSON.stringify({ version: 1, records: [baseline, ...records] })); setSourceWarningSaveFailed(false);
     }
@@ -961,7 +961,7 @@ function GuidedModeBanner({
     const baseline = { fingerprint: sourceWarningFingerprint(inputText), ids: sourceWarningIds.length ? sourceWarningIds : (Array.isArray(kept?.ids) ? kept.ids : []) };
     _sourceBaselineRef.current = baseline; setSourceStale(false);
     try {
-      let data; try { data = JSON.parse(localStorage.getItem('allo_guided_source_baseline') || 'null'); } catch (_) {}
+      let data; try { data = JSON.parse(localStorage.getItem('allo_guided_source_baseline') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
       const records = data?.version === 1 && Array.isArray(data.records) ? data.records.filter(record => record && typeof record.fingerprint === 'string' && Array.isArray(record.ids) && !record.ids.some(id => baseline.ids.includes(id))).slice(0, 19) : [];
       localStorage.setItem('allo_guided_source_baseline', JSON.stringify({ version: 1, records: [baseline, ...records] })); setSourceWarningSaveFailed(false);
     } catch (_) { setSourceWarningSaveFailed(true); }
@@ -1481,7 +1481,7 @@ function GuidedModeBanner({
   };
   const openAiPlanner = () => {
     let recovered = null;
-    try { recovered = normalizeGuidedPlannerDraft(JSON.parse(localStorage.getItem('allo_guided_planner_draft') || 'null')); } catch (_) { recovered = null; }
+    try { recovered = normalizeGuidedPlannerDraft(JSON.parse(localStorage.getItem('allo_guided_planner_draft') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (_) { recovered = null; }
     setPlannerRecoveryDraft(recovered); setAiPlannerStage(aiPlannerPlan ? 'customize' : 'describe'); setShowAiPlanner(true); setShowPicker(false); setAiPlannerError(''); setSavedAiPlanStatus(''); setPendingPlannerClose(false);
   };
   const requestCloseAiPlanner = () => { if (plannerDirty) setPendingPlannerClose(true); else { setShowAiPlanner(false); setPendingAiPlanApply(false); } };

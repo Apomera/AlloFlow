@@ -38,8 +38,8 @@
       subject: 'Literacy',
       gradeBand: 'K-2',
       standards: 'CCSS RF.K.2, RF.1.2, RF.K.3–RF.1.3',
-      features: ['Practice', 'Print-Ready'],
-      summary: 'Ten foundational short-vowel CVC words ready to pair with classroom recordings or speech in the Word Sounds maker.',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Ten foundational short-vowel CVC words with Spanish and Arabic (RTL) directions and phonics glossary, ready to pair with classroom recordings or speech in the Word Sounds maker.',
       makerName: 'Word Sounds',
       makerHref: 'packets-make.html',
       directDownload: false,
@@ -50,6 +50,15 @@
         lang: 'en',
         pattern: 'Short vowel CVC',
         words: ['cat', 'map', 'bed', 'pen', 'pig', 'sit', 'dog', 'hop', 'bug', 'sun'],
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Vowel: { es: 'Vocal', ar: '\u062d\u0631\u0641 \u0639\u0644\u0629' },
+          Consonant: { es: 'Consonante', ar: '\u062d\u0631\u0641 \u0633\u0627\u0643\u0646' },
+          Blend: { es: 'Combinar sonidos', ar: '\u062f\u0645\u062c \u0627\u0644\u0623\u0635\u0648\u0627\u062a' },
+          Sound: { es: 'Sonido', ar: '\u0635\u0648\u062a' },
+          Word: { es: 'Palabra', ar: '\u0643\u0644\u0645\u0629' },
+          'Short vowel': { es: 'Vocal corta', ar: '\u062d\u0631\u0643\u0629 \u0642\u0635\u064a\u0631\u0629' },
+        },
       },
     },
     {
@@ -59,7 +68,7 @@
       gradeBand: '3-5',
       standards: 'CCSS L.3-5.6',
       features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
-      summary: 'Ten high-utility academic words (analyze, compare, contrast, evidence, infer, observe, predict, classify, summary, solution) with plain meanings and examples.',
+      summary: 'Ten high-utility academic words (analyze, compare, contrast, evidence, infer, observe, predict, classify, summary, solution) with plain meanings, examples, and Spanish and Arabic (RTL) directions and glossary.',
       makerName: 'Vocabulary',
       makerHref: 'packets-vocab.html',
       directDownload: false,
@@ -68,14 +77,14 @@
         kind: 'vocab',
         title: 'Tier 2 Academic Vocabulary',
         lang: 'en',
-        homeLanguages: ['es'],
+        homeLanguages: ['es', 'ar'],
         bilingualGlossary: {
-          analyze: { es: 'analizar' },
-          compare: { es: 'comparar' },
-          contrast: { es: 'contrastar' },
-          evidence: { es: 'evidencia' },
-          infer: { es: 'inferir' },
-          predict: { es: 'predecir' },
+          analyze: { es: 'analizar', ar: '\u064a\u062d\u0644\u0644' },
+          compare: { es: 'comparar', ar: '\u064a\u0642\u0627\u0631\u0646' },
+          contrast: { es: 'contrastar', ar: '\u064a\u0628\u064a\u0646 \u0627\u0644\u0627\u062e\u062a\u0644\u0627\u0641' },
+          evidence: { es: 'evidencia', ar: '\u062f\u0644\u064a\u0644' },
+          infer: { es: 'inferir', ar: '\u064a\u0633\u062a\u0646\u062a\u062c' },
+          predict: { es: 'predecir', ar: '\u064a\u062a\u0646\u0628\u0623' },
         },
         entries: [
           { word: 'analyze', meaning: 'Look closely at the parts of something to understand how it works.', example: 'We can analyze the chart to see which plant grew fastest.', pos: 'verb', tier: 'Tier 2' },
@@ -115,8 +124,8 @@
       subject: 'Math',
       gradeBand: '3-5',
       standards: 'CCSS 3.OA.C.7 (fluently multiply and divide within 100 by end of grade 3)',
-      features: ['Practice', 'Print-Ready'],
-      summary: 'Structured Cover, Copy, Compare practice for times-3 multiplication facts, ready to run offline on any device.',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Structured Cover, Copy, Compare practice for times-3 multiplication facts with Spanish and Arabic (RTL) directions and key math vocabulary, ready to run offline on any device.',
       makerName: 'Math Fact Practice',
       makerHref: 'packets-math-practice.html',
       directDownload: true,
@@ -125,6 +134,15 @@
         mode: 'ccc',
         factSet: 'mul-3',
         title: 'Times 3 Math Facts Practice',
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Multiply: { es: 'Multiplicar', ar: '\u064a\u0636\u0631\u0628' },
+          Product: { es: 'Producto', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628' },
+          Factor: { es: 'Factor', ar: '\u0639\u0627\u0645\u0644' },
+          Groups: { es: 'Grupos', ar: '\u0645\u062c\u0645\u0648\u0639\u0627\u062a' },
+          Array: { es: 'Matriz', ar: '\u0645\u0635\u0641\u0648\u0641\u0629' },
+          Equal: { es: 'Igual', ar: '\u0645\u062a\u0633\u0627\u0648\u064d' },
+        },
       },
     },
     {
@@ -161,8 +179,8 @@
       subject: 'Math',
       gradeBand: '6-8',
       standards: 'CCSS 6.EE.B.7',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Two-pan algebraic balance scale where students add or remove unit tiles on both sides to isolate x.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Two-pan algebraic balance scale where students add or remove unit tiles on both sides to isolate x, bundled with Spanish and Arabic (RTL) directions and algebra glossary.',
       makerName: 'Visual Math Manipulatives',
       makerHref: 'packets-manipulatives.html',
       appHome: 'https://alloflow.dev/scale-explorer',
@@ -172,6 +190,15 @@
         starterId: 'bal_one_step_g6',
         title: 'One-Step Equations Balance Scale',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Equation: { es: 'Ecuaci\u00f3n', ar: '\u0645\u0639\u0627\u062f\u0644\u0629' },
+          Balance: { es: 'Equilibrio', ar: '\u062a\u0648\u0627\u0632\u0646' },
+          Variable: { es: 'Variable', ar: '\u0645\u062a\u063a\u064a\u0631' },
+          Inverse: { es: 'Operaci\u00f3n inversa', ar: '\u0639\u0645\u0644\u064a\u0629 \u0639\u0643\u0633\u064a\u0629' },
+          Isolate: { es: 'Aislar', ar: '\u0639\u0632\u0644' },
+          Solution: { es: 'Soluci\u00f3n', ar: '\u062d\u0644' },
+        },
       },
     },
     {
@@ -180,8 +207,8 @@
       subject: 'Literacy',
       gradeBand: '3-5',
       standards: 'CCSS RI.4-5 / CBM-Maze format',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Deterministic 3-choice Maze reading comprehension passage about monarch migration (follows the CBM-Maze format; informal classroom check, not a normed measure), usable offline in Practice or timed Check mode.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Deterministic 3-choice Maze reading comprehension passage about monarch migration (follows the CBM-Maze format; informal classroom check, not a normed measure), with Spanish and Arabic (RTL) directions and reading glossary in Practice mode.',
       makerName: 'Maze Reading',
       makerHref: 'packets-maze.html',
       directDownload: true,
@@ -189,6 +216,15 @@
       buildConfig: {
         passageId: 'g4_5_monarch_journey',
         mode: 'practice',
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Migration: { es: 'Migraci\u00f3n', ar: '\u0647\u062c\u0631\u0629' },
+          Monarch: { es: 'Mariposa monarca', ar: '\u0641\u0631\u0627\u0634\u0629 \u0627\u0644\u0645\u0644\u0643' },
+          Passage: { es: 'pasaje', ar: '\u0646\u0635' },
+          Context: { es: 'Contexto', ar: '\u0633\u064a\u0627\u0642' },
+          Sentence: { es: 'Oraci\u00f3n', ar: '\u062c\u0645\u0644\u0629' },
+          Meaning: { es: 'Significado', ar: '\u0645\u0639\u0646\u0649' },
+        },
       },
     },
     {
@@ -254,8 +290,8 @@
       subject: 'Science',
       gradeBand: '3-5',
       standards: 'NGSS 5-LS2-1 · 5-PS3-1',
-      features: ['Practice', 'UDL Choice', 'Print-Ready'],
-      summary: 'Three equivalent UDL pathways (Sort, Sequence, or Writing Frame) so students choose how to demonstrate ecosystem knowledge.',
+      features: ['Practice', 'UDL Choice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Three equivalent UDL pathways (Sort, Sequence, or Writing Frame) with Spanish and Arabic (RTL) directions and a 6-term science glossary so students choose how to demonstrate ecosystem knowledge.',
       makerName: 'Choice, Sort & Write',
       makerHref: 'packets-choice.html',
       appHome: 'https://alloflow.dev/ecosystem',
@@ -264,6 +300,15 @@
       buildConfig: {
         templateId: 'sci_ecosystems_choice',
         mode: 'practice',
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Ecosystem: { es: 'Ecosistema', ar: '\u0646\u0638\u0627\u0645 \u0628\u064a\u0626\u064a' },
+          Producer: { es: 'Productor', ar: '\u0645\u0646\u062a\u062c' },
+          Consumer: { es: 'Consumidor', ar: '\u0645\u0633\u062a\u0647\u0644\u0643' },
+          Decomposer: { es: 'Descomponedor', ar: '\u0645\u062d\u0644\u0651\u0644' },
+          Energy: { es: 'Energ\u00eda', ar: '\u0637\u0627\u0642\u0629' },
+          Sunlight: { es: 'Luz solar', ar: '\u0636\u0648\u0621 \u0627\u0644\u0634\u0645\u0633' },
+        },
       },
     },
     {
@@ -272,8 +317,8 @@
       subject: 'Literacy',
       gradeBand: '6-8',
       standards: 'CCSS W.6-8.1',
-      features: ['Practice', 'UDL Choice', 'Print-Ready'],
-      summary: 'Tiered sentence frames (High, Medium, and Open independence) with a clickable academic word bank and live word counter.',
+      features: ['Practice', 'UDL Choice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Tiered sentence frames (High, Medium, and Open independence) with a clickable academic word bank, Spanish and Arabic (RTL) directions and writing glossary, and live word counter.',
       makerName: 'Choice, Sort & Write',
       makerHref: 'packets-choice.html',
       appHome: 'https://alloflow.dev/sourcebook',
@@ -282,6 +327,15 @@
       buildConfig: {
         templateId: 'ela_claim_evidence_write',
         mode: 'practice',
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Claim: { es: 'Afirmaci\u00f3n', ar: '\u0627\u062f\u0639\u0627\u0621' },
+          Evidence: { es: 'Evidencia', ar: '\u062f\u0644\u064a\u0644' },
+          Reasoning: { es: 'Razonamiento', ar: '\u062a\u0639\u0644\u064a\u0644' },
+          Source: { es: 'Fuente', ar: '\u0645\u0635\u062f\u0631' },
+          Shade: { es: 'Sombra', ar: '\u0638\u0644' },
+          Temperature: { es: 'Temperatura', ar: '\u062f\u0631\u062c\u0629 \u0627\u0644\u062d\u0631\u0627\u0631\u0629' },
+        },
       },
     },
     {
@@ -308,8 +362,8 @@
       subject: 'STEM',
       gradeBand: '6-8',
       standards: 'CCSS 6.SP.B.5 · NGSS MS-PS2',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Short offline check on a classroom ramp dataset with tables, charts, and mean, median, and range, linked to the full Data Lab in AlloFlow.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Short offline check on a classroom ramp dataset with tables, charts, and mean, median, and range, with Spanish and Arabic (RTL) directions and data glossary, linked to the full Data Lab in AlloFlow.',
       makerName: 'STEM Quick Checks',
       makerHref: 'packets-stem-lab.html',
       goDeeper: { url: 'https://alloflow.dev/data-lab', label: 'Go deeper: Data Lab' },
@@ -318,6 +372,15 @@
       buildConfig: {
         starterId: 'data_ramp_speed',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Dataset: { es: 'Conjunto de datos', ar: '\u0645\u062c\u0645\u0648\u0639\u0629 \u0628\u064a\u0627\u0646\u0627\u062a' },
+          Mean: { es: 'Media', ar: '\u0627\u0644\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u062d\u0633\u0627\u0628\u064a' },
+          Median: { es: 'Mediana', ar: '\u0627\u0644\u0648\u0633\u064a\u0637' },
+          Range: { es: 'Rango', ar: '\u0627\u0644\u0645\u062f\u0649' },
+          Trial: { es: 'Prueba', ar: '\u062a\u062c\u0631\u0628\u0629' },
+          Graph: { es: 'Gr\u00e1fica', ar: '\u0631\u0633\u0645 \u0628\u064a\u0627\u0646\u064a' },
+        },
       },
     },
     {
@@ -327,7 +390,7 @@
       gradeBand: '9-12',
       standards: 'IDEA Transition · Independent Living',
       features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
-      summary: 'Five practical transition simulations (US money, transit schedules, kitchen safety, laundry sorting, community signs) with Spanish toggle and built-in bilingual glossary.',
+      summary: 'Five practical transition simulations (US money, transit schedules, kitchen safety, laundry sorting, community signs) with Spanish and Arabic (RTL) directions and built-in bilingual glossary.',
       makerName: 'Life Skills & Transition',
       makerHref: 'packets-life-skills.html',
       appHome: 'https://alloflow.dev/life-skills',
@@ -335,14 +398,14 @@
       buildKind: 'life_skills',
       buildConfig: {
         starterId: 'ls_community_mix',
-        homeLanguages: ['es'],
+        homeLanguages: ['es', 'ar'],
         bilingualGlossary: {
-          Budget: { es: 'Presupuesto' },
-          Receipt: { es: 'Recibo' },
-          Schedule: { es: 'Horario' },
-          Transfer: { es: 'Transbordo' },
-          Change: { es: 'Cambio' },
-          Caution: { es: 'Precauci\u00f3n' },
+          Budget: { es: 'Presupuesto', ar: '\u0645\u064a\u0632\u0627\u0646\u064a\u0629' },
+          Receipt: { es: 'Recibo', ar: '\u0625\u064a\u0635\u0627\u0644' },
+          Schedule: { es: 'Horario', ar: '\u062c\u062f\u0648\u0644 \u0632\u0645\u0646\u064a' },
+          Transfer: { es: 'Transbordo', ar: '\u062a\u062d\u0648\u064a\u0644' },
+          Change: { es: 'Cambio', ar: '\u0627\u0644\u0628\u0627\u0642\u064a' },
+          Caution: { es: 'Precauci\u00f3n', ar: '\u062d\u0630\u0631' },
         },
         adaptiveScaffold: true,
       },
@@ -354,21 +417,21 @@
       gradeBand: 'K-12',
       standards: 'UDL Access · Expressive Communication (CCSS SL.K-12)',
       features: ['Practice', 'Switch-Accessible', 'Print-Ready', 'Bilingual Family Kit', 'Non-Scored Support'],
-      summary: 'Fitzgerald-key Core and Fringe communication board with 1-switch and 2-switch scanning, local-only voice, and printable paper backup.',
+      summary: 'Fitzgerald-key Core and Fringe communication board with 1-switch and 2-switch scanning, local-only voice, Spanish and Arabic (RTL) directions and core glossary, and printable paper backup.',
       makerName: 'AAC Boards',
       makerHref: 'packets-aac.html',
       directDownload: true,
       buildKind: 'aac',
       buildConfig: {
         starterId: 'bilingual_core_en_es',
-        homeLanguages: ['es'],
+        homeLanguages: ['es', 'ar'],
         bilingualGlossary: {
-          More: { es: 'M\u00e1s' },
-          Help: { es: 'Ayuda' },
-          Stop: { es: 'Parar' },
-          Want: { es: 'Quiero' },
-          Finished: { es: 'Termin\u00e9' },
-          Wait: { es: 'Esperar' },
+          More: { es: 'M\u00e1s', ar: '\u0627\u0644\u0645\u0632\u064a\u062f' },
+          Help: { es: 'Ayuda', ar: '\u0645\u0633\u0627\u0639\u062f\u0629' },
+          Stop: { es: 'Parar', ar: '\u062a\u0648\u0642\u0641' },
+          Want: { es: 'Quiero', ar: '\u0623\u0631\u064a\u062f' },
+          Finished: { es: 'Termin\u00e9', ar: '\u0627\u0646\u062a\u0647\u064a\u062a' },
+          Wait: { es: 'Esperar', ar: '\u0627\u0646\u062a\u0638\u0631' },
         },
       },
     },
@@ -378,8 +441,8 @@
       subject: 'SEL & Focus',
       gradeBand: 'K-12',
       standards: 'Executive Function · CASEL Self-Management',
-      features: ['Practice', 'Switch-Accessible', 'Print-Ready', 'Non-Scored Support'],
-      summary: 'Non-scored First-Then checklist, visual focus timer, calm-down cards, and UDL reflection where notes stay private by default.',
+      features: ['Practice', 'Bilingual Family Kit', 'Switch-Accessible', 'Print-Ready', 'Non-Scored Support'],
+      summary: 'Non-scored First-Then checklist, visual focus timer, calm-down cards, and UDL reflection with Spanish and Arabic (RTL) directions and focus vocabulary where notes stay private by default.',
       makerName: 'Focus & UDL Toolkits',
       makerHref: 'packets-sel.html',
       appHome: 'https://alloflow.dev/school-behavior-toolkit',
@@ -387,6 +450,15 @@
       buildKind: 'sel',
       buildConfig: {
         starterId: 'sel_daily_toolkit_mix',
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Focus: { es: 'Enfoque', ar: '\u062a\u0631\u0643\u064a\u0632' },
+          Checklist: { es: 'Lista de pasos', ar: '\u0642\u0627\u0626\u0645\u0629 \u0645\u0631\u0627\u062c\u0639\u0629' },
+          Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+          Calm: { es: 'Calma', ar: '\u0647\u062f\u0648\u0621' },
+          Goal: { es: 'Meta', ar: '\u0647\u062f\u0641' },
+          Step: { es: 'Paso', ar: '\u062e\u0637\u0648\u0629' },
+        },
       },
     },
     {
@@ -424,7 +496,7 @@
       gradeBand: '3-5',
       standards: 'NGSS 3-5-PS1 / UDL Arc',
       features: ['Practice', 'Bilingual Family Kit', 'UDL Choice', 'Print-Ready'],
-      summary: 'Multi-stage offline unit arc combining States of Matter Sort, Plant Growth Data Lab, and UDL Reflection with adaptive hints and a Spanish science glossary.',
+      summary: 'Multi-stage offline unit arc combining States of Matter Sort, Plant Growth Data Lab, and UDL Reflection with adaptive hints and Spanish and Arabic (RTL) directions and science glossary.',
       makerName: 'Unit Playlists',
       makerHref: 'packets-playlist.html',
       appHome: 'https://alloflow.dev/packs',
@@ -433,14 +505,14 @@
       buildConfig: {
         arcId: 'arc_sci_lit_g35',
         adaptiveScaffold: true,
-        homeLanguages: ['es'],
+        homeLanguages: ['es', 'ar'],
         bilingualGlossary: {
-          Matter: { es: 'Materia' },
-          Solid: { es: 'S\u00f3lido' },
-          Liquid: { es: 'L\u00edquido' },
-          Gas: { es: 'Gas' },
-          Data: { es: 'Datos' },
-          Observe: { es: 'Observar' },
+          Matter: { es: 'Materia', ar: '\u0627\u0644\u0645\u0627\u062f\u0629' },
+          Solid: { es: 'S\u00f3lido', ar: '\u0635\u0644\u0628' },
+          Liquid: { es: 'L\u00edquido', ar: '\u0633\u0627\u0626\u0644' },
+          Gas: { es: 'Gas', ar: '\u063a\u0627\u0632' },
+          Data: { es: 'Datos', ar: '\u0628\u064a\u0627\u0646\u0627\u062a' },
+          Observe: { es: 'Observar', ar: '\u064a\u0644\u0627\u062d\u0638' },
         },
       },
       draft: {
@@ -448,7 +520,7 @@
         arcId: 'arc_sci_lit_g35',
         title: 'Science & Literacy Unit Arc',
         adaptiveScaffold: true,
-        homeLanguages: ['es'],
+        homeLanguages: ['es', 'ar'],
       },
     },
     {
@@ -458,7 +530,7 @@
       gradeBand: '6-8',
       standards: 'CCSS RH.6-8.2 · Civics',
       features: ['Practice', 'UDL Choice', 'Bilingual Family Kit', 'Print-Ready'],
-      summary: 'Three equivalent UDL pathways (Sort, Sequence, or Writing Frame) exploring separation of powers with Spanish and Vietnamese directions and civics glossary.',
+      summary: 'Three equivalent UDL pathways (Sort, Sequence, or Writing Frame) exploring separation of powers with Spanish, Vietnamese, and Arabic (RTL) directions and civics glossary.',
       makerName: 'Choice, Sort & Write',
       makerHref: 'packets-choice.html',
       appHome: 'https://alloflow.dev/law-navigator',
@@ -467,14 +539,14 @@
       buildConfig: {
         templateId: 'ss_civic_branches_choice',
         mode: 'practice',
-        homeLanguages: ['es', 'vi'],
+        homeLanguages: ['es', 'vi', 'ar'],
         bilingualGlossary: {
-          Legislative: { es: 'Legislativo', vi: 'L\u1eadp ph\u00e1p' },
-          Executive: { es: 'Ejecutivo', vi: 'H\u00e0nh ph\u00e1p' },
-          Judicial: { es: 'Judicial', vi: 'T\u01b0 ph\u00e1p' },
-          Constitution: { es: 'Constituci\u00f3n', vi: 'Hi\u1ebfn ph\u00e1p' },
-          Veto: { es: 'Veto', vi: 'Ph\u1ee7 quy\u1ebft' },
-          Congress: { es: 'Congreso', vi: 'Qu\u1ed1c h\u1ed9i' },
+          Legislative: { es: 'Legislativo', vi: 'L\u1eadp ph\u00e1p', ar: '\u062a\u0634\u0631\u064a\u0639\u064a' },
+          Executive: { es: 'Ejecutivo', vi: 'H\u00e0nh ph\u00e1p', ar: '\u062a\u0646\u0641\u064a\u0630\u064a' },
+          Judicial: { es: 'Judicial', vi: 'T\u01b0 ph\u00e1p', ar: '\u0642\u0636\u0627\u0626\u064a' },
+          Constitution: { es: 'Constituci\u00f3n', vi: 'Hi\u1ebfn ph\u00e1p', ar: '\u062f\u0633\u062a\u0648\u0631' },
+          Veto: { es: 'Veto', vi: 'Ph\u1ee7 quy\u1ebft', ar: '\u062d\u0642 \u0627\u0644\u0646\u0642\u0636' },
+          Congress: { es: 'Congreso', vi: 'Qu\u1ed1c h\u1ed9i', ar: '\u0627\u0644\u0643\u0648\u0646\u063a\u0631\u0633' },
         },
       },
     },
@@ -484,8 +556,8 @@
       subject: 'Social Studies',
       gradeBand: '6-8',
       standards: 'CCSS RH.6-8.3 · Civics',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Order key legislative milestones with keyboard-friendly step cards and a matching printable timeline backup.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Order key legislative milestones with keyboard-friendly step cards, Spanish and Arabic (RTL) directions, civics glossary, and a matching printable timeline backup.',
       makerName: 'Choice, Sort & Write',
       makerHref: 'packets-choice.html',
       appHome: 'https://alloflow.dev/timeline-studio',
@@ -494,6 +566,15 @@
       buildConfig: {
         templateId: 'ss_bill_to_law_seq',
         mode: 'practice',
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Bill: { es: 'Proyecto de ley', ar: '\u0645\u0634\u0631\u0648\u0639 \u0642\u0627\u0646\u0648\u0646' },
+          Committee: { es: 'Comit\u00e9', ar: '\u0644\u062c\u0646\u0629' },
+          Vote: { es: 'Voto', ar: '\u062a\u0635\u0648\u064a\u062a' },
+          Legislature: { es: 'Legislatura', ar: '\u0627\u0644\u0633\u0644\u0637\u0629 \u0627\u0644\u062a\u0634\u0631\u064a\u0639\u064a\u0629' },
+          Veto: { es: 'Veto', ar: '\u0646\u0642\u0636 / \u0641\u064a\u062a\u0648' },
+          Law: { es: 'Ley', ar: '\u0642\u0627\u0646\u0648\u0646' },
+        },
       },
     },
     {
@@ -502,8 +583,8 @@
       subject: 'STEM',
       gradeBand: '6-8',
       standards: 'CCSS 7.G.B.5 · Geometry',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Short offline check on acute, right, obtuse, and straight angles and triangle angle sums, linked to the full Geometry World lab in AlloFlow.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Short offline check on acute, right, obtuse, and straight angles and triangle angle sums, with Spanish and Arabic (RTL) directions and geometry glossary, linked to the full Geometry World lab in AlloFlow.',
       makerName: 'STEM Quick Checks',
       makerHref: 'packets-stem-lab.html',
       goDeeper: { url: 'https://alloflow.dev/geometry-world', label: 'Go deeper: Geometry World' },
@@ -512,6 +593,15 @@
       buildConfig: {
         starterId: 'geom_angles_triangles',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Angle: { es: '\u00c1ngulo', ar: '\u0632\u0627\u0648\u064a\u0629' },
+          Acute: { es: 'Agudo', ar: '\u062d\u0627\u062f\u0629' },
+          'Right angle': { es: '\u00c1ngulo recto', ar: '\u0632\u0627\u0648\u064a\u0629 \u0642\u0627\u0626\u0645\u0629' },
+          Obtuse: { es: 'Obtuso', ar: '\u0645\u0646\u0641\u0631\u062c\u0629' },
+          Triangle: { es: 'Tri\u00e1ngulo', ar: '\u0645\u062b\u0644\u062b' },
+          Degrees: { es: 'Grados', ar: '\u062f\u0631\u062c\u0627\u062a' },
+        },
       },
     },
     {
@@ -520,8 +610,8 @@
       subject: 'STEM',
       gradeBand: '9-12',
       standards: 'NGSS HS-PS3-3 · Physics',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Short offline check on parallel branch currents, bulb switches, and equivalent resistance, linked to the full Circuit Lab in AlloFlow.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Short offline check on parallel branch currents, bulb switches, and equivalent resistance, with Spanish and Arabic (RTL) directions and circuits glossary in Practice mode, linked to the full Circuit Lab in AlloFlow.',
       makerName: 'STEM Quick Checks',
       makerHref: 'packets-stem-lab.html',
       goDeeper: { url: 'https://alloflow.dev/circuit', label: 'Go deeper: Circuit Lab' },
@@ -530,6 +620,15 @@
       buildConfig: {
         starterId: 'circuit_parallel_lab',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Parallel: { es: 'En paralelo', ar: '\u0639\u0644\u0649 \u0627\u0644\u062a\u0648\u0627\u0632\u064a' },
+          Current: { es: 'Corriente', ar: '\u062a\u064a\u0627\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064a' },
+          Voltage: { es: 'Voltaje', ar: '\u0627\u0644\u062c\u0647\u062f \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064a' },
+          Resistance: { es: 'Resistencia', ar: '\u0645\u0642\u0627\u0648\u0645\u0629' },
+          Branch: { es: 'Rama', ar: '\u0641\u0631\u0639' },
+          Switch: { es: 'Interruptor', ar: '\u0645\u0641\u062a\u0627\u062d \u0643\u0647\u0631\u0628\u0627\u0626\u064a' },
+        },
       },
     },
     {
@@ -750,8 +849,8 @@
       subject: 'Literacy',
       gradeBand: 'K-2',
       standards: 'CCSS RF.K.1d · LNF / RAN format',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Rapid lowercase letter naming practice and 1-minute examiner-scored check for early readers building automatic letter recognition.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Rapid lowercase letter naming practice and 1-minute examiner-scored check for early readers building automatic letter recognition, with Spanish and Arabic (RTL) directions and letter-naming glossary in Practice mode.',
       makerName: 'Symbol Runner',
       makerHref: 'packets-symbol-runner.html',
       directDownload: false,
@@ -762,6 +861,15 @@
         mode: 'lnf',
         title: 'Lowercase Letter Naming Practice',
         symbols: ['a', 'm', 's', 't', 'e', 'r', 'n', 'o', 'd', 'p', 'c', 'i', 'b', 'g', 'h', 'l'],
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Letter: { es: 'Letra', ar: '\u062d\u0631\u0641' },
+          Sound: { es: 'Sonido', ar: '\u0635\u0648\u062a' },
+          Lowercase: { es: 'Min\u00fascula', ar: '\u062d\u0631\u0641 \u0635\u063a\u064a\u0631' },
+          Vowel: { es: 'Vocal', ar: '\u062d\u0631\u0641 \u0639\u0644\u0629' },
+          Consonant: { es: 'Consonante', ar: '\u062d\u0631\u0641 \u0633\u0627\u0643\u0646' },
+          Practice: { es: 'Pr\u00e1ctica', ar: '\u062a\u062f\u0631\u064a\u0628' },
+        },
       },
     },
     {
@@ -858,8 +966,8 @@
       subject: 'Literacy',
       gradeBand: 'K-2',
       standards: 'CCSS RF.K.2b · Phonological Awareness',
-      features: ['Practice', 'Print-Ready'],
-      summary: 'Ten familiar 1-, 2-, 3-, and 4-syllable words (cat through watermelon) ready for Syllable Claps audio practice and print cards in Word Sounds.',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Ten familiar 1-, 2-, 3-, and 4-syllable words (cat through watermelon) with Spanish and Arabic (RTL) directions and syllable glossary for Syllable Claps audio practice and print cards in Word Sounds.',
       makerName: 'Word Sounds',
       makerHref: 'packets-make.html',
       directDownload: false,
@@ -871,6 +979,15 @@
         pattern: '1 to 4 syllables',
         activities: ['syllable_counting'],
         words: ['cat', 'sun', 'apple', 'rabbit', 'basket', 'banana', 'elephant', 'butterfly', 'alligator', 'watermelon'],
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Syllable: { es: 'S\u00edlaba', ar: '\u0645\u0642\u0637\u0639 \u0644\u0641\u0638\u064a' },
+          Clap: { es: 'Aplaudir', ar: '\u062a\u0635\u0641\u064a\u0642' },
+          Beat: { es: 'Golpe', ar: '\u0625\u064a\u0642\u0627\u0639' },
+          Part: { es: 'Parte', ar: '\u062c\u0632\u0621' },
+          Listen: { es: 'Escuchar', ar: '\u0627\u0633\u062a\u0645\u0639' },
+          Count: { es: 'Contar', ar: '\u0639\u062f\u0651' },
+        },
       },
     },
     {
@@ -879,8 +996,8 @@
       subject: 'Literacy',
       gradeBand: 'K-2',
       standards: 'CCSS RF.K.2b · Syllable Blending',
-      features: ['Practice', 'Print-Ready'],
-      summary: 'Ten everyday compound words (cupcake, snowball, popcorn, starfish, and more) where students hear two spoken word parts and blend them together.',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Ten everyday compound words (cupcake, snowball, popcorn, starfish, and more) where students hear two spoken word parts and blend them together, with Spanish and Arabic (RTL) directions and syllable-blending glossary.',
       makerName: 'Word Sounds',
       makerHref: 'packets-make.html',
       directDownload: false,
@@ -892,6 +1009,15 @@
         pattern: 'Compound words',
         activities: ['syllable_blending'],
         words: ['cupcake', 'snowball', 'popcorn', 'pancake', 'football', 'backpack', 'starfish', 'sunshine', 'snowman', 'raindrop'],
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          'Compound Word': { es: 'Palabra compuesta', ar: '\u0643\u0644\u0645\u0629 \u0645\u0631\u0643\u0628\u0629' },
+          Syllable: { es: 'S\u00edlaba', ar: '\u0645\u0642\u0637\u0639 \u0635\u0648\u062a\u064a' },
+          Blend: { es: 'Unir sonidos', ar: '\u062f\u0645\u062c \u0627\u0644\u0623\u0635\u0648\u0627\u062a' },
+          'Word Part': { es: 'Parte de la palabra', ar: '\u062c\u0632\u0621 \u0645\u0646 \u0627\u0644\u0643\u0644\u0645\u0629' },
+          Listen: { es: 'Escuchar', ar: '\u0627\u0633\u062a\u0645\u0639' },
+          Together: { es: 'Juntos', ar: '\u0645\u0639\u064b\u0627' },
+        },
       },
     },
     {
@@ -900,8 +1026,8 @@
       subject: 'Literacy',
       gradeBand: 'K-2',
       standards: 'CCSS RF.K.3, RF.1.3 · Early Decoding',
-      features: ['Practice', 'Print-Ready'],
-      summary: 'Ten decodable short-vowel CVC words paired with built-in offline OpenMoji pictures so students read a word and tap the matching picture.',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Ten decodable short-vowel CVC words paired with built-in offline OpenMoji pictures so students read a word and tap the matching picture, with Spanish and Arabic (RTL) directions and early-decoding glossary.',
       makerName: 'Word Sounds',
       makerHref: 'packets-make.html',
       directDownload: false,
@@ -913,6 +1039,15 @@
         pattern: 'Short vowel CVC with pictures',
         activities: ['decoding'],
         words: ['cat', 'dog', 'sun', 'pig', 'bed', 'bus', 'bug', 'bat', 'fox', 'pen'],
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Decode: { es: 'Decodificar', ar: '\u0641\u0643 \u0627\u0644\u062a\u0631\u0645\u064a\u0632' },
+          'Short Vowel': { es: 'Vocal corta', ar: '\u062d\u0631\u0641 \u0639\u0644\u0629 \u0642\u0635\u064a\u0631' },
+          Picture: { es: 'Imagen', ar: '\u0635\u0648\u0631\u0629' },
+          Match: { es: 'Emparejar', ar: '\u0645\u0637\u0627\u0628\u0642\u0629' },
+          'Sound Out': { es: 'Pronunciar por sonidos', ar: '\u0646\u0637\u0642 \u0627\u0644\u0623\u0635\u0648\u0627\u062a' },
+          Word: { es: 'Palabra', ar: '\u0643\u0644\u0645\u0629' },
+        },
       },
     },
     {
@@ -921,8 +1056,8 @@
       subject: 'Science',
       gradeBand: '3-5',
       standards: 'NGSS 3-5-ESS2 · Earth Systems',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Order evaporation, condensation, precipitation, and collection using keyboard-friendly sequence cards with a matching paper backup.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Order evaporation, condensation, precipitation, and collection using keyboard-friendly sequence cards with Spanish and Arabic (RTL) directions, science glossary, and a matching paper backup.',
       makerName: 'Choice, Sort & Write',
       makerHref: 'packets-choice.html',
       directDownload: true,
@@ -930,6 +1065,15 @@
       buildConfig: {
         templateId: 'sci_water_cycle_seq',
         mode: 'practice',
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Evaporation: { es: 'Evaporaci\u00f3n', ar: '\u0627\u0644\u062a\u0628\u062e\u0631' },
+          Condensation: { es: 'Condensaci\u00f3n', ar: '\u0627\u0644\u062a\u0643\u062b\u064a\u0641' },
+          Precipitation: { es: 'Precipitaci\u00f3n', ar: '\u0627\u0644\u0647\u0637\u0648\u0644' },
+          Collection: { es: 'Recolecci\u00f3n', ar: '\u0627\u0644\u062a\u062c\u0645\u064a\u0639' },
+          Vapor: { es: 'Vapor', ar: '\u0628\u062e\u0627\u0631' },
+          Cycle: { es: 'Ciclo', ar: '\u062f\u0648\u0631\u0629' },
+        },
       },
     },
     {
@@ -938,8 +1082,8 @@
       subject: 'STEM',
       gradeBand: '3-5',
       standards: 'NGSS 3-5-PS2 · Forces & Motion',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Interactive seesaw lever and inclined ramp quick check with adaptive hints and visual force diagrams.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Interactive seesaw lever and inclined ramp quick check with adaptive hints, visual force diagrams, and Spanish and Arabic (RTL) directions and forces glossary in Practice mode.',
       makerName: 'STEM Quick Checks',
       makerHref: 'packets-stem-lab.html',
       directDownload: true,
@@ -947,6 +1091,15 @@
       buildConfig: {
         starterId: 'forces_simple_machines',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Lever: { es: 'Palanca', ar: '\u0631\u0627\u0641\u0639\u0629' },
+          Fulcrum: { es: 'Punto de apoyo', ar: '\u0646\u0642\u0637\u0629 \u0627\u0644\u0627\u0631\u062a\u0643\u0627\u0632' },
+          Ramp: { es: 'Rampa', ar: '\u0645\u0646\u062d\u062f\u0631' },
+          Force: { es: 'Fuerza', ar: '\u0642\u0648\u0629' },
+          Load: { es: 'Carga', ar: '\u062d\u0645\u0644' },
+          Distance: { es: 'Distancia', ar: '\u0645\u0633\u0627\u0641\u0629' },
+        },
       },
     },
     {
@@ -955,8 +1108,8 @@
       subject: 'Life Skills',
       gradeBand: '9-12',
       standards: 'IDEA Transition · Functional Reading',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Everyday public signs, symbols, and action choices for community navigation with keyboard access and printable practice cards.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Everyday public signs, symbols, and action choices for community navigation with keyboard access, Spanish and Arabic (RTL) directions, safety glossary, and printable practice cards.',
       makerName: 'Life Skills & Transition',
       makerHref: 'packets-life-skills.html',
       directDownload: true,
@@ -965,6 +1118,15 @@
         starterId: 'ls_community_signs',
         mode: 'practice',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Exit: { es: 'Salida', ar: '\u0645\u062e\u0631\u062c' },
+          Caution: { es: 'Precauci\u00f3n', ar: '\u062a\u062d\u0630\u064a\u0631' },
+          Accessible: { es: 'Accesible', ar: '\u0645\u062a\u0627\u062d \u0644\u0644\u062c\u0645\u064a\u0639' },
+          Crosswalk: { es: 'Cruce peatonal', ar: '\u0645\u0645\u0631 \u0645\u0634\u0627\u0629' },
+          Emergency: { es: 'Emergencia', ar: '\u0637\u0648\u0627\u0631\u0626' },
+          Entrance: { es: 'Entrada', ar: '\u0645\u062f\u062e\u0644' },
+        },
       },
     },
     {
@@ -973,8 +1135,8 @@
       subject: 'Literacy',
       gradeBand: '3-5',
       standards: 'CCSS RL.3-5.3 · Story Structure & UDL Choice',
-      features: ['Practice', 'UDL Choice', 'Print-Ready'],
-      summary: 'Students pick how to analyze characters, setting, and plot across a 3-choice UDL board with structured prompts and printable backup.',
+      features: ['Practice', 'Bilingual Family Kit', 'UDL Choice', 'Print-Ready'],
+      summary: 'Students pick how to analyze characters, setting, and plot across a 3-choice UDL board with Spanish and Arabic (RTL) directions, story glossary, and printable backup.',
       makerName: 'Choice, Sort & Write',
       makerHref: 'packets-choice.html',
       directDownload: true,
@@ -982,6 +1144,15 @@
       buildConfig: {
         templateId: 'ela_story_elements_choice',
         mode: 'practice',
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Character: { es: 'Personaje', ar: '\u0634\u062e\u0635\u064a\u0629' },
+          Setting: { es: 'Escenario', ar: '\u0627\u0644\u0632\u0645\u0627\u0646 \u0648\u0627\u0644\u0645\u0643\u0627\u0646' },
+          Plot: { es: 'Trama', ar: '\u0627\u0644\u062d\u0628\u0643\u0629' },
+          Conflict: { es: 'Conflicto', ar: '\u0635\u0631\u0627\u0639' },
+          Resolution: { es: 'Resoluci\u00f3n', ar: '\u062d\u0644' },
+          Theme: { es: 'Tema', ar: '\u0627\u0644\u0641\u0643\u0631\u0629 \u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629' },
+        },
       },
     },
     {
@@ -990,8 +1161,8 @@
       subject: 'Math',
       gradeBand: 'K-2',
       standards: 'CCSS 1.MD.B.3, 2.MD.C.7 · Telling Time',
-      features: ['Practice', 'Print-Ready'],
-      summary: 'Hands-on analog clock manipulative for hour, half-hour, and five-minute time reading with deterministic step hints and printable cards.',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Hands-on analog clock manipulative for hour, half-hour, and five-minute time reading with deterministic step hints, Spanish and Arabic (RTL) directions, and printable cards.',
       makerName: 'Visual Math Manipulatives',
       makerHref: 'packets-manipulatives.html',
       directDownload: true,
@@ -1000,6 +1171,15 @@
         starterId: 'clk_tell_time_g2',
         title: 'Interactive Clock & Telling Time',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Hour: { es: 'Hora', ar: '\u0633\u0627\u0639\u0629' },
+          Minute: { es: 'Minuto', ar: '\u062f\u0642\u064a\u0642\u0629' },
+          Clock: { es: 'Reloj', ar: '\u0633\u0627\u0639\u0629 \u062d\u0627\u0626\u0637' },
+          'Half past': { es: 'Y media', ar: '\u0648\u0627\u0644\u0646\u0635\u0641' },
+          Quarter: { es: 'Cuarto', ar: '\u0631\u0628\u0639' },
+          Elapsed: { es: 'Transcurrido', ar: '\u0627\u0644\u0645\u0646\u0642\u0636\u064a' },
+        },
       },
     },
     {
@@ -1008,8 +1188,8 @@
       subject: 'Math',
       gradeBand: '3-5',
       standards: 'CCSS 3.MD.C.7, 4.MD.A.3 · Area & Perimeter',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Interactive unit-square rectangle explorer comparing area and perimeter with visual grids, adaptive hints, and printable worksheets.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Interactive unit-square rectangle explorer comparing area and perimeter with visual grids, adaptive hints, Spanish and Arabic (RTL) directions and geometry glossary, and printable worksheets.',
       makerName: 'STEM Quick Checks',
       makerHref: 'packets-stem-lab.html',
       directDownload: true,
@@ -1017,6 +1197,15 @@
       buildConfig: {
         starterId: 'geom_area_perimeter',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Area: { es: '\u00c1rea', ar: '\u0627\u0644\u0645\u0633\u0627\u062d\u0629' },
+          Perimeter: { es: 'Per\u00edmetro', ar: '\u0627\u0644\u0645\u062d\u064a\u0637' },
+          Length: { es: 'Longitud', ar: '\u0627\u0644\u0637\u0648\u0644' },
+          Width: { es: 'Ancho', ar: '\u0627\u0644\u0639\u0631\u0636' },
+          'Unit Square': { es: 'Unidad cuadrada', ar: '\u0648\u062d\u062f\u0629 \u0645\u0631\u0628\u0639\u0629' },
+          Rectangle: { es: 'Rect\u00e1ngulo', ar: '\u0645\u0633\u062a\u0637\u064a\u0644' },
+        },
       },
     },
     {
@@ -1051,8 +1240,8 @@
       subject: 'STEM',
       gradeBand: '6-8',
       standards: 'NGSS MS-PS2 · Mechanical Advantage',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Explore lever arm torque and inclined-plane effort trade-offs with visual balance feedback and stretch items.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Explore lever arm torque and inclined-plane effort trade-offs with visual balance feedback, stretch items, and Spanish and Arabic (RTL) directions and physics glossary.',
       makerName: 'STEM Quick Checks',
       makerHref: 'packets-stem-lab.html',
       directDownload: true,
@@ -1060,6 +1249,15 @@
       buildConfig: {
         starterId: 'forces_torque_ramps',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Torque: { es: 'Torque', ar: '\u0639\u0632\u0645 \u0627\u0644\u062f\u0648\u0631\u0627\u0646' },
+          Effort: { es: 'Esfuerzo', ar: '\u0627\u0644\u062c\u0647\u062f' },
+          'Lever Arm': { es: 'Brazo de palanca', ar: '\u0630\u0631\u0627\u0639 \u0627\u0644\u0631\u0627\u0641\u0639\u0629' },
+          'Inclined Plane': { es: 'Plano inclinado', ar: '\u0645\u0633\u062a\u0648\u0649 \u0645\u0627\u0626\u0644' },
+          Balance: { es: 'Equilibrio', ar: '\u062a\u0648\u0627\u0632\u0646' },
+          'Mechanical Advantage': { es: 'Ventaja mec\u00e1nica', ar: '\u0627\u0644\u0641\u0627\u0626\u062f\u0629 \u0627\u0644\u0622\u0644\u064a\u0629' },
+        },
       },
     },
     {
@@ -1094,8 +1292,8 @@
       subject: 'Math',
       gradeBand: 'K-2',
       standards: 'CCSS 1.NBT.B.2, 2.NBT.A.1 · Place Value',
-      features: ['Practice', 'Print-Ready'],
-      summary: 'Interactive hundreds, tens, and ones place-value blocks with deterministic hints and printable manipulative cards.',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Interactive hundreds, tens, and ones place-value blocks with deterministic hints, Spanish and Arabic (RTL) math glossary, and printable manipulative cards.',
       makerName: 'Visual Math Manipulatives',
       makerHref: 'packets-manipulatives.html',
       directDownload: true,
@@ -1104,6 +1302,15 @@
         starterId: 'b10_place_value_g2',
         title: 'Base-Ten Place Value Practice',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Ones: { es: 'Unidades', ar: '\u0622\u062d\u0627\u062f' },
+          Tens: { es: 'Decenas', ar: '\u0639\u0634\u0631\u0627\u062a' },
+          Hundreds: { es: 'Centenas', ar: '\u0645\u0626\u0627\u062a' },
+          'Place Value': { es: 'Valor posicional', ar: '\u0627\u0644\u0642\u064a\u0645\u0629 \u0627\u0644\u0645\u0643\u0627\u0646\u064a\u0629' },
+          Regroup: { es: 'Reagrupar', ar: '\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u062c\u0645\u064a\u0639' },
+          Total: { es: 'Total', ar: '\u0627\u0644\u0645\u062c\u0645\u0648\u0639' },
+        },
       },
     },
     {
@@ -1112,8 +1319,8 @@
       subject: 'Math',
       gradeBand: '3-5',
       standards: 'CCSS 4.NBT.B.5 · Multi-Digit Multiplication',
-      features: ['Practice', 'Print-Ready'],
-      summary: 'Visual area-model rectangles breaking multi-digit multiplication into tens and ones partial products with printable practice sheets.',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Visual area-model rectangles breaking multi-digit multiplication into tens and ones partial products with Spanish and Arabic (RTL) directions, math glossary, and printable practice sheets.',
       makerName: 'Visual Math Manipulatives',
       makerHref: 'packets-manipulatives.html',
       directDownload: true,
@@ -1122,6 +1329,15 @@
         starterId: 'am_partial_products_g4',
         title: 'Partial-Products Area Model',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Area: { es: '\u00c1rea', ar: '\u0627\u0644\u0645\u0633\u0627\u062d\u0629' },
+          'Partial product': { es: 'Producto parcial', ar: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628 \u062c\u0632\u0626\u064a' },
+          Factor: { es: 'Factor', ar: '\u0639\u0627\u0645\u0644' },
+          Multiply: { es: 'Multiplicar', ar: '\u064a\u0636\u0631\u0628' },
+          Tens: { es: 'Decenas', ar: '\u0639\u0634\u0631\u0627\u062a' },
+          Ones: { es: 'Unidades', ar: '\u0622\u062d\u0627\u062f' },
+        },
       },
     },
     {
@@ -1130,8 +1346,8 @@
       subject: 'Life Skills',
       gradeBand: '9-12',
       standards: 'IDEA Transition · Consumer Math',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Real-world coin, bill, and everyday budget calculations with step-by-step adaptive hints and paper backup.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Real-world coin, bill, and everyday budget calculations with step-by-step adaptive hints, Spanish and Arabic (RTL) money glossary, and paper backup.',
       makerName: 'Life Skills & Transition',
       makerHref: 'packets-life-skills.html',
       directDownload: true,
@@ -1140,6 +1356,15 @@
         starterId: 'ls_money_change',
         mode: 'practice',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Change: { es: 'Cambio', ar: '\u0627\u0644\u0628\u0627\u0642\u064a' },
+          Budget: { es: 'Presupuesto', ar: '\u0645\u064a\u0632\u0627\u0646\u064a\u0629' },
+          Total: { es: 'Total', ar: '\u0627\u0644\u0645\u062c\u0645\u0648\u0639' },
+          Receipt: { es: 'Recibo', ar: '\u0625\u064a\u0635\u0627\u0644' },
+          Coins: { es: 'Monedas', ar: '\u0639\u0645\u0644\u0627\u062a \u0645\u0639\u062f\u0646\u064a\u0629' },
+          Price: { es: 'Precio', ar: '\u0627\u0644\u0633\u0639\u0631' },
+        },
       },
     },
     {
@@ -1175,21 +1400,21 @@
       gradeBand: 'K-12',
       standards: 'IDEA AT · UDL Access · Core Vocabulary',
       features: ['Switch-Accessible', 'Non-Scored Support', 'Bilingual Family Kit', 'Print-Ready'],
-      summary: 'Offline classroom core communication board with Fitzgerald color coding, sentence strip, and switch scanning for turn-taking, asking for help, and group work.',
+      summary: 'Offline classroom core communication board with Fitzgerald color coding, sentence strip, Spanish and Arabic (RTL) directions and classroom glossary, and switch scanning for turn-taking, asking for help, and group work.',
       makerName: 'AAC Boards',
       makerHref: 'packets-aac.html',
       directDownload: true,
       buildKind: 'aac',
       buildConfig: {
         starterId: 'classroom_participation',
-        homeLanguages: ['es'],
+        homeLanguages: ['es', 'ar'],
         bilingualGlossary: {
-          Help: { es: 'Ayuda' },
-          Question: { es: 'Pregunta' },
-          Turn: { es: 'Turno' },
-          Listen: { es: 'Escuchar' },
-          Finished: { es: 'Termin\u00e9' },
-          Break: { es: 'Descanso' },
+          Help: { es: 'Ayuda', ar: '\u0645\u0633\u0627\u0639\u062f\u0629' },
+          Question: { es: 'Pregunta', ar: '\u0633\u0624\u0627\u0644' },
+          Turn: { es: 'Turno', ar: '\u062f\u0648\u0631' },
+          Listen: { es: 'Escuchar', ar: '\u0627\u0633\u062a\u0645\u0639' },
+          Finished: { es: 'Termin\u00e9', ar: '\u0627\u0646\u062a\u0647\u064a\u062a' },
+          Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
         },
       },
     },
@@ -1200,21 +1425,21 @@
       gradeBand: 'K-12',
       standards: 'IDEA AT · UDL Self-Regulation · Core Vocabulary',
       features: ['Switch-Accessible', 'Non-Scored Support', 'Bilingual Family Kit', 'Print-Ready'],
-      summary: 'Switch-accessible visual communication board for naming feelings, requesting quiet sensory breaks, and communicating comfort needs without internet or accounts.',
+      summary: 'Switch-accessible visual communication board for naming feelings, requesting quiet sensory breaks, and communicating comfort needs with Spanish and Arabic (RTL) directions and feelings glossary without internet or accounts.',
       makerName: 'AAC Boards',
       makerHref: 'packets-aac.html',
       directDownload: true,
       buildKind: 'aac',
       buildConfig: {
         starterId: 'feelings_sensory_breaks',
-        homeLanguages: ['es'],
+        homeLanguages: ['es', 'ar'],
         bilingualGlossary: {
-          Calm: { es: 'Calma' },
-          Quiet: { es: 'Silencio' },
-          Loud: { es: 'Fuerte' },
-          Break: { es: 'Descanso' },
-          Tired: { es: 'Cansado' },
-          Ready: { es: 'Listo' },
+          Calm: { es: 'Calma', ar: '\u0647\u062f\u0648\u0621' },
+          Quiet: { es: 'Silencio', ar: '\u0647\u0627\u062f\u0626' },
+          Loud: { es: 'Fuerte', ar: '\u0639\u0627\u0644\u064d' },
+          Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+          Tired: { es: 'Cansado', ar: '\u0645\u062a\u0639\u0628' },
+          Ready: { es: 'Listo', ar: '\u062c\u0627\u0647\u0632' },
         },
       },
     },
@@ -1249,14 +1474,23 @@
       subject: 'SEL & Focus',
       gradeBand: 'K-2',
       standards: 'Executive Function · UDL Visual Schedules',
-      features: ['Non-Scored Support', 'Switch-Accessible', 'Print-Ready'],
-      summary: 'Visual First-Then board and step-by-step routine checklist designed for smooth classroom transitions, independent starts, and reduced verbal prompting.',
+      features: ['Non-Scored Support', 'Bilingual Family Kit', 'Switch-Accessible', 'Print-Ready'],
+      summary: 'Visual First-Then board and step-by-step routine checklist with Spanish and Arabic (RTL) directions and routine vocabulary designed for smooth classroom transitions and independent starts.',
       makerName: 'Focus & UDL Toolkits',
       makerHref: 'packets-sel.html',
       directDownload: true,
       buildKind: 'sel',
       buildConfig: {
         starterId: 'sel_first_then_routine',
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          First: { es: 'Primero', ar: '\u0623\u0648\u0644\u0627\u064b' },
+          Then: { es: 'Despu\u00e9s', ar: '\u062b\u0645' },
+          Checklist: { es: 'Lista de pasos', ar: '\u0642\u0627\u0626\u0645\u0629 \u0645\u0631\u0627\u062c\u0639\u0629' },
+          Finished: { es: 'Terminado', ar: '\u0627\u0646\u062a\u0647\u0649' },
+          Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+          Ready: { es: 'Listo', ar: '\u062c\u0627\u0647\u0632' },
+        },
       },
     },
     {
@@ -1281,8 +1515,8 @@
       subject: 'Life Skills',
       gradeBand: '9-12',
       standards: 'IDEA Transition · Community Navigation',
-      features: ['Practice', 'Check', 'Switch-Accessible', 'Print-Ready'],
-      summary: 'Interactive bus route, stop, and departure-table reading scenarios with step-by-step adaptive hints and a printable paper backup.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Switch-Accessible', 'Print-Ready'],
+      summary: 'Interactive bus route, stop, and departure-table reading scenarios with step-by-step adaptive hints, Spanish and Arabic (RTL) directions, transit glossary, and a printable paper backup.',
       makerName: 'Life Skills & Transition',
       makerHref: 'packets-life-skills.html',
       directDownload: true,
@@ -1291,6 +1525,15 @@
         starterId: 'ls_transit_routes',
         mode: 'practice',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Route: { es: 'Ruta', ar: '\u0645\u0633\u0627\u0631' },
+          Transfer: { es: 'Transbordo', ar: '\u062a\u062d\u0648\u064a\u0644' },
+          Departure: { es: 'Salida', ar: '\u0645\u063a\u0627\u062f\u0631\u0629' },
+          Arrival: { es: 'Llegada', ar: '\u0648\u0635\u0648\u0644' },
+          Platform: { es: 'And\u00e9n', ar: '\u0631\u0635\u064a\u0641' },
+          Schedule: { es: 'Horario', ar: '\u062c\u062f\u0648\u0644 \u0645\u0648\u0627\u0639\u064a\u062f' },
+        },
       },
     },
     {
@@ -1316,21 +1559,21 @@
       gradeBand: 'K-12',
       standards: 'IDEA AT · Family Communication · Core Vocabulary',
       features: ['Switch-Accessible', 'Non-Scored Support', 'Bilingual Family Kit', 'Print-Ready'],
-      summary: 'Take-home visual communication board covering meals, hygiene, comfort, and daily family routines with built-in offline speech and paper backup.',
+      summary: 'Take-home visual communication board covering meals, hygiene, comfort, and daily family routines with built-in offline speech, Spanish and Arabic (RTL) directions and home-routine glossary, and paper backup.',
       makerName: 'AAC Boards',
       makerHref: 'packets-aac.html',
       directDownload: true,
       buildKind: 'aac',
       buildConfig: {
         starterId: 'home_daily_needs',
-        homeLanguages: ['es'],
+        homeLanguages: ['es', 'ar'],
         bilingualGlossary: {
-          Hungry: { es: 'Hambre' },
-          Water: { es: 'Agua' },
-          Sleep: { es: 'Dormir' },
-          Bathroom: { es: 'Ba\u00f1o' },
-          Play: { es: 'Jugar' },
-          Home: { es: 'Casa' },
+          Hungry: { es: 'Hambre', ar: '\u062c\u0627\u0626\u0639' },
+          Water: { es: 'Agua', ar: '\u0645\u0627\u0621' },
+          Sleep: { es: 'Dormir', ar: '\u0646\u0648\u0645' },
+          Bathroom: { es: 'Ba\u00f1o', ar: '\u062d\u0645\u0627\u0645' },
+          Play: { es: 'Jugar', ar: '\u0644\u0639\u0628' },
+          Home: { es: 'Casa', ar: '\u0628\u064a\u062a' },
         },
       },
     },
@@ -1356,8 +1599,8 @@
       subject: 'Life Skills',
       gradeBand: '9-12',
       standards: 'IDEA Transition · Time Management & Planning',
-      features: ['Practice', 'Check', 'Switch-Accessible', 'Print-Ready'],
-      summary: 'Real-world weekly schedule, appointment confirmation, and reminder-planning practice with adaptive step hints and a printable paper backup.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Switch-Accessible', 'Print-Ready'],
+      summary: 'Real-world weekly schedule, appointment confirmation, and reminder-planning practice with adaptive step hints, Spanish and Arabic (RTL) directions and planning glossary, and a printable paper backup.',
       makerName: 'Life Skills & Transition',
       makerHref: 'packets-life-skills.html',
       directDownload: true,
@@ -1366,6 +1609,15 @@
         starterId: 'ls_calendar_planning',
         mode: 'practice',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Appointment: { es: 'Cita', ar: '\u0645\u0648\u0639\u062f' },
+          Schedule: { es: 'Horario', ar: '\u062c\u062f\u0648\u0644 \u0632\u0645\u0646\u064a' },
+          Reminder: { es: 'Recordatorio', ar: '\u062a\u0630\u0643\u064a\u0631' },
+          Deadline: { es: 'Fecha l\u00edmite', ar: '\u0627\u0644\u0645\u0648\u0639\u062f \u0627\u0644\u0646\u0647\u0627\u0626\u064a' },
+          Confirm: { es: 'Confirmar', ar: '\u062a\u0623\u0643\u064a\u062f' },
+          Calendar: { es: 'Calendario', ar: '\u062a\u0642\u0648\u064a\u0645' },
+        },
       },
     },
     {
@@ -1374,8 +1626,8 @@
       subject: 'Math',
       gradeBand: '3-5',
       standards: 'CCSS 3.MD.A.1',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Interactive analog clock manipulative for computing elapsed minutes and hours forward or backward with adaptive scaffolding hints.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Interactive analog clock manipulative for computing elapsed minutes and hours forward or backward with adaptive scaffolding hints and Spanish and Arabic (RTL) directions and time glossary.',
       makerName: 'Visual Math Manipulatives',
       makerHref: 'packets-manipulatives.html',
       directDownload: true,
@@ -1384,6 +1636,15 @@
         starterId: 'clk_elapsed_time_g3',
         title: 'Elapsed Time Interactive Clock',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          'Elapsed Time': { es: 'Tiempo transcurrido', ar: '\u0627\u0644\u0648\u0642\u062a \u0627\u0644\u0645\u0646\u0642\u0636\u064a' },
+          'Start Time': { es: 'Hora de inicio', ar: '\u0648\u0642\u062a \u0627\u0644\u0628\u062f\u0621' },
+          'End Time': { es: 'Hora de fin', ar: '\u0648\u0642\u062a \u0627\u0644\u0627\u0646\u062a\u0647\u0627\u0621' },
+          Hour: { es: 'Hora', ar: '\u0633\u0627\u0639\u0629' },
+          Minute: { es: 'Minuto', ar: '\u062f\u0642\u064a\u0642\u0629' },
+          Interval: { es: 'Intervalo', ar: '\u0641\u062a\u0631\u0629 \u0632\u0645\u0646\u064a\u0629' },
+        },
       },
     },
     {
@@ -1392,8 +1653,8 @@
       subject: 'Math',
       gradeBand: '3-5',
       standards: 'CCSS 4.NF.A.2 · 5.NF.A.1',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Hands-on visual fraction strips for comparing unlike fractions and combining unit parts with deterministic hints and paper backup.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Hands-on visual fraction strips for comparing unlike fractions and combining unit parts with deterministic hints, Spanish and Arabic (RTL) directions and fractions glossary, and paper backup.',
       makerName: 'Visual Math Manipulatives',
       makerHref: 'packets-manipulatives.html',
       directDownload: true,
@@ -1402,6 +1663,15 @@
         starterId: 'frac_compare_add_g5',
         title: 'Compare & Add Fractions Visual Bars',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Fraction: { es: 'Fracci\u00f3n', ar: '\u0643\u0633\u0631' },
+          Numerator: { es: 'Numerador', ar: '\u0627\u0644\u0628\u0633\u0637' },
+          Denominator: { es: 'Denominador', ar: '\u0627\u0644\u0645\u0642\u0627\u0645' },
+          Equivalent: { es: 'Equivalente', ar: '\u0645\u062a\u0643\u0627\u0641\u0626' },
+          Compare: { es: 'Comparar', ar: '\u0645\u0642\u0627\u0631\u0646\u0629' },
+          Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639' },
+        },
       },
     },
     {
@@ -1410,8 +1680,8 @@
       subject: 'Math',
       gradeBand: '6-8',
       standards: 'CCSS 6.NS.C.6',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Interactive number-line hops across positive and negative integers and fractional intervals with immediate visual feedback.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Interactive number-line hops across positive and negative integers and fractional intervals with immediate visual feedback and Spanish and Arabic (RTL) directions and integer glossary.',
       makerName: 'Visual Math Manipulatives',
       makerHref: 'packets-manipulatives.html',
       directDownload: true,
@@ -1420,6 +1690,15 @@
         starterId: 'nl_integers_fracs_g6',
         title: 'Integers & Fractions Number Line',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Integer: { es: 'N\u00famero entero', ar: '\u0639\u062f\u062f \u0635\u062d\u064a\u062d' },
+          Positive: { es: 'Positivo', ar: '\u0645\u0648\u062c\u0628' },
+          Negative: { es: 'Negativo', ar: '\u0633\u0627\u0644\u0628' },
+          'Number Line': { es: 'Recta num\u00e9rica', ar: '\u062e\u0637 \u0627\u0644\u0623\u0639\u062f\u0627\u062f' },
+          Opposite: { es: 'Opuesto', ar: '\u0645\u0639\u0643\u0648\u0633' },
+          Interval: { es: 'Intervalo', ar: '\u0641\u062a\u0631\u0629' },
+        },
       },
     },
     {
@@ -1428,8 +1707,8 @@
       subject: 'Math',
       gradeBand: '6-8',
       standards: 'CCSS 7.EE.B.4',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Two-pan algebraic balance scale for solving two-step linear equations by undoing constants and dividing equal groups on both pans.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Two-pan algebraic balance scale for solving two-step linear equations by undoing constants and dividing equal groups on both pans, with Spanish and Arabic (RTL) directions and algebra glossary.',
       makerName: 'Visual Math Manipulatives',
       makerHref: 'packets-manipulatives.html',
       appHome: 'https://alloflow.dev/scale-explorer',
@@ -1439,6 +1718,15 @@
         starterId: 'bal_two_step_g7',
         title: 'Two-Step Equations Balance Scale',
         adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Equation: { es: 'Ecuaci\u00f3n', ar: '\u0645\u0639\u0627\u062f\u0644\u0629' },
+          Variable: { es: 'Variable', ar: '\u0645\u062a\u063a\u064a\u0631' },
+          Constant: { es: 'Constante', ar: '\u062b\u0627\u0628\u062a' },
+          'Inverse Operation': { es: 'Operaci\u00f3n inversa', ar: '\u0639\u0645\u0644\u064a\u0629 \u0639\u0643\u0633\u064a\u0629' },
+          Coefficient: { es: 'Coeficiente', ar: '\u0645\u0639\u0627\u0645\u0644' },
+          Solution: { es: 'Soluci\u00f3n', ar: '\u062d\u0644' },
+        },
       },
     },
   ];
@@ -1504,6 +1792,49 @@
     return s;
   }
 
+  var PACK_LANG_SEARCH_TERMS = {
+    es: 'spanish espanol',
+    fr: 'french francais',
+    zh: 'chinese mandarin',
+    ar: 'arabic rtl right-to-left',
+    vi: 'vietnamese tieng viet',
+    pt: 'portuguese portugues',
+    so: 'somali af-soomaali',
+    ht: 'haitian creole kreyol',
+    sw: 'swahili kiswahili',
+    fa: 'farsi persian dari rtl right-to-left',
+  };
+
+  function languageSearchText(pack) {
+    var seen = Object.create(null);
+    var addCode = function (c) {
+      var lc = String(c || '').trim().toLowerCase();
+      if (lc && !seen[lc]) seen[lc] = true;
+    };
+    var cfg = pack && pack.buildConfig ? pack.buildConfig : null;
+    var dr = pack && pack.draft ? pack.draft : null;
+    if (cfg && Array.isArray(cfg.homeLanguages)) cfg.homeLanguages.forEach(addCode);
+    if (dr && Array.isArray(dr.homeLanguages)) dr.homeLanguages.forEach(addCode);
+    var g = (cfg && cfg.bilingualGlossary) || (dr && dr.bilingualGlossary) || null;
+    if (g && typeof g === 'object' && !Array.isArray(g)) {
+      Object.keys(g).forEach(function (term) {
+        var map = g[term];
+        if (map && typeof map === 'object' && !Array.isArray(map)) {
+          Object.keys(map).forEach(function (c) {
+            if (typeof map[c] === 'string' && map[c].trim()) addCode(c);
+          });
+        }
+      });
+    }
+    var parts = [];
+    Object.keys(seen).forEach(function (code) {
+      if (Object.prototype.hasOwnProperty.call(PACK_LANG_SEARCH_TERMS, code)) {
+        parts.push(PACK_LANG_SEARCH_TERMS[code]);
+      }
+    });
+    return parts.join(' ');
+  }
+
   function glossarySearchText(pack) {
     var g = (pack && pack.buildConfig && pack.buildConfig.bilingualGlossary)
       || (pack && pack.draft && pack.draft.bilingualGlossary)
@@ -1544,7 +1875,8 @@
       }
       if (q) {
         var glossHay = glossarySearchText(p);
-        var hay = foldSearchText(p.title + ' ' + p.subject + ' ' + p.gradeBand + ' ' + (p.standards || '') + ' ' + p.summary + ' ' + p.makerName + ' ' + p.features.join(' ') + (glossHay ? (' ' + glossHay) : ''));
+        var langHay = languageSearchText(p);
+        var hay = foldSearchText(p.title + ' ' + p.subject + ' ' + p.gradeBand + ' ' + (p.standards || '') + ' ' + p.summary + ' ' + p.makerName + ' ' + p.features.join(' ') + (glossHay ? (' ' + glossHay) : '') + (langHay ? (' ' + langHay) : ''));
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -1578,6 +1910,24 @@
     Choice: { es: 'opci\u00f3n', ar: '\u0627\u062e\u062a\u064a\u0627\u0631' },
   };
 
+  var MATH_PRACTICE_ADD_SUB_GLOSSARY = {
+    Add: { es: 'Sumar', ar: '\u064a\u062c\u0645\u0639', fr: 'Additionner', zh: '\u52a0', vi: 'C\u1ed9ng', pt: 'Somar', fa: '\u062c\u0645\u0639 \u06a9\u0631\u062f\u0646' },
+    Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639', fr: 'Somme', zh: '\u548c', vi: 'T\u1ed5ng', pt: 'Soma', fa: '\u0645\u062c\u0645\u0648\u0639' },
+    Subtract: { es: 'Restar', ar: '\u064a\u0637\u0631\u062d', fr: 'Soustraire', zh: '\u51cf', vi: 'Tr\u1eeb', pt: 'Subtrair', fa: '\u062a\u0641\u0631\u06cc\u0642 \u06a9\u0631\u062f\u0646' },
+    Difference: { es: 'Diferencia', ar: '\u0627\u0644\u0641\u0631\u0642', fr: 'Diff\u00e9rence', zh: '\u5dee', vi: 'Hi\u1ec7u', pt: 'Diferen\u00e7a', fa: '\u062a\u0641\u0627\u0636\u0644' },
+    Equal: { es: 'Igual', ar: '\u064a\u0633\u0627\u0648\u064a', fr: '\u00c9gal', zh: '\u7b49\u4e8e', vi: 'B\u1eb1ng', pt: 'Igual', fa: '\u0645\u0633\u0627\u0648\u06cc' },
+    'Ten frame': { es: 'Marco de diez', ar: '\u0625\u0637\u0627\u0631 \u0627\u0644\u0639\u0634\u0631\u0629', fr: 'Cadre de dix', zh: '\u5341\u683c\u9635', vi: 'Khung m\u01b0\u1eddi', pt: 'Quadro de dez', fa: '\u0642\u0627\u0628 \u062f\u0647\u200c\u062a\u0627\u06cc\u06cc' },
+  };
+
+  var MATH_PRACTICE_MUL_DIV_GLOSSARY = {
+    Multiply: { es: 'Multiplicar', ar: '\u064a\u0636\u0631\u0628', fr: 'Multiplier', zh: '\u4e58', vi: 'Nh\u00e2n', pt: 'Multiplicar', fa: '\u0636\u0631\u0628 \u06a9\u0631\u062f\u0646' },
+    Product: { es: 'Producto', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628', fr: 'Produit', zh: '\u79ef', vi: 'T\u00edch', pt: 'Produto', fa: '\u062d\u0627\u0635\u0644\u200c\u0636\u0631\u0628' },
+    Factor: { es: 'Factor', ar: '\u0639\u0627\u0645\u0644', fr: 'Facteur', zh: '\u56e0\u6570', vi: 'Th\u1eeba s\u1ed1', pt: 'Fator', fa: '\u0639\u0627\u0645\u0644' },
+    Divide: { es: 'Dividir', ar: '\u064a\u0642\u0633\u0645', fr: 'Diviser', zh: '\u9664', vi: 'Chia', pt: 'Dividir', fa: '\u062a\u0642\u0633\u06cc\u0645 \u06a9\u0631\u062f\u0646' },
+    Quotient: { es: 'Cociente', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629', fr: 'Quotient', zh: '\u5546', vi: 'Th\u01b0\u01a1ng', pt: 'Quociente', fa: '\u062e\u0627\u0631\u062c \u0642\u0633\u0645\u062a' },
+    'Equal groups': { es: 'Grupos iguales', ar: '\u0645\u062c\u0645\u0648\u0639\u0627\u062a \u0645\u062a\u0633\u0627\u0648\u064a\u0629', fr: 'Groupes \u00e9gaux', zh: '\u76f8\u7b49\u7684\u7ec4', vi: 'C\u00e1c nh\u00f3m b\u1eb1ng nhau', pt: 'Grupos iguais', fa: '\u06af\u0631\u0648\u0647\u200c\u0647\u0627\u06cc \u0645\u0633\u0627\u0648\u06cc' },
+  };
+
   function resolveSuggestedGlossary(kind, cfg, deps) {
     if (!cfg || !deps) return null;
     var src = null;
@@ -1597,6 +1947,9 @@
       src = deps.playlist.arcById(cfg.arcId);
     } else if (kind === 'maze' && (cfg.mode || 'practice') === 'practice') {
       return MAZE_PRACTICE_GLOSSARY;
+    } else if (kind === 'math_practice') {
+      var fs = String(cfg.factSet || '').toLowerCase();
+      return /^(mul|div)/.test(fs) ? MATH_PRACTICE_MUL_DIV_GLOSSARY : MATH_PRACTICE_ADD_SUB_GLOSSARY;
     }
     return src && src.suggestedGlossary && typeof src.suggestedGlossary === 'object' ? src.suggestedGlossary : null;
   }
@@ -1678,8 +2031,14 @@
     }
     var cfg = clone(pack.buildConfig || {});
     var kind = pack.buildKind;
-    var autoGloss = mergeSuggestedGlossaryForLangs(cfg.bilingualGlossary, resolveSuggestedGlossary(kind, cfg, deps), cfg.homeLanguages);
-    if (autoGloss && Object.keys(autoGloss).length) cfg.bilingualGlossary = autoGloss;
+    var isCheckCfg = (cfg.mode === 'probe' || cfg.mode === 'check')
+      || (Array.isArray(pack.features) && pack.features.indexOf('Check') >= 0 && pack.features.indexOf('Practice') < 0);
+    if (isCheckCfg) {
+      delete cfg.bilingualGlossary;
+    } else {
+      var autoGloss = mergeSuggestedGlossaryForLangs(cfg.bilingualGlossary, resolveSuggestedGlossary(kind, cfg, deps), cfg.homeLanguages);
+      if (autoGloss && Object.keys(autoGloss).length) cfg.bilingualGlossary = autoGloss;
+    }
     var res = null;
 
     if (kind === 'math_practice') {
@@ -1690,11 +2049,15 @@
       res = deps.mathPractice.buildMathPracticePacket({
         loader: deps.loader,
         lesson: mpLesson,
+        homeLanguages: Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages : undefined,
+        bilingualGlossary: !isCheckCfg && cfg.bilingualGlossary && Object.keys(cfg.bilingualGlossary).length ? cfg.bilingualGlossary : undefined,
+        stationBilingual: deps.stationBilingual,
       });
     } else if (kind === 'manipulatives') {
       if (!deps.manipulatives) throw new Error('Visual Math Manipulatives builder is not loaded.');
       res = deps.manipulatives.buildManipulativePacket(Object.assign({}, cfg, {
         loader: deps.loader,
+        bilingualGlossary: isCheckCfg ? undefined : cfg.bilingualGlossary,
         stationBilingual: deps.stationBilingual,
       }));
     } else if (kind === 'maze') {
@@ -1709,7 +2072,7 @@
         mode: cfg.mode || 'practice',
         form: cfg.form || psg.form,
         homeLanguages: cfg.homeLanguages,
-        bilingualGlossary: cfg.bilingualGlossary,
+        bilingualGlossary: isCheckCfg ? undefined : cfg.bilingualGlossary,
         stationBilingual: deps.stationBilingual,
       });
     } else if (kind === 'choice') {
@@ -1724,7 +2087,7 @@
         items: [tpl.item],
         mode: cfg.mode || 'practice',
         homeLanguages: cfg.homeLanguages,
-        bilingualGlossary: cfg.bilingualGlossary,
+        bilingualGlossary: isCheckCfg ? undefined : cfg.bilingualGlossary,
         stationBilingual: deps.stationBilingual,
       });
     } else if (kind === 'stem_lab') {
@@ -1735,20 +2098,22 @@
         loader: deps.loader,
         activity: st.activity,
         title: cfg.title || st.title,
+        mode: cfg.mode || 'practice',
         items: st.items,
         datasetCsv: st.datasetCsv,
         datasetTitle: st.datasetTitle,
         unit: st.unit,
         stretchItems: st.stretchItems,
-        adaptiveScaffold: cfg.adaptiveScaffold !== false,
+        adaptiveScaffold: !isCheckCfg && cfg.adaptiveScaffold !== false,
         homeLanguages: cfg.homeLanguages,
-        bilingualGlossary: cfg.bilingualGlossary,
+        bilingualGlossary: isCheckCfg ? undefined : cfg.bilingualGlossary,
         stationBilingual: deps.stationBilingual,
       });
     } else if (kind === 'life_skills') {
       if (!deps.lifeSkills) throw new Error('Life Skills builder is not loaded.');
       res = deps.lifeSkills.buildLifeSkillsPacket(Object.assign({}, cfg, {
         loader: deps.loader,
+        bilingualGlossary: isCheckCfg ? undefined : cfg.bilingualGlossary,
         stationBilingual: deps.stationBilingual,
       }));
     } else if (kind === 'aac') {

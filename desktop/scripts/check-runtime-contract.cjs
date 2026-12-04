@@ -11,8 +11,8 @@ const contractPath = path.join(desktopRoot, 'contracts', 'runtime-contract.json'
 const packagePath = path.join(desktopRoot, 'package.json');
 
 const runtime = require(runtimePath);
-const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
-const desktopPackage = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+const desktopPackage = JSON.parse(fs.readFileSync(packagePath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 const runtimeSource = fs.readFileSync(runtimePath, 'utf8');
 const electronMainSource = fs.readFileSync(electronMainPath, 'utf8');
 

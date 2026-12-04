@@ -672,7 +672,7 @@ window.StemLab = window.StemLab || {
   }
   function parseCircuitDesign(text) {
     if(typeof text!=='string'||text.length>65536)throw Error('Choose a circuit JSON file smaller than 64 KB.');
-    var doc;try{doc=JSON.parse(text);}catch(e){throw Error('This file is not valid JSON. Choose a saved circuit design.');}
+    var doc;try{doc=JSON.parse(text,function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});}catch(e){throw Error('This file is not valid JSON. Choose a saved circuit design.');}
     if(!doc||doc.format!=='circuit-design-v1'||!doc.circuit||typeof doc.circuit!=='object')throw Error('This is not a circuit design file. Use a file saved with Download circuit.');
     var s=doc.circuit;
     if(s.mode!=='series'&&s.mode!=='parallel')throw Error('The circuit must use series or parallel connections.');
@@ -1704,7 +1704,7 @@ window.StemLab = window.StemLab || {
   }
   function parseCircuitNetworkDesign(text){
     if(typeof text!=='string'||text.length>65536||typeof TextEncoder==='function'&&new TextEncoder().encode(text).length>65536)throw Error('Choose a connected design JSON file no larger than 64 KB.');
-    var doc;try{doc=JSON.parse(text);}catch(e){throw Error('This file is not valid JSON. Choose a saved connected design.');}
+    var doc,protoErr=null;try{doc=JSON.parse(text,function(k,v){if(k==='__proto__'||k==='constructor'||k==='prototype'){protoErr='File: unsupported field '+k+'.';throw Error(protoErr);}return v;});}catch(e){throw Error(protoErr||'This file is not valid JSON. Choose a saved connected design.');}
     var object=function(value,keys,label){if(!value||typeof value!=='object'||Array.isArray(value))throw Error(label+' must be an object.');Object.keys(value).forEach(function(key){if(!keys.includes(key))throw Error(label+': unsupported field '+key+'.');});};
     var number=function(value,min,max,label){if(typeof value!=='number'||!Number.isFinite(value)||value<min||value>max)throw Error(label+' must be a finite number from '+min+' to '+max+'.');};
     var id=function(value,label){number(value,1,1000000,label);if(!Number.isSafeInteger(value))throw Error(label+' must be a whole number.');};
@@ -3471,7 +3471,7 @@ window.StemLab.circuitActiveLessonPlan=circuitActiveLessonPlan;
   }
   function parseCircuitInvestigation(text) {
     if(typeof text!=='string'||text.length>131072)throw Error('Choose an investigation JSON file smaller than 128 KB.');
-    var doc;try{doc=JSON.parse(text);}catch(e){throw Error('This file is not valid JSON. Choose a saved investigation.');}
+    var doc;try{doc=JSON.parse(text,function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});}catch(e){throw Error('This file is not valid JSON. Choose a saved investigation.');}
     var object=function(v){return !!v&&typeof v==='object'&&!Array.isArray(v);};
     if(!object(doc)||doc.format!=='circuit-investigation-v1')throw Error('Choose a file saved with Save investigation JSON in Active electronics.');
     if(doc.model!=='npn-piecewise-dc-v1')throw Error('This investigation uses a different simulation model.');

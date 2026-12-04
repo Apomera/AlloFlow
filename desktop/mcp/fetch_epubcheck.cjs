@@ -30,7 +30,7 @@ const log = (m) => process.stderr.write('[fetch-epubcheck] ' + m + '\n');
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
 function manifestEntries(vendorDir) {
-  const manifest = JSON.parse(fs.readFileSync(path.join(vendorDir, 'manifest.json'), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(vendorDir, 'manifest.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   const entries = (manifest.files || []).filter((e) => e && typeof e.path === 'string' && e.path.startsWith(PREFIX));
   if (!entries.length) throw new Error('vendor/manifest.json declares no epubcheck/ entries');
   return entries;

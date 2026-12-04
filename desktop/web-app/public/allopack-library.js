@@ -178,12 +178,24 @@
       }
     });
   });
+  var lessonEnvelope = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.LessonFileEnvelope && typeof window.AlloModules.LessonFileEnvelope.build === 'function')
+    ? window.AlloModules.LessonFileEnvelope
+    : null;
   document.querySelectorAll('[data-pack-download]').forEach(function (link) {
+    if (lessonEnvelope) {
+      link.textContent = 'Download HTML';
+      if (link.getAttribute('aria-label')) {
+        link.setAttribute('aria-label', link.getAttribute('aria-label').replace(/^Download JSON:/i, 'Download HTML:'));
+      }
+    }
     link.addEventListener('click', async function (event) {
       event.preventDefault();
       if (link.getAttribute('aria-busy') === 'true') return;
       link.setAttribute('aria-busy', 'true');
-      setStatus('Preparing the JSON download…');
+      var envNow = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.LessonFileEnvelope && typeof window.AlloModules.LessonFileEnvelope.build === 'function')
+        ? window.AlloModules.LessonFileEnvelope
+        : null;
+      setStatus(envNow ? 'Preparing the HTML lesson file…' : 'Preparing the JSON download…');
       async function readPack(url) {
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 20000) : null;
@@ -249,16 +261,36 @@
           bytes = await readPack('https://raw.githubusercontent.com/Apomera/AlloFlow/main/' + relPath);
         }
         var safeDownload = String(link.download || 'allopack.json').replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '').slice(0, 120) || 'allopack.json';
-        var blobUrl = URL.createObjectURL(new Blob([bytes], {type:'application/json'}));
+        var blob, finalName, doneMsg;
+        if (envNow) {
+          var jsonText = new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/^\uFEFF/, '');
+          var parsedPack = null;
+          try {
+            parsedPack = JSON.parse(jsonText, function (k, v) {
+              return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+            });
+          } catch (_) { parsedPack = null; }
+          var packTitle = (parsedPack && parsedPack.allopack && parsedPack.allopack.title) || safeDownload.replace(/(?:\.allopack)?\.json$/i, '') || 'AlloFlow Lesson';
+          var appUrl = typeof envNow.resolveCurrentAppUrl === 'function' ? envNow.resolveCurrentAppUrl() : 'https://alloflow.dev/app/';
+          var htmlPayload = envNow.build(jsonText, { title: packTitle, kind: 'lesson', appUrl: appUrl });
+          blob = new Blob([htmlPayload], { type: 'text/html;charset=utf-8' });
+          finalName = safeDownload.replace(/(?:\.allopack)?\.json$/i, '') + '.html';
+          doneMsg = 'HTML lesson file download started. Double-click it anytime to open in AlloFlow.';
+        } else {
+          blob = new Blob([bytes], { type: 'application/json' });
+          finalName = safeDownload;
+          doneMsg = 'JSON download started. Use Load Project in AlloFlow to open it.';
+        }
+        var blobUrl = URL.createObjectURL(blob);
         var anchor = document.createElement('a');
         try {
-          anchor.href = blobUrl; anchor.download = safeDownload;
+          anchor.href = blobUrl; anchor.download = finalName;
           document.body.appendChild(anchor); anchor.click();
         } finally {
           if (anchor.parentNode) anchor.remove();
           setTimeout(function () { try { URL.revokeObjectURL(blobUrl); } catch (_) {} }, 1000);
         }
-        setStatus('JSON download started. Use Load Project in AlloFlow to open it.');
+        setStatus(doneMsg);
       } catch (_) { setStatus('The download could not be prepared. Please try again.'); }
       finally { link.removeAttribute('aria-busy'); }
     });

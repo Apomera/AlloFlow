@@ -20,14 +20,14 @@ const { spawnSync } = require('node:child_process');
 const stepsPath = path.resolve(process.argv[2] || '');
 if (!process.argv[2] || !fs.existsSync(stepsPath)) { console.error('usage: node verify_compiled.cjs <slug>.steps.json'); process.exit(2); }
 const dir = path.dirname(stepsPath);
-const S = JSON.parse(fs.readFileSync(stepsPath, 'utf8'));
+const S = JSON.parse(fs.readFileSync(stepsPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 const slug = path.basename(stepsPath).replace(/\.steps\.json$/, '');
 const EXPECT_DUR = S.videoSeconds || S.actualSeconds; // length of the video AFTER the sync flash
 const soft = path.join(dir, slug + '.mp4'), open = path.join(dir, slug + '.open-captions.mp4');
 const run = (cmd, args, o) => spawnSync(cmd, args, Object.assign({ maxBuffer: 256 * 1024 * 1024 }, o));
 const checks = [];
 const check = (name, ok, detail) => { checks.push({ name, ok: !!ok, detail }); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (detail ? '  - ' + detail : '')); };
-const probe = f => JSON.parse(run('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', f]).stdout.toString());
+const probe = f => JSON.parse(run('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', f]).stdout.toString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 
 // 1. container + decode
 const pv = {};

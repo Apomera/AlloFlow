@@ -13,7 +13,7 @@ function _htmlToStructuredText(html, markdown) {
     const chosen = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o)) || null;
     return chosen ? String(chosen.textContent || chosen.value || '').replace(/\s+/g, ' ').trim() : '';
   };
-  const _chromeSel = '.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status';
+  const _chromeSel = '.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status';
   const doc = new DOMParser().parseFromString(html || '', 'text/html');
   doc.querySelectorAll('.alloflow-venn-activity').forEach((act) => {
     if (act.querySelector('.alloflow-venn-card')) {
@@ -43,7 +43,12 @@ function _htmlToStructuredText(html, markdown) {
     doc.querySelectorAll(_teacherSel).forEach((el) => el.remove());
   }
   doc.querySelectorAll('button.alloflow-inline-term').forEach((btn) => btn.replaceWith(doc.createTextNode(btn.textContent || '')));
-  doc.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,.alloflow-glossary-card-actions,.alloflow-glossary-card-controls,.alloflow-glossary-progress,.alloflow-quiz-feedback,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,details.allo-chart-data > summary,details.allo-image-desc > summary,button,[hidden],[aria-hidden="true"],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _chromeSel).forEach((el) => el.remove());
+  doc.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+      btn.replaceWith(doc.createTextNode((idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim()));
+    });
+  });
+  doc.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,.alloflow-glossary-card-actions,.alloflow-glossary-card-controls,.alloflow-glossary-progress,.alloflow-quiz-feedback,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,details.allo-chart-data > summary,details.allo-image-desc > summary,details.alloflow-glossary-cell > summary,button,[hidden],[aria-hidden="true"],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _chromeSel).forEach((el) => el.remove());
   const _cleanSp = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const _mathAtom = (s) => (/^[A-Za-z0-9.]+$/.test(s) ? s : '(' + s + ')');
   const _mathScript = (s) => (/^-?[A-Za-z0-9]+$/.test(s) ? s : '(' + s + ')');
@@ -246,7 +251,15 @@ function _htmlToDocxSpec(html) {
   const SKIP = { SCRIPT: 1, STYLE: 1, BUTTON: 1, AUDIO: 1, VIDEO: 1, TEMPLATE: 1, NOSCRIPT: 1, IFRAME: 1, CANVAS: 1 };
   const _INLINE_TERM_RE = /\balloflow-inline-term\b/;
   const _isInlineTermBtn = (el) => !!(el && el.tagName === 'BUTTON' && _INLINE_TERM_RE.test((el.className && String(el.className)) || (el.getAttribute && el.getAttribute('class')) || ''));
-  const _CHROME_CLS_RE = /allo-block-controls|allo-block-remove|allo-img-controls|allo-file-btn|alloflow-reading-tools-shell|alloflow-hud-bar|alloflow-step-pager|alloflow-term-popover|alloflow-export-prompt-overlay|alloflow-save-bar|alloflow-turnin-bar|alloflow-keycap|alloflow-quiz-feedback|alloflow-quiz-check-btn|alloflow-save-status|alloflow-cloze-controls|alloflow-venn-controls|alloflow-venn-status|alloflow-venn-place-button|alloflow-venn-screen-instructions|alloflow-cs-controls|alloflow-cs-actions|alloflow-tl-controls|alloflow-tl-arrows|alloflow-glossary-controls|alloflow-glossary-card-controls|alloflow-glossary-card-actions|alloflow-glossary-card-status|alloflow-gm-controls|alloflow-gm-status|alloflow-faq-controls|alloflow-dir-controls|alloflow-cornell-controls|alloflow-ws-controls|alloflow-math-symbolbar|alloflow-math-symbar|alloflow-math-controls|alloflow-dbq-evidence-tracker|alloflow-export-save-tools/;
+  doc.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
+      const span = doc.createElement('span');
+      span.className = 'alloflow-ws-word-text';
+      span.textContent = (idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim();
+      btn.replaceWith(span);
+    });
+  });
+  const _CHROME_CLS_RE = /allo-block-controls|allo-block-remove|allo-img-controls|allo-file-btn|alloflow-reading-tools-shell|alloflow-hud-bar|alloflow-step-pager|alloflow-term-popover|alloflow-export-prompt-overlay|alloflow-save-bar|alloflow-turnin-bar|alloflow-keycap|alloflow-quiz-feedback|alloflow-quiz-check-btn|alloflow-save-status|alloflow-cloze-controls|alloflow-venn-controls|alloflow-venn-status|alloflow-venn-place-button|alloflow-venn-screen-instructions|alloflow-cs-controls|alloflow-cs-actions|alloflow-tl-controls|alloflow-tl-arrows|alloflow-glossary-controls|alloflow-glossary-card-controls|alloflow-glossary-card-actions|alloflow-glossary-card-status|alloflow-glossary-progress|alloflow-glossary-progress-bar|alloflow-glossary-mastered|alloflow-glossary-empty-filter|alloflow-glossary-screen-instructions|alloflow-glossary-selftest-progress|alloflow-gm-controls|alloflow-gm-status|alloflow-faq-controls|alloflow-dir-controls|alloflow-cornell-controls|alloflow-ws-controls|alloflow-ws-toolbar|alloflow-ws-reset|alloflow-ws-progress|alloflow-math-symbolbar|alloflow-math-symbar|alloflow-math-controls|alloflow-dbq-evidence-tracker|alloflow-export-save-tools/;
   // Self-contained inside _htmlToDocxSpec (extracted standalone by wave7_10 / wave11_14 tests).
   const _readSelectedOptionText = (sel) => {
     if (!sel) return '';
@@ -260,6 +273,7 @@ function _htmlToDocxSpec(html) {
     if (_isInlineTermBtn(el)) return false;
     if (el && el.id === 'alloflow-term-popover') return true;
     const upperTag = String(el.tagName || '').toUpperCase();
+    if (upperTag === 'SUMMARY' && el.parentElement && el.parentElement.classList && el.parentElement.classList.contains('alloflow-glossary-cell')) return true;
     if (upperTag === 'ANNOTATION' || upperTag === 'ANNOTATION-XML') return true;
     if ((upperTag === 'DEL' && el.hasAttribute && el.hasAttribute('data-allo-change-id')) || (el.getAttribute && el.getAttribute('data-allo-change-kind') === 'structure-delete')) return true;
     if (upperTag === 'SELECT' && typeof el.matches === 'function' && el.matches('select.alloflow-cs-response, select.alloflow-venn-response')) return false;
