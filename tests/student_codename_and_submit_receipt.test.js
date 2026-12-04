@@ -30,7 +30,7 @@ describe('submit dialog', () => {
 
   it('keeps a receipt open instead of closing on success', () => {
     expect(modal).not.toContain('if (succeeded) onClose();');
-    expect(modal).toContain('if (succeeded) setReceipt({ delivery:');
+    expect(modal).toMatch(/if\s*\(succeeded(?:\s*&&\s*mountedRef\.current)?\)\s*\{?\s*setReceipt\(\{\s*delivery:/);
     expect(modal).toContain('data-submit-receipt={receipt.delivery}');
     expect(modal).toContain('data-submit-receipt-done=""');
   });
@@ -42,12 +42,12 @@ describe('submit dialog', () => {
   });
 
   it('cannot submit a second time from the receipt, by click or by voice', () => {
-    expect(modal).toContain('if (!selectedAdj || !selectedAnimal || submitting || receipt) return false;');
+    expect(modal).toMatch(/if\s*\(!selectedAdj \|\| !selectedAnimal \|\| (?:submitInFlightRef\.current \|\| )?submitting \|\| receipt\) return false;/);
     expect(modal).toContain('canSubmit: !!(selectedAdj && selectedAnimal && !submitting && !receipt),');
   });
 
   it('clears the receipt each time the dialog opens, on isOpen alone', () => {
-    expect(modal).toContain('useEffect(() => { if (isOpen) { setChangingName(false); setReceipt(null); } }, [isOpen]);');
+    expect(modal).toMatch(/useEffect\(\(\) => \{\s*if \(isOpen\) \{\s*setChangingName\(false\);\s*setReceipt\(null\);(?:\s*setSubmitError\(''\);)?\s*\}\s*\},\s*\[isOpen\]\);/);
   });
 });
 
