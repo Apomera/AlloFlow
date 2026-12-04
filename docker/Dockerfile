@@ -54,7 +54,7 @@ ENV REACT_APP_POCKETBASE_URL=$REACT_APP_POCKETBASE_URL
 RUN npm run build
 
 # ── Stage 2: Serve ──────────────────────────────────────────────────
-FROM nginx:alpine@sha256:a3554c0d0b48177b1413c26e01f695334428020d9df01243fbae3e11cfd17417
+FROM nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
 
 # Copy custom nginx config (with API proxy routes)
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
