@@ -376,6 +376,7 @@ function HeaderBar(props) {
     languageToTTSCode,
     latestLessonPlan,
     leveledTextLanguage,
+    liveShareRoomCode = "",
     liveStatus,
     notebookEntryCount,
     openExportPreview,
@@ -2191,7 +2192,7 @@ function HeaderBar(props) {
     /* @__PURE__ */ React.createElement(Wifi, { size: 16, "aria-hidden": "true" }),
     /* @__PURE__ */ React.createElement("span", { className: "allo-compact-desktop-label hidden xl:inline" }, activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : t("session.start")),
     /* @__PURE__ */ React.createElement("span", { className: "allo-compact-phone-label hidden" }, activeSessionCode ? homeToolsText("header.live_session_title", "Live session") : t("session.start"))
-  ), !isTeacherMode && !activeSessionCode && /* @__PURE__ */ React.createElement(
+  ), !isTeacherMode && !activeSessionCode && !liveShareRoomCode && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2747,7 +2748,7 @@ function HeaderBar(props) {
       className: "ml-2 p-0.5 hover:bg-white/20 rounded"
     },
     /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" })
-  )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+  )) : liveShareRoomCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",

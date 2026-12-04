@@ -2353,5 +2353,10 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     expect(anti).toContain('const isSyncMode = !isTeacherMode && ((activeSessionCode && sessionData?.mode === \'sync\') || liveShareFollowTeacher);');
     // 3. Adventure panel in Student View requires configured student project, adventure item, saved adventure, or live session
     expect(anti).toContain('const _alloStudentAdventureConfigured = isTeacherMode || hasConfiguredStudentProject || _alloHasAdventureItem || hasSavedAdventureForLesson || !!activeSessionCode;');
+    // 4. Student HeaderBar hides "Join Class" when already joined to a Live Class Share room
+    expect(anti).toContain("liveShareRoomCode={liveShareStudentParams?.code || ''}");
+    const headerSrc = readFileSync('view_header_source.jsx', 'utf8');
+    expect(headerSrc).toContain('{!isTeacherMode && !activeSessionCode && !liveShareRoomCode && (');
+    expect(headerSrc).toContain(') : liveShareRoomCode ? null : (');
   });
 });

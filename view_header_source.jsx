@@ -331,7 +331,7 @@ function HeaderBar(props) {
     isGeneratingSource, isHelpMode, isJoinPopoverOpen, isProcessing,
     isStudentLinkMode, isZenMode, joinAppIdInput, joinClassSession, tourRevealHeader, tourResumeStep,
     joinCodeInput, languageToTTSCode, latestLessonPlan,
-    leveledTextLanguage, liveStatus, notebookEntryCount, openExportPreview, onReturnToStart, pptxLoaded,
+    leveledTextLanguage, liveShareRoomCode = '', liveStatus, notebookEntryCount, openExportPreview, onReturnToStart, pptxLoaded,
     resetFontSize, safeRemoveItem, selectedLanguages, selectedVoice, sessionData,
     sessionUnsubscribeRef, setActiveSessionCode, setHistory,
     setIsGateOpen, setJoinAppIdInput, setJoinCodeInput,
@@ -2288,7 +2288,7 @@ function HeaderBar(props) {
                      <span className="allo-compact-phone-label hidden">{activeSessionCode ? homeToolsText('header.live_session_title', 'Live session') : t('session.start')}</span>
                   </button>
                 )}
-                {!isTeacherMode && !activeSessionCode && (
+                {!isTeacherMode && !activeSessionCode && !liveShareRoomCode && (
                   <button type="button"
                     ref={_joinTriggerRef}
                     onClick={openJoinFromCompactHeader}
@@ -2921,7 +2921,7 @@ function HeaderBar(props) {
                                                 <X size={12} aria-hidden="true"/>
                                             </button>
                                         </div>
-                                    ) : (
+                                    ) : liveShareRoomCode ? null : (
                                         <>
                                             <button type="button"
                                                 ref={_joinTriggerRef}
