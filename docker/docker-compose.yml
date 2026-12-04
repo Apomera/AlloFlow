@@ -152,7 +152,7 @@ services:
 
   # ── Offline TTS (Piper — 40+ languages, no internet needed) ───
   piper:
-    image: rhasspy/wyoming-piper:latest@sha256:7d39aafac409c2b6b09d999ed04d84c311d632e558b35baa60fad6aac722af7a
+    image: rhasspy/wyoming-piper:latest@sha256:333622ab9e4bcd00c80a37219b90a1a9d6aa3fd1ad34e0a6e3bddd36ee999efd
     container_name: alloflow-piper
     security_opt:
       - no-new-privileges:true
