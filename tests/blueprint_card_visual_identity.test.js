@@ -44,6 +44,7 @@ beforeAll(() => {
   // → undefined → the caller's `|| 'English'` fallback). Returning the KEY
   // instead would mask every fallback and let un-rendered labels pass.
   window.AlloLanguageContext = React.createContext({ t: () => undefined });
+  window.callGemini = vi.fn();
   loadAlloModule('persona_ui_module.js');
   Card = window.AlloModules.InteractiveBlueprintCard;
 });

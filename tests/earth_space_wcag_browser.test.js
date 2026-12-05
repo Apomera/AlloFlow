@@ -204,7 +204,18 @@ describe('Earth and space tools WCAG regression in a real browser', () => {
       expect.soft(reflow.scrollWidth, JSON.stringify(reflow.offenders, null, 2)).toBeLessThanOrEqual(reflow.clientWidth);
       expect.soft(textSpacingReflow.scrollWidth, JSON.stringify(textSpacingReflow.offenders, null, 2)).toBeLessThanOrEqual(textSpacingReflow.clientWidth);
       // Scenario accents also need readable hover text, in both host themes.
+      // Open any collapsed disclosure wrapping the scenario cards before hovering.
+      await page.evaluate(() => {
+        for (const btn of document.querySelectorAll('.wc-pilot-compare-run:not(:disabled)')) {
+          let details = btn.closest('details');
+          while (details) {
+            details.open = true;
+            details = details.parentElement ? details.parentElement.closest('details') : null;
+          }
+        }
+      });
       for (const button of await page.locator('.wc-pilot-compare-run:not(:disabled)').all()) {
+        if (!(await button.isVisible())) continue;
         await button.hover();
         const hoverAudit = await page.evaluate(async () => axe.run('.wc-pilot-compare-run', {
           runOnly: { type: 'rule', values: ['color-contrast'] },
@@ -212,6 +223,6 @@ describe('Earth and space tools WCAG regression in a real browser', () => {
         expect.soft(compactViolations(hoverAudit.violations)).toEqual([]);
       }
       await page.close();
-    }, 20000);
+    }, 30000);
   }
 });

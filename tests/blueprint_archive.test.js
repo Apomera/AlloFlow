@@ -179,12 +179,14 @@ describe('module wiring guardrails (red-team i + ii)', () => {
   const UDL = ['udl_chat_source.jsx', 'udl_chat_module.js', 'desktop/web-app/public/udl_chat_module.js'];
   const MODALS = ['view_misc_modals_source.jsx', 'view_misc_modals_module.js', 'desktop/web-app/public/view_misc_modals_module.js'];
 
-  it.each(UDL)('%s archives (guarded) before BOTH new-plan installs', (file) => {
+  it.each(UDL)('%s archives (guarded) before ALL new-plan installs', (file) => {
     const src = read(file);
-    expect((src.match(/typeof archiveLivePlan === ["']function["']/g) || []).length).toBe(2);
+    const installCount = (src.match(/setActiveBlueprint\(config\);/g) || []).length;
+    expect(installCount).toBeGreaterThanOrEqual(2);
+    expect((src.match(/typeof archiveLivePlan === ["']function["']/g) || []).length).toBe(installCount);
     // Order: the archive call precedes each install.
     let idx = 0;
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < installCount; i++) {
       const a = src.indexOf('archiveLivePlan();', idx);
       const b = src.indexOf('setActiveBlueprint(config);', idx);
       expect(a).toBeGreaterThan(-1);

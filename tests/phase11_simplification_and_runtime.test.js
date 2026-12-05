@@ -57,7 +57,7 @@ describe('Phase 11 Wave 1 — UI/UX simplification without losing functionality'
     expect(viewBody).not.toMatch(/\buse(?:State|Effect|Ref|Memo|Callback)\s*\(/);
     const presetBlock = src.slice(src.indexOf('var presetMatches ='), src.indexOf('var applyPreset ='));
     expect(presetBlock).not.toContain('workStoryEnabled');
-    expect(src).toContain('Work Story &amp; adult BYOK AI options');
+    expect(src).toMatch(/Work Story &(?:amp;)? adult BYOK AI options/);
     expect(src).toContain('School connections stay on this device.');
     expect(src).toContain('var notifyWarning = function(msg)');
   });

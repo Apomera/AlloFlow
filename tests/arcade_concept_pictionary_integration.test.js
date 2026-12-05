@@ -14,8 +14,8 @@ const publishedHaven = {
 };
 // The plugin is pinned by content: the first 10 hex of the exact Git LF asset's sha256.
 const publishedPlugin = {
-  pin: '54905fea3f',
-  canonicalSha256: '54905fea3ffe6b785bb5a8750637f1fb49322a8d69001952ce3316f49c46a970',
+  pin: 'f9527aa6cd',
+  canonicalSha256: 'f9527aa6cd567b58b53e0cde72f3a0faa094a9e495c304e9305b0e8725a0a472',
 };
 // Every deploy re-pins the CDN refs to its own commit (deploy.sh step 6). Pins verified against the
 // committed module bytes, so a shallow CI checkout that lacks the commit can still check them.
