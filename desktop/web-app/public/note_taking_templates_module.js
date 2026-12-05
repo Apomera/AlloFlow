@@ -682,10 +682,12 @@ const _formatNoteDate = (value) => {
   const d = new Date(value);
   return Number.isFinite(d.getTime()) ? d.toLocaleString() : "";
 };
-const _NoteListenButton = ({ getText, t, resourceId, kind }) => {
+const _NoteListenButton = ({ getText, t, resourceId, kind, karaokeAudio, isTeacherMode }) => {
   if (typeof t === "function") _alloW2PropT = t;
   const [speaking, setSpeaking] = React.useState(false);
   const listenerRef = React.useRef(null);
+  const useKaraoke = Boolean(karaokeAudio && karaokeAudio.useHost);
+  const KR = typeof window !== "undefined" && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null;
   const stopListener = () => {
     if (listenerRef.current && typeof window !== "undefined") {
       window.removeEventListener("allo-speech-state", listenerRef.current);
@@ -727,6 +729,10 @@ const _NoteListenButton = ({ getText, t, resourceId, kind }) => {
     };
   }, [resourceId]);
   const handleToggleSpeak = () => {
+    if (useKaraoke) {
+      karaokeAudio.togglePlayAll();
+      return;
+    }
     const player = typeof window !== "undefined" ? window.AlloSpeechPlayer : null;
     const finished = () => {
       stopListener();
@@ -767,21 +773,22 @@ const _NoteListenButton = ({ getText, t, resourceId, kind }) => {
       window.speechSynthesis.speak(u);
     }
   };
-  return /* @__PURE__ */ React.createElement(
+  const isActive = useKaraoke ? karaokeAudio.isPlaying : speaking;
+  return /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       "data-notes-listen": kind || "notes",
       "data-help-key": "notes_listen_button",
-      "aria-pressed": speaking,
+      "aria-pressed": isActive,
       onClick: handleToggleSpeak,
-      className: `min-h-11 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speaking ? "bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}`,
-      "aria-label": speaking ? _noteText(t, "note_taking.stop_reading", "Stop reading") : _noteText(t, "note_taking.listen_notes", "Listen to notes"),
-      title: speaking ? _noteText(t, "note_taking.stop_reading", "Stop reading") : _noteText(t, "note_taking.listen_notes", "Listen to notes")
+      className: `min-h-11 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isActive ? "bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}`,
+      "aria-label": isActive ? _noteText(t, "note_taking.stop_reading", "Stop reading") : _noteText(t, "note_taking.listen_notes", "Listen to notes"),
+      title: isActive ? _noteText(t, "note_taking.stop_reading", "Stop reading") : _noteText(t, "note_taking.listen_notes", "Listen to notes")
     },
-    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, speaking ? "\u23F9\uFE0F " : "\u{1F50A} "),
-    speaking ? _noteText(t, "note_taking.stop", "Stop") : _noteText(t, "note_taking.listen", "Listen")
-  );
+    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isActive ? "\u23F9\uFE0F " : "\u{1F50A} "),
+    isActive ? _noteText(t, "note_taking.stop", "Stop") : _noteText(t, "note_taking.listen", "Listen")
+  ), KR && karaokeAudio && /* @__PURE__ */ React.createElement(KR.KaraokeAudioControls, { audio: karaokeAudio, isTeacherMode: !!isTeacherMode, t, hidePlayButton: true }));
 };
 const _cornellCueGuidance = (cue) => typeof cue?.guidance === "string" && cue.guidance.length <= 1e3 ? cue.guidance.trim() : "";
 const CornellNotesView = React.memo((props) => {
@@ -866,6 +873,8 @@ const CornellNotesView = React.memo((props) => {
       kind: "cornell",
       t,
       resourceId: generatedContent && generatedContent.id,
+      karaokeAudio: !effectiveStudyMode ? props.karaokeAudio : null,
+      isTeacherMode,
       getText: () => {
         const parts = [title];
         for (let i = 0; i < rowCount; i++) {
@@ -1034,6 +1043,8 @@ const LabReportView = React.memo((props) => {
       kind: "lab",
       t,
       resourceId: generatedContent && generatedContent.id,
+      karaokeAudio: props.karaokeAudio,
+      isTeacherMode: !!props.isTeacherMode,
       getText: () => [title, question, hypothesis, dataObservations, analysis, conclusion].filter(Boolean).join(". ")
     }
   )), /* @__PURE__ */ React.createElement(
@@ -1151,6 +1162,8 @@ const ReadingResponseView = React.memo((props) => {
       kind: "reading-response",
       t,
       resourceId: generatedContent && generatedContent.id,
+      karaokeAudio: props.karaokeAudio,
+      isTeacherMode: !!props.isTeacherMode,
       getText: () => [title, favoriteLine, thinkings, connection && connection.text, question].filter(Boolean).join(". ")
     }
   )), /* @__PURE__ */ React.createElement(
@@ -1267,6 +1280,8 @@ const DoubleEntryView = React.memo((props) => {
       kind: "double-entry",
       t,
       resourceId: generatedContent && generatedContent.id,
+      karaokeAudio: props.karaokeAudio,
+      isTeacherMode: !!props.isTeacherMode,
       getText: () => [title].concat(entries.map((en) => [en && en.quote, en && en.response].filter(Boolean).join(". "))).filter(Boolean).join(". ")
     }
   )), /* @__PURE__ */ React.createElement(
@@ -1387,6 +1402,8 @@ const GuidedNotesView = React.memo((props) => {
       kind: "guided-notes",
       t,
       resourceId: generatedContent && generatedContent.id,
+      karaokeAudio: props.karaokeAudio,
+      isTeacherMode: !!props.isTeacherMode,
       getText: () => [title].concat(blanks.map((b) => `${b.before || ""}${(b.studentAnswer || "").trim() || _noteText(t, "note_taking.spoken_blank", "blank")}${b.after || ""}`)).concat(notesExtra ? [notesExtra] : []).filter(Boolean).join(". ")
     }
   ))), /* @__PURE__ */ React.createElement(
@@ -1558,6 +1575,8 @@ const QAndAView = React.memo((props) => {
       kind: "q-and-a",
       t,
       resourceId: generatedContent && generatedContent.id,
+      karaokeAudio: !quizMode ? props.karaokeAudio : null,
+      isTeacherMode: !!props.isTeacherMode,
       getText: () => [title].concat(pairs.map((p) => quizMode ? p && p.question : [p && p.question, p && p.answer].filter(Boolean).join(". "))).filter(Boolean).join(". ")
     }
   ))), /* @__PURE__ */ React.createElement(
@@ -1659,6 +1678,30 @@ const NoteTakingView = React.memo((props) => {
   const isNoteTaking = !!(generatedContent && generatedContent.type === "note-taking");
   const templateType = generatedContent && generatedContent.data && generatedContent.data.templateType || "cornell-notes";
   const learnerReadOnly = !!props.learnerReadOnly;
+  const krRef = React.useRef(typeof window !== "undefined" && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  const KR = krRef.current;
+  const ntLang = generatedContent && generatedContent.data && generatedContent.data.lessonRef && generatedContent.data.lessonRef.language || generatedContent && generatedContent.config && generatedContent.config.language || props.effectiveLanguage || "English";
+  const ntAudioData = React.useMemo(() => {
+    if (!KR || !isNoteTaking) return { entries: [], sentences: [], firstIndexByGroup: {}, entriesByGroup: {} };
+    return KR.buildEntries(KR.collectParts(generatedContent, { maskBlanks: !props.isTeacherMode }), { language: ntLang });
+  }, [KR, isNoteTaking, generatedContent, props.isTeacherMode, ntLang]);
+  const ntAudioRaw = KR ? KR.useKaraokeResourceAudio({
+    contentId: "note-taking-active",
+    entries: ntAudioData.entries,
+    language: ntLang,
+    handleSpeak: props.handleSpeak,
+    isPlaying: props.isPlaying,
+    playingContentId: props.playingContentId,
+    playbackState: props.playbackState,
+    stopPlayback: props.stopPlayback,
+    selectedVoice: props.selectedVoice,
+    voiceSpeed: props.voiceSpeed
+  }) : null;
+  const ntAudio = ntAudioRaw ? Object.assign({}, ntAudioRaw, {
+    useHost: typeof props.handleSpeak === "function",
+    firstIndexByGroup: ntAudioData.firstIndexByGroup,
+    entriesByGroup: ntAudioData.entriesByGroup
+  }) : null;
   React.useEffect(function() {
     if (!isNoteTaking) return;
     _autoGrowAll(_autoGrowRootRef.current);
@@ -1672,8 +1715,8 @@ const NoteTakingView = React.memo((props) => {
     });
   }, [isNoteTaking, learnerReadOnly, generatedContent && generatedContent.id, templateType]);
   if (!isNoteTaking) return null;
-  const viewProps = learnerReadOnly ? { ...props, handleNoteUpdate: () => {
-  }, handleTemplateUpdate: props.isTeacherMode && !props.previewMode ? props.handleNoteUpdate : void 0 } : { ...props, handleTemplateUpdate: props.isTeacherMode ? props.handleNoteUpdate : void 0 };
+  const viewProps = learnerReadOnly ? { ...props, karaokeAudio: ntAudio, handleNoteUpdate: () => {
+  }, handleTemplateUpdate: props.isTeacherMode && !props.previewMode ? props.handleNoteUpdate : void 0 } : { ...props, karaokeAudio: ntAudio, handleTemplateUpdate: props.isTeacherMode ? props.handleNoteUpdate : void 0 };
   let _view = null;
   if (templateType === "cornell-notes") _view = React.createElement(CornellNotesView, viewProps);
   else if (templateType === "lab-report") _view = React.createElement(LabReportView, viewProps);
@@ -1682,9 +1725,28 @@ const NoteTakingView = React.memo((props) => {
   else if (templateType === "guided-notes") _view = React.createElement(GuidedNotesView, viewProps);
   else if (templateType === "q-and-a") _view = React.createElement(QAndAView, viewProps);
   if (!_view) return null;
+  const activeEntry = ntAudio && ntAudio.isPlaying && ntAudio.activeIdx >= 0 ? ntAudio.entries[ntAudio.activeIdx] : null;
+  const liveKaraokeBar = activeEntry ? React.createElement("div", {
+    "data-karaoke-live-bar": "true",
+    "data-karaoke-active": "true",
+    role: "status",
+    "aria-live": "polite",
+    className: "print:hidden max-w-3xl mx-auto px-4 pt-3"
+  }, React.createElement(
+    "div",
+    {
+      className: "rounded-xl border-2 border-amber-400 bg-amber-50 px-3.5 py-2 text-sm text-slate-900 flex flex-wrap items-center justify-between gap-2 shadow-sm"
+    },
+    React.createElement("span", { className: "font-semibold flex-1 min-w-0" }, "\u{1F50A} " + activeEntry.text),
+    React.createElement("button", {
+      type: "button",
+      onClick: ntAudio.stop,
+      className: "min-h-9 px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-xs font-bold hover:bg-rose-200"
+    }, "\u23F9 " + _noteText(props.t, "note_taking.stop", "Stop"))
+  )) : null;
   return React.createElement("div", { ref: _autoGrowRootRef, className: "nt-autogrow", onInput: function(e) {
     _autoGrowTextarea(e.target);
-  } }, _view);
+  } }, liveKaraokeBar, _view);
 });
 const NOTEBOOK_TEMPLATE_META = {
   "cornell-notes": { get label() {

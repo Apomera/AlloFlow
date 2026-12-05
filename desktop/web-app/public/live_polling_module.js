@@ -2491,9 +2491,9 @@
       if (!offerData || !isValidSdpDesc(offerData.offer, 'offer')) return;
       if (!this.peers.has(uid) && this.peers.size >= 250) return;
       const pc = new RTCPeerConnection(getRtcConfig());
-      const codename = (typeof offerData.codename === 'string' && offerData.codename.slice(0, 64)) || 'Guest';
+      const initialCodename = (typeof offerData.codename === 'string' && offerData.codename.slice(0, 64)) || 'Guest';
       const initialIce = Array.isArray(offerData.iceFromGuest) ? offerData.iceFromGuest.slice(0, 64) : [];
-      const peerRecord = { pc, dc: null, signalingRef, codename, sentIce: [], offerSdp: (offerData.offer && offerData.offer.sdp) || null, remoteDescSet: false, pendingIce: initialIce, addedIceCount: 0, disconnectTimer: null };
+      const peerRecord = { pc, dc: null, signalingRef, codename: initialCodename, sentIce: [], offerSdp: (offerData.offer && offerData.offer.sdp) || null, remoteDescSet: false, pendingIce: initialIce, addedIceCount: 0, disconnectTimer: null };
       this.peers.set(uid, peerRecord);
 
       pc.onicecandidate = (e) => {
@@ -2516,7 +2516,7 @@
             try { pc.close(); } catch (err) {}
             return;
           }
-          this.onGuestConnected(uid, codename);
+          this.onGuestConnected(uid, peerRecord.codename);
           // State sync on (re)connect. A reconnecting guest may hold a stale
           // poll overlay from before the drop; sending an id-less closePoll
           // clears it (shouldApplyPollClose treats a missing pollId as
@@ -2559,17 +2559,23 @@
             if (typeof msg.data !== 'string' || msg.data.length > 65536) return;
             const parsed = safeJsonParse(msg.data, null);
             if (!parsed || typeof parsed !== 'object') return;
-            if (parsed.type === 'confirmedResponse' && parsed.payload) {
-              this._receiveConfirmedResponse(uid, codename, parsed.payload);
+            if (parsed.type === 'hello' && parsed.payload && typeof parsed.payload === 'object') {
+              const nextName = typeof parsed.payload.codename === 'string' ? parsed.payload.codename.trim().slice(0, 64) : '';
+              if (nextName && nextName !== peerRecord.codename) {
+                peerRecord.codename = nextName;
+                this.onGuestConnected(uid, peerRecord.codename);
+              }
+            } else if (parsed.type === 'confirmedResponse' && parsed.payload) {
+              this._receiveConfirmedResponse(uid, peerRecord.codename, parsed.payload);
             } else if (parsed.type === 'response' && parsed.payload) {
-              this._receiveResponse(uid, codename, parsed.payload);
+              this._receiveResponse(uid, peerRecord.codename, parsed.payload);
             } else if (parsed.type === 'responseStatus' && parsed.payload) {
               if (this.activePoll && parsed.payload.pollId === this.activePoll.id && this._isUidInActiveAudience(uid)) {
                 const status = parsed.payload.status === 'submitted' || parsed.payload.status === 'editing' || parsed.payload.status === 'withdrawn'
                   ? parsed.payload.status
                   : 'drafting';
                 const rawTs = Number(parsed.payload.timestamp);
-                this.onResponseStatus(uid, codename, {
+                this.onResponseStatus(uid, peerRecord.codename, {
                   pollId: parsed.payload.pollId,
                   status: status,
                   attempt: clampInt(parsed.payload.attempt, 1, 1, 2),
@@ -2579,16 +2585,16 @@
             } else if (parsed && parsed.type === 'peerVote' && parsed.payload) {
               if (this.activePeerShowcase && this.activePeerShowcase.phase === 'voting' && this._isUidInPeerShowcaseAudience(uid)) {
                 const vote = normalizePeerVote(parsed.payload, this.activePeerShowcase, uid);
-                if (vote) this.onPeerVote(uid, codename, vote);
+                if (vote) this.onPeerVote(uid, peerRecord.codename, vote);
               }
             } else if (parsed && parsed.type === 'sessionQaQuestion' && parsed.payload) {
-              this._receiveSessionQaQuestion(uid, codename, parsed.payload);
+              this._receiveSessionQaQuestion(uid, peerRecord.codename, parsed.payload);
             } else if (parsed && parsed.type === 'sessionQaUpvote' && parsed.payload) {
               this._receiveSessionQaUpvote(uid, parsed.payload);
             } else if (parsed && parsed.type === 'checkInAck' && parsed.payload) {
-              this._receiveCheckInAck(uid, codename, parsed.payload);
+              this._receiveCheckInAck(uid, peerRecord.codename, parsed.payload);
             } else if (parsed && parsed.type === 'helpRequest' && parsed.payload) {
-              this._receiveHelpRequest(uid, codename, parsed.payload);
+              this._receiveHelpRequest(uid, peerRecord.codename, parsed.payload);
             }
           } catch (err) {}
         };
@@ -2999,8 +3005,14 @@
       if (this.confirmedResponses) this.confirmedResponses.clear();
       this.responseReceipts.clear(); this.deliveredFeedback.clear();
       const teardown = () => {
+        const fb = getFb();
+        const refs = [];
+        this.peers.forEach((peer) => { if (peer && peer.signalingRef) refs.push(peer.signalingRef); });
         const uids = Array.from(this.peers.keys());
         uids.forEach((uid) => this._cleanupPeer(uid));
+        if (fb && typeof fb.deleteDoc === 'function') {
+          refs.forEach((ref) => { fb.deleteDoc(ref).catch(() => {}); });
+        }
       };
       if (notified) setTimeout(teardown, 300);
       else teardown();
@@ -3086,6 +3098,10 @@
         if (this.pc !== pc || this.dc !== dc) return;
         this._connected = true;
         if (this._timeoutHandle) { clearTimeout(this._timeoutHandle); this._timeoutHandle = null; }
+        // Deliver codename exclusively over the encrypted WebRTC DataChannel (never in Firestore signaling).
+        try {
+          dc.send(JSON.stringify({ type: 'hello', payload: { codename: String(this.codename || 'Guest').slice(0, 64) } }));
+        } catch (_) {}
         this.onConnected();
       };
       dc.onclose = () => {
@@ -3150,9 +3166,11 @@
           }, 750);
         } else if (pc.connectionState === 'failed') {
           this._connected = false;
+          fb.deleteDoc(signalingRef).catch(() => {});
           this.onFailed();
         } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'closed') {
           const wasConnected = this._connected; this._connected = false;
+          if (!wasConnected) fb.deleteDoc(signalingRef).catch(() => {});
           if (wasConnected) this.onDisconnected();
         }
       };
@@ -3163,9 +3181,10 @@
         await pc.setLocalDescription(offer);
         if (this.pc !== pc) return;
         const initialIceCount = this.sentIce.length;
+        // Privacy invariant: keep student codename OFF Firestore signaling docs;
+        // it travels only over the encrypted WebRTC DataChannel via 'hello'.
         await fb.setDoc(signalingRef, {
           offer: { type: offer.type, sdp: offer.sdp },
-          codename: String(this.codename || 'Guest').slice(0, 64),
           iceFromGuest: this.sentIce.slice(),
           createdAt: Date.now(),
           expiresAt: new Date(Date.now() + SIGNALING_TTL_MS),
@@ -3224,6 +3243,7 @@
       this._timeoutHandle = setTimeout(() => {
         if (this.pc === pc && !this._connected) {
           console.warn('[LivePolling guest] connection timeout; routing to fallback');
+          fb.deleteDoc(signalingRef).catch(() => {});
           this.onFailed();
         }
       }, CONNECTION_TIMEOUT_MS);

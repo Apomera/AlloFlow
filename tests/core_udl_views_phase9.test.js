@@ -374,6 +374,7 @@ describe('Phase 9 (3) Runtime AI availability & AlloAiSetupNotice gating', () =>
         }),
         React.createElement(window.AlloModules.ClassroomImagePicker, {
           sources: ['photos'],
+          callGeminiVision: vi.fn(),
           onChoose: vi.fn(),
           t: translateKey,
         }),
@@ -831,7 +832,8 @@ describe('Phase 9 (5) Modal & focus-trap hardening across Waves 2 & 3', () => {
       expect(container.querySelector('#launch-pad-language-list')).toBeNull();
 
       const launchSrc = read('view_launch_pad_source.jsx');
-      expect(launchSrc).toContain('if (langTriggerRef.current) langTriggerRef.current.focus();');
+      expect(launchSrc).toContain('var trigger = langTriggerRef.current;');
+      expect(launchSrc).toContain('trigger.focus();');
       expect(launchSrc).toContain('trigger !== document.documentElement');
       expect(launchSrc).toContain("el.closest('details:not([open])')");
     } finally {

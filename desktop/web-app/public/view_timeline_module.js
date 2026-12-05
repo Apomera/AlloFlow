@@ -363,6 +363,34 @@ function TimelineView(props) {
   const [studyMaskMode, setStudyMaskMode] = React.useState('none'); // 'none' | 'labels' | 'events'
   const [revealedSteps, setRevealedSteps] = React.useState(() => new Set());
   const [speakingSequence, setSpeakingSequence] = React.useState(false);
+  const _krTlRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  const KR = _krTlRef.current;
+  const tlLang = props.leveledTextLanguage || props.generatedContent?.config?.language || props.effectiveLanguage || 'English';
+  const tlAudioData = React.useMemo(() => {
+    if (!KR || !props.generatedContent) return {
+      entries: [],
+      sentences: [],
+      firstIndexByGroup: {},
+      entriesByGroup: {}
+    };
+    return KR.buildEntries(KR.collectParts(props.generatedContent), {
+      language: tlLang
+    });
+  }, [KR, props.generatedContent, tlLang]);
+  const tlAudio = KR ? KR.useKaraokeResourceAudio({
+    contentId: 'timeline-active',
+    entries: tlAudioData.entries,
+    language: tlLang,
+    handleSpeak: props.handleSpeak,
+    isPlaying: props.isPlaying,
+    playingContentId: props.playingContentId,
+    playbackState: props.playbackState,
+    stopPlayback: props.stopPlayback,
+    selectedVoice: props.selectedVoice,
+    voiceSpeed: props.voiceSpeed
+  }) : null;
+  const useTlKaraoke = Boolean(tlAudio && typeof props.handleSpeak === 'function' && studyMaskMode === 'none');
+  const tlListenAllActive = useTlKaraoke ? tlAudio.isPlaying : speakingSequence;
   const [timelineActionNotice, setTimelineActionNotice] = React.useState('');
   const [timelineReasoningOpen, setTimelineReasoningOpen] = React.useState(false);
   const [localTimelineReasoning, setLocalTimelineReasoning] = React.useState('');
@@ -887,21 +915,32 @@ function TimelineView(props) {
       }
     },
     className: "min-h-11 px-3 py-1 rounded-full text-xs font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, timelineAllRevealed ? _timelineReviewLabel(t, 'timeline.hide_all_steps', 'Hide all') : _timelineReviewLabel(t, 'timeline.reveal_all_steps', 'Reveal all'), " (", revealedSteps.size, "/", timelineItems.length, ")")), /*#__PURE__*/React.createElement("button", {
+  }, timelineAllRevealed ? _timelineReviewLabel(t, 'timeline.hide_all_steps', 'Hide all') : _timelineReviewLabel(t, 'timeline.reveal_all_steps', 'Reveal all'), " (", revealedSteps.size, "/", timelineItems.length, ")")), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2"
+  }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-timeline-listen-all": true,
-    "aria-pressed": speakingSequence,
+    "aria-pressed": tlListenAllActive,
     onClick: function () {
+      if (useTlKaraoke) {
+        tlAudio.togglePlayAll();
+        return;
+      }
       var allSpoken = timelineItems.map(function (it, i) {
         var part = visibleStepSpeech(it, i);
         return part ? i + 1 + '. ' + part : '';
       }).filter(Boolean).join('. ');
       speakTimelineText(allSpoken, true);
     },
-    className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingSequence ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-800 border-indigo-200 hover:bg-indigo-50'}`
+    className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${tlListenAllActive ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-800 border-indigo-200 hover:bg-indigo-50'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, speakingSequence ? '⏹️' : '🔊'), /*#__PURE__*/React.createElement("span", null, speakingSequence ? _timelineReviewLabel(t, 'common.stop', 'Stop') : _timelineReviewLabel(t, 'timeline.listen_sequence', 'Listen to sequence')))), isTeacherMode && generatedContent?.data && /*#__PURE__*/React.createElement("div", {
+  }, tlListenAllActive ? '⏹️' : '🔊'), /*#__PURE__*/React.createElement("span", null, tlListenAllActive ? _timelineReviewLabel(t, 'common.stop', 'Stop') : _timelineReviewLabel(t, 'timeline.listen_sequence', 'Listen to sequence'))), KR && tlAudio && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+    audio: tlAudio,
+    isTeacherMode: !!isTeacherMode,
+    t: t,
+    hidePlayButton: true
+  }))), isTeacherMode && generatedContent?.data && /*#__PURE__*/React.createElement("div", {
     hidden: !timelineTextAiUsable,
     className: `bg-white p-3 rounded-lg border border-slate-400 shadow-sm ${timelineTextAiUsable ? 'flex' : 'hidden'} flex-wrap gap-2 items-center`
   }, /*#__PURE__*/React.createElement(Sparkles, {
@@ -1372,7 +1411,9 @@ function TimelineView(props) {
     }, /*#__PURE__*/React.createElement("div", {
       className: "absolute -left-[57px] sm:-left-[73px] top-1 w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-indigo-600 border-4 border-indigo-100 box-content"
     }), /*#__PURE__*/React.createElement("div", {
-      className: "bg-white p-4 rounded-xl border border-slate-400 shadow-sm hover:shadow-md transition-shadow motion-reduce:transition-none flex gap-3 items-start"
+      "data-karaoke-step": idx,
+      "data-karaoke-active": tlAudio && tlAudio.isPlaying && tlAudio.activeGroupKey === 'step:' + idx ? 'true' : undefined,
+      className: `bg-white p-4 rounded-xl border shadow-sm hover:shadow-md transition-shadow motion-reduce:transition-none flex gap-3 items-start ${tlAudio && tlAudio.isPlaying && tlAudio.activeGroupKey === 'step:' + idx ? 'border-amber-400 ring-2 ring-amber-400 bg-amber-50/40' : 'border-slate-400'}`
     }, safeImg && /*#__PURE__*/React.createElement("img", {
       loading: "lazy",
       src: safeImg,
@@ -1401,6 +1442,11 @@ function TimelineView(props) {
       type: "button",
       "data-timeline-listen": idx,
       onClick: () => {
+        var stepStart = tlAudioData.firstIndexByGroup['step:' + idx];
+        if (useTlKaraoke && stepStart !== undefined) {
+          tlAudio.playFrom(stepStart);
+          return;
+        }
         speakTimelineText(visibleStepSpeech(item, idx), false);
       },
       "aria-label": (t('common.listen') || 'Listen') + (studyMaskMode === 'labels' && !revealedSteps.has(idx) ? ': ' + timelinePositionLabel(idx) : item.date ? ': ' + item.date : ''),
@@ -1416,7 +1462,11 @@ function TimelineView(props) {
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, "👁"), " ", _timelineReviewLabel(t, 'timeline.reveal_event', 'Click to reveal what happened at this step')) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
-      className: "text-sm font-medium text-slate-800 leading-relaxed"
+      onClick: () => {
+        var stepStart = tlAudioData.firstIndexByGroup['step:' + idx];
+        if (useTlKaraoke && stepStart !== undefined && !(typeof window !== 'undefined' && window.getSelection && String(window.getSelection()).trim())) tlAudio.playFrom(stepStart);
+      },
+      className: `text-sm font-medium text-slate-800 leading-relaxed${useTlKaraoke && tlAudioData.firstIndexByGroup['step:' + idx] !== undefined ? ' cursor-pointer hover:text-indigo-900' : ''}`
     }, bt(item.event)), item.event_en && /*#__PURE__*/React.createElement("p", _extends({}, _timelineTranslationAttributes(generatedContent), {
       className: "text-xs text-slate-600 italic mt-1"
     }), bt(item.event_en))), (() => {

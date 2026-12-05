@@ -2050,7 +2050,8 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
         secret: 'CanvasSecretToken123456',
         matchmakerUrl: 'wss://alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev/ws',
       });
-      expect(url.startsWith('https://alloflow.dev/app/?')).toBe(true);
+      expect(url.startsWith('https://alloflow.dev/app/#')).toBe(true);
+      expect(new URL(url).search).toBe('');
       expect(url).not.toContain('scf.usercontent.goog');
       expect(url).toContain('liveShare=C4NV5');
     } finally {
@@ -2083,16 +2084,19 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     };
     const fakeFetch = async (urlStr, init = {}) => {
       const u = new URL(urlStr);
-      const role = u.searchParams.get('role');
-      const pid = u.searchParams.get('peerId') || '';
+      // Privacy hardening: HTTP signaling must not leak room/secret/peerId in query strings!
+      expect(u.search).toBe('');
+      const parsedBody = init && init.body ? JSON.parse(String(init.body)) : {};
+      const role = parsedBody.role || u.searchParams.get('role');
+      const pid = parsedBody.peerId || u.searchParams.get('peerId') || '';
       if (u.pathname === '/signal/open') {
         if (role === 'teacher') {
-          return { ok: true, status: 200, json: async () => ({ type: 'welcome', role: 'teacher', hostToken: 'h_canvas', expiresAt: Date.now() + 3600000 }) };
+          return { ok: true, status: 200, json: async () => ({ type: 'welcome', role: 'teacher', hostToken: 'h_canvas', expiresAt: Date.now() + 3600000, sealedSupported: true }) };
         }
         const newPid = 'p_http_' + (++seq);
         studentQueues.set(newPid, []);
         pushToTeacher({ type: 'peer-joined', peerId: newPid });
-        return { ok: true, status: 200, json: async () => ({ type: 'welcome', role: 'student', peerId: newPid }) };
+        return { ok: true, status: 200, json: async () => ({ type: 'welcome', role: 'student', peerId: newPid, sealedSupported: true }) };
       }
       if (u.pathname === '/signal/poll') {
         if (role === 'teacher') {
@@ -2118,7 +2122,8 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
         });
       }
       if (u.pathname === '/signal/send') {
-        const body = JSON.parse(String(init.body || '{}'));
+        const envRaw = parsedBody.envelope !== undefined ? parsedBody.envelope : init.body;
+        const body = typeof envRaw === 'string' ? JSON.parse(envRaw) : envRaw;
         if (role === 'teacher' && body.to) pushToStudent(body.to, { ...body, from: 'teacher' });
         if (role === 'student') pushToTeacher({ ...body, from: pid });
         return { ok: true, status: 200, json: async () => ({ ok: true }) };
@@ -2416,5 +2421,122 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       peers: [{ peerId: 'p1', codename: 'Solar Otter', state: 'open', transport: 'direct', verified: true, handRaised: true, answerCount: 0 }]
     })));
     expect(toasts.some(t => t.msg.includes('Solar Otter') && t.msg.includes('raised a hand'))).toBe(true);
+  });
+
+  it('E2EE-seals WebRTC offers/answers when matchmaker advertises sealedSupported=true (zero plaintext SDP on wire)', async () => {
+    const net = createSimulatedNetwork();
+    class SealedWelcomeWebSocket extends net.FakeWebSocket {
+      constructor(url) {
+        super(url);
+        queueMicrotask(() => {
+          this.onmessage?.({
+            data: JSON.stringify({
+              type: 'welcome',
+              role: this.role,
+              peerId: this.peerId,
+              hostToken: 'hosttok1234567890',
+              expiresAt: Date.now() + 3600_000,
+              sealedSupported: true
+            })
+          });
+        });
+      }
+    }
+
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'E2EE9',
+      secret: 'SealedSignalSecretKey12345',
+      matchmakerUrl: 'wss://signal.alloflow.dev/ws',
+      WebSocketImpl: SealedWelcomeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      encodePack: async (obj) => JSON.stringify(obj),
+      persistSession: false
+    });
+    await hub.start();
+    await new Promise(r => setTimeout(r, 30));
+
+    const received = [];
+    const student = LS.createLiveShareStudentClient({
+      code: 'E2EE9',
+      secret: 'SealedSignalSecretKey12345',
+      codename: 'Cipher Lynx',
+      matchmakerUrl: 'wss://signal.alloflow.dev/ws',
+      WebSocketImpl: SealedWelcomeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      decodePack: async (s) => JSON.parse(s),
+      onResource: (item) => received.push(item)
+    });
+    student.connect();
+    await new Promise(r => setTimeout(r, 120));
+
+    expect(student.getSnapshot().status).toBe('connected');
+    expect(net.signalLog.length).toBeGreaterThanOrEqual(2);
+    const nonBye = net.signalLog.map(entry => JSON.parse(entry.raw)).filter(m => m.type !== 'bye' && m.type !== 'ping');
+    expect(nonBye.length).toBeGreaterThanOrEqual(2);
+    expect(nonBye.every(m => m.type === 'sealed' && typeof m.ct === 'string' && typeof m.iv === 'string')).toBe(true);
+    // Zero plaintext SDP or local IP ever crossed the matchmaker!
+    for (const entry of net.signalLog) {
+      expect(entry.raw).not.toContain('v=0');
+      expect(entry.raw).not.toContain('127.0.0.1');
+      expect(entry.raw).not.toContain('Cipher Lynx');
+    }
+
+    hub.endSession();
+    student.disconnect();
+  });
+
+  it('honors ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER policy toggle and renders self-host & privacy disclosure links', () => {
+    const prevGlobal = window.__alloDisableDefaultMatchmaker;
+    const prevAlloGlobal = window.ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER;
+    const prevCustom = window.__alloLiveShareMatchmakerUrl;
+    try {
+      delete window.__alloDisableDefaultMatchmaker;
+      delete window.ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER;
+      delete window.__alloLiveShareMatchmakerUrl;
+      localStorage.removeItem('alloflow_disable_default_matchmaker');
+      localStorage.removeItem('alloflow_live_share_matchmaker_url');
+
+      expect(LS.isDefaultMatchmakerDisabled()).toBe(false);
+      expect(LS.getStoredLiveShareMatchmakerUrl()).toContain('alloflow-live-share-matchmaker');
+
+      // Enabling district policy strips even a previously cached default community URL
+      localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev/ws');
+      window.__alloDisableDefaultMatchmaker = true;
+      expect(LS.isDefaultMatchmakerDisabled()).toBe(true);
+      expect(LS.getStoredLiveShareMatchmakerUrl()).toBe('');
+
+      // District-owned custom matchmaker URL still works under policy lock
+      window.__alloLiveShareMatchmakerUrl = 'wss://signal.mydistrict.org/ws';
+      expect(LS.getStoredLiveShareMatchmakerUrl()).toBe('wss://signal.mydistrict.org/ws');
+
+      // UI shows managed policy notice, 1-click deploy link, privacy brief link, and blocks starting without a custom URL
+      delete window.__alloLiveShareMatchmakerUrl;
+      const toasts = [];
+      const createHub = vi.fn();
+      act(() => {
+        root.render(React.createElement(LS.LiveSharePanel, {
+          isOpen: true,
+          onClose: () => {},
+          addToast: (msg, type) => toasts.push({ msg, type }),
+          createHub,
+        }));
+      });
+      expect(host.querySelector('[data-live-share-policy-notice]')).toBeTruthy();
+      expect(host.querySelector('[data-live-share-deploy-worker-link]')?.getAttribute('href')).toContain('deploy.workers.cloudflare.com');
+      expect(host.querySelector('[data-live-share-privacy-doc-link]')?.getAttribute('href')).toContain('PRIVACY_ARCHITECTURE.md');
+
+      act(() => { host.querySelector('[data-live-share-start]').click(); });
+      expect(createHub).not.toHaveBeenCalled();
+      expect(toasts.some(t => /district policy disables/i.test(t.msg))).toBe(true);
+    } finally {
+      if (prevGlobal === undefined) delete window.__alloDisableDefaultMatchmaker;
+      else window.__alloDisableDefaultMatchmaker = prevGlobal;
+      if (prevAlloGlobal === undefined) delete window.ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER;
+      else window.ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER = prevAlloGlobal;
+      if (prevCustom === undefined) delete window.__alloLiveShareMatchmakerUrl;
+      else window.__alloLiveShareMatchmakerUrl = prevCustom;
+      localStorage.removeItem('alloflow_disable_default_matchmaker');
+      localStorage.removeItem('alloflow_live_share_matchmaker_url');
+    }
   });
 });

@@ -75,7 +75,16 @@ const resolvePersonaSpeakingChar = (personaState, activeSpeaker, speakerName) =>
     (c) => String(c?.name || "").trim().toLocaleLowerCase() === normalizedSpeakerName
   ) || personaState.selectedCharacters.find((c) => c.voice === activeSpeaker) : personaState.selectedCharacter;
 };
-const READ_ALOUD_STORE_CONTENT_IDS = /* @__PURE__ */ new Set(["simplified-main", "faq-active", "anchor-chart-active"]);
+const READ_ALOUD_STORE_CONTENT_IDS = /* @__PURE__ */ new Set([
+  "simplified-main",
+  "faq-active",
+  "anchor-chart-active",
+  "dbq-active",
+  "lesson-plan-active",
+  "note-taking-active",
+  "outline-active",
+  "timeline-active"
+]);
 const READ_ALOUD_SOURCE_PANE_ID = "simplified-source";
 const readAloudScriptFormat = (item, fallback) => {
   if (item && item.instructionalText && item.instructionalText.form === "same-text-supported") return "";
@@ -1400,14 +1409,16 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
     isSystemAudioActiveRef.current = false;
     return;
   }
-  const _looksLikeTranslationKey = isUiSpeech && !text.includes(" ") && text.length < 100;
-  const effectiveText = (_looksLikeTranslationKey ? t(text) : text) || text;
+  const _isKaraokeResourceContentId = !!contentId && (contentId === "dbq-active" || contentId === "lesson-plan-active" || contentId === "note-taking-active" || contentId === "outline-active" || contentId === "timeline-active");
+  const _textIsArray = Array.isArray(text);
+  const _looksLikeTranslationKey = !_textIsArray && typeof text === "string" && isUiSpeech && !text.includes(" ") && text.length < 100;
+  const effectiveText = _textIsArray ? "" : (_looksLikeTranslationKey ? t(text) : text) || text;
   const handleSpeakTtsConfig = _pkReadTtsConfig();
   if (handleSpeakTtsConfig.provider === "off") {
     playbackRuntime.cleanup();
     return;
   }
-  const _isSequenceRead = !!contentId && (contentId === "simplified-main" || contentId === READ_ALOUD_SOURCE_PANE_ID || contentId === "adventure-active" || contentId === "faq-active" || contentId === "anchor-chart-active" || contentId.startsWith("persona-message-"));
+  const _isSequenceRead = !!contentId && (contentId === "simplified-main" || contentId === READ_ALOUD_SOURCE_PANE_ID || contentId === "adventure-active" || contentId === "faq-active" || contentId === "anchor-chart-active" || _isKaraokeResourceContentId || contentId.startsWith("persona-message-"));
   if (!_isSequenceRead && !sanitizeTtsText(effectiveText).replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{P}\p{S}\s]/gu, "")) {
     isPlayingRef.current = false;
     isSystemAudioActiveRef.current = false;
@@ -1415,7 +1426,7 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
     setPlayingContentId(null);
     return;
   }
-  if (text && text.includes(" ") && text.length < 50 && !isSystemAudioActiveRef.current && !_isCanvasEnv) {
+  if (typeof text === "string" && text.includes(" ") && text.length < 50 && !isSystemAudioActiveRef.current && !_isCanvasEnv) {
     const parts = text.split(" ").map((w) => w.trim().replace(/[^a-zA-Z]/g, "")).filter((w) => w.length > 2);
     if (parts.length > 1 && parts.length < 5) {
       parts.forEach((part) => {
@@ -1460,17 +1471,17 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
       return;
     }
   }
-  if (contentId && (contentId === "simplified-main" || contentId === READ_ALOUD_SOURCE_PANE_ID || contentId === "adventure-active" || contentId === "faq-active" || contentId === "anchor-chart-active" || contentId.startsWith("persona-message-"))) {
+  if (_isSequenceRead) {
     let cleanSentences = [];
     let sourceSentenceCount = null;
     const isTable = (p) => p.trim().startsWith("|") || p.includes("\n|");
-    const parts = getSideBySideContent(effectiveText);
+    const parts = !_textIsArray ? getSideBySideContent(effectiveText) : null;
     if (parts) {
       const sourceSentences = parts.source.flatMap((p) => isTable(p) ? [] : splitTextToSentences(p));
       const targetSentences = parts.target.flatMap((p) => isTable(p) ? [] : splitTextToSentences(p));
       sourceSentenceCount = sourceSentences.length;
       cleanSentences = [...sourceSentences, ...targetSentences];
-    } else {
+    } else if (!_textIsArray) {
       cleanSentences = effectiveText.split(/\n{2,}/).flatMap((p) => isTable(p) ? [] : splitTextToSentences(p));
     }
     if (contentId === "adventure-active" && adventureState.currentScene && adventureState.currentScene.options) {
@@ -1522,6 +1533,14 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
       } else {
         cleanSentences = effectiveText.split(/\n{2,}/).flatMap((s) => splitTextToSentences(s)).filter((s) => s.trim());
       }
+    } else if (_isKaraokeResourceContentId) {
+      sourceSentenceCount = null;
+      if (_textIsArray && text.length > 0) {
+        cleanSentences = text.filter((u) => u && (typeof u === "string" ? u.trim() : String(u.text || "").trim()));
+      } else {
+        const enumerated = enumerateKaraokeResourceSegments(generatedContent, { language: primarySpeechLanguage });
+        cleanSentences = enumerated.length > 0 ? enumerated : String(effectiveText || "").split(/\n{2,}/).flatMap((s) => splitTextToSentences(s)).filter((s) => s.trim());
+      }
     } else if (contentId.startsWith("persona-message-")) {
       mode = "persona";
       const msgIdx = parseInt(contentId.replace("persona-message-", ""), 10);
@@ -1570,7 +1589,7 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
       } else {
         cleanSentences = createReadAloudDescriptors(cleanSentences, {
           language: primarySpeechLanguage,
-          scope: contentId === "faq-active" ? "faq" : contentId === "anchor-chart-active" ? "anchor-chart" : "body",
+          scope: _isKaraokeResourceContentId ? contentId.replace(/-active$/, "") : contentId === "faq-active" ? "faq" : contentId === "anchor-chart-active" ? "anchor-chart" : "body",
           occurrenceByText
         });
       }
@@ -4986,8 +5005,596 @@ ${chunkTextWithGlobalCitations}`;
     sources: globalSources
   };
 };
+const _krTextVal = (value) => {
+  if (typeof value === "string" || typeof value === "number") return String(value).trim();
+  if (Array.isArray(value)) return value.map(_krTextVal).filter(Boolean).join(". ");
+  if (value && typeof value === "object") {
+    const key = ["en", "text", "statement", "studentTask", "activity", "instructions", "steps", "description", "title", "label", "name", "item"].find(
+      (k) => typeof value[k] === "string" || typeof value[k] === "number" || value[k] && typeof value[k] === "object"
+    );
+    return key ? _krTextVal(value[key]) : "";
+  }
+  return "";
+};
+const _krSplitSentences = (part, customSplit) => {
+  const raw = String(part || "").replace(/\s+/g, " ").trim();
+  if (!raw) return [];
+  if (typeof customSplit === "function") {
+    try {
+      const res = customSplit(raw);
+      if (Array.isArray(res) && res.length) return res.map((s) => String(s || "").trim()).filter(Boolean);
+    } catch (_) {
+    }
+  }
+  try {
+    const KS = typeof window !== "undefined" && window.AlloModules && window.AlloModules.KaraokeAudioStore;
+    if (KS && typeof KS.splitSentences === "function") {
+      const res = KS.splitSentences(raw);
+      if (Array.isArray(res) && res.length) return res.map((s) => String(s || "").trim()).filter(Boolean);
+    }
+  } catch (_) {
+  }
+  const matches = raw.match(/[^.!?]+(?:[.!?]+|$)/g);
+  return (matches || [raw]).map((s) => s.trim()).filter(Boolean);
+};
+const buildKaraokeResourceEntries = (parts, options = {}) => {
+  const language = String(options.language || "English").trim() || "English";
+  const customSplit = options.splitPart;
+  const entries = [];
+  const seenCounts = /* @__PURE__ */ new Map();
+  const firstIndexByGroup = {};
+  const entriesByGroup = {};
+  (Array.isArray(parts) ? parts : []).forEach((part, partIdx) => {
+    if (!part) return;
+    const text = typeof part === "string" ? part : String(part.text || "");
+    const clean = text.replace(/\s+/g, " ").trim();
+    if (!clean || clean.startsWith("|") || clean.includes("\n|")) return;
+    const prefix = typeof part === "object" && part.prefix ? String(part.prefix) : "part/" + partIdx;
+    const groupKey = typeof part === "object" && part.groupKey != null ? String(part.groupKey) : prefix;
+    const label = typeof part === "object" && part.label ? String(part.label) : "";
+    const partLang = typeof part === "object" && part.language ? String(part.language) : language;
+    const sentences2 = _krSplitSentences(clean, customSplit);
+    sentences2.forEach((sentence, sIdx) => {
+      const spoken = sanitizeTtsText(sentence);
+      if (!spoken) return;
+      const normKey = spoken.toLowerCase().replace(/\s+/g, " ").trim();
+      const occ = seenCounts.get(normKey) || 0;
+      seenCounts.set(normKey, occ + 1);
+      const idx = entries.length;
+      const entry = {
+        index: idx,
+        segmentId: prefix + "/" + sIdx,
+        scopeId: "main",
+        text: sentence,
+        spokenText: spoken,
+        language: partLang,
+        occurrence: occ,
+        groupKey,
+        label
+      };
+      entries.push(entry);
+      if (firstIndexByGroup[groupKey] === void 0) firstIndexByGroup[groupKey] = idx;
+      if (!entriesByGroup[groupKey]) entriesByGroup[groupKey] = [];
+      entriesByGroup[groupKey].push(entry);
+    });
+  });
+  const sentences = entries.map((e) => ({
+    text: e.text,
+    segmentId: e.segmentId,
+    scopeId: e.scopeId,
+    language: e.language,
+    occurrence: e.occurrence
+  }));
+  return { entries, sentences, firstIndexByGroup, entriesByGroup };
+};
+const collectKaraokeResourceParts = (resource, options = {}) => {
+  if (!resource || typeof resource !== "object") return [];
+  const type = String(resource.type || "").toLowerCase();
+  const d = resource.data && typeof resource.data === "object" ? resource.data : {};
+  const parts = [];
+  const push = (prefix, value, groupKey, label) => {
+    const txt = _krTextVal(value);
+    if (txt) parts.push({ prefix, text: txt, groupKey: groupKey || prefix, label: label || "" });
+  };
+  if (type === "dbq") {
+    push("dbq/title", d.title || resource.title, "header", "Title");
+    push("dbq/eq", d.essentialQuestion, "eq", "Essential Question");
+    push("dbq/bg", d.background || d.historicalContext, "bg", "Background");
+    const docs = Array.isArray(d.documents) ? d.documents : [];
+    const usedIds = /* @__PURE__ */ new Set();
+    docs.forEach((doc, i) => {
+      if (!doc || typeof doc !== "object") return;
+      let rawId = doc.id == null ? "" : String(doc.id).trim();
+      if (!rawId || usedIds.has(rawId)) rawId = String.fromCharCode(65 + i % 26) + (i >= 26 ? Math.floor(i / 26) + 1 : "");
+      usedIds.add(rawId);
+      const gKey = "doc:" + rawId;
+      const docLabel = doc.title || "Document " + rawId;
+      push("dbq/doc/" + i + "/title", doc.title, gKey + ":title", docLabel);
+      push("dbq/doc/" + i + "/source", doc.source || doc.attribution, gKey + ":source", docLabel);
+      push("dbq/doc/" + i + "/excerpt", doc.excerpt || doc.text || doc.content, gKey + ":excerpt", docLabel);
+      const sqs = Array.isArray(doc.sourcingQuestions) ? doc.sourcingQuestions : [];
+      sqs.forEach((q, qi) => push("dbq/doc/" + i + "/sq/" + qi, q, gKey + ":sq:" + qi, docLabel + " Sourcing Question"));
+      const aqs = Array.isArray(doc.analysisQuestions) ? doc.analysisQuestions : [];
+      aqs.forEach((q, qi) => push("dbq/doc/" + i + "/aq/" + qi, q, gKey + ":aq:" + qi, docLabel + " Analysis Question"));
+      const gqs = Array.isArray(doc.guidingQuestions) ? doc.guidingQuestions : doc.guidingQuestion ? [doc.guidingQuestion] : [];
+      gqs.forEach((q, qi) => push("dbq/doc/" + i + "/gq/" + qi, q, gKey + ":gq:" + qi, docLabel + " Question"));
+    });
+    push("dbq/essay", d.synthesisPrompt || d.essayPrompt || d.prompt, "essay", "Essay Prompt");
+    push("dbq/thesis", d.thesisStarter, "thesis", "Thesis Starter");
+    return parts;
+  }
+  if (type === "lesson-plan") {
+    const studentOnly = options.audienceView === true;
+    const mode = resource.config && resource.config.generationInputs ? resource.config.generationInputs.mode : "";
+    push("lp/title", d.title || resource.title, "header", "Title");
+    push("lp/eq", d.essentialQuestion, "eq", "Essential Question");
+    const objs = Array.isArray(d.objectives) ? d.objectives : d.objectives ? [d.objectives] : [];
+    objs.forEach((o, i) => push("lp/obj/" + i, o, "obj:" + i, "Objective " + (i + 1)));
+    const acts = Array.isArray(d.activities) ? d.activities : d.activities ? [d.activities] : [];
+    acts.forEach((a, i) => push("lp/act/" + i, a, "act:" + i, "Activity " + (i + 1)));
+    const criteria = Array.isArray(d.successCriteria) ? d.successCriteria : d.successCriteria ? [d.successCriteria] : [];
+    criteria.forEach((c, i) => push("lp/crit/" + i, c && typeof c === "object" && "statement" in c ? c.statement : c, "crit:" + i, "Success Criterion " + (i + 1)));
+    const includeNarrative = !studentOnly || mode === "study" || mode === "family";
+    if (includeNarrative) {
+      ["hook", "directInstruction", "guidedPractice", "independentPractice", "closure"].forEach((field) => {
+        push("lp/" + field, d[field], field, field);
+      });
+      if (Array.isArray(d.extensions)) {
+        d.extensions.forEach((ext, i) => {
+          if (typeof ext === "string") {
+            push("lp/ext/" + i, ext, "ext:" + i, "Extension " + (i + 1));
+          } else if (ext && typeof ext === "object") {
+            const combined = [_krTextVal(ext.title), _krTextVal(ext.description)].filter(Boolean).join(". ");
+            push("lp/ext/" + i, combined, "ext:" + i, "Extension " + (i + 1));
+          }
+        });
+      } else if (d.extensions) {
+        push("lp/extensions", d.extensions, "extensions", "Extensions");
+      }
+    }
+    return parts;
+  }
+  if (type === "note-taking") {
+    const maskBlanks = options.maskBlanks === true;
+    push("nt/title", d.title || resource.title, "header", "Title");
+    push("nt/topic", d.topic, "header", "Topic");
+    if (Array.isArray(d.cues)) {
+      const notesArr = Array.isArray(d.notes) ? d.notes : [];
+      d.cues.forEach((c, i) => {
+        const cueTxt = typeof c === "string" ? c : c && (c.text || c.cue || c.question || c.prompt) || "";
+        if (cueTxt) push("nt/cue/" + i, cueTxt, "cue:" + i, "Cue " + (i + 1));
+        if (c && c.guidance) push("nt/cue/" + i + "/guide", c.guidance, "cue:" + i, "Guidance " + (i + 1));
+        const noteObj = notesArr[i];
+        const noteTxt = typeof noteObj === "string" ? noteObj : noteObj && noteObj.text || "";
+        if (!maskBlanks && noteTxt) push("nt/note/" + i, noteTxt, "note:" + i, "Note " + (i + 1));
+      });
+    }
+    if (d.summaryPrompt) push("nt/summaryPrompt", d.summaryPrompt, "summary", "Summary Prompt");
+    if (d.summary) push("nt/summary", d.summary, "summary", "Summary");
+    if (Array.isArray(d.blanks)) {
+      d.blanks.forEach((b, i) => {
+        if (!b) return;
+        const stem = typeof b === "string" ? b : [b.before || b.prefix || "", maskBlanks ? "blank" : b.answer || "blank", b.after || b.suffix || ""].join(" ").trim();
+        const full = stem || (b.sentence ? String(b.sentence).replace(/_{2,}|\[\s*blank\s*\]/gi, "blank") : "");
+        push("nt/blank/" + i, full, "blank:" + i, "Item " + (i + 1));
+      });
+    }
+    if (d.notesExtra) push("nt/notesExtra", d.notesExtra, "notesExtra", "My Own Notes");
+    if (Array.isArray(d.entries)) {
+      d.entries.forEach((en, i) => {
+        if (!en) return;
+        push("nt/entry/" + i, en.quote || en.excerpt || en.prompt || en.question || (typeof en === "string" ? en : ""), "entry:" + i, "Entry " + (i + 1));
+        if (en.response) push("nt/entry/" + i + "/resp", en.response, "entry:" + i, "Response " + (i + 1));
+      });
+    }
+    if (Array.isArray(d.pairs)) {
+      d.pairs.forEach((p, i) => {
+        if (!p) return;
+        push("nt/pair/" + i + "/q", p.question || p.prompt || "", "pair:" + i, "Question " + (i + 1));
+        if (!maskBlanks && p.answer) push("nt/pair/" + i + "/a", p.answer, "pair:" + i, "Answer " + (i + 1));
+      });
+    }
+    if (Array.isArray(d.questions)) {
+      d.questions.forEach((q, i) => {
+        if (!q) return;
+        push("nt/q/" + i, q.question || q.prompt || (typeof q === "string" ? q : ""), "q:" + i, "Question " + (i + 1));
+        if (!maskBlanks && q.answer) push("nt/q/" + i + "/a", q.answer, "q:" + i, "Answer " + (i + 1));
+      });
+    }
+    if (Array.isArray(d.prompts)) {
+      d.prompts.forEach((p, i) => {
+        if (!p) return;
+        push("nt/prompt/" + i, p.prompt || p.question || p.label || (typeof p === "string" ? p : ""), "prompt:" + i, "Prompt " + (i + 1));
+      });
+    }
+    if (d.favoriteLine) push("nt/rr/fav", d.favoriteLine, "rr:fav", "Favorite Line");
+    if (d.thinkings) push("nt/rr/think", d.thinkings, "rr:think", "Thinking");
+    if (d.connection && d.connection.text) push("nt/rr/conn", d.connection.text, "rr:conn", "Connection");
+    ["question", "hypothesis", "materials", "procedure", "data", "analysis", "analysisPrompt", "conclusion", "conclusionPrompt", "connections"].forEach((f) => {
+      if (d[f]) push("nt/lab/" + f, d[f], "lab:" + f, f);
+    });
+    return parts;
+  }
+  if (type === "outline") {
+    push("outline/main", d.main || resource.title, "main", "Main Topic");
+    const branches = Array.isArray(d.branches) ? d.branches : [];
+    branches.forEach((b, bi) => {
+      if (!b || typeof b !== "object") return;
+      push("outline/branch/" + bi + "/title", b.title, "branch:" + bi, b.title || "Section " + (bi + 1));
+      const items = Array.isArray(b.items) ? b.items : [];
+      items.forEach((it, ii) => {
+        push("outline/branch/" + bi + "/item/" + ii, it, "branch:" + bi + ":item:" + ii, b.title || "Item " + (ii + 1));
+      });
+    });
+    return parts;
+  }
+  if (type === "timeline") {
+    const list = Array.isArray(d) ? d : Array.isArray(d.items) ? d.items : Array.isArray(d.events) ? d.events : [];
+    if (resource.title) push("timeline/title", resource.title, "header", "Title");
+    list.forEach((item, idx) => {
+      if (!item || typeof item !== "object") return;
+      const gKey = "step:" + idx;
+      const heading = [item.date, item.event || item.title].filter(Boolean).join(": ");
+      push("timeline/step/" + idx + "/head", heading, gKey, heading || "Step " + (idx + 1));
+      push("timeline/step/" + idx + "/desc", item.description || item.details || item.summary || item.significance, gKey, heading || "Step " + (idx + 1));
+    });
+    return parts;
+  }
+  return parts;
+};
+const enumerateKaraokeResourceSegments = (resource, options = {}) => {
+  const parts = collectKaraokeResourceParts(resource, options);
+  return buildKaraokeResourceEntries(parts, options).sentences;
+};
+const useKaraokeResourceAudio = ({
+  contentId,
+  entries = [],
+  language = "English",
+  handleSpeak: handleSpeak2,
+  isPlaying = false,
+  playingContentId = null,
+  playbackState = null,
+  stopPlayback,
+  selectedVoice = "",
+  voiceSpeed = 1
+}) => {
+  const [audioTick, setAudioTick] = React.useState(0);
+  const [localPlaying, setLocalPlaying] = React.useState(false);
+  const [localActiveIdx, setLocalActiveIdx] = React.useState(-1);
+  const [prep, setPrep] = React.useState({ busy: false, done: 0, total: 0, error: "" });
+  const [regenSegId, setRegenSegId] = React.useState(null);
+  const mountedRef = React.useRef(true);
+  const localTokenRef = React.useRef(0);
+  React.useEffect(() => {
+    mountedRef.current = true;
+    const bump = () => {
+      if (mountedRef.current) setAudioTick((v) => v + 1);
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("alloflow:karaoke-audio-updated", bump);
+    }
+    return () => {
+      mountedRef.current = false;
+      localTokenRef.current += 1;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("alloflow:karaoke-audio-updated", bump);
+      }
+    };
+  }, []);
+  const sentences = React.useMemo(() => entries.map((e) => ({
+    text: e.text,
+    segmentId: e.segmentId,
+    scopeId: e.scopeId || "main",
+    language: e.language || language,
+    occurrence: e.occurrence || 0
+  })), [entries, language]);
+  const hostPlaying = Boolean(isPlaying && playingContentId === contentId);
+  const activePlaying = typeof handleSpeak2 === "function" ? hostPlaying : localPlaying;
+  const hostIdx = hostPlaying && playbackState ? typeof playbackState.currentIdx === "number" ? playbackState.currentIdx : typeof playbackState.sentenceIdx === "number" ? playbackState.sentenceIdx : -1 : -1;
+  const activeIdx = typeof handleSpeak2 === "function" ? hostIdx : localPlaying ? localActiveIdx : -1;
+  const activeGroupKey = activeIdx >= 0 && entries[activeIdx] ? entries[activeIdx].groupKey : null;
+  const audioProfile = React.useMemo(() => ({
+    voice: selectedVoice || (typeof window !== "undefined" ? window.__alloSelectedVoice : "") || "Kore",
+    speed: Number(voiceSpeed) || 1,
+    synthesisRate: Number(voiceSpeed) || 1,
+    language,
+    voiceResolverVersion: 2
+  }), [selectedVoice, voiceSpeed, language]);
+  const isEntryReady = React.useCallback((entry) => {
+    void audioTick;
+    if (!entry || typeof window === "undefined") return false;
+    try {
+      if (typeof window.__alloInspectReadAloudAudio === "function") {
+        const res = window.__alloInspectReadAloudAudio(entry.text, "reference", {
+          occurrence: entry.occurrence || 0,
+          profile: audioProfile
+        });
+        if (res && res.status === "ready") return true;
+      }
+      const store = window.AlloModules && window.AlloModules.KaraokeAudioStore && window.AlloModules.KaraokeAudioStore.current;
+      if (!store) return false;
+      if (typeof store.getCompatible === "function") {
+        return Boolean(store.getCompatible(entry.text, Object.assign({}, audioProfile, { occurrence: entry.occurrence || 0 })));
+      }
+      return Boolean(typeof store.get === "function" && store.get(entry.text));
+    } catch (_) {
+      return false;
+    }
+  }, [audioTick, audioProfile]);
+  const readyCount = React.useMemo(() => {
+    void audioTick;
+    let n = 0;
+    for (let i = 0; i < entries.length; i += 1) {
+      if (isEntryReady(entries[i])) n += 1;
+    }
+    return n;
+  }, [entries, isEntryReady, audioTick]);
+  const stop = React.useCallback(() => {
+    localTokenRef.current += 1;
+    if (typeof stopPlayback === "function") {
+      try {
+        stopPlayback();
+      } catch (_) {
+      }
+    }
+    if (typeof window !== "undefined") {
+      try {
+        if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") window.AlloSpeechPlayer.stop();
+      } catch (_) {
+      }
+      try {
+        if (window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") window.speechSynthesis.cancel();
+      } catch (_) {
+      }
+    }
+    if (mountedRef.current) {
+      setLocalPlaying(false);
+      setLocalActiveIdx(-1);
+    }
+  }, [stopPlayback]);
+  const playFrom = React.useCallback((startIndex = 0) => {
+    if (!sentences.length) return;
+    const safeStart = Math.max(0, Math.min(sentences.length - 1, Number(startIndex) || 0));
+    if (typeof handleSpeak2 === "function") {
+      handleSpeak2(sentences, contentId, safeStart, true, language);
+      return;
+    }
+    const token = ++localTokenRef.current;
+    const player = typeof window !== "undefined" ? window.AlloSpeechPlayer : null;
+    if (player && typeof player.stop === "function") {
+      try {
+        player.stop();
+      } catch (_) {
+      }
+    }
+    const combined = sentences.slice(safeStart).map((s) => s.text).join(" ");
+    if (!combined.trim()) return;
+    setLocalPlaying(true);
+    setLocalActiveIdx(safeStart);
+    if (player && typeof player.speak === "function") {
+      const opts = language && language !== "English" ? { language } : void 0;
+      Promise.resolve(opts ? player.speak(combined, opts) : player.speak(combined)).catch(() => {
+      }).finally(() => {
+        if (mountedRef.current && localTokenRef.current === token) {
+          setLocalPlaying(false);
+          setLocalActiveIdx(-1);
+        }
+      });
+    } else if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(combined);
+        u.onend = u.onerror = () => {
+          if (mountedRef.current && localTokenRef.current === token) {
+            setLocalPlaying(false);
+            setLocalActiveIdx(-1);
+          }
+        };
+        window.speechSynthesis.speak(u);
+      } catch (_) {
+        if (mountedRef.current && localTokenRef.current === token) {
+          setLocalPlaying(false);
+          setLocalActiveIdx(-1);
+        }
+      }
+    }
+  }, [sentences, contentId, handleSpeak2, language]);
+  const togglePlayAll = React.useCallback(() => {
+    if (activePlaying) {
+      stop();
+    } else {
+      playFrom(0);
+    }
+  }, [activePlaying, stop, playFrom]);
+  const saveAllAudio = React.useCallback(async () => {
+    if (prep.busy || !sentences.length || typeof window === "undefined" || typeof window.__alloPrepareReadAloud !== "function") return;
+    setPrep({ busy: true, done: 0, total: sentences.length, error: "" });
+    try {
+      await window.__alloPrepareReadAloud(sentences, (done, total) => {
+        if (mountedRef.current) setPrep({ busy: true, done, total: total || sentences.length, error: "" });
+      });
+      if (mountedRef.current) {
+        setPrep({ busy: false, done: sentences.length, total: sentences.length, error: "" });
+        setAudioTick((v) => v + 1);
+      }
+    } catch (_) {
+      if (mountedRef.current) setPrep({ busy: false, done: 0, total: sentences.length, error: "failed" });
+    }
+  }, [prep.busy, sentences]);
+  const regenerateEntry = React.useCallback(async (entry) => {
+    if (!entry || regenSegId || prep.busy || typeof window === "undefined" || typeof window.__alloRegenerateSentenceAudio !== "function") return;
+    setRegenSegId(entry.segmentId);
+    try {
+      await window.__alloRegenerateSentenceAudio(entry, { occurrence: entry.occurrence || 0, profile: audioProfile });
+      if (mountedRef.current) setAudioTick((v) => v + 1);
+    } finally {
+      if (mountedRef.current) setRegenSegId(null);
+    }
+  }, [regenSegId, prep.busy, audioProfile]);
+  return {
+    entries,
+    sentences,
+    isPlaying: activePlaying,
+    activeIdx,
+    activeGroupKey,
+    readyCount,
+    totalCount: entries.length,
+    prep,
+    regenSegId,
+    isEntryReady,
+    playFrom,
+    stop,
+    togglePlayAll,
+    saveAllAudio,
+    regenerateEntry
+  };
+};
+const KaraokeAudioControls = ({
+  audio,
+  isTeacherMode = false,
+  t,
+  hidePlayButton = false,
+  className = ""
+}) => {
+  const [showEditor, setShowEditor] = React.useState(false);
+  if (!audio || !audio.totalCount) return null;
+  const say = (key, fallback) => {
+    const v = typeof t === "function" ? t(key) : "";
+    return typeof v === "string" && v.trim() && v !== key ? v : fallback;
+  };
+  const canSave = Boolean(isTeacherMode && typeof window !== "undefined" && typeof window.__alloPrepareReadAloud === "function");
+  const canRegen = Boolean(isTeacherMode && typeof window !== "undefined" && typeof window.__alloRegenerateSentenceAudio === "function");
+  if (hidePlayButton && !canSave && !canRegen) return null;
+  return React.createElement(
+    "div",
+    {
+      "data-karaoke-audio-bar": "true",
+      className: "print:hidden inline-flex flex-wrap items-center gap-2 " + className
+    },
+    !hidePlayButton && React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-karaoke-play-all": "true",
+        "aria-pressed": audio.isPlaying,
+        onClick: audio.togglePlayAll,
+        className: "min-h-11 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 " + (audio.isPlaying ? "bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200" : "bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100")
+      },
+      React.createElement("span", { "aria-hidden": "true" }, audio.isPlaying ? "\u23F9" : "\u25B6"),
+      audio.isPlaying ? say("common.stop_reading", "Stop") : say("common.read_aloud", "Read aloud")
+    ),
+    canSave && React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-karaoke-save-audio": "true",
+        disabled: audio.prep.busy,
+        "aria-busy": audio.prep.busy || void 0,
+        onClick: audio.saveAllAudio,
+        className: "min-h-11 inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+        title: say("common.save_audio_title", "Save read-aloud audio clips with this resource")
+      },
+      React.createElement("span", { "aria-hidden": "true" }, "\u{1F4BE}"),
+      audio.prep.busy ? `${say("common.saving_audio", "Saving\u2026")} ${audio.prep.done}/${audio.prep.total}` : `${say("common.save_audio", "Save audio")} (${audio.readyCount}/${audio.totalCount})`
+    ),
+    canRegen && React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-karaoke-edit-audio-toggle": "true",
+        "aria-expanded": showEditor,
+        onClick: () => setShowEditor((v) => !v),
+        className: "min-h-11 inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      },
+      React.createElement("span", { "aria-hidden": "true" }, "\u270F\uFE0F"),
+      say("common.edit_audio", "Edit audio")
+    ),
+    showEditor && canRegen && React.createElement(
+      "div",
+      {
+        "data-karaoke-edit-audio-panel": "true",
+        className: "w-full mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5 max-h-64 overflow-y-auto"
+      },
+      audio.entries.map((entry) => {
+        const isActive = audio.activeIdx === entry.index;
+        const isBusy = audio.regenSegId === entry.segmentId;
+        const ready = audio.isEntryReady(entry);
+        return React.createElement(
+          "div",
+          {
+            key: entry.segmentId,
+            className: "flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs " + (isActive ? "border-amber-400 bg-amber-50 font-semibold" : "border-slate-200 bg-white")
+          },
+          React.createElement("button", {
+            type: "button",
+            onClick: () => audio.playFrom(entry.index),
+            className: "min-h-9 flex-1 text-left text-slate-800 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded"
+          }, (ready ? "\u2713 " : "") + entry.text),
+          React.createElement("button", {
+            type: "button",
+            "data-karaoke-regen-seg": entry.segmentId,
+            disabled: Boolean(audio.regenSegId) || audio.prep.busy,
+            onClick: () => audio.regenerateEntry(entry),
+            className: "min-h-9 shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+          }, isBusy ? "\u2026" : say("common.regenerate_audio", "Regenerate"))
+        );
+      })
+    )
+  );
+};
+const KaraokeSentenceText = ({
+  entries = [],
+  activeIdx = -1,
+  onPlayFrom,
+  className = "",
+  fallbackText = ""
+}) => {
+  if (!entries || !entries.length) return fallbackText || null;
+  return React.createElement(
+    "span",
+    { className },
+    entries.map((entry, idx) => {
+      const isActive = activeIdx === entry.index;
+      return React.createElement(
+        React.Fragment,
+        { key: entry.segmentId },
+        idx > 0 ? " " : "",
+        React.createElement("span", {
+          role: "button",
+          tabIndex: 0,
+          "data-karaoke-sentence": entry.index,
+          "data-karaoke-active": isActive ? "true" : void 0,
+          onClick: (e) => {
+            if (typeof window !== "undefined" && window.getSelection && String(window.getSelection()).trim()) return;
+            e.stopPropagation();
+            if (typeof onPlayFrom === "function") onPlayFrom(entry.index);
+          },
+          onKeyDown: (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              e.stopPropagation();
+              if (typeof onPlayFrom === "function") onPlayFrom(entry.index);
+            }
+          },
+          className: "cursor-pointer rounded px-0.5 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 " + (isActive ? "bg-amber-200 text-slate-950 font-semibold ring-1 ring-amber-400" : "hover:bg-indigo-100/70")
+        }, entry.text)
+      );
+    })
+  );
+};
+const KaraokeResourceReadAloud = {
+  READ_ALOUD_STORE_CONTENT_IDS,
+  buildEntries: buildKaraokeResourceEntries,
+  collectParts: collectKaraokeResourceParts,
+  enumerateSegments: enumerateKaraokeResourceSegments,
+  useKaraokeResourceAudio,
+  KaraokeAudioControls,
+  KaraokeSentenceText
+};
 window.AlloModules = window.AlloModules || {};
+window.AlloModules.KaraokeResourceReadAloud = KaraokeResourceReadAloud;
 window.AlloModules.PhaseKHelpers = {
+  KaraokeResourceReadAloud,
   playSequence,
   handleSpeak,
   prewarmSequenceAudio,

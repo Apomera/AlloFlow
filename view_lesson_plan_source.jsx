@@ -707,6 +707,46 @@ function LessonPlanView(props) {
       : tl('lesson_plan.title', 'Lesson Plan');
   var _listenState = React.useState(false);
   var isSpeakingGuide = _listenState[0], setIsSpeakingGuide = _listenState[1];
+  var handleSpeak = props.handleSpeak;
+  var isPlaying = props.isPlaying;
+  var playingContentId = props.playingContentId;
+  var playbackState = props.playbackState;
+  var stopPlayback = props.stopPlayback;
+  var selectedVoice = props.selectedVoice;
+  var voiceSpeed = props.voiceSpeed;
+  var effectiveLanguage = props.effectiveLanguage;
+  var _krLpRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  var KR = _krLpRef.current;
+  var lpLang = generatedContent?.config?.language || generatedContent?.language || effectiveLanguage || 'English';
+  var lpAudioData = React.useMemo(function () {
+    if (!KR || !generatedContent) return { entries: [], sentences: [], firstIndexByGroup: {}, entriesByGroup: {} };
+    return KR.buildEntries(KR.collectParts(generatedContent, { audienceView: audienceView }), { language: lpLang });
+  }, [KR, generatedContent, audienceView, lpLang]);
+  var lpAudio = KR ? KR.useKaraokeResourceAudio({
+    contentId: 'lesson-plan-active',
+    entries: lpAudioData.entries,
+    language: lpLang,
+    handleSpeak: handleSpeak,
+    isPlaying: isPlaying,
+    playingContentId: playingContentId,
+    playbackState: playbackState,
+    stopPlayback: stopPlayback,
+    selectedVoice: selectedVoice,
+    voiceSpeed: voiceSpeed,
+  }) : null;
+  var useLpKaraoke = Boolean(lpAudio && typeof handleSpeak === 'function');
+  var lpListenActive = useLpKaraoke ? lpAudio.isPlaying : isSpeakingGuide;
+  var lpClickPlayGroup = function (groupKey, event) {
+    if (isEditingLessonPlan || !lpAudio) return;
+    if (typeof window !== 'undefined' && window.getSelection && String(window.getSelection()).trim()) return;
+    var tgt = event && event.target;
+    if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a,input,textarea,select,summary,details')) return;
+    var idx = lpAudioData.firstIndexByGroup[groupKey];
+    if (idx !== undefined) lpAudio.playFrom(idx);
+  };
+  var lpGroupRing = function (groupKey) {
+    return lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === groupKey ? ' ring-2 ring-amber-400 bg-amber-50/40' : '';
+  };
   var materialsStorageKey = 'alloflow:lesson-materials:' + String(generatedContent && generatedContent.id || 'default');
   var readCheckedMaterials = function (key) {
     try {
@@ -762,6 +802,10 @@ function LessonPlanView(props) {
     };
   }, [generatedContent?.id, stopLessonPlanSpeech]);
   var handleListenLessonPlan = () => {
+    if (useLpKaraoke) {
+      lpAudio.togglePlayAll();
+      return;
+    }
     if (typeof window === 'undefined') return;
     const player = window.AlloSpeechPlayer;
     if (isSpeakingGuide) {
@@ -840,14 +884,15 @@ function LessonPlanView(props) {
                                     <button
                                         type="button"
                                         data-lesson-plan-listen="true"
-                                        aria-pressed={isSpeakingGuide}
+                                        aria-pressed={lpListenActive}
                                         onClick={handleListenLessonPlan}
-                                        className={`flex min-h-11 items-center gap-1 text-sm font-bold border px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isSpeakingGuide ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-700 hover:bg-indigo-100 border-indigo-200'}`}
-                                        title={isSpeakingGuide ? tl('common.stop', 'Stop') : tl('lesson_plan.listen_guide', 'Listen')}
-                                        aria-label={isSpeakingGuide ? tl('common.stop', 'Stop reading') : tl('lesson_plan.listen_guide_aria', 'Listen to ' + headerTitle)}
+                                        className={`flex min-h-11 items-center gap-1 text-sm font-bold border px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${lpListenActive ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-700 hover:bg-indigo-100 border-indigo-200'}`}
+                                        title={lpListenActive ? tl('common.stop', 'Stop') : tl('lesson_plan.listen_guide', 'Listen')}
+                                        aria-label={lpListenActive ? tl('common.stop', 'Stop reading') : tl('lesson_plan.listen_guide_aria', 'Listen to ' + headerTitle)}
                                     >
-                                        <span aria-hidden="true">{isSpeakingGuide ? '⏹️' : '🔊'}</span> {isSpeakingGuide ? tl('common.stop', 'Stop') : tl('common.listen', 'Listen')}
+                                        <span aria-hidden="true">{lpListenActive ? '⏹️' : '🔊'}</span> {lpListenActive ? tl('common.stop', 'Stop') : tl('common.listen', 'Listen')}
                                     </button>
+                                    {KR && lpAudio && <KR.KaraokeAudioControls audio={lpAudio} isTeacherMode={isTeacherMode && !audienceView} t={t} hidePlayButton />}
                                     <button
                                         type="button"
                                         onClick={handleCopyToClipboard}
@@ -994,7 +1039,7 @@ function LessonPlanView(props) {
                                          </ul>)}
                                      </div>
                                  )}
-                                 <div className="bg-white p-4 rounded-lg border border-indigo-100">
+                                 <div data-karaoke-group="eq" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'eq' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('eq', e)} className={`bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.eq !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('eq')}`}>
                                      <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Lightbulb size={14}/> {t(`lesson_headers.${headerMode}.essentialQuestion`)}</h3>
                                      {isEditingLessonPlan ? (
                                          <textarea
@@ -1025,7 +1070,7 @@ function LessonPlanView(props) {
                                              ))}
                                          </ul>)}
                                      </div>
-                                     <div className="bg-white p-4 rounded-lg border border-indigo-100">
+                                     <div data-karaoke-group="hook" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'hook' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('hook', e)} className={`bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.hook !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('hook')}`}>
                                          <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Sparkles size={14}/> {t(`lesson_headers.${headerMode}.hook`)}</h3>
                                          {isEditingLessonPlan ? (
                                              <textarea
@@ -1098,7 +1143,7 @@ function LessonPlanView(props) {
                                          {!audienceView && <p className="mt-2 text-xs text-slate-600" data-criteria-source={rollup.status}>{footer}</p>}
                                      </div>;
                                  })()}
-                                 <div id="lp-section-instruction" className="bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4">
+                                 <div id="lp-section-instruction" data-karaoke-group="directInstruction" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'directInstruction' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('directInstruction', e)} className={`bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.directInstruction !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('directInstruction')}`}>
                                      <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><BookOpen size={14}/> {t(`lesson_headers.${headerMode}.directInstruction`)}</h3>
                                      {isEditingLessonPlan ? (
                                          <textarea
@@ -1117,7 +1162,7 @@ function LessonPlanView(props) {
                                      {addedFor('directInstruction')}
                                  </div>
                                  <div id="lp-section-practice" className="grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-4">
-                                     <div className="bg-white p-4 rounded-lg border border-indigo-100">
+                                     <div data-karaoke-group="guidedPractice" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'guidedPractice' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('guidedPractice', e)} className={`bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.guidedPractice !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('guidedPractice')}`}>
                                          <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Users size={14}/> {t(`lesson_headers.${headerMode}.guidedPractice`)}</h3>
                                          {isEditingLessonPlan ? (
                                              <textarea
@@ -1134,7 +1179,7 @@ function LessonPlanView(props) {
                                          {showWoven && <LessonPlanScriptLines woven={woven} phase="guidedPractice" t={t} />}
                                          {addedFor('guidedPractice')}
                                      </div>
-                                     <div className="bg-white p-4 rounded-lg border border-indigo-100">
+                                     <div data-karaoke-group="independentPractice" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'independentPractice' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('independentPractice', e)} className={`bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.independentPractice !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('independentPractice')}`}>
                                          <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><PenTool size={14}/> {t(`lesson_headers.${headerMode}.independentPractice`)}</h3>
                                          {isEditingLessonPlan ? (
                                              <textarea
@@ -1152,7 +1197,7 @@ function LessonPlanView(props) {
                                          {addedFor('independentPractice')}
                                      </div>
                                  </div>
-                                 <div id="lp-section-closure" className="bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4">
+                                 <div id="lp-section-closure" data-karaoke-group="closure" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'closure' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('closure', e)} className={`bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.closure !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('closure')}`}>
                                      <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><CheckCircle2 size={14}/> {t(`lesson_headers.${headerMode}.closure`)}</h3>
                                      {isEditingLessonPlan ? (
                                          <textarea

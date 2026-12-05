@@ -965,6 +965,39 @@ function DbqView(props) {
   var isTeacherMode = props.isTeacherMode;
   var callTTS = props.callTTS;
   var selectedVoice = props.selectedVoice;
+  var handleSpeak = props.handleSpeak;
+  var isPlaying = props.isPlaying;
+  var playingContentId = props.playingContentId;
+  var playbackState = props.playbackState;
+  var stopPlayback = props.stopPlayback;
+  var voiceSpeed = props.voiceSpeed;
+  var effectiveLanguage = props.effectiveLanguage;
+  const krRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  const KR = krRef.current;
+  const dbqLang = typeof window !== 'undefined' && window.AlloModules?.TextPipelineHelpers?.getArtifactPrimaryLanguage?.(generatedContent) || generatedContent?.config?.language || generatedContent?.language || effectiveLanguage || 'English';
+  const dbqAudioData = React.useMemo(() => {
+    if (!KR || !generatedContent) return {
+      entries: [],
+      sentences: [],
+      firstIndexByGroup: {},
+      entriesByGroup: {}
+    };
+    return KR.buildEntries(KR.collectParts(generatedContent), {
+      language: dbqLang
+    });
+  }, [KR, generatedContent, dbqLang]);
+  const dbqAudio = KR ? KR.useKaraokeResourceAudio({
+    contentId: 'dbq-active',
+    entries: dbqAudioData.entries,
+    language: dbqLang,
+    handleSpeak,
+    isPlaying,
+    playingContentId,
+    playbackState,
+    stopPlayback,
+    selectedVoice,
+    voiceSpeed
+  }) : null;
   const dbqData = generatedContent && generatedContent.data && typeof generatedContent.data === 'object' ? generatedContent.data : {};
   var onUpdateResource = props.onUpdateResource;
   const docs = dbqNormalizeDocs(dbqData.documents).map(doc => dbqDisplayDoc({
@@ -1448,7 +1481,12 @@ function DbqView(props) {
     style: {
       maxHeight: 'min(30vh, 220px)'
     }
-  }, /*#__PURE__*/React.createElement("strong", null, dbqT(t, 'ui_common.historical_context', 'Historical Context'), ":"), " ", bt(dbqData.historicalContext))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("strong", null, dbqT(t, 'ui_common.historical_context', 'Historical Context'), ":"), " ", KR && dbqAudio && !bionicOn && dbqAudioData.entriesByGroup.bg?.length ? /*#__PURE__*/React.createElement(KR.KaraokeSentenceText, {
+    entries: dbqAudioData.entriesByGroup.bg,
+    activeIdx: dbqAudio.activeIdx,
+    onPlayFrom: dbqAudio.playFrom,
+    fallbackText: bt(dbqData.historicalContext)
+  }) : bt(dbqData.historicalContext))), /*#__PURE__*/React.createElement("div", {
     className: "text-right shrink-0"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-black text-amber-800"
@@ -1659,7 +1697,11 @@ function DbqView(props) {
     className: "min-h-11 px-3 py-1.5 bg-amber-100 text-amber-900 rounded-lg text-xs font-bold hover:bg-amber-200 transition-all motion-reduce:transition-none flex items-center gap-1.5 border border-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "🖨️"), " ", L('dbq.print_dbq_packet', 'Print DBQ Packet')), /*#__PURE__*/React.createElement(DbqTimer, {
+  }, "🖨️"), " ", L('dbq.print_dbq_packet', 'Print DBQ Packet')), KR && dbqAudio && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+    audio: dbqAudio,
+    isTeacherMode: isTeacherMode,
+    t: t
+  }), /*#__PURE__*/React.createElement(DbqTimer, {
     resourceId: resId,
     deadline: r._dbqTimerEnd,
     onDeadlineChange: value => setDbq('_dbqTimerEnd', value),
@@ -1840,89 +1882,86 @@ function DbqView(props) {
       }
     },
     className: "min-h-11 text-xs font-bold bg-yellow-200 hover:bg-yellow-300 text-yellow-900 px-3 py-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
-  }, "🖍️ ", L('dbq.highlight', 'Highlight')), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    onClick: () => {
-      // Migrated to AlloSpeechPlayer (May 2026) — was 35 lines of
-      // duplicated callTTS → Audio element → SpeechSynthesis cascade,
-      // each branch maintaining its own _docSpeaking_${id} flag and
-      // doing its own end-of-speech reset. Now: a single speak()
-      // (or stop() when already playing) and the player handles
-      // mute respect, AbortSignal, fallback toast, and the
-      // currently-speaking state we still need for the button
-      // colour, surfaced via the 'allo-speech-state' event below.
-      const text = activeDoc.excerpt || '';
-      if (!text) return;
-      const docId = activeDoc.id;
-      const player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
-      const finished = () => {
-        stopSpeechListener();
-        setSpeakingDocId(current => current === docId ? null : current);
-      };
-      stopSpeechListener();
-      if (speakingDocId === docId) {
-        if (player) player.stop();else if (window.speechSynthesis) window.speechSynthesis.cancel();
-        setSpeakingDocId(null);
-        return;
-      }
-      if (player) {
-        // speak() first stops any other clip (a "not playing" event that is
-        // not ours), then announces ours. Wait for ours to start, then treat
-        // "not playing" or a different clip as the end.
-        let ourId = null;
-        const onState = e => {
-          const d = e.detail || {};
-          if (ourId === null) {
-            if (d.isPlaying) ourId = d.currentId;
-            return;
-          }
-          if (!d.isPlaying || d.currentId !== ourId) finished();
-        };
-        speechListenerRef.current = onState;
-        window.addEventListener('allo-speech-state', onState);
-        setSpeakingDocId(docId);
-        const docLang = window.AlloModules?.TextPipelineHelpers?.getArtifactPrimaryLanguage?.(generatedContent) || generatedContent?.config?.language || generatedContent?.language || undefined;
-        // Muted (or nothing to say): speak() resolves null and announces nothing.
-        Promise.resolve(player.speak(text, {
-          voice: selectedVoice || 'Kore',
-          ...(docLang ? {
-            language: docLang
-          } : {})
-        })).then(result => {
-          if (result === null && ourId === null) finished();
-        }, finished);
-      } else if (window.speechSynthesis) {
-        if (window.__alloMuted === true) return;
-        // Cold-boot fallback: player module not yet loaded.
-        const docLang = window.AlloModules?.TextPipelineHelpers?.getArtifactPrimaryLanguage?.(generatedContent) || generatedContent?.config?.language || generatedContent?.language || undefined;
-        setSpeakingDocId(docId);
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        if (docLang && typeof window.languageToTTSCode === 'function') {
-          try {
-            u.lang = window.languageToTTSCode(docLang);
-          } catch (_) {}
-        }
-        u.rate = window.__alloPlaybackRate || 1;
-        u.volume = Number.isFinite(window.__alloVoiceVolume) ? Math.max(0, Math.min(1, window.__alloVoiceVolume)) : 1;
-        if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) {
-          finished();
+  }, "🖍️ ", L('dbq.highlight', 'Highlight')), (() => {
+    const docStartIdx = dbqAudioData.firstIndexByGroup['doc:' + activeDoc.id + ':excerpt'] ?? dbqAudioData.firstIndexByGroup['doc:' + activeDoc.id + ':title'];
+    const useKaraokeListen = Boolean(dbqAudio && typeof handleSpeak === 'function' && docStartIdx !== undefined);
+    const docKaraokePlaying = Boolean(useKaraokeListen && dbqAudio.isPlaying && typeof dbqAudio.activeGroupKey === 'string' && dbqAudio.activeGroupKey.startsWith('doc:' + activeDoc.id + ':'));
+    const docListenActive = useKaraokeListen ? docKaraokePlaying : speakingDocId === activeDoc.id;
+    return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: () => {
+        if (useKaraokeListen) {
+          if (docKaraokePlaying || dbqAudio.isPlaying) dbqAudio.stop();else dbqAudio.playFrom(docStartIdx);
           return;
         }
-        u.onend = finished;
-        u.onerror = finished;
-        window.speechSynthesis.speak(u);
-      }
-    },
-    "data-dbq-listen": true,
-    "aria-pressed": speakingDocId === activeDoc.id,
-    className: `min-h-11 text-xs font-bold px-3 py-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingDocId === activeDoc.id ? 'bg-red-200 hover:bg-red-300 text-red-900' : 'bg-blue-200 hover:bg-blue-300 text-blue-900'}`,
-    "aria-label": speakingDocId === activeDoc.id ? L('dbq.stop', 'Stop') + ' — ' + (t('a11y.stop_reading') || 'Stop reading') : L('dbq.listen', 'Listen') + ' — ' + (t('a11y.read_aloud') || 'Read aloud')
-  }, speakingDocId === activeDoc.id ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
-  }, "⏹️ "), L('dbq.stop', 'Stop')) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
-  }, "🔊 "), L('dbq.listen', 'Listen'))), !dbqAiHidden && /*#__PURE__*/React.createElement("button", {
+        const text = activeDoc.excerpt || '';
+        if (!text) return;
+        const docId = activeDoc.id;
+        const player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
+        const finished = () => {
+          stopSpeechListener();
+          setSpeakingDocId(current => current === docId ? null : current);
+        };
+        stopSpeechListener();
+        if (speakingDocId === docId) {
+          if (player) player.stop();else if (window.speechSynthesis) window.speechSynthesis.cancel();
+          setSpeakingDocId(null);
+          return;
+        }
+        if (player) {
+          let ourId = null;
+          const onState = e => {
+            const d = e.detail || {};
+            if (ourId === null) {
+              if (d.isPlaying) ourId = d.currentId;
+              return;
+            }
+            if (!d.isPlaying || d.currentId !== ourId) finished();
+          };
+          speechListenerRef.current = onState;
+          window.addEventListener('allo-speech-state', onState);
+          setSpeakingDocId(docId);
+          const docLang = window.AlloModules?.TextPipelineHelpers?.getArtifactPrimaryLanguage?.(generatedContent) || generatedContent?.config?.language || generatedContent?.language || undefined;
+          Promise.resolve(player.speak(text, {
+            voice: selectedVoice || 'Kore',
+            ...(docLang ? {
+              language: docLang
+            } : {})
+          })).then(result => {
+            if (result === null && ourId === null) finished();
+          }, finished);
+        } else if (window.speechSynthesis) {
+          if (window.__alloMuted === true) return;
+          const docLang = window.AlloModules?.TextPipelineHelpers?.getArtifactPrimaryLanguage?.(generatedContent) || generatedContent?.config?.language || generatedContent?.language || undefined;
+          setSpeakingDocId(docId);
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          if (docLang && typeof window.languageToTTSCode === 'function') {
+            try {
+              u.lang = window.languageToTTSCode(docLang);
+            } catch (_) {}
+          }
+          u.rate = window.__alloPlaybackRate || 1;
+          u.volume = Number.isFinite(window.__alloVoiceVolume) ? Math.max(0, Math.min(1, window.__alloVoiceVolume)) : 1;
+          if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) {
+            finished();
+            return;
+          }
+          u.onend = finished;
+          u.onerror = finished;
+          window.speechSynthesis.speak(u);
+        }
+      },
+      "data-dbq-listen": true,
+      "aria-pressed": docListenActive,
+      className: `min-h-11 text-xs font-bold px-3 py-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${docListenActive ? 'bg-red-200 hover:bg-red-300 text-red-900' : 'bg-blue-200 hover:bg-blue-300 text-blue-900'}`,
+      "aria-label": docListenActive ? L('dbq.stop', 'Stop') + ' — ' + (t('a11y.stop_reading') || 'Stop reading') : L('dbq.listen', 'Listen') + ' — ' + (t('a11y.read_aloud') || 'Read aloud')
+    }, docListenActive ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "⏹️ "), L('dbq.stop', 'Stop')) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🔊 "), L('dbq.listen', 'Listen')));
+  })(), !dbqAiHidden && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: async () => {
       if (feedbackPending(`_docVocab_${activeDoc.id}`)) return;
@@ -1964,7 +2003,12 @@ function DbqView(props) {
   }, "— ", v.definition)))), /*#__PURE__*/React.createElement("div", {
     ref: excerptBodyRef,
     "data-dbq-excerpt-body": true
-  }, bt(activeDoc.excerpt))), /*#__PURE__*/React.createElement("details", {
+  }, KR && dbqAudio && !bionicOn && dbqAudioData.entriesByGroup['doc:' + activeDoc.id + ':excerpt']?.length ? /*#__PURE__*/React.createElement(KR.KaraokeSentenceText, {
+    entries: dbqAudioData.entriesByGroup['doc:' + activeDoc.id + ':excerpt'],
+    activeIdx: dbqAudio.activeIdx,
+    onPlayFrom: dbqAudio.playFrom,
+    fallbackText: bt(activeDoc.excerpt)
+  }) : bt(activeDoc.excerpt))), /*#__PURE__*/React.createElement("details", {
     "data-dbq-manual-annotation": true,
     className: "bg-yellow-50/70 border border-yellow-200 rounded-xl px-3 py-2"
   }, /*#__PURE__*/React.createElement("summary", {
@@ -2756,7 +2800,12 @@ Score according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGrade)} exp
     className: "text-base font-black text-indigo-800 mb-2"
   }, "📝 ", L('dbq.essay_prompt', 'Synthesis Essay Prompt')), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-indigo-700 leading-relaxed"
-  }, bt(dbqData.synthesisPrompt)), dbqData.thesisStarter && /*#__PURE__*/React.createElement("div", {
+  }, KR && dbqAudio && !bionicOn && dbqAudioData.entriesByGroup.essay?.length ? /*#__PURE__*/React.createElement(KR.KaraokeSentenceText, {
+    entries: dbqAudioData.entriesByGroup.essay,
+    activeIdx: dbqAudio.activeIdx,
+    onPlayFrom: dbqAudio.playFrom,
+    fallbackText: bt(dbqData.synthesisPrompt)
+  }) : bt(dbqData.synthesisPrompt)), dbqData.thesisStarter && /*#__PURE__*/React.createElement("div", {
     className: "mt-3 bg-white/70 rounded-lg p-3 border border-indigo-100"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-indigo-700 uppercase mb-1"

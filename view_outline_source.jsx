@@ -242,6 +242,34 @@ function OutlineView(props) {
   var conceptCompositionRef = React.useRef(null);
   var _speakingOutlineState = React.useState(false);
   var speakingOutline = _speakingOutlineState[0], setSpeakingOutline = _speakingOutlineState[1];
+  var handleSpeak = props.handleSpeak;
+  var isPlaying = props.isPlaying;
+  var playingContentId = props.playingContentId;
+  var playbackState = props.playbackState;
+  var stopPlayback = props.stopPlayback;
+  var selectedVoice = props.selectedVoice;
+  var voiceSpeed = props.voiceSpeed;
+  var _krOutRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  var KR = _krOutRef.current;
+  var outlineLang = leveledTextLanguage || generatedContent?.config?.language || 'English';
+  var outlineAudioData = React.useMemo(function () {
+    if (!KR || !generatedContent) return { entries: [], sentences: [], firstIndexByGroup: {}, entriesByGroup: {} };
+    return KR.buildEntries(KR.collectParts(generatedContent), { language: outlineLang });
+  }, [KR, generatedContent, outlineLang]);
+  var outlineAudio = KR ? KR.useKaraokeResourceAudio({
+    contentId: 'outline-active',
+    entries: outlineAudioData.entries,
+    language: outlineLang,
+    handleSpeak: handleSpeak,
+    isPlaying: isPlaying,
+    playingContentId: playingContentId,
+    playbackState: playbackState,
+    stopPlayback: stopPlayback,
+    selectedVoice: selectedVoice,
+    voiceSpeed: voiceSpeed,
+  }) : null;
+  var useOutlineKaraoke = Boolean(outlineAudio && typeof handleSpeak === 'function');
+  var outlineListenActive = useOutlineKaraoke ? outlineAudio.isPlaying : speakingOutline;
   var _outlineSrState = React.useState('');
   var outlineSrMsg = _outlineSrState[0], setOutlineSrMsg = _outlineSrState[1];
   var announceOutline = function (msg) {
@@ -286,6 +314,10 @@ function OutlineView(props) {
     return function () { stopOutlineActiveSpeech(); };
   }, [generatedContent && generatedContent.id]);
   var handleListenOutline = function () {
+    if (useOutlineKaraoke) {
+      outlineAudio.togglePlayAll();
+      return;
+    }
     var player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
     var finished = function () {
       stopOutlineSpeechListener();
@@ -398,14 +430,18 @@ function OutlineView(props) {
                                 && Array.isArray(generatedContent?.data?.branches) && generatedContent.data.branches.length > 0 && (
                                 <button
                                     type="button" style={controlSize} data-outline-listen
-                                    aria-pressed={speakingOutline}
+                                    aria-pressed={outlineListenActive}
                                     onClick={handleListenOutline}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingOutline ? 'bg-rose-100 text-rose-900 border border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-800 border border-indigo-200 hover:bg-indigo-50'}`}
-                                    title={speakingOutline ? tl('common.stop', 'Stop') : tl('outline.listen_hint', 'Hear this graphic organizer read aloud')}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${outlineListenActive ? 'bg-rose-100 text-rose-900 border border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-800 border border-indigo-200 hover:bg-indigo-50'}`}
+                                    title={outlineListenActive ? tl('common.stop', 'Stop') : tl('outline.listen_hint', 'Hear this graphic organizer read aloud')}
                                 >
-                                    <span aria-hidden="true">{speakingOutline ? '⏹️' : '🔊'}</span>
-                                    {speakingOutline ? tl('common.stop', 'Stop') : tl('common.listen', 'Listen')}
+                                    <span aria-hidden="true">{outlineListenActive ? '⏹️' : '🔊'}</span>
+                                    {outlineListenActive ? tl('common.stop', 'Stop') : tl('common.listen', 'Listen')}
                                 </button>
+                            )}
+                            {KR && outlineAudio && !isInteractiveMap && !isInteractiveVenn && !isVennPlaying
+                                && Array.isArray(generatedContent?.data?.branches) && generatedContent.data.branches.length > 0 && (
+                                <KR.KaraokeAudioControls audio={outlineAudio} isTeacherMode={!!isTeacherMode} t={t} hidePlayButton />
                             )}
                             {!isInteractiveMap && !isInteractiveVenn && !isVennPlaying
                                 && Array.isArray(generatedContent?.data?.branches) && generatedContent.data.branches.length > 0 && (
@@ -518,6 +554,21 @@ function OutlineView(props) {
                             )}
                         </div>
                     </div>
+                    {outlineAudio && outlineAudio.isPlaying && outlineAudio.activeIdx >= 0 && outlineAudio.entries[outlineAudio.activeIdx] && (
+                        <div data-karaoke-live-bar="true" data-karaoke-active="true" role="status" aria-live="polite" className="print:hidden rounded-xl border-2 border-amber-400 bg-amber-50 px-4 py-2.5 text-sm text-slate-900 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+                            <span className="font-semibold flex-1 min-w-0">🔊 {outlineAudio.entries[outlineAudio.activeIdx].text}</span>
+                            {Array.isArray(generatedContent?.data?.branches) && generatedContent.data.branches.length > 1 && (
+                                <div className="flex flex-wrap gap-1">
+                                    {generatedContent.data.branches.map(function (b, bi) {
+                                        var bIdx = outlineAudioData.firstIndexByGroup['branch:' + bi];
+                                        if (bIdx === undefined) return null;
+                                        var bActive = typeof outlineAudio.activeGroupKey === 'string' && outlineAudio.activeGroupKey.startsWith('branch:' + bi);
+                                        return <button key={bi} type="button" onClick={function () { outlineAudio.playFrom(bIdx); }} className={`min-h-9 px-2.5 py-1 rounded-full text-xs font-bold border ${bActive ? 'bg-amber-300 border-amber-600 text-slate-950' : 'bg-white border-amber-300 text-slate-700 hover:bg-amber-100'}`}>{b?.title || ('Section ' + (bi + 1))}</button>;
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    )}
                     {isTeacherMode && isEditingOutline && !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && (
                         <p role="status" data-outline-edit-banner="true" className="rounded-xl border border-orange-300 bg-orange-50 px-4 py-2.5 text-xs font-semibold text-orange-950">
                             {tl('outline.editing_text_banner', 'Editing organizer wording — change titles or bullet items below, then choose Done editing text.')}

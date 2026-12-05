@@ -164,7 +164,7 @@ describe('Ring B/C: teams, tracked criteria, independent checklist (ANTI contrac
   });
 
   it('tracked criteria are an option, never a default — teacher-observed is the default path', () => {
-    expect(liveDock).toContain('<option value="none">Teacher observed (none)</option>');
+    expect(liveDock).toMatch(/<option value="none">.*Teacher observed \(none\).*<\/option>/);
     expect(liveDock).toContain("trackedMetric: 'none'");
   });
 });

@@ -1209,6 +1209,55 @@ function LessonPlanView(props) {
   var _listenState = React.useState(false);
   var isSpeakingGuide = _listenState[0],
     setIsSpeakingGuide = _listenState[1];
+  var handleSpeak = props.handleSpeak;
+  var isPlaying = props.isPlaying;
+  var playingContentId = props.playingContentId;
+  var playbackState = props.playbackState;
+  var stopPlayback = props.stopPlayback;
+  var selectedVoice = props.selectedVoice;
+  var voiceSpeed = props.voiceSpeed;
+  var effectiveLanguage = props.effectiveLanguage;
+  var _krLpRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  var KR = _krLpRef.current;
+  var lpLang = generatedContent?.config?.language || generatedContent?.language || effectiveLanguage || 'English';
+  var lpAudioData = React.useMemo(function () {
+    if (!KR || !generatedContent) return {
+      entries: [],
+      sentences: [],
+      firstIndexByGroup: {},
+      entriesByGroup: {}
+    };
+    return KR.buildEntries(KR.collectParts(generatedContent, {
+      audienceView: audienceView
+    }), {
+      language: lpLang
+    });
+  }, [KR, generatedContent, audienceView, lpLang]);
+  var lpAudio = KR ? KR.useKaraokeResourceAudio({
+    contentId: 'lesson-plan-active',
+    entries: lpAudioData.entries,
+    language: lpLang,
+    handleSpeak: handleSpeak,
+    isPlaying: isPlaying,
+    playingContentId: playingContentId,
+    playbackState: playbackState,
+    stopPlayback: stopPlayback,
+    selectedVoice: selectedVoice,
+    voiceSpeed: voiceSpeed
+  }) : null;
+  var useLpKaraoke = Boolean(lpAudio && typeof handleSpeak === 'function');
+  var lpListenActive = useLpKaraoke ? lpAudio.isPlaying : isSpeakingGuide;
+  var lpClickPlayGroup = function (groupKey, event) {
+    if (isEditingLessonPlan || !lpAudio) return;
+    if (typeof window !== 'undefined' && window.getSelection && String(window.getSelection()).trim()) return;
+    var tgt = event && event.target;
+    if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a,input,textarea,select,summary,details')) return;
+    var idx = lpAudioData.firstIndexByGroup[groupKey];
+    if (idx !== undefined) lpAudio.playFrom(idx);
+  };
+  var lpGroupRing = function (groupKey) {
+    return lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === groupKey ? ' ring-2 ring-amber-400 bg-amber-50/40' : '';
+  };
   var materialsStorageKey = 'alloflow:lesson-materials:' + String(generatedContent && generatedContent.id || 'default');
   var readCheckedMaterials = function (key) {
     try {
@@ -1279,6 +1328,10 @@ function LessonPlanView(props) {
     };
   }, [generatedContent?.id, stopLessonPlanSpeech]);
   var handleListenLessonPlan = () => {
+    if (useLpKaraoke) {
+      lpAudio.togglePlayAll();
+      return;
+    }
     if (typeof window === 'undefined') return;
     const player = window.AlloSpeechPlayer;
     if (isSpeakingGuide) {
@@ -1369,14 +1422,19 @@ function LessonPlanView(props) {
   }), isEditingLessonPlan ? t('common.done') : t('common.edit')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-lesson-plan-listen": "true",
-    "aria-pressed": isSpeakingGuide,
+    "aria-pressed": lpListenActive,
     onClick: handleListenLessonPlan,
-    className: `flex min-h-11 items-center gap-1 text-sm font-bold border px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isSpeakingGuide ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-700 hover:bg-indigo-100 border-indigo-200'}`,
-    title: isSpeakingGuide ? tl('common.stop', 'Stop') : tl('lesson_plan.listen_guide', 'Listen'),
-    "aria-label": isSpeakingGuide ? tl('common.stop', 'Stop reading') : tl('lesson_plan.listen_guide_aria', 'Listen to ' + headerTitle)
+    className: `flex min-h-11 items-center gap-1 text-sm font-bold border px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${lpListenActive ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-700 hover:bg-indigo-100 border-indigo-200'}`,
+    title: lpListenActive ? tl('common.stop', 'Stop') : tl('lesson_plan.listen_guide', 'Listen'),
+    "aria-label": lpListenActive ? tl('common.stop', 'Stop reading') : tl('lesson_plan.listen_guide_aria', 'Listen to ' + headerTitle)
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, isSpeakingGuide ? '⏹️' : '🔊'), " ", isSpeakingGuide ? tl('common.stop', 'Stop') : tl('common.listen', 'Listen')), /*#__PURE__*/React.createElement("button", {
+  }, lpListenActive ? '⏹️' : '🔊'), " ", lpListenActive ? tl('common.stop', 'Stop') : tl('common.listen', 'Listen')), KR && lpAudio && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+    audio: lpAudio,
+    isTeacherMode: isTeacherMode && !audienceView,
+    t: t,
+    hidePlayButton: true
+  }), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleCopyToClipboard,
     "data-help-key": "export_copy_button",
@@ -1535,7 +1593,10 @@ function LessonPlanView(props) {
   }, /*#__PURE__*/React.createElement(BilingualFieldRenderer, {
     text: normalizeMaterialItem(mat)
   })))))), /*#__PURE__*/React.createElement("div", {
-    className: "bg-white p-4 rounded-lg border border-indigo-100"
+    "data-karaoke-group": "eq",
+    "data-karaoke-active": lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'eq' ? 'true' : undefined,
+    onClick: e => lpClickPlayGroup('eq', e),
+    className: `bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.eq !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('eq')}`
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Lightbulb, {
@@ -1575,7 +1636,10 @@ function LessonPlanView(props) {
   }, /*#__PURE__*/React.createElement(BilingualFieldRenderer, {
     text: obj
   })))))), /*#__PURE__*/React.createElement("div", {
-    className: "bg-white p-4 rounded-lg border border-indigo-100"
+    "data-karaoke-group": "hook",
+    "data-karaoke-active": lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'hook' ? 'true' : undefined,
+    onClick: e => lpClickPlayGroup('hook', e),
+    className: `bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.hook !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('hook')}`
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Sparkles, {
@@ -1669,7 +1733,10 @@ function LessonPlanView(props) {
     }, footer));
   })(), /*#__PURE__*/React.createElement("div", {
     id: "lp-section-instruction",
-    className: "bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4"
+    "data-karaoke-group": "directInstruction",
+    "data-karaoke-active": lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'directInstruction' ? 'true' : undefined,
+    onClick: e => lpClickPlayGroup('directInstruction', e),
+    className: `bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.directInstruction !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('directInstruction')}`
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(BookOpen, {
@@ -1693,7 +1760,10 @@ function LessonPlanView(props) {
     id: "lp-section-practice",
     className: "grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-4"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "bg-white p-4 rounded-lg border border-indigo-100"
+    "data-karaoke-group": "guidedPractice",
+    "data-karaoke-active": lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'guidedPractice' ? 'true' : undefined,
+    onClick: e => lpClickPlayGroup('guidedPractice', e),
+    className: `bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.guidedPractice !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('guidedPractice')}`
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Users, {
@@ -1713,7 +1783,10 @@ function LessonPlanView(props) {
     phase: "guidedPractice",
     t: t
   }), addedFor('guidedPractice')), /*#__PURE__*/React.createElement("div", {
-    className: "bg-white p-4 rounded-lg border border-indigo-100"
+    "data-karaoke-group": "independentPractice",
+    "data-karaoke-active": lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'independentPractice' ? 'true' : undefined,
+    onClick: e => lpClickPlayGroup('independentPractice', e),
+    className: `bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.independentPractice !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('independentPractice')}`
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(PenTool, {
@@ -1734,7 +1807,10 @@ function LessonPlanView(props) {
     t: t
   }), addedFor('independentPractice'))), /*#__PURE__*/React.createElement("div", {
     id: "lp-section-closure",
-    className: "bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4"
+    "data-karaoke-group": "closure",
+    "data-karaoke-active": lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'closure' ? 'true' : undefined,
+    onClick: e => lpClickPlayGroup('closure', e),
+    className: `bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.closure !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('closure')}`
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(CheckCircle2, {

@@ -23,6 +23,9 @@ const LIVE_SHARE_SECRET_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqr
 const LIVE_SHARE_MATCHMAKER_STORAGE_KEY = 'alloflow_live_share_matchmaker_url';
 const LIVE_SHARE_TURN_STORAGE_KEY = 'alloflow_live_share_turn_config';
 const LIVE_SHARE_DEFAULT_MATCHMAKER_URL = 'wss://alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev/ws';
+const LIVE_SHARE_DEPLOY_WORKER_URL = 'https://deploy.workers.cloudflare.com/?url=https://github.com/Apomera/AlloFlow/tree/main/services/live-share-matchmaker';
+const LIVE_SHARE_PRIVACY_DOC_URL = 'https://github.com/Apomera/AlloFlow/blob/main/docs/PRIVACY_ARCHITECTURE.md';
+const LIVE_SHARE_DISABLE_DEFAULT_MM_STORAGE_KEY = 'alloflow_disable_default_matchmaker';
 const LIVE_SHARE_DEFAULT_STUN = 'stun:stun.cloudflare.com:3478';
 const LIVE_SHARE_DEFAULT_CHUNK_CHARS = 60000;
 const LIVE_SHARE_MAX_DECODED_BYTES = 50 * 1024 * 1024;
@@ -156,13 +159,39 @@ function sanitizeLiveShareMatchmakerUrl(raw) {
     return '';
   }
 }
+function isDefaultMatchmakerDisabled() {
+  try {
+    if (typeof window !== 'undefined') {
+      if (window.__alloDisableDefaultMatchmaker === true || window.ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER === true) return true;
+      if (String(window.__alloDisableDefaultMatchmaker || '').toLowerCase() === 'true') return true;
+      if (String(window.ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER || '').toLowerCase() === 'true') return true;
+    }
+    if (typeof process !== 'undefined' && process && process.env) {
+      if (String(process.env.ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER || '').toLowerCase() === 'true') return true;
+      if (String(process.env.REACT_APP_ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER || '').toLowerCase() === 'true') return true;
+    }
+    if (typeof localStorage !== 'undefined') {
+      if (String(localStorage.getItem(LIVE_SHARE_DISABLE_DEFAULT_MM_STORAGE_KEY) || '').toLowerCase() === 'true') return true;
+    }
+  } catch (_) {}
+  return false;
+}
 function getStoredLiveShareMatchmakerUrl() {
+  const defaultDisabled = isDefaultMatchmakerDisabled();
   try {
     const fromGlobal = typeof window !== 'undefined' && typeof window.__alloLiveShareMatchmakerUrl === 'string' ? window.__alloLiveShareMatchmakerUrl : '';
     const fromStorage = typeof localStorage !== 'undefined' ? localStorage.getItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY) || '' : '';
-    return sanitizeLiveShareMatchmakerUrl(fromStorage || fromGlobal || LIVE_SHARE_DEFAULT_MATCHMAKER_URL);
+    const cleanStorage = sanitizeLiveShareMatchmakerUrl(fromStorage);
+    const cleanGlobal = sanitizeLiveShareMatchmakerUrl(fromGlobal);
+    const defaultClean = sanitizeLiveShareMatchmakerUrl(LIVE_SHARE_DEFAULT_MATCHMAKER_URL);
+    if (defaultDisabled) {
+      const customStorage = cleanStorage && cleanStorage !== defaultClean ? cleanStorage : '';
+      const customGlobal = cleanGlobal && cleanGlobal !== defaultClean ? cleanGlobal : '';
+      return customStorage || customGlobal || '';
+    }
+    return cleanStorage || cleanGlobal || defaultClean;
   } catch (_) {
-    return LIVE_SHARE_DEFAULT_MATCHMAKER_URL;
+    return defaultDisabled ? '' : LIVE_SHARE_DEFAULT_MATCHMAKER_URL;
   }
 }
 function saveLiveShareMatchmakerUrl(url) {
@@ -280,14 +309,17 @@ function buildLiveShareUrl({
 
   // Strip ALL prior params and hashes so Firebase handoff / Canvas config / mailbox URLs
   // can NEVER leak into a Live Class Share QR link.
+  // Privacy hardening: carry room code and join secret exclusively in the URL #hash fragment
+  // (never in ?query) so Cloudflare Pages logs and school HTTP proxies never see them.
   u.search = '';
-  u.hash = '';
-  u.searchParams.set('liveShare', cleanCode);
-  u.searchParams.set('s', cleanSecret);
-  if (pinRequired) u.searchParams.set('pin', '1');
-  if (allowFirstNames) u.searchParams.set('fn', '1');
+  const frag = new URLSearchParams();
+  frag.set('liveShare', cleanCode);
+  frag.set('s', cleanSecret);
+  if (pinRequired) frag.set('pin', '1');
+  if (allowFirstNames) frag.set('fn', '1');
   const cleanMm = sanitizeLiveShareMatchmakerUrl(matchmakerUrl);
-  if (cleanMm) u.searchParams.set('mm', cleanMm);
+  if (cleanMm) frag.set('mm', cleanMm);
+  u.hash = frag.toString();
   return u.toString();
 }
 function parseLiveShareParams(locationLike = null) {
@@ -923,10 +955,102 @@ function createLiveShareSessionAdapter({
   };
 }
 
+// ── E2EE Handshake Sealing (HKDF-SHA256 + AES-256-GCM) ─────────────────────
+// Derives an AES-256-GCM key from the room join secret (never leaving the browsers)
+// so SDP offers, answers, and ICE candidates cross upgraded matchmakers as opaque
+// ciphertext ('sealed') rather than plaintext connection metadata.
+function _lsBytesToB64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function _lsB64ToBytes(b64) {
+  const bin = atob(String(b64 || ''));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function _lsDeriveSignalKey(code, secret) {
+  try {
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!subtle || typeof TextEncoder === 'undefined' || !secret) return null;
+    const enc = new TextEncoder();
+    const baseKey = await subtle.importKey('raw', enc.encode(String(secret)), 'HKDF', false, ['deriveKey']);
+    return await subtle.deriveKey({
+      name: 'HKDF',
+      hash: 'SHA-256',
+      salt: enc.encode('alloflow-live-share-salt:' + String(code || '').toUpperCase()),
+      info: enc.encode('alloflow-live-share-signal-e2ee-v1')
+    }, baseKey, {
+      name: 'AES-GCM',
+      length: 256
+    }, false, ['encrypt', 'decrypt']);
+  } catch (_) {
+    return null;
+  }
+}
+async function _lsSealSignalPayload(keyPromise, code, obj) {
+  try {
+    const key = await keyPromise;
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!key || !subtle || typeof TextEncoder === 'undefined') return null;
+    const iv = new Uint8Array(12);
+    crypto.getRandomValues(iv);
+    const inner = {
+      type: obj.type
+    };
+    if (typeof obj.sdp === 'string') inner.sdp = obj.sdp;
+    if (typeof obj.candidate === 'string') inner.candidate = obj.candidate;
+    if (obj.sdpMid !== undefined) inner.sdpMid = obj.sdpMid;
+    if (obj.sdpMLineIndex !== undefined) inner.sdpMLineIndex = obj.sdpMLineIndex;
+    const enc = new TextEncoder();
+    const ctBuf = await subtle.encrypt({
+      name: 'AES-GCM',
+      iv,
+      additionalData: enc.encode(String(code || '').toUpperCase())
+    }, key, enc.encode(JSON.stringify(inner)));
+    const out = {
+      type: 'sealed',
+      v: 1,
+      iv: _lsBytesToB64(iv),
+      ct: _lsBytesToB64(new Uint8Array(ctBuf))
+    };
+    if (obj.to) out.to = obj.to;
+    return out;
+  } catch (_) {
+    return null;
+  }
+}
+async function _lsUnsealSignalPayload(keyPromise, code, msg) {
+  try {
+    if (!msg || msg.type !== 'sealed' || typeof msg.ct !== 'string' || typeof msg.iv !== 'string') return null;
+    const key = await keyPromise;
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!key || !subtle || typeof TextEncoder === 'undefined' || typeof TextDecoder === 'undefined') return null;
+    const enc = new TextEncoder();
+    const plainBuf = await subtle.decrypt({
+      name: 'AES-GCM',
+      iv: _lsB64ToBytes(msg.iv),
+      additionalData: enc.encode(String(code || '').toUpperCase())
+    }, key, _lsB64ToBytes(msg.ct));
+    const inner = _lsSafeJsonParse(new TextDecoder().decode(plainBuf));
+    if (!inner || typeof inner !== 'object') return null;
+    if (inner.type !== 'offer' && inner.type !== 'answer' && inner.type !== 'candidate') return null;
+    return {
+      ...inner,
+      from: msg.from
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
 // ── HTTPS Long-Poll Signaling Shim (Gemini Canvas & WS-Blocked Firewalls) ──
 // Implements the subset of the WebSocket interface used by Teacher Hub and
 // Student Client over regular HTTPS fetch() against /signal/open, /signal/poll,
 // and /signal/send on the same zero-storage Live Share matchmaker Worker.
+// Uses queryless POST JSON bodies by default (zero secrets in URLs), with automatic
+// v1 query-parameter fallback when talking to an un-upgraded Worker.
 function _lsWsUrlToHttpOrigin(wsUrl) {
   try {
     const u = new URL(String(wsUrl || ''));
@@ -948,6 +1072,7 @@ function createLiveShareHttpSignalSocket(wsUrl, {
   let pollController = null;
   let peerId = '';
   let hostToken = parsed ? parsed.params.get('hostToken') || '' : '';
+  let usePostBodyMode = true;
   let sendChain = Promise.resolve();
   const pendingSends = [];
   const sock = {
@@ -995,7 +1120,20 @@ function createLiveShareHttpSignalSocket(wsUrl, {
   const room = parsed.params.get('room') || '';
   const role = parsed.params.get('role') || '';
   const secret = parsed.params.get('secret') || '';
-  const buildEndpoint = (path, extra = {}) => {
+  const buildAuthPayload = (extra = {}) => {
+    const payload = {
+      room,
+      role,
+      secret
+    };
+    if (hostToken) payload.hostToken = hostToken;
+    if (peerId && role === 'student') payload.peerId = peerId;
+    for (const [k, v] of Object.entries(extra)) {
+      if (v !== undefined && v !== null && v !== '') payload[k] = v;
+    }
+    return payload;
+  };
+  const buildLegacyEndpoint = (path, extra = {}) => {
     const u = new URL(path, parsed.origin);
     u.searchParams.set('room', room);
     u.searchParams.set('role', role);
@@ -1011,14 +1149,27 @@ function createLiveShareHttpSignalSocket(wsUrl, {
     sendChain = sendChain.then(async () => {
       if (closed && !allowAfterClose) return;
       try {
-        await fetchImpl(buildEndpoint('/signal/send'), {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json'
-          },
-          body,
-          cache: 'no-store'
-        });
+        if (usePostBodyMode) {
+          await fetchImpl(new URL('/signal/send', parsed.origin).toString(), {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json'
+            },
+            body: JSON.stringify(buildAuthPayload({
+              envelope: body
+            })),
+            cache: 'no-store'
+          });
+        } else {
+          await fetchImpl(buildLegacyEndpoint('/signal/send'), {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json'
+            },
+            body,
+            cache: 'no-store'
+          });
+        }
       } catch (_) {}
     });
   };
@@ -1027,7 +1178,17 @@ function createLiveShareHttpSignalSocket(wsUrl, {
     while (!closed && sock.readyState === 1) {
       try {
         pollController = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const resp = await fetchImpl(buildEndpoint('/signal/poll', {
+        const resp = usePostBodyMode ? await fetchImpl(new URL('/signal/poll', parsed.origin).toString(), {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json'
+          },
+          body: JSON.stringify(buildAuthPayload({
+            waitMs: pollWaitMs
+          })),
+          cache: 'no-store',
+          signal: pollController ? pollController.signal : undefined
+        }) : await fetchImpl(buildLegacyEndpoint('/signal/poll', {
           waitMs: pollWaitMs
         }), {
           method: 'GET',
@@ -1093,10 +1254,23 @@ function createLiveShareHttpSignalSocket(wsUrl, {
   };
   (async () => {
     try {
-      const resp = await fetchImpl(buildEndpoint('/signal/open'), {
+      let resp = await fetchImpl(new URL('/signal/open', parsed.origin).toString(), {
         method: 'POST',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify(buildAuthPayload()),
         cache: 'no-store'
       });
+      if (closed) return;
+      // Seamless backwards compatibility with v1 Workers expecting query params.
+      if (resp && (resp.status === 400 || resp.status === 405)) {
+        usePostBodyMode = false;
+        resp = await fetchImpl(buildLegacyEndpoint('/signal/open'), {
+          method: 'POST',
+          cache: 'no-store'
+        });
+      }
       if (closed) return;
       if (!resp || !resp.ok) {
         closed = true;
@@ -1262,8 +1436,20 @@ function createLiveShareTeacherHub(options = {}) {
       onStateChange(snapshot());
     } catch (_) {}
   };
+  let sealedSupported = false;
+  const signalKeyPromise = _lsDeriveSignalKey(code, secret);
   const sendSignal = obj => {
     if (!ws || ws.readyState !== 1) return false;
+    if (sealedSupported && obj && (obj.type === 'offer' || obj.type === 'answer' || obj.type === 'candidate')) {
+      const targetWs = ws;
+      _lsSealSignalPayload(signalKeyPromise, code, obj).then(sealed => {
+        if (targetWs !== ws || !ws || ws.readyState !== 1) return;
+        try {
+          ws.send(JSON.stringify(sealed || obj));
+        } catch (_) {}
+      });
+      return true;
+    }
     try {
       ws.send(JSON.stringify(obj));
       return true;
@@ -1933,6 +2119,7 @@ function createLiveShareTeacherHub(options = {}) {
       if (msg.type === 'welcome' && msg.role === 'teacher') {
         hostToken = msg.hostToken || hostToken;
         expiresAt = msg.expiresAt || 0;
+        sealedSupported = msg.sealedSupported === true;
         status = 'live';
         reconnecting = false;
         reconnectAttempts = 0;
@@ -1977,6 +2164,11 @@ function createLiveShareTeacherHub(options = {}) {
           notify();
         }
         return;
+      }
+      if (msg.type === 'sealed' && msg.from) {
+        const unsealed = await _lsUnsealSignalPayload(signalKeyPromise, code, msg);
+        if (!unsealed) return;
+        msg = unsealed;
       }
       if (msg.type === 'answer' && msg.from && msg.sdp) {
         const peer = peers.get(msg.from);
@@ -2388,8 +2580,20 @@ function createLiveShareStudentClient(options = {}) {
       reconnectTimer = null;
     }
   };
+  let sealedSupported = false;
+  const signalKeyPromise = _lsDeriveSignalKey(code, secret);
   const sendSignal = obj => {
     if (!ws || ws.readyState !== 1) return false;
+    if (sealedSupported && obj && (obj.type === 'offer' || obj.type === 'answer' || obj.type === 'candidate')) {
+      const targetWs = ws;
+      _lsSealSignalPayload(signalKeyPromise, code, obj).then(sealed => {
+        if (targetWs !== ws || !ws || ws.readyState !== 1) return;
+        try {
+          ws.send(JSON.stringify(sealed || obj));
+        } catch (_) {}
+      });
+      return true;
+    }
     try {
       ws.send(JSON.stringify(obj));
       return true;
@@ -2736,6 +2940,15 @@ function createLiveShareStudentClient(options = {}) {
           return;
         }
         if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'welcome' && msg.role === 'student') {
+          sealedSupported = msg.sealedSupported === true;
+          return;
+        }
+        if (msg.type === 'sealed') {
+          const unsealed = await _lsUnsealSignalPayload(signalKeyPromise, code, msg);
+          if (!unsealed) return;
+          msg = unsealed;
+        }
         if (msg.type === 'offer' && msg.sdp) {
           try {
             await localPc.setRemoteDescription({
@@ -3193,6 +3406,12 @@ function LiveSharePanel(props) {
     try {
       if (turnInput.trim()) localStorage.setItem(LIVE_SHARE_TURN_STORAGE_KEY, turnInput.trim());else localStorage.removeItem(LIVE_SHARE_TURN_STORAGE_KEY);
     } catch (_) {}
+    const defaultMmDisabled = isDefaultMatchmakerDisabled();
+    const defaultCleanMm = sanitizeLiveShareMatchmakerUrl(LIVE_SHARE_DEFAULT_MATCHMAKER_URL);
+    if (defaultMmDisabled && (!cleanMm || cleanMm === defaultCleanMm)) {
+      addToast(tx('live_share.default_mm_disabled_toast', 'District policy disables the default community matchmaker. Enter your district\'s self-hosted Matchmaker URL (wss://...) first.'), 'warning');
+      return;
+    }
     if (!cleanMm) {
       addToast(tx('live_share.need_worker', 'Enter a Live Share Matchmaker WebSocket URL (wss://...) first — or self-host services/live-share-matchmaker.'), 'warning');
       return;
@@ -3686,14 +3905,18 @@ function LiveSharePanel(props) {
       setSavedRoom(null);
     },
     className: "allo-live-share-soft-btn min-h-9 rounded-lg border border-emerald-300 bg-white px-2 py-1 font-bold text-emerald-900"
-  }, "Dismiss"))), /*#__PURE__*/React.createElement("label", {
+  }, "Dismiss"))), isDefaultMatchmakerDisabled() && /*#__PURE__*/React.createElement("div", {
+    "data-live-share-policy-notice": true,
+    role: "status",
+    className: "rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+  }, /*#__PURE__*/React.createElement("strong", null, tx('live_share.policy_title', 'Managed district policy active:')), ' ', tx('live_share.policy_body', 'The default community matchmaker is disabled. Enter your district\'s self-hosted Cloudflare Worker URL below (or use Class Mailbox).')), /*#__PURE__*/React.createElement("label", {
     className: "block text-xs font-bold text-slate-700"
   }, tx('live_share.matchmaker_label', 'Handshake Matchmaker URL (Cloudflare Worker wss://...)'), /*#__PURE__*/React.createElement("input", {
     type: "url",
     "data-live-share-matchmaker-input": true,
     value: matchmakerInput,
     onChange: e => setMatchmakerInput(e.target.value),
-    placeholder: "wss://alloflow-live-share-matchmaker.<your-subdomain>.workers.dev/ws",
+    placeholder: "wss://signal.yourdistrict.org/ws",
     className: "allo-live-share-input mt-1 w-full min-h-11 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
   })), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 gap-2 sm:grid-cols-2"
@@ -3766,7 +3989,23 @@ function LiveSharePanel(props) {
     className: "mt-2 space-y-2"
   }, /*#__PURE__*/React.createElement("p", {
     className: "leading-relaxed"
-  }, "AlloFlow runs ", /*#__PURE__*/React.createElement("strong", null, "no relay server"), ". Direct Wi-Fi links use WebRTC DTLS encryption with Cloudflare STUN only. If your district runs its own TURN relay for isolated Wi-Fi, paste its JSON ICE server config below:"), /*#__PURE__*/React.createElement("textarea", {
+  }, "AlloFlow runs ", /*#__PURE__*/React.createElement("strong", null, "no database and no TURN media relay"), ". Lessons, codenames, PINs, and student answers travel directly peer-to-peer over DTLS-encrypted WebRTC DataChannels. The optional matchmaker handles only a ~2-second encrypted WebRTC handshake (zero storage, zero logging, join secrets kept in URL ", /*#__PURE__*/React.createElement("code", null, "#hash"), " fragments only). Want 100% district-owned signaling without hosting the whole app?"), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap gap-2 pt-0.5"
+  }, /*#__PURE__*/React.createElement("a", {
+    href: LIVE_SHARE_DEPLOY_WORKER_URL,
+    target: "_blank",
+    rel: "noopener noreferrer",
+    "data-live-share-deploy-worker-link": true,
+    className: "inline-flex min-h-9 items-center gap-1 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
+  }, "\u2601\uFE0F ", tx('live_share.deploy_worker_link', '1-click self-host relay (Cloudflare)')), /*#__PURE__*/React.createElement("a", {
+    href: LIVE_SHARE_PRIVACY_DOC_URL,
+    target: "_blank",
+    rel: "noopener noreferrer",
+    "data-live-share-privacy-doc-link": true,
+    className: "inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-800 hover:bg-slate-100"
+  }, "\uD83D\uDCC4 ", tx('live_share.privacy_doc_link', '1-page District Privacy & Architecture Brief'))), /*#__PURE__*/React.createElement("p", {
+    className: "leading-relaxed"
+  }, "If your district runs its own TURN relay for isolated Wi-Fi, paste its JSON ICE server config below:"), /*#__PURE__*/React.createElement("textarea", {
     rows: 2,
     "data-live-share-turn-input": true,
     "aria-label": tx('live_share.turn_config_label', 'District relay (TURN) JSON ICE server config'),
@@ -4899,6 +5138,8 @@ const LiveShareView = {
   LIVE_SHARE_CODENAME_ANIMALS,
   getLiveShareRtcConfig,
   sanitizeLiveShareMatchmakerUrl,
+  isDefaultMatchmakerDisabled,
+  getStoredLiveShareMatchmakerUrl,
   detectPeerTransportKind,
   formatLiveShareResponsesCsv,
   runLiveShareSelfTest,

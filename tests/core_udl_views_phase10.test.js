@@ -308,7 +308,7 @@ describe('Phase 10 Group 3: MiscComponents (WordSoundsReviewPanel & ClozeInput) 
       onPlayWordAudio: vi.fn(),
       onDeleteWord: vi.fn(),
       preloadedWords: [{ word: 'cat', targetWord: 'cat', image: 'https://example.com/broken.png' }],
-      t: (k, fb) => fb || k,
+      t: (k, fb) => (typeof fb === 'string' ? fb : k),
       activitySequence: ['flashcards'],
     });
 

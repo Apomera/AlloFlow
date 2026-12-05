@@ -4,6 +4,7 @@ import worker, { LiveShareRoom } from '../services/live-share-matchmaker/src/ind
 import {
   MAX_SIGNAL_BYTES,
   isOriginAllowed,
+  isValidRoomCode,
   validateSignalEnvelope
 } from '../services/live-share-matchmaker/src/protocol.js';
 
@@ -301,5 +302,74 @@ describe('LiveShareRoom Durable Object — zero-storage room lifecycle & star si
     expect(closedBody.messages[0]?.type).toBe('bye');
     expect(ctx.storage.put).not.toHaveBeenCalled();
     expect(ctx.storage.get).not.toHaveBeenCalled();
+  });
+
+  it('supports v2 sealed E2EE envelopes, opaque room buckets, and zero-query-string POST HTTP signaling', async () => {
+    const sealedOk = validateSignalEnvelope(JSON.stringify({
+      type: 'sealed',
+      v: 1,
+      to: 'p_abcdef12',
+      iv: 'MTIzNDU2Nzg5MDEy',
+      ct: 'YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXo='
+    }));
+    expect(sealedOk.ok).toBe(true);
+    expect(sealedOk.value.type).toBe('sealed');
+
+    expect(validateSignalEnvelope(JSON.stringify({ type: 'sealed', iv: 'bad!iv', ct: 'YWJjZGVmZ2hpamtsbW5vcA==' })).ok).toBe(false);
+    expect(isValidRoomCode('b_AbCdEfGhIjKlMnOpQrStUvWxYz01')).toBe(true);
+
+    const ctx = createFakeDoCtx();
+    const room = new LiveShareRoom(ctx, { MAX_PEERS_PER_ROOM: '10' });
+    const secret = 'PostBodyOnlySecretToken9876';
+
+    // Open teacher session with ZERO query parameters in the URL!
+    const openResp = await room.fetch(new Request('https://signal.alloflow.dev/signal/open', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ room: 'PST99', role: 'teacher', secret })
+    }));
+    expect(openResp.status).toBe(200);
+    const welcome = await openResp.json();
+    expect(welcome.sealedSupported).toBe(true);
+
+    // Open student session with ZERO query parameters in the URL!
+    const stuOpen = await room.fetch(new Request('https://signal.alloflow.dev/signal/open', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ room: 'PST99', role: 'student', secret })
+    }));
+    expect(stuOpen.status).toBe(200);
+    const stuWelcome = await stuOpen.json();
+    expect(stuWelcome.sealedSupported).toBe(true);
+
+    // Send sealed E2EE envelope via queryless POST /signal/send and receive via queryless POST /signal/poll!
+    const sendResp = await room.fetch(new Request('https://signal.alloflow.dev/signal/send', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        room: 'PST99',
+        role: 'teacher',
+        secret,
+        hostToken: welcome.hostToken,
+        envelope: { type: 'sealed', v: 1, to: stuWelcome.peerId, iv: 'MTIzNDU2Nzg5MDEy', ct: 'YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXo=' }
+      })
+    }));
+    expect(sendResp.status).toBe(200);
+
+    const pollResp = await room.fetch(new Request('https://signal.alloflow.dev/signal/poll', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ room: 'PST99', role: 'student', secret, peerId: stuWelcome.peerId, waitMs: 0 })
+    }));
+    expect(pollResp.status).toBe(200);
+    const polled = await pollResp.json();
+    expect(polled.messages).toEqual([{
+      type: 'sealed',
+      v: 1,
+      from: 'teacher',
+      iv: 'MTIzNDU2Nzg5MDEy',
+      ct: 'YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXo='
+    }]);
+    expect(ctx.storage.put).not.toHaveBeenCalled();
   });
 });

@@ -237,10 +237,27 @@ export class LiveShareRoom {
 
   async _handleHttpSignal(request, url) {
     const pathname = url.pathname;
-    const role = url.searchParams.get('role');
-    const secret = url.searchParams.get('secret') || '';
-    const hostToken = url.searchParams.get('hostToken') || '';
-    const peerIdParam = url.searchParams.get('peerId') || '';
+    let bodyObj = null;
+    let rawBody = '';
+    if (request.method === 'POST') {
+      try {
+        rawBody = await request.text();
+        if (rawBody && rawBody.trim().startsWith('{')) {
+          const parsed = JSON.parse(rawBody, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v));
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            bodyObj = parsed;
+          }
+        }
+      } catch (_) {}
+    }
+    const getParam = (key) => {
+      if (bodyObj && typeof bodyObj[key] === 'string' && bodyObj[key]) return bodyObj[key];
+      return url.searchParams.get(key) || '';
+    };
+    const role = getParam('role');
+    const secret = getParam('secret');
+    const hostToken = getParam('hostToken');
+    const peerIdParam = getParam('peerId');
     const now = Date.now();
 
     if (!isValidSecret(secret)) {
@@ -306,7 +323,8 @@ export class LiveShareRoom {
           role: 'teacher',
           peerId: 'teacher',
           hostToken: activeHostToken,
-          expiresAt
+          expiresAt,
+          sealedSupported: true
         }, 200);
       }
 
@@ -343,7 +361,8 @@ export class LiveShareRoom {
         type: 'welcome',
         role: 'student',
         peerId,
-        expiresAt: teacher.att.expiresAt
+        expiresAt: teacher.att.expiresAt,
+        sealedSupported: true
       }, 200);
     }
 
@@ -385,14 +404,14 @@ export class LiveShareRoom {
     }
 
     if (pathname === '/signal/poll') {
-      if (request.method !== 'GET') {
+      if (request.method !== 'GET' && request.method !== 'POST') {
         return jsonResponse({ error: 'method_not_allowed' }, 405);
       }
       if (session.queue.length > 0 || session.closed) {
         const messages = session.queue.splice(0, session.queue.length);
         return jsonResponse({ messages, closed: Boolean(session.closed) }, 200);
       }
-      const reqWait = Number(url.searchParams.get('waitMs'));
+      const reqWait = Number((bodyObj && bodyObj.waitMs !== undefined) ? bodyObj.waitMs : url.searchParams.get('waitMs'));
       const waitMs = Number.isFinite(reqWait)
         ? Math.max(0, Math.min(HTTP_MAX_WAIT_MS, Math.floor(reqWait)))
         : 20_000;
@@ -420,7 +439,9 @@ export class LiveShareRoom {
       if (request.method !== 'POST') {
         return jsonResponse({ error: 'method_not_allowed' }, 405);
       }
-      const raw = await request.text();
+      const raw = (bodyObj && bodyObj.envelope !== undefined)
+        ? (typeof bodyObj.envelope === 'string' ? bodyObj.envelope : JSON.stringify(bodyObj.envelope))
+        : rawBody;
       const checked = validateSignalEnvelope(raw);
       if (!checked.ok) {
         return jsonResponse({ error: checked.error }, 400);
@@ -529,7 +550,8 @@ export class LiveShareRoom {
         role: 'teacher',
         peerId: 'teacher',
         hostToken: activeHostToken,
-        expiresAt
+        expiresAt,
+        sealedSupported: true
       });
 
       // Inform any already-waiting students (WS or HTTP) on teacher reconnect.
@@ -573,7 +595,8 @@ export class LiveShareRoom {
       type: 'welcome',
       role: 'student',
       peerId,
-      expiresAt: teacher.att.expiresAt
+      expiresAt: teacher.att.expiresAt,
+      sealedSupported: true
     });
     this._deliverToTeacher({ type: 'peer-joined', peerId });
 
@@ -695,6 +718,8 @@ export default {
         service: 'alloflow-live-share-matchmaker',
         storage: 'none',
         logging: false,
+        protocolVersion: 2,
+        features: ['sealed-e2ee', 'post-body-signal', 'opaque-bucket'],
         transports: ['ws', 'http'],
         maxRoomTtlMs: Number(env?.MAX_ROOM_TTL_MS) || DEFAULT_MAX_ROOM_TTL_MS
       }, 200, corsHeaders);
@@ -704,7 +729,22 @@ export default {
       if (origin && !corsOrigin) {
         return jsonResponse({ error: 'origin_not_allowed' }, 403);
       }
-      const room = (url.searchParams.get('room') || '').toUpperCase();
+      let roomRaw = url.searchParams.get('room') || '';
+      let forwardReq = request;
+      if (!roomRaw && request.method === 'POST' && url.pathname.startsWith('/signal/')) {
+        let rawBody = '';
+        try { rawBody = await request.text(); } catch (_) {}
+        try {
+          const parsed = JSON.parse(rawBody || '{}', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v));
+          if (parsed && typeof parsed.room === 'string') roomRaw = parsed.room;
+        } catch (_) {}
+        forwardReq = new Request(request.url, {
+          method: request.method,
+          headers: request.headers,
+          body: rawBody
+        });
+      }
+      const room = roomRaw.startsWith('b_') ? roomRaw : roomRaw.toUpperCase();
       if (!isValidRoomCode(room)) {
         return jsonResponse({ error: 'invalid_room_code' }, 400, corsHeaders);
       }
@@ -713,7 +753,7 @@ export default {
       }
       const id = env.LIVE_SHARE_ROOMS.idFromName(room);
       const stub = env.LIVE_SHARE_ROOMS.get(id);
-      const resp = await stub.fetch(request);
+      const resp = await stub.fetch(forwardReq);
       if (url.pathname === '/ws' || resp.status === 101 || !Object.keys(corsHeaders).length) {
         return resp;
       }

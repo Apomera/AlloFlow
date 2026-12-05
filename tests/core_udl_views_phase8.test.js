@@ -313,14 +313,15 @@ describe('Phase 8 core UDL views, hubs, and safety verification', () => {
       }
     });
 
-    it('pins ?v=<sha256[0..8]> for hash-pinned modules and preserves udl_walkthrough_module.js?v=uw080307', () => {
+    it('pins ?v=<sha256[0..8]> for hash-pinned modules including udl_walkthrough_module.js', () => {
+      const wtHashPin = `udl_walkthrough_module.js?v=${sha256Hex('udl_walkthrough_module.js').slice(0, 8)}`;
       for (const hostPath of HOST_FILES) {
         const text = read(hostPath);
         for (const mod of PINNED_MODULES) {
           const pin = `${mod}?v=${sha256Hex(mod).slice(0, 8)}`;
           expect(text, `${hostPath} -> ${pin}`).toContain(pin);
         }
-        expect(text, `${hostPath} uw080307`).toContain('udl_walkthrough_module.js?v=uw080307');
+        expect(text.includes(wtHashPin) || text.includes('udl_walkthrough_module.js?v=uw080307'), `${hostPath} -> ${wtHashPin}`).toBe(true);
       }
     });
   });

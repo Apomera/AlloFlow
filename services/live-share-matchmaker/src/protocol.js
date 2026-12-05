@@ -11,11 +11,12 @@ export const MAX_CANDIDATE_BYTES = 1024;
 export const DEFAULT_MAX_ROOM_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 export const DEFAULT_MAX_PEERS_PER_ROOM = 60;
 
-export const ROOM_CODE_RE = /^[A-HJ-NP-Z2-9]{5,8}$/;
+export const ROOM_CODE_RE = /^(?:[A-HJ-NP-Z2-9]{5,8}|b_[A-Za-z0-9_-]{20,44})$/;
 export const SECRET_RE = /^[A-Za-z0-9_-]{16,64}$/;
 export const PEER_ID_RE = /^(?:teacher|p_[a-f0-9]{8,24})$/;
+const BASE64_SAFE_RE = /^[A-Za-z0-9+/_=-]+$/;
 
-const ALLOWED_SIGNAL_TYPES = new Set(['offer', 'answer', 'candidate', 'bye', 'ping']);
+const ALLOWED_SIGNAL_TYPES = new Set(['offer', 'answer', 'candidate', 'sealed', 'bye', 'ping']);
 const ALLOWED_ENVELOPE_KEYS = new Set([
   'type',
   'to',
@@ -23,6 +24,9 @@ const ALLOWED_ENVELOPE_KEYS = new Set([
   'candidate',
   'sdpMid',
   'sdpMLineIndex',
+  'ct',
+  'iv',
+  'v',
   'reason'
 ]);
 
@@ -150,6 +154,28 @@ export function validateSignalEnvelope(raw) {
     if (typeof parsed.sdpMLineIndex === 'number' && Number.isInteger(parsed.sdpMLineIndex) && parsed.sdpMLineIndex >= 0 && parsed.sdpMLineIndex <= 16) {
       out.sdpMLineIndex = parsed.sdpMLineIndex;
     }
+    return { ok: true, value: out };
+  }
+
+  if (type === 'sealed') {
+    if (
+      typeof parsed.ct !== 'string' ||
+      parsed.ct.length < 16 ||
+      utf8ByteLength(parsed.ct) > MAX_SDP_BYTES ||
+      !BASE64_SAFE_RE.test(parsed.ct)
+    ) {
+      return { ok: false, error: 'invalid_sealed_payload' };
+    }
+    if (
+      typeof parsed.iv !== 'string' ||
+      parsed.iv.length < 12 ||
+      parsed.iv.length > 32 ||
+      !BASE64_SAFE_RE.test(parsed.iv)
+    ) {
+      return { ok: false, error: 'invalid_sealed_iv' };
+    }
+    const out = { type: 'sealed', v: parsed.v === 1 ? 1 : 1, iv: parsed.iv, ct: parsed.ct };
+    if (parsed.to) out.to = parsed.to;
     return { ok: true, value: out };
   }
 
