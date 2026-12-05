@@ -175,7 +175,7 @@ function OtherWaysToStart({ t, onStartFromTopic, onStartFromWordList, onStartBla
   const canWords = typeof onStartFromWordList === 'function' && (aiTextAvailable || wordListWithoutAi);
   const canBlank = typeof onStartBlank === 'function';
   if (!canTopic && !canWords && !canBlank) return null;
-  const action = 'min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1';
+  const action = 'min-h-11 rounded-lg px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1';
   const link = 'min-h-[24px] text-xs font-semibold text-sky-900 underline underline-offset-2 hover:text-sky-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500';
   const blankButton = canBlank ? (
     <button type="button" data-help-key="sidebar_start_blank" disabled={!!busy} onClick={() => onStartBlank()}
@@ -370,6 +370,7 @@ function SourceStartingPointChooser({ t, handleGenerate, busy = false, gradeLeve
     ['memory-aid', say(t('source_start.memory_aid'), 'Memory Aid Studio')],
     ['sentence-frames', say(t('source_start.scaffolds'), 'Writing Scaffolds')],
     ['lesson-plan', say(t('source_start.lesson_plan'), 'Lesson Plan')],
+    ['brainstorm', say(t('source_start.brainstorm'), 'Activities & Discussions')],
   ].filter(([type]) => typeof window !== 'undefined' && Array.isArray(window.__alloBlankStartTypes)
     && window.__alloBlankStartTypes.includes(type));
   const selectedBlankType = blankTypes.some(([type]) => type === blankType) ? blankType : (blankTypes[0]?.[0] || '');
@@ -576,7 +577,7 @@ Return only JSON: {"terms": ["term"]}`;
 // a disabled Generate button explains itself and offers the way forward.
 function SourceNeededNotice({ t, onAddSource, onStartFromTopic, onStartFromWordList, onStartBlank, busy, wordListWithoutAi = false }) {
   const openQuickStart = typeof window !== 'undefined' && typeof window.__alloOpenQuickStart === 'function' ? window.__alloOpenQuickStart : null;
-  const action = 'min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1';
+  const action = 'min-h-11 rounded-lg px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1';
   return (
     <div role="note" data-help-key="sidebar_source_needed_notice" className="border-b border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-950">
       <p className="font-semibold">{t('sidebar.needs_source') || 'This tool builds from source material.'}</p>
@@ -740,7 +741,7 @@ function ToolCatalogControls(props) {
               title={filterActive
                 ? (translate('sidebar.tool_finder_hide_blocked') || 'Show every tool first, so hiding this panel cannot leave a filter running out of sight.')
                 : (translate('sidebar.tool_finder_hide_title') || 'Hide this panel. Every tool stays listed below.')}
-              className="min-h-10 shrink-0 rounded-lg px-2 text-xs font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="min-h-11 shrink-0 rounded-lg px-2 text-xs font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
               {filterActive ? (translate('sidebar.tool_finder_show_all') || 'Show all tools') : (translate('sidebar.tool_finder_hide') || 'Hide this panel')}
             </button>
@@ -783,11 +784,11 @@ function ToolCatalogControls(props) {
         </div>
         <div role="group" aria-label={translate('sidebar.tool_finder_group_aria') || 'Narrow the tool list by purpose'} className="mt-3 flex flex-wrap gap-2">
           {TOOL_CATALOG_PURPOSE_FILTERS.map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={!query && group === id} onClick={() => onGroupChange(id)} className={`min-h-10 rounded-xl border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${!query && group === id ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`}>{translate('sidebar.tool_finder_group_' + id) || label}</button>
+            <button key={id} type="button" aria-pressed={!query && group === id} onClick={() => onGroupChange(id)} className={`min-h-11 rounded-xl border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${!query && group === id ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`}>{translate('sidebar.tool_finder_group_' + id) || label}</button>
           ))}
         </div>
         <div className="mt-2 flex justify-end">
-          <button type="button" onClick={onToggleAll} className="min-h-10 rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" title={toggleAllTitle}>{toggleAllLabel}</button>
+          <button type="button" onClick={onToggleAll} className="min-h-11 rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" title={toggleAllTitle}>{toggleAllLabel}</button>
         </div>
       </div>
     </section>
@@ -2200,6 +2201,7 @@ function MathPanel(props) {
                             // (max-w-6xl). Keeps the maze out of the cramped tools panel
                             // and lets students re-enter from history later.
                             const launchMaze = () => {
+                                try { window.__alloLazyMathFluency?.(); } catch (_) {}
                                 const newItem = {
                                     id: 'fluency-maze-' + Date.now(),
                                     type: 'math-fluency-maze',
@@ -5028,6 +5030,7 @@ function UiToolWordsoundsPanel(props) {
   // This door opens that same full view on its Symbol Runner tab, as a history entry (config.startTab), like Fluency Maze.
   const canOpenRunner = typeof setHistory === 'function' && typeof setGeneratedContent === 'function' && typeof setActiveView === 'function';
   const openSymbolRunner = () => {
+    try { window.__alloLazyMathFluency?.(); } catch (_) {}
     const newItem = {
       id: 'symbol-runner-' + Date.now(),
       type: 'math-fluency-maze',
@@ -5597,7 +5600,7 @@ function GeneratorActionsView(props) {
                   <div className="text-sm font-bold text-slate-700 flex gap-2 items-center"><Lightbulb size={16}/> {t('sidebar.tool_brainstorm')}</div>
                   {expandedTools.includes('brainstorm') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
-                  {expandedTools.includes('brainstorm') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('brainstorm', null, false, null, { seed: { kind: 'topic', text: topic } })} />}
+                  {expandedTools.includes('brainstorm') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('brainstorm', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartBlank={canStartBlank('brainstorm') ? () => startBlank('brainstorm') : undefined} />}
                 {/* ── BrainstormPanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('brainstorm') && window.AlloModules && window.AlloModules.BrainstormPanel && React.createElement(window.AlloModules.BrainstormPanel, {
           expandedTools, BRIDGE_MODES, Terminal, brainstormCustomInstructions, bridgeSimType,
@@ -6213,10 +6216,12 @@ function SourceInputShellView(props) {
                      </button>
                      <button type="button"
                         data-help-key="source_link_btn" onClick={() => {
-                            if (!showUrlInput && !expandedTools.includes('source-input')) {
+                            const nextOpen = !showUrlInput;
+                            if (nextOpen && !expandedTools.includes('source-input')) {
                                 setExpandedTools(prev => [...prev, 'source-input']);
                             }
-                            setShowUrlInput(!showUrlInput);
+                            if (nextOpen && typeof setShowSourceGen === 'function') setShowSourceGen(false);
+                            setShowUrlInput(nextOpen);
                         }}
                         disabled={isExtracting || isGeneratingSource} aria-busy={isGeneratingSource}
                         className={sourcePillClass}
@@ -6226,10 +6231,12 @@ function SourceInputShellView(props) {
                      </button>
                      <button type="button"
                         data-help-key="source_generate_btn" onClick={() => {
-                            if (!showSourceGen && !expandedTools.includes('source-input')) {
+                            const nextOpen = !showSourceGen;
+                            if (nextOpen && !expandedTools.includes('source-input')) {
                                 setExpandedTools(prev => [...prev, 'source-input']);
                             }
-                            setShowSourceGen(!showSourceGen);
+                            if (nextOpen && typeof setShowUrlInput === 'function') setShowUrlInput(false);
+                            setShowSourceGen(nextOpen);
                         }}
                         disabled={isGeneratingSource || isExtracting} aria-busy={isGeneratingSource}
                         aria-expanded={!!showSourceGen}
@@ -6282,7 +6289,7 @@ function SourceInputShellView(props) {
                         data-source-other-ways-toggle
                         aria-expanded={otherWaysOpen} aria-controls={otherWaysId}
                         onClick={toggleOtherWays}
-                        style={{ gridColumn: '1 / -1', justifySelf: 'start', minHeight: '36px' }}
+                        style={{ gridColumn: '1 / -1', justifySelf: 'start', minHeight: '44px' }}
                         className="inline-flex items-center gap-1 rounded px-1 py-1 text-xs font-medium text-slate-600 hover:text-indigo-700 hover:underline underline-offset-2 transition-colors motion-reduce:transition-none"
                      >
                         {otherWaysOpen ? <ChevronUp size={12} aria-hidden="true" /> : <ChevronDown size={12} aria-hidden="true" />}

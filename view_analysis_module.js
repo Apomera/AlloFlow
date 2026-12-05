@@ -91,9 +91,10 @@ function _ensureAnalysisViewA11yCss() {
   if (document.getElementById('allo-analysis-view-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-analysis-view-a11y-css';
-  style.textContent = '[data-analysis-view="true"] button,[data-analysis-view="true"] a,[data-analysis-view="true"] summary,[data-analysis-view="true"] [role="button"],[data-analysis-view="true"] input,[data-analysis-view="true"] select,[data-analysis-view="true"] textarea{touch-action:manipulation}' + '[data-analysis-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-analysis-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-analysis-view="true"],[data-analysis-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  style.textContent = ['[data-analysis-view="true"] button,[data-analysis-view="true"] a,[data-analysis-view="true"] summary,[data-analysis-view="true"] [role="button"],[data-analysis-view="true"] input,[data-analysis-view="true"] select,[data-analysis-view="true"] textarea{touch-action:manipulation;box-sizing:border-box}', '[data-analysis-view="true"] :focus-visible{outline:3px solid #4f46e5;outline-offset:2px}', '.theme-contrast [data-analysis-view="true"] :focus-visible,[data-reading-theme="highContrast"] [data-analysis-view="true"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}', '@media screen{', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(div,section,nav,details,p)[class*="bg-"]{background-color:var(--allo-rt-surface-raised,#fffaf5)!important;background-image:none!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(span[class*="bg-"],[data-analysis-jump-nav],[data-analysis-needs-recheck]){background-color:var(--allo-rt-surface-muted,#f6dcc9)!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,blockquote,div,svg){color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] a{background-color:var(--allo-rt-control,#fffaf5)!important;color:var(--allo-rt-link,#1e4ed2)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(button,input:not([type="checkbox"]),select,textarea,summary){background-color:var(--allo-rt-control,#fffaf5)!important;border:1px solid var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#5c3318)!important;opacity:1!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2)!important;border-color:var(--allo-rt-link,#1e4ed2)!important;color:#ffffff!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"]{color-scheme:dark;color:#f1f5f9}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(div,section,nav,details,p)[class*="bg-"]{background-color:#1e293b!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(span[class*="bg-"],[data-analysis-jump-nav],[data-analysis-needs-recheck]){background-color:#0f172a!important;border-color:#64748b!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,blockquote,div){color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-blue-700,.text-blue-800){color:#c7d2fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-teal-800){color:#99f6e4!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-green-700,.text-green-800,.text-green-900){color:#a7f3d0!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-amber-800,.text-amber-900,.text-amber-950){color:#fde68a!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-red-600,.text-red-800){color:#fecdd3!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-violet-800,.text-violet-950){color:#ddd6fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] a{color:#93c5fd!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(button,input:not([type="checkbox"]),select,textarea,summary){background-color:#0f172a!important;border:1px solid #64748b!important;color:#f8fafc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled){background-color:#4338ca!important;border-color:#a5b4fc!important;color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] button:disabled{background-color:#1e293b!important;border-color:#475569!important;color:#94a3b8!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"]{color-scheme:dark;color:#ffff00}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(div,section,nav,details,p,span)[class*="bg-"]{background-color:#000000!important;background-image:none!important;border-color:#ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,blockquote,div,a,svg){color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(button,input:not([type="checkbox"]),select,textarea,summary){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(input,textarea)::placeholder{color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled) :where(span,svg){color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', '}', '@media (forced-colors: active){[data-analysis-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}', '@media (prefers-reduced-motion: reduce){[data-analysis-view="true"],[data-analysis-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}'].join('');
   document.head.appendChild(style);
 }
+_ensureAnalysisViewA11yCss();
 function _analysisEscapeHtml(value) {
   return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
@@ -166,7 +167,191 @@ function analysisBuildBriefHtml(opts) {
   })();
   const teacherSections = includeTeacherNotes ? '<section class="card"><h2>Readability &amp; Complexity</h2>' + '<div class="stats">' + (audit.readingRange ? '<div class="stat"><div class="stat-val">' + esc(audit.readingRange) + '</div><div class="stat-lbl">Reading Level</div></div>' : '') + (audit.fkScore ? '<div class="stat"><div class="stat-val">' + esc(audit.fkScore) + '</div><div class="stat-lbl">Flesch-Kincaid</div></div>' : '') + (audit.dok ? '<div class="stat"><div class="stat-val">DOK ' + esc(audit.dok.level) + '</div><div class="stat-lbl">Depth of Knowledge</div></div>' : '') + '<div class="stat"><div class="stat-val">' + audit.wordCount + '</div><div class="stat-lbl">Words</div></div>' + '</div>' + (audit.readingExplanation ? '<p>' + esc(audit.readingExplanation) + '</p>' : '') + (audit.dok && audit.dok.reason ? '<p><strong>DOK Rationale:</strong> ' + esc(audit.dok.reason) + '</p>' : '') + '</section>' + (audit.concepts.length || audit.vocabulary.length ? '<section class="card"><h2>Concepts &amp; Key Vocabulary</h2>' + (audit.concepts.length ? '<p><strong>Core Concepts:</strong> ' + audit.concepts.map(c => '<span class="chip">' + esc(c) + '</span>').join(' ') + '</p>' : '') + (audit.vocabulary.length ? '<p><strong>Key Vocabulary:</strong> ' + audit.vocabulary.map(v => '<span class="chip chip-teal">' + esc(v) + '</span>').join(' ') + '</p>' : '') + '</section>' : '') + (audit.accuracyRating || audit.accuracyReason || audit.openGrammarCount > 0 ? '<section class="card"><h2>Verification &amp; Grammar Review</h2>' + (audit.accuracyRating ? '<p><strong>Accuracy Rating:</strong> ' + esc(audit.accuracyRating) + '</p>' : '') + (audit.accuracyReason ? '<p>' + esc(audit.accuracyReason) + '</p>' : '') + '<p><strong>Open Grammar Notices:</strong> ' + audit.openGrammarCount + '</p>' + (audit.openGrammar.length ? '<ul>' + audit.openGrammar.map(g => '<li>' + esc(g) + '</li>').join('') + '</ul>' : '') + '</section>' : '') : '';
   const passageHtml = audit.passage ? audit.passage.split(/\r?\n\r?\n+/).map(p => '<p>' + esc(p.trim()).replace(/\r?\n/g, '<br>') + '</p>').join('') : '<p class="muted">No passage text recorded.</p>';
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">' + '<title>' + esc(title) + '</title>' + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px 18px;color:#0f172a;line-height:1.65;background:#f8fafc}header{border-bottom:3px solid #4f46e5;padding-bottom:12px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:16px;page-break-inside:avoid}.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#4338ca}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.stat{flex:1;min-width:110px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;text-align:center}.stat-val{font-size:17px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:12px;font-weight:600;margin:2px 3px 2px 0}.chip-teal{background:#f0fdfa;border-color:#99f6e4;color:#115e59}.passage{font-family:Georgia,serif;font-size:15px;line-height:1.75}.muted{color:#64748b;font-style:italic}footer{margin-top:20px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:8px}}</style>' + '</head><body>' + '<header><h1>' + esc(title) + '</h1>' + '<div class="meta"><span><strong>Mode:</strong> ' + (includeTeacherNotes ? 'Teacher Analysis Brief' : 'Student Reading Copy') + '</span>' + '<span><strong>Language:</strong> ' + esc(audit.language) + '</span>' + '<span><strong>Words:</strong> ' + audit.wordCount + '</span>' + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div></header>' + teacherSections + '<section class="card"><h2>Reading Passage</h2><div class="passage">' + passageHtml + '</div></section>' + '<footer>Generated by AlloFlow Text Analysis &bull; Offline-safe CSP HTML Export</footer>' + '</body></html>';
+  const readingTheme = String(cfg.readingTheme || 'default');
+  const palettes = {
+    warm: {
+      bg: '#fff1e6',
+      fg: '#432714',
+      cardBg: '#fffaf5',
+      subBg: '#f6dcc9',
+      border: '#a85b2f',
+      accent: '#c2410c',
+      title: '#432714',
+      heading: '#7c2d12',
+      muted: '#5c3318',
+      chipBg: '#f6dcc9',
+      chipBorder: '#a85b2f',
+      chipFg: '#432714',
+      tealBg: '#eef7ec',
+      tealBorder: '#15803d',
+      tealFg: '#123f21',
+      scheme: 'light'
+    },
+    sepia: {
+      bg: '#f3eadb',
+      fg: '#2a1f13',
+      cardBg: '#fbf6ec',
+      subBg: '#ede0ca',
+      border: '#8c6d46',
+      accent: '#92400e',
+      title: '#2a1f13',
+      heading: '#78350f',
+      muted: '#574229',
+      chipBg: '#ede0ca',
+      chipBorder: '#8c6d46',
+      chipFg: '#2a1f13',
+      tealBg: '#eef7ec',
+      tealBorder: '#15803d',
+      tealFg: '#123f21',
+      scheme: 'light'
+    },
+    blue: {
+      bg: '#eef5fc',
+      fg: '#16304b',
+      cardBg: '#f8fbff',
+      subBg: '#dcebfa',
+      border: '#3b82f6',
+      accent: '#1d4ed8',
+      title: '#16304b',
+      heading: '#1e3a8a',
+      muted: '#2c4c6e',
+      chipBg: '#dcebfa',
+      chipBorder: '#3b82f6',
+      chipFg: '#1e3a8a',
+      tealBg: '#ecfdf5',
+      tealBorder: '#059669',
+      tealFg: '#065f46',
+      scheme: 'light'
+    },
+    green: {
+      bg: '#eef7ec',
+      fg: '#123f21',
+      cardBg: '#f7fcf6',
+      subBg: '#d9eed6',
+      border: '#15803d',
+      accent: '#15803d',
+      title: '#123f21',
+      heading: '#14532d',
+      muted: '#215732',
+      chipBg: '#d9eed6',
+      chipBorder: '#15803d',
+      chipFg: '#123f21',
+      tealBg: '#e6f5e3',
+      tealBorder: '#15803d',
+      tealFg: '#123f21',
+      scheme: 'light'
+    },
+    rose: {
+      bg: '#fdf0f4',
+      fg: '#561530',
+      cardBg: '#fff8fa',
+      subBg: '#f9dce5',
+      border: '#be185d',
+      accent: '#be123c',
+      title: '#561530',
+      heading: '#881337',
+      muted: '#752344',
+      chipBg: '#f9dce5',
+      chipBorder: '#be185d',
+      chipFg: '#561530',
+      tealBg: '#ecfdf5',
+      tealBorder: '#059669',
+      tealFg: '#065f46',
+      scheme: 'light'
+    },
+    dyslexia: {
+      bg: '#faf6e8',
+      fg: '#1c1917',
+      cardBg: '#fffdf5',
+      subBg: '#f2ead2',
+      border: '#a16207',
+      accent: '#92400e',
+      title: '#1c1917',
+      heading: '#78350f',
+      muted: '#44403c',
+      chipBg: '#f2ead2',
+      chipBorder: '#a16207',
+      chipFg: '#1c1917',
+      tealBg: '#ecfdf5',
+      tealBorder: '#15803d',
+      tealFg: '#065f46',
+      scheme: 'light'
+    },
+    dim: {
+      bg: '#b7bec6',
+      fg: '#0b0e14',
+      cardBg: '#c9cfd6',
+      subBg: '#d7dbe0',
+      border: '#475569',
+      accent: '#1e3a8a',
+      title: '#0b0e14',
+      heading: '#0b0e14',
+      muted: '#1e293b',
+      chipBg: '#d7dbe0',
+      chipBorder: '#475569',
+      chipFg: '#0b0e14',
+      tealBg: '#c8dfcf',
+      tealBorder: '#15803d',
+      tealFg: '#0b2919',
+      scheme: 'light'
+    },
+    dark: {
+      bg: '#0f172a',
+      fg: '#f1f5f9',
+      cardBg: '#1e293b',
+      subBg: '#0f172a',
+      border: '#475569',
+      accent: '#818cf8',
+      title: '#e0e7ff',
+      heading: '#c7d2fe',
+      muted: '#cbd5e1',
+      chipBg: '#312e81',
+      chipBorder: '#818cf8',
+      chipFg: '#e0e7ff',
+      tealBg: '#134e4a',
+      tealBorder: '#2dd4bf',
+      tealFg: '#ccfbf1',
+      scheme: 'dark'
+    },
+    highContrast: {
+      bg: '#000000',
+      fg: '#ffff00',
+      cardBg: '#000000',
+      subBg: '#000000',
+      border: '#ffff00',
+      accent: '#ffff00',
+      title: '#ffff00',
+      heading: '#ffff00',
+      muted: '#ffff00',
+      chipBg: '#000000',
+      chipBorder: '#ffff00',
+      chipFg: '#ffff00',
+      tealBg: '#000000',
+      tealBorder: '#00ff00',
+      tealFg: '#00ff00',
+      scheme: 'dark'
+    }
+  };
+  const pal = palettes[readingTheme] || {
+    bg: '#f8fafc',
+    fg: '#0f172a',
+    cardBg: '#ffffff',
+    subBg: '#f8fafc',
+    border: '#cbd5e1',
+    accent: '#4f46e5',
+    title: '#1e1b4b',
+    heading: '#4338ca',
+    muted: '#475569',
+    chipBg: '#eef2ff',
+    chipBorder: '#c7d2fe',
+    chipFg: '#3730a3',
+    tealBg: '#f0fdfa',
+    tealBorder: '#99f6e4',
+    tealFg: '#115e59',
+    scheme: 'light'
+  };
+  const bw = readingTheme === 'highContrast' ? '2px' : '1px';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">' + '<title>' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px 18px;color:' + pal.fg + ';line-height:1.65;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:12px;padding:16px 18px;margin-bottom:16px;page-break-inside:avoid}.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.stat{flex:1;min-width:110px;background:' + pal.subBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:8px;padding:8px 10px;text-align:center}.stat-val{font-size:17px;font-weight:800;color:' + pal.title + '}.stat-lbl{font-size:11px;color:' + pal.muted + ';text-transform:uppercase}.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:' + pal.chipBg + ';border:1px solid ' + pal.chipBorder + ';color:' + pal.chipFg + ';font-size:12px;font-weight:600;margin:2px 3px 2px 0}.chip-teal{background:' + pal.tealBg + ';border-color:' + pal.tealBorder + ';color:' + pal.tealFg + '}.passage{font-family:Georgia,serif;font-size:15px;line-height:1.75;color:' + pal.fg + '}.muted{color:' + pal.muted + ';font-style:italic}footer{margin-top:20px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:8px}header{border-bottom-color:#4f46e5}h1,.stat-val{color:#1e1b4b}.card{background:#fff;border:1px solid #cbd5e1}.card h2{color:#4338ca}.stat{background:#f8fafc;border-color:#e2e8f0}.chip{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}.chip-teal{background:#f0fdfa;border-color:#99f6e4;color:#115e59}.meta,.stat-lbl,.muted,footer{color:#475569}}</style>' + '</head><body>' + '<header><h1>' + esc(title) + '</h1>' + '<div class="meta"><span><strong>Mode:</strong> ' + (includeTeacherNotes ? 'Teacher Analysis Brief' : 'Student Reading Copy') + '</span>' + '<span><strong>Language:</strong> ' + esc(audit.language) + '</span>' + '<span><strong>Words:</strong> ' + audit.wordCount + '</span>' + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div></header><main>' + teacherSections + '<section class="card"><h2>Reading Passage</h2><div class="passage">' + passageHtml + '</div></section>' + '</main><footer>Generated by AlloFlow Text Analysis &bull; Offline-safe CSP HTML Export</footer>' + '</body></html>';
 }
 function AnalysisView(props) {
   React.useEffect(() => {
@@ -1282,6 +1467,13 @@ function AnalysisView(props) {
   const handleDownloadAnalysisBrief = () => {
     if (!canDownloadAnalysisBrief) return;
     try {
+      let activeReadingTheme = 'default';
+      try {
+        const rootEl = typeof document !== 'undefined' ? document.documentElement : null;
+        const bodyEl = typeof document !== 'undefined' ? document.body : null;
+        const rt = rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '';
+        if (rt && rt !== 'default') activeReadingTheme = rt;else if (rootEl && rootEl.classList.contains('theme-contrast') || bodyEl && bodyEl.classList.contains('theme-contrast')) activeReadingTheme = 'highContrast';else if (rootEl && (rootEl.classList.contains('theme-dark') || rootEl.classList.contains('dark')) || bodyEl && (bodyEl.classList.contains('theme-dark') || bodyEl.classList.contains('dark'))) activeReadingTheme = 'dark';
+      } catch (_) {}
       const html = analysisBuildBriefHtml({
         title: generatedContent?.title || (isTeacherMode ? 'Text Analysis Brief' : 'Reading Passage'),
         data: {
@@ -1295,7 +1487,8 @@ function AnalysisView(props) {
         },
         shownPassage: shownPassage && !isEditingAnalysis ? shownPassage : analysisData.originalText,
         language: shownPassage && !isEditingAnalysis ? shownPassageLanguage : asText(analysisData.sourceLanguage) || 'English',
-        includeTeacherNotes: !!isTeacherMode
+        includeTeacherNotes: !!isTeacherMode,
+        readingTheme: activeReadingTheme
       });
       const blob = new Blob([html], {
         type: 'text/html;charset=utf-8'
@@ -1551,7 +1744,7 @@ function AnalysisView(props) {
     }, row.text)))), hasDiscrepancies && /*#__PURE__*/React.createElement("div", {
       className: "bg-red-50 p-3 rounded border border-red-100 relative"
     }, /*#__PURE__*/React.createElement("h5", {
-      className: "text-xs font-bold text-red-600 uppercase tracking-wider mb-2 flex items-center gap-1"
+      className: "text-xs font-bold text-red-800 uppercase tracking-wider mb-2 flex items-center gap-1"
     }, /*#__PURE__*/React.createElement(AlertCircle, {
       size: 10
     }), " ", t('analysis.discrepancies')), /*#__PURE__*/React.createElement("div", {
@@ -1564,7 +1757,7 @@ function AnalysisView(props) {
         className: "flex items-start gap-2 p-1.5 rounded bg-green-50 border border-green-100"
       }, /*#__PURE__*/React.createElement(CheckCircle2, {
         size: 14,
-        className: "text-green-700 mt-0.5 shrink-0",
+        className: "text-green-800 mt-0.5 shrink-0",
         "aria-hidden": "true"
       }), /*#__PURE__*/React.createElement("div", {
         className: "text-xs text-slate-700 leading-relaxed w-full"
@@ -1576,16 +1769,16 @@ function AnalysisView(props) {
       const isSelected = isTranslatedReport || selectedDiscrepancies.has(i);
       return /*#__PURE__*/React.createElement("div", {
         key: i,
-        className: `flex items-start gap-2 p-1.5 rounded transition-colors ${isSelected ? 'bg-white/50' : 'opacity-60'}`
+        className: `flex items-start gap-2 p-1.5 rounded transition-colors ${isSelected ? 'bg-white/50' : 'bg-slate-100 border border-slate-200'}`
       }, canFixFacts && /*#__PURE__*/React.createElement("input", {
         "aria-label": analysisLabel('analysis.select_factual_note', 'Include factual note in correction') + ' ' + (i + 1) + ': ' + d,
         type: "checkbox",
         checked: isSelected,
         onChange: () => toggleDiscrepancySelection(i),
-        className: "mt-1 w-4 h-4 text-red-600 border-red-300 rounded focus:ring-red-500 cursor-pointer shrink-0",
+        className: "mt-1 w-4 h-4 text-red-700 border-red-300 rounded focus:ring-red-500 cursor-pointer shrink-0",
         title: isSelected ? includeTitle : ignoreTitle
       }), /*#__PURE__*/React.createElement("div", {
-        className: `text-xs text-slate-700 leading-relaxed ${!isSelected ? 'line-through text-slate-600' : ''} w-full`
+        className: `text-xs text-slate-700 leading-relaxed ${!isSelected ? 'line-through text-slate-700' : ''} w-full`
       }, /*#__PURE__*/React.createElement(BilingualFieldRenderer, {
         text: d
       })));
@@ -1600,7 +1793,7 @@ function AnalysisView(props) {
       disabled: isProcessing || openSelectedCount === 0 || analysisAiOff,
       title: analysisAiDoor?.title || undefined,
       "aria-busy": isProcessing,
-      className: "w-full flex items-center justify-center gap-2 bg-white border border-red-600 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded text-xs font-bold transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+      className: "w-full flex items-center justify-center gap-2 bg-white border border-red-700 text-red-800 hover:bg-red-100 px-3 py-1.5 rounded text-xs font-bold transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
     }, isProcessing ? /*#__PURE__*/React.createElement(RefreshCw, {
       size: 12,
       className: "animate-spin motion-reduce:animate-none"
@@ -1781,9 +1974,9 @@ ${safeOriginalText}
     }, /*#__PURE__*/React.createElement("h4", {
       className: "text-xs font-bold text-slate-600 uppercase tracking-wider"
     }, t('output.analysis_grammar')), hasGrammarErrors && openGrammarErrors.length > 0 && /*#__PURE__*/React.createElement("span", {
-      className: "px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide border bg-amber-100 text-amber-700 border-amber-200"
+      className: "px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide border bg-amber-100 text-amber-900 border-amber-200"
     }, openGrammarErrors.length, " ", openGrammarErrors.length === 1 ? analysisLabel('analysis.issue_singular', 'Issue') : analysisLabel('analysis.issue_plural', 'Issues')), hasGrammarErrors && openGrammarErrors.length === 0 && /*#__PURE__*/React.createElement("span", {
-      className: "px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide border bg-green-100 text-green-700 border-green-200"
+      className: "px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide border bg-green-100 text-green-800 border-green-200"
     }, t('analysis.grammar_all_resolved') || 'All resolved')), hasGrammarErrors ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
       className: "space-y-2 mb-3"
     }, rawGrammarNotes.map((note, idx) => {
@@ -1794,26 +1987,26 @@ ${safeOriginalText}
       const bareNote = isFixed ? note.replace(GRAMMAR_FIXED_PREFIX, '') : isDismissed ? note.slice(GRAMMAR_DISMISSED_PREFIX.length) : note;
       return /*#__PURE__*/React.createElement("div", {
         key: idx,
-        className: `flex items-start gap-2 p-2 rounded transition-colors ${isFixed ? 'bg-green-50 border border-green-100' : isDismissed ? 'bg-slate-50 border border-slate-200' : isSelected ? 'bg-amber-50' : 'opacity-60'}`
+        className: `flex items-start gap-2 p-2 rounded transition-colors ${isFixed ? 'bg-green-50 border border-green-100' : isDismissed ? 'bg-slate-50 border border-slate-200' : isSelected ? 'bg-amber-50' : 'bg-slate-100 border border-slate-200'}`
       }, canFixGrammar && !isFixed && !isDismissed && /*#__PURE__*/React.createElement("input", {
         "aria-label": analysisLabel('analysis.select_grammar_note', 'Include grammar note in correction') + ' ' + (idx + 1) + ': ' + bareNote,
         type: "checkbox",
         checked: isSelected,
         onChange: () => toggleGrammarErrorSelection(idx),
-        className: "mt-1 w-4 h-4 text-amber-600 border-amber-300 rounded focus:ring-amber-500 cursor-pointer shrink-0",
+        className: "mt-1 w-4 h-4 text-amber-700 border-amber-300 rounded focus:ring-amber-500 cursor-pointer shrink-0",
         title: isSelected ? includeTitle : ignoreTitle
       }), isFixed && /*#__PURE__*/React.createElement(CheckCircle2, {
         size: 16,
-        className: "text-green-600 mt-0.5 shrink-0",
+        className: "text-green-800 mt-0.5 shrink-0",
         "aria-hidden": "true"
       }), isDismissed && /*#__PURE__*/React.createElement(CheckCircle2, {
         size: 16,
-        className: "text-slate-400 mt-0.5 shrink-0",
+        className: "text-slate-600 mt-0.5 shrink-0",
         "aria-hidden": "true"
       }), /*#__PURE__*/React.createElement("div", {
-        className: `flex-1 text-sm text-slate-700 leading-relaxed ${!isSelected && !isFixed && !isDismissed || isDismissed ? 'line-through text-slate-600' : ''}`
+        className: `flex-1 text-sm text-slate-700 leading-relaxed ${!isSelected && !isFixed && !isDismissed || isDismissed ? 'line-through text-slate-700' : ''}`
       }, formatInlineText(bareNote, false), isDismissed && /*#__PURE__*/React.createElement("span", {
-        className: "ml-2 not-italic no-underline inline-block align-middle px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wide bg-slate-200 text-slate-600"
+        className: "ml-2 not-italic no-underline inline-block align-middle px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wide bg-slate-200 text-slate-700"
       }, t('analysis.grammar_dismissed_tag') || 'Dismissed')), canChangeReportNotes && !isFixed && !isDismissed && /*#__PURE__*/React.createElement("button", {
         type: "button",
         onClick: () => dismissGrammarNote(idx),
@@ -1859,7 +2052,7 @@ ${safeOriginalText}
     }, /*#__PURE__*/React.createElement(CheckCircle2, {
       size: 12
     }), t('analysis.dismiss_fixed') || 'Dismiss Fixed Notices')) : unreadableGrammarNotes > 0 ? null : /*#__PURE__*/React.createElement("div", {
-      className: "flex items-center gap-2 text-sm text-green-600"
+      className: "flex items-center gap-2 text-sm text-green-800"
     }, /*#__PURE__*/React.createElement(CheckCircle2, {
       size: 16
     }), /*#__PURE__*/React.createElement("span", null, t('analysis.no_grammar_errors') || 'No grammar or spelling issues detected.')), unreadableGrammarNotes > 0 && /*#__PURE__*/React.createElement("p", {
@@ -2061,7 +2254,7 @@ ${safeOriginalText}
     } = splitReferencesFromBody(_fullOrig);
     return /*#__PURE__*/React.createElement(React.Fragment, null, renderFormattedText(_bodyNoRefs, false), analysisData.rawEnglishText && analysisData.translatedText && normalizedText(analysisData.rawEnglishText) !== normalizedText(_fullOrig) && /*#__PURE__*/React.createElement("div", {
       lang: "en",
-      className: "mt-8 pt-8 border-t border-slate-200 opacity-80"
+      className: "mt-8 pt-8 border-t border-slate-200 text-slate-700"
     }, /*#__PURE__*/React.createElement("h4", {
       className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2"
     }, /*#__PURE__*/React.createElement(FileText, {

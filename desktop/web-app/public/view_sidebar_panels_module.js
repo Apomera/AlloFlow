@@ -657,7 +657,7 @@ function OtherWaysToStart({ t, onStartFromTopic, onStartFromWordList, onStartBla
   const canWords = typeof onStartFromWordList === "function" && (aiTextAvailable || wordListWithoutAi);
   const canBlank = typeof onStartBlank === "function";
   if (!canTopic && !canWords && !canBlank) return null;
-  const action = "min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1";
+  const action = "min-h-11 rounded-lg px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1";
   const link = "min-h-[24px] text-xs font-semibold text-sky-900 underline underline-offset-2 hover:text-sky-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500";
   const blankButton = canBlank ? /* @__PURE__ */ React.createElement(
     "button",
@@ -846,7 +846,8 @@ function SourceStartingPointChooser({ t, handleGenerate, busy = false, gradeLeve
     ["note-taking", say(t("source_start.note_taking"), "Note-Taking Templates")],
     ["memory-aid", say(t("source_start.memory_aid"), "Memory Aid Studio")],
     ["sentence-frames", say(t("source_start.scaffolds"), "Writing Scaffolds")],
-    ["lesson-plan", say(t("source_start.lesson_plan"), "Lesson Plan")]
+    ["lesson-plan", say(t("source_start.lesson_plan"), "Lesson Plan")],
+    ["brainstorm", say(t("source_start.brainstorm"), "Activities & Discussions")]
   ].filter(([type]) => typeof window !== "undefined" && Array.isArray(window.__alloBlankStartTypes) && window.__alloBlankStartTypes.includes(type));
   const selectedBlankType = blankTypes.some(([type]) => type === blankType) ? blankType : blankTypes[0]?.[0] || "";
   const terms = wordList.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
@@ -1058,7 +1059,7 @@ Return only JSON: {"terms": ["term"]}`;
 }
 function SourceNeededNotice({ t, onAddSource, onStartFromTopic, onStartFromWordList, onStartBlank, busy, wordListWithoutAi = false }) {
   const openQuickStart = typeof window !== "undefined" && typeof window.__alloOpenQuickStart === "function" ? window.__alloOpenQuickStart : null;
-  const action = "min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1";
+  const action = "min-h-11 rounded-lg px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1";
   return /* @__PURE__ */ React.createElement("div", { role: "note", "data-help-key": "sidebar_source_needed_notice", className: "border-b border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-950" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold" }, t("sidebar.needs_source") || "This tool builds from source material."), /* @__PURE__ */ React.createElement("p", { className: "mt-0.5" }, t("sidebar.needs_source_hint") || "Add a text, file, or link first. Then Generate turns on here."), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "sidebar_source_needed_add", onClick: onAddSource, className: action + " bg-sky-700 text-white hover:bg-sky-800" }, t("sidebar.needs_source_add") || "Add source material"), openQuickStart && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -1156,7 +1157,7 @@ function ToolCatalogControls(props) {
       type: "button",
       onClick: filterActive ? clearFilter : onHide,
       title: filterActive ? translate("sidebar.tool_finder_hide_blocked") || "Show every tool first, so hiding this panel cannot leave a filter running out of sight." : translate("sidebar.tool_finder_hide_title") || "Hide this panel. Every tool stays listed below.",
-      className: "min-h-10 shrink-0 rounded-lg px-2 text-xs font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500"
+      className: "min-h-11 shrink-0 rounded-lg px-2 text-xs font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500"
     },
     filterActive ? translate("sidebar.tool_finder_show_all") || "Show all tools" : translate("sidebar.tool_finder_hide") || "Hide this panel"
   )), /* @__PURE__ */ React.createElement("div", { id: "tool-catalog-discovery-controls", hidden: !isExpanded }, /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex items-baseline justify-between gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "tool-catalog-search", className: "text-xs font-bold text-slate-700" }, translate("sidebar.tool_finder_search_label") || "Search by name"), /* @__PURE__ */ React.createElement("span", { className: "shrink-0 rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700", "aria-live": "polite" }, (translate("sidebar.tool_finder_shown") || "{n} shown").replace("{n}", String(shownCount)))), /* @__PURE__ */ React.createElement("div", { className: "relative mt-1" }, /* @__PURE__ */ React.createElement(Search, { size: 16, "aria-hidden": "true", className: "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" }), /* @__PURE__ */ React.createElement(
@@ -1194,7 +1195,7 @@ function ToolCatalogControls(props) {
       className: "absolute end-0 top-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-e-xl text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2715")
-  )), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": translate("sidebar.tool_finder_group_aria") || "Narrow the tool list by purpose", className: "mt-3 flex flex-wrap gap-2" }, TOOL_CATALOG_PURPOSE_FILTERS.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "aria-pressed": !query && group === id, onClick: () => onGroupChange(id), className: `min-h-10 rounded-xl border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${!query && group === id ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"}` }, translate("sidebar.tool_finder_group_" + id) || label))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex justify-end" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onToggleAll, className: "min-h-10 rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500", title: toggleAllTitle }, toggleAllLabel))));
+  )), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": translate("sidebar.tool_finder_group_aria") || "Narrow the tool list by purpose", className: "mt-3 flex flex-wrap gap-2" }, TOOL_CATALOG_PURPOSE_FILTERS.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "aria-pressed": !query && group === id, onClick: () => onGroupChange(id), className: `min-h-11 rounded-xl border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${!query && group === id ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"}` }, translate("sidebar.tool_finder_group_" + id) || label))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex justify-end" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onToggleAll, className: "min-h-11 rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500", title: toggleAllTitle }, toggleAllLabel))));
 }
 const UNIVERSAL_DIFFERENTIABLE_TYPES = [
   "simplified",
@@ -2396,6 +2397,10 @@ function MathPanel(props) {
     ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-800 mt-2 italic" }, t("math_fluency.saved_note") || "Saved to history so students and teachers can re-open it in the main workspace."));
   })(), mathMode === "Fluency Maze" && (() => {
     const launchMaze = () => {
+      try {
+        window.__alloLazyMathFluency?.();
+      } catch (_) {
+      }
       const newItem = {
         id: "fluency-maze-" + Date.now(),
         type: "math-fluency-maze",
@@ -5037,6 +5042,10 @@ function UiToolWordsoundsPanel(props) {
   } = props;
   const canOpenRunner = typeof setHistory === "function" && typeof setGeneratedContent === "function" && typeof setActiveView === "function";
   const openSymbolRunner = () => {
+    try {
+      window.__alloLazyMathFluency?.();
+    } catch (_) {
+    }
     const newItem = {
       id: "symbol-runner-" + Date.now(),
       type: "math-fluency-maze",
@@ -6023,7 +6032,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Lightbulb, { size: 16 }), " ", t("sidebar.tool_brainstorm")),
     expandedTools.includes("brainstorm") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("brainstorm") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("brainstorm", null, false, null, { seed: { kind: "topic", text: topic } }) }), expandedTools.includes("brainstorm") && window.AlloModules && window.AlloModules.BrainstormPanel && React.createElement(window.AlloModules.BrainstormPanel, {
+  ), expandedTools.includes("brainstorm") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("brainstorm", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("brainstorm") ? () => startBlank("brainstorm") : void 0 }), expandedTools.includes("brainstorm") && window.AlloModules && window.AlloModules.BrainstormPanel && React.createElement(window.AlloModules.BrainstormPanel, {
     expandedTools,
     BRIDGE_MODES,
     Terminal,
@@ -6986,10 +6995,12 @@ function SourceInputShellView(props) {
       type: "button",
       "data-help-key": "source_link_btn",
       onClick: () => {
-        if (!showUrlInput && !expandedTools.includes("source-input")) {
+        const nextOpen = !showUrlInput;
+        if (nextOpen && !expandedTools.includes("source-input")) {
           setExpandedTools((prev) => [...prev, "source-input"]);
         }
-        setShowUrlInput(!showUrlInput);
+        if (nextOpen && typeof setShowSourceGen === "function") setShowSourceGen(false);
+        setShowUrlInput(nextOpen);
       },
       disabled: isExtracting || isGeneratingSource,
       "aria-busy": isGeneratingSource,
@@ -7003,10 +7014,12 @@ function SourceInputShellView(props) {
       type: "button",
       "data-help-key": "source_generate_btn",
       onClick: () => {
-        if (!showSourceGen && !expandedTools.includes("source-input")) {
+        const nextOpen = !showSourceGen;
+        if (nextOpen && !expandedTools.includes("source-input")) {
           setExpandedTools((prev) => [...prev, "source-input"]);
         }
-        setShowSourceGen(!showSourceGen);
+        if (nextOpen && typeof setShowUrlInput === "function") setShowUrlInput(false);
+        setShowSourceGen(nextOpen);
       },
       disabled: isGeneratingSource || isExtracting,
       "aria-busy": isGeneratingSource,
@@ -7062,7 +7075,7 @@ function SourceInputShellView(props) {
       "aria-expanded": otherWaysOpen,
       "aria-controls": otherWaysId,
       onClick: toggleOtherWays,
-      style: { gridColumn: "1 / -1", justifySelf: "start", minHeight: "36px" },
+      style: { gridColumn: "1 / -1", justifySelf: "start", minHeight: "44px" },
       className: "inline-flex items-center gap-1 rounded px-1 py-1 text-xs font-medium text-slate-600 hover:text-indigo-700 hover:underline underline-offset-2 transition-colors motion-reduce:transition-none"
     },
     otherWaysOpen ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 12, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 12, "aria-hidden": "true" }),

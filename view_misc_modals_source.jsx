@@ -545,7 +545,8 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
   const safeAiStandardQuery = aiStandardQuery;
   const safeSuggestedStandards = Array.isArray(suggestedStandards) ? suggestedStandards : [];
   const [udlCrisisBanner, setUdlCrisisBanner] = React.useState('');
-  const sendUdlMessageSafe = React.useCallback((payload) => {
+  const sendUdlMessageSafe = React.useCallback((...args) => {
+    const payload = args[0];
     const candidateText = typeof payload === 'string'
       ? payload
       : (payload && typeof payload === 'object'
@@ -558,7 +559,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
     }
     if (udlCrisisBanner) setUdlCrisisBanner('');
     if (typeof handleSendUDLMessage === 'function') {
-      return arguments.length ? handleSendUDLMessage(payload) : handleSendUDLMessage();
+      return args.length ? handleSendUDLMessage(payload) : handleSendUDLMessage();
     }
   }, [handleSendUDLMessage, safeUdlInput, udlCrisisBanner]);
   // Host doorway for AI-only actions; chat stays open because local commands work without AI.
@@ -1460,13 +1461,18 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                  aria-label={isShowMeMode
                      ? tx('chat_guide.send_showme_aria', 'Show me where this is on screen')
                      : tx('chat_guide.send_aria', 'Send message')}
+                 title={isShowMeMode
+                     ? tx('chat_guide.send_showme_aria', 'Show me where this is on screen')
+                     : tx('chat_guide.send_aria', 'Send message')}
                 aria-busy={isChatProcessing ? 'true' : undefined}
                 onClick={() => sendUdlMessageSafe()}
                 disabled={!udlInput.trim() || isChatProcessing}
                 className={`min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${chatStyles.button}`}
                 data-help-key="chat_send"
              >
-                {isShowMeMode ? <Eye size={18} aria-hidden="true"/> : <Send size={18} aria-hidden="true" />}
+                {isChatProcessing
+                    ? <RefreshCw size={18} className="motion-safe:animate-spin" aria-hidden="true" />
+                    : (isShowMeMode ? <Eye size={18} aria-hidden="true"/> : <Send size={18} aria-hidden="true" />)}
              </button>
           </div>
         </div>

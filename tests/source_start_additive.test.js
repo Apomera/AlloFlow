@@ -45,7 +45,7 @@ const seed = (terms, termLanguage = 'English') => ({ kind: 'word-list', terms, t
 const answer = terms => JSON.stringify(terms.map((term, id) => ({ id, term, def: `Definition for ${term}.`, tier: 'Academic', contextSentence: 'Invented source quote.' })).reverse());
 
 describe('explicit independent starts', () => {
-  it.each(['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan'])('blank %s ignores an unavailable reading', async type => {
+  it.each(['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm'])('blank %s ignores an unavailable reading', async type => {
     const f = fixture({ inputText: 'Unrelated passage stays exactly here.', selectedReadingSourceId: 'missing', requestGenerationSourceChoice: vi.fn() });
     await run(type, f, { kind: 'blank' });
     expect(f.saved.some(item => item.type === type)).toBe(true);

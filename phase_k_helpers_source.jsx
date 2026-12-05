@@ -91,7 +91,7 @@ const resolvePersonaSpeakingChar = (personaState, activeSpeaker, speakerName) =>
         : personaState.selectedCharacter;
 };
 
-const READ_ALOUD_STORE_CONTENT_IDS = new Set(['simplified-main', 'faq-active']);
+const READ_ALOUD_STORE_CONTENT_IDS = new Set(['simplified-main', 'faq-active', 'anchor-chart-active']);
 // The original pane of the Both view: read sentence by sentence and highlighted,
 // but its clips belong to the original, not the adapted resource that is open.
 const READ_ALOUD_SOURCE_PANE_ID = 'simplified-source';
@@ -1540,7 +1540,7 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
         // speaks this string, and there an emoji has nothing to pronounce:
         // end quietly instead of sending an empty request to the provider.
         const _isSequenceRead = !!contentId && (contentId === 'simplified-main' || contentId === READ_ALOUD_SOURCE_PANE_ID || contentId === 'adventure-active'
-            || contentId === 'faq-active' || contentId.startsWith('persona-message-'));
+            || contentId === 'faq-active' || contentId === 'anchor-chart-active' || contentId.startsWith('persona-message-'));
         if (!_isSequenceRead && !sanitizeTtsText(effectiveText).replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{P}\p{S}\s]/gu, '')) {
             isPlayingRef.current = false;
             isSystemAudioActiveRef.current = false;
@@ -1592,7 +1592,7 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
             return;
         }
     }
-    if (contentId && (contentId === 'simplified-main' || contentId === READ_ALOUD_SOURCE_PANE_ID || contentId === 'adventure-active' || contentId === 'faq-active' || contentId.startsWith('persona-message-'))) {
+    if (contentId && (contentId === 'simplified-main' || contentId === READ_ALOUD_SOURCE_PANE_ID || contentId === 'adventure-active' || contentId === 'faq-active' || contentId === 'anchor-chart-active' || contentId.startsWith('persona-message-'))) {
         let cleanSentences = [];
         let sourceSentenceCount = null;
         const isTable = p => p.trim().startsWith('|') || p.includes('\n|');
@@ -1630,6 +1630,28 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
                 });
             } else {
                 warnLog('FAQ Data missing in handleSpeak, using raw text fallback');
+                cleanSentences = effectiveText.split(/\n{2,}/).flatMap(s => splitTextToSentences(s)).filter(s => s.trim());
+            }
+        } else if (contentId === 'anchor-chart-active') {
+            cleanSentences = [];
+            sourceSentenceCount = null;
+            const chartData = generatedContent && generatedContent.data;
+            if (chartData && typeof chartData === 'object') {
+                if (chartData.title && String(chartData.title).trim()) cleanSentences.push(...splitTextToSentences(String(chartData.title)).filter(s => s.trim()));
+                if (chartData.subtitle && String(chartData.subtitle).trim()) cleanSentences.push(...splitTextToSentences(String(chartData.subtitle)).filter(s => s.trim()));
+                if (Array.isArray(chartData.sections)) {
+                    chartData.sections.forEach(sec => {
+                        if (!sec || typeof sec !== 'object') return;
+                        if (sec.label && String(sec.label).trim()) cleanSentences.push(...splitTextToSentences(String(sec.label)).filter(s => s.trim()));
+                        if (Array.isArray(sec.bullets)) {
+                            sec.bullets.forEach(b => {
+                                if (b && String(b).trim()) cleanSentences.push(...splitTextToSentences(String(b)).filter(s => s.trim()));
+                            });
+                        }
+                    });
+                }
+                if (chartData.footer && String(chartData.footer).trim()) cleanSentences.push(...splitTextToSentences(String(chartData.footer)).filter(s => s.trim()));
+            } else {
                 cleanSentences = effectiveText.split(/\n{2,}/).flatMap(s => splitTextToSentences(s)).filter(s => s.trim());
             }
         } else if (contentId.startsWith('persona-message-')) {
@@ -1678,7 +1700,7 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
                 cleanSentences = [...sourceUnits, ...targetUnits];
             } else {
                 cleanSentences = createReadAloudDescriptors(cleanSentences, {
-                    language: primarySpeechLanguage, scope: contentId === 'faq-active' ? 'faq' : 'body', occurrenceByText,
+                    language: primarySpeechLanguage, scope: contentId === 'faq-active' ? 'faq' : (contentId === 'anchor-chart-active' ? 'anchor-chart' : 'body'), occurrenceByText,
                 });
             }
         }

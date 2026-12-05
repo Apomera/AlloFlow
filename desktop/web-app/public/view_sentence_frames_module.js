@@ -123,6 +123,232 @@ function scaffoldAuditDraft(data, responses) {
     entries
   };
 }
+function _scaffoldExportPalette(themeKey) {
+  const palettes = {
+    'default': {
+      scheme: 'light',
+      bg: '#ffffff',
+      text: '#0f172a',
+      h1: '#4c0519',
+      h2: '#881337',
+      h2Bar: '#e11d48',
+      muted: '#475569',
+      accent: '#be123c',
+      border: '#cbd5e1',
+      rowBorder: '#e2e8f0',
+      cardBg: '#ffffff',
+      overrideBg: '#ecfdf5',
+      overrideBorder: '#059669',
+      draftBg: '#f8fafc',
+      draftBorder: '#e11d48',
+      chipBg: '#ecfdf5',
+      chipBorder: '#6ee7b7',
+      chipText: '#065f46',
+      promptText: '#334155',
+      respBg: '#f8fafc'
+    },
+    warm: {
+      scheme: 'light',
+      bg: '#fdf6e7',
+      text: '#241b12',
+      h1: '#7f1d1d',
+      h2: '#881337',
+      h2Bar: '#be123c',
+      muted: '#4b3b2c',
+      accent: '#be123c',
+      border: '#d4c3a3',
+      rowBorder: '#d4c3a3',
+      cardBg: '#fffaf0',
+      overrideBg: '#eef6ee',
+      overrideBorder: '#15803d',
+      draftBg: '#f5ead6',
+      draftBorder: '#be123c',
+      chipBg: '#e2f4e7',
+      chipBorder: '#86c89a',
+      chipText: '#14532d',
+      promptText: '#3d2e1e',
+      respBg: '#f5ead6'
+    },
+    sepia: {
+      scheme: 'light',
+      bg: '#f5ecd9',
+      text: '#2a2016',
+      h1: '#7f1d1d',
+      h2: '#881337',
+      h2Bar: '#be123c',
+      muted: '#4a3a28',
+      accent: '#be123c',
+      border: '#cab798',
+      rowBorder: '#cab798',
+      cardBg: '#faf3e3',
+      overrideBg: '#e8f2e6',
+      overrideBorder: '#166534',
+      draftBg: '#ede0c7',
+      draftBorder: '#be123c',
+      chipBg: '#dfefe0',
+      chipBorder: '#7ab88a',
+      chipText: '#14532d',
+      promptText: '#3d2f20',
+      respBg: '#ede0c7'
+    },
+    blue: {
+      scheme: 'light',
+      bg: '#ebf4ff',
+      text: '#0c1c30',
+      h1: '#1e3a8a',
+      h2: '#1e3a8a',
+      h2Bar: '#1d4ed8',
+      muted: '#334e6e',
+      accent: '#1d4ed8',
+      border: '#b3cdec',
+      rowBorder: '#b3cdec',
+      cardBg: '#f5f9ff',
+      overrideBg: '#e4f7ef',
+      overrideBorder: '#047857',
+      draftBg: '#e1eefa',
+      draftBorder: '#1d4ed8',
+      chipBg: '#d8f3e5',
+      chipBorder: '#74c69d',
+      chipText: '#14532d',
+      promptText: '#1e3a5f',
+      respBg: '#e1eefa'
+    },
+    green: {
+      scheme: 'light',
+      bg: '#ebf6ee',
+      text: '#0f2618',
+      h1: '#14532d',
+      h2: '#14532d',
+      h2Bar: '#15803d',
+      muted: '#31523d',
+      accent: '#15803d',
+      border: '#b2d4bc',
+      rowBorder: '#b2d4bc',
+      cardBg: '#f4fbf6',
+      overrideBg: '#def3e5',
+      overrideBorder: '#15803d',
+      draftBg: '#e1f1e6',
+      draftBorder: '#15803d',
+      chipBg: '#d4f0dc',
+      chipBorder: '#6ebe88',
+      chipText: '#14532d',
+      promptText: '#1c3d29',
+      respBg: '#e1f1e6'
+    },
+    rose: {
+      scheme: 'light',
+      bg: '#fdf1f3',
+      text: '#2b121a',
+      h1: '#881337',
+      h2: '#881337',
+      h2Bar: '#be123c',
+      muted: '#5e3040',
+      accent: '#be123c',
+      border: '#e5bcc6',
+      rowBorder: '#e5bcc6',
+      cardBg: '#fff7f8',
+      overrideBg: '#e8f5ee',
+      overrideBorder: '#15803d',
+      draftBg: '#f7e5ea',
+      draftBorder: '#be123c',
+      chipBg: '#def3e6',
+      chipBorder: '#7ac294',
+      chipText: '#14532d',
+      promptText: '#4c1125',
+      respBg: '#f7e5ea'
+    },
+    dyslexia: {
+      scheme: 'light',
+      bg: '#faf6dc',
+      text: '#1c1b12',
+      h1: '#7f1d1d',
+      h2: '#881337',
+      h2Bar: '#be123c',
+      muted: '#454229',
+      accent: '#be123c',
+      border: '#d2ca98',
+      rowBorder: '#d2ca98',
+      cardBg: '#fdfbe9',
+      overrideBg: '#e7f4e8',
+      overrideBorder: '#15803d',
+      draftBg: '#f2ecc8',
+      draftBorder: '#be123c',
+      chipBg: '#dff2e1',
+      chipBorder: '#78bf86',
+      chipText: '#14532d',
+      promptText: '#33301c',
+      respBg: '#f2ecc8'
+    },
+    dim: {
+      scheme: 'light',
+      bg: '#cfd5dc',
+      text: '#111827',
+      h1: '#4c0519',
+      h2: '#6b0f2a',
+      h2Bar: '#9f1239',
+      muted: '#26303d',
+      accent: '#9f1239',
+      border: '#8c96a4',
+      rowBorder: '#8c96a4',
+      cardBg: '#dce1e7',
+      overrideBg: '#cde6d8',
+      overrideBorder: '#14532d',
+      draftBg: '#e4e8ed',
+      draftBorder: '#9f1239',
+      chipBg: '#cae6d5',
+      chipBorder: '#5ca377',
+      chipText: '#0f3d21',
+      promptText: '#1f2937',
+      respBg: '#e4e8ed'
+    },
+    dark: {
+      scheme: 'dark',
+      bg: '#0f172a',
+      text: '#f1f5f9',
+      h1: '#fecdd3',
+      h2: '#fda4af',
+      h2Bar: '#fb7185',
+      muted: '#cbd5e1',
+      accent: '#fb7185',
+      border: '#334155',
+      rowBorder: '#334155',
+      cardBg: '#1e293b',
+      overrideBg: '#064e3b',
+      overrideBorder: '#34d399',
+      draftBg: '#0f172a',
+      draftBorder: '#fb7185',
+      chipBg: '#064e3b',
+      chipBorder: '#34d399',
+      chipText: '#a7f3d0',
+      promptText: '#e2e8f0',
+      respBg: '#0f172a'
+    },
+    highContrast: {
+      scheme: 'dark',
+      bg: '#000000',
+      text: '#ffffff',
+      h1: '#ffff00',
+      h2: '#ffff00',
+      h2Bar: '#ffff00',
+      muted: '#ffffff',
+      accent: '#ffff00',
+      border: '#ffffff',
+      rowBorder: '#ffffff',
+      cardBg: '#000000',
+      overrideBg: '#000000',
+      overrideBorder: '#ffff00',
+      draftBg: '#000000',
+      draftBorder: '#ffff00',
+      chipBg: '#000000',
+      chipBorder: '#00ff88',
+      chipText: '#00ff88',
+      promptText: '#ffffff',
+      respBg: '#000000'
+    }
+  };
+  const key = typeof themeKey === 'string' && Object.prototype.hasOwnProperty.call(palettes, themeKey) ? themeKey : 'default';
+  return palettes[key];
+}
 function scaffoldBuildPortfolioHtml(opts) {
   const cfg = opts && typeof opts === 'object' ? opts : {};
   const audit = cfg.audit && typeof cfg.audit === 'object' ? cfg.audit : scaffoldAuditDraft(cfg.data, cfg.responses);
@@ -130,6 +356,7 @@ function scaffoldBuildPortfolioHtml(opts) {
   const studentName = String(cfg.studentName || '').trim();
   const teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
   const gradingSession = cfg.gradingSession && typeof cfg.gradingSession === 'object' ? cfg.gradingSession : null;
+  const p = _scaffoldExportPalette(cfg.readingTheme);
   const esc = scaffoldEscapeHtml;
   let exportedDate = '';
   try {
@@ -145,7 +372,7 @@ function scaffoldBuildPortfolioHtml(opts) {
   const wbHtml = audit.totalWordBankCount > 0 ? `<p class="wb"><strong>Word Bank Used (${audit.usedWordBankCount}/${audit.totalWordBankCount}):</strong> ${audit.usedWordBank.length ? audit.usedWordBank.map(w => `<span class="chip">${esc(w)}</span>`).join(' ') : 'None yet'}</p>` : '';
   const itemsHtml = audit.entries.map((e, i) => `<div class="row"><div class="p"><strong>${i + 1}.</strong> ${esc(e.prompt)}</div><div class="r">${e.response ? esc(e.response) : '<em>(Not answered yet)</em>'}</div></div>`).join('');
   const masteryHtml = gradingSession && gradingSession.feedback && typeof gradingSession.feedback === 'object' ? `<section class="card"><h2>Draft Coaching Summary</h2>${typeof gradingSession.finalScore === 'number' ? `<p><strong>Score:</strong> ${esc(gradingSession.finalScore)}/100</p>` : ''}${gradingSession.feedback.feedback?.strength ? `<p><strong>Strength:</strong> ${esc(gradingSession.feedback.feedback.strength)}</p>` : ''}${gradingSession.feedback.feedback?.improvement ? `<p><strong>Next Step:</strong> ${esc(gradingSession.feedback.feedback.improvement)}</p>` : ''}</section>` : '';
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Writing Portfolio: ${esc(title)}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #be123c;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#4c0519}h2{font-size:15px;margin:0 0 10px;color:#881337;border-left:4px solid #e11d48;padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.draft{white-space:pre-wrap;font-family:Georgia,serif;font-size:14px;line-height:1.75;background:#f8fafc;border-left:3px solid #e11d48;padding:12px;border-radius:6px}.wb{font-size:12px;margin:10px 0 0}.chip{display:inline-block;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;font-weight:700;padding:1px 8px;border-radius:999px;margin:2px}.row{border-top:1px solid #e2e8f0;padding-top:10px;margin-top:10px}.row:first-child{border-top:none;padding-top:0;margin-top:0}.p{font-size:13px;color:#334155;margin-bottom:4px}.r{white-space:pre-wrap;font-size:13px;background:#f8fafc;padding:8px 10px;border-radius:6px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#475569;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style></head><body><header><h1>&#9997;&#65039; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%)</span><span><strong>Student Words:</strong> ${audit.wordCount}</span><span>${audit.hasReasoningOrEvidence ? '&#10003; Includes Evidence / Reasoning' : 'Tip: Add reasoning or text evidence'}</span><span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span></div></header>${overrideHtml}<section class="card"><h2>Assembled Student Draft</h2><div class="draft">${audit.assembled ? esc(audit.assembled) : '(No responses written yet.)'}</div>${wbHtml}</section>${masteryHtml}<section class="card"><h2>Prompt-by-Prompt Responses</h2>${itemsHtml || '<p>No prompts available.</p>'}</section><footer>Generated by AlloFlow Writing Scaffolds &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Writing Portfolio: ${esc(title)}</title><style>:root{color-scheme:${p.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:${p.text};line-height:1.6;background:${p.bg}}header{border-bottom:3px solid ${p.accent};padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:${p.h1}}h2{font-size:15px;margin:0 0 10px;color:${p.h2};border-left:4px solid ${p.h2Bar};padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:${p.muted}}.card{background:${p.cardBg};border:1px solid ${p.border};border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:${p.overrideBg};border:2px solid ${p.overrideBorder}}.draft{white-space:pre-wrap;font-family:Georgia,serif;font-size:14px;line-height:1.75;background:${p.draftBg};border-left:3px solid ${p.draftBorder};padding:12px;border-radius:6px;color:${p.text}}.wb{font-size:12px;margin:10px 0 0}.chip{display:inline-block;background:${p.chipBg};border:1px solid ${p.chipBorder};color:${p.chipText};font-weight:700;padding:1px 8px;border-radius:999px;margin:2px}.row{border-top:1px solid ${p.rowBorder};padding-top:10px;margin-top:10px}.row:first-child{border-top:none;padding-top:0;margin-top:0}.p{font-size:13px;color:${p.promptText};margin-bottom:4px}.r{white-space:pre-wrap;font-size:13px;background:${p.respBg};padding:8px 10px;border-radius:6px;color:${p.text}}footer{margin-top:18px;padding-top:8px;border-top:1px solid ${p.rowBorder};font-size:11px;color:${p.muted};text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#be123c!important}h1{color:#4c0519!important}h2{color:#881337!important;border-left-color:#e11d48!important}.meta,footer{color:#475569!important}.card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border-color:#059669!important}.draft{background:#f8fafc!important;border-left-color:#e11d48!important;color:#0f172a!important}.chip{background:#ecfdf5!important;border-color:#6ee7b7!important;color:#065f46!important}.p{color:#334155!important}.r{background:#f8fafc!important;color:#0f172a!important}}</style></head><body><header><h1>&#9997;&#65039; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%)</span><span><strong>Student Words:</strong> ${audit.wordCount}</span><span>${audit.hasReasoningOrEvidence ? '&#10003; Includes Evidence / Reasoning' : 'Tip: Add reasoning or text evidence'}</span><span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span></div></header><main>${overrideHtml}<section class="card"><h2>Assembled Student Draft</h2><div class="draft">${audit.assembled ? esc(audit.assembled) : '(No responses written yet.)'}</div>${wbHtml}</section>${masteryHtml}<section class="card"><h2>Prompt-by-Prompt Responses</h2>${itemsHtml || '<p>No prompts available.</p>'}</section></main><footer>Generated by AlloFlow Writing Scaffolds &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
 }
 function _scaffoldTranslationTarget(artifact) {
   const api = typeof window !== 'undefined' ? window.AlloModules?.TextPipelineHelpers : null;
@@ -534,13 +761,15 @@ function SentenceFramesView(props) {
   const scaffoldDraftAudit = !isTeacherMode ? scaffoldAuditDraft(scaffoldData, currentRespMap) : null;
   const handleDownloadWritingPortfolio = () => {
     if (!scaffoldDraftAudit || scaffoldDraftAudit.answeredCount === 0) return;
+    const activeTheme = typeof document !== 'undefined' && document.documentElement ? document.documentElement.getAttribute('data-reading-theme') || (document.documentElement.classList.contains('theme-contrast') ? 'highContrast' : document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark') ? 'dark' : 'default') : 'default';
     const html = scaffoldBuildPortfolioHtml({
       studentName: props.studentName || '',
       title: generatedContent?.title || label('scaffolds.default_title', 'Writing Scaffolds'),
       data: scaffoldData,
       responses: currentRespMap,
       audit: scaffoldDraftAudit,
-      gradingSession: isSessionOpen || gradingSession?.feedback ? gradingSession : null
+      gradingSession: isSessionOpen || gradingSession?.feedback ? gradingSession : null,
+      readingTheme: activeTheme
     });
     const slug = String(generatedContent?.title || 'writing-scaffolds').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'writing-scaffolds';
     const blob = new Blob([html], {

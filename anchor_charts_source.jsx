@@ -380,6 +380,81 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
   const addBullet = () => onChange({ ...section, bullets: bullets.concat(['']), bulletIds: (section.bulletIds || bullets.map((_,i)=>section.id+'-bullet-'+i)).concat([_ac_genId('bullet')]) });
   const removeBullet = (idx) => onChange({ ...section, bullets: bullets.filter((_, i) => i !== idx), bulletIds: (section.bulletIds || bullets.map((_,i)=>section.id+'-bullet-'+i)).filter((_,i)=>i!==idx) });
 
+  const labelEntries = Array.isArray(props.labelEntries) ? props.labelEntries : [];
+  const bulletEntriesByIdx = Array.isArray(props.bulletEntriesByIdx) ? props.bulletEntriesByIdx : [];
+  const isHeadingActive = !!(props.isKaraokePlaying && labelEntries.some((e) => e && props.activeSentenceIdx === e.globalIdx));
+  const handleHeadingListenClick = () => {
+    if (props.hasHostKaraoke && !isInteractiveStudent && !props.studyMasked && labelEntries.length > 0 && typeof props.onSpeakEntry === 'function') {
+      props.onSpeakEntry(labelEntries[0]);
+      return;
+    }
+    if (speakingSecRef.current) {
+      stopSecSpeech();
+      setSpeakingSec(false);
+      return;
+    }
+    const spoken = (isInteractiveStudent || props.studyMasked ? [label] : [label, ...bullets]).filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
+    if (!spoken) return;
+    const done = () => { clearSecSpeechListener(); speakingSecRef.current = false; if (sectionMountedRef.current) setSpeakingSec(false); };
+    clearSecSpeechListener();
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        let ourId = null;
+        const onState = (e) => {
+          const d = (e && e.detail) || {};
+          if (ourId === null) { if (d.isPlaying) ourId = d.currentId; return; }
+          if (!d.isPlaying || d.currentId !== ourId) done();
+        };
+        secSpeechListenerRef.current = onState;
+        window.addEventListener('allo-speech-state', onState);
+        speakingSecRef.current = true;
+        setSpeakingSec(true);
+        Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).then((res) => { if (res === null && ourId === null) done(); }, done);
+      } else if (typeof window !== 'undefined' && typeof window.callTTS === 'function') {
+        speakingSecRef.current = true;
+        setSpeakingSec(true);
+        Promise.resolve(window.callTTS(spoken)).then(done, done);
+      } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        if (!(typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) {
+          window.speechSynthesis.cancel();
+          const utt = new window.SpeechSynthesisUtterance(spoken);
+          utt.onend = done;
+          utt.onerror = done;
+          speakingSecRef.current = true;
+          setSpeakingSec(true);
+          window.speechSynthesis.speak(utt);
+        }
+      }
+    } catch (_) { done(); }
+  };
+  const renderClickableText = (text, entry) => {
+    const str = String(text || '');
+    if (!str.trim()) return null;
+    const isActive = !!(props.isKaraokePlaying && entry && props.activeSentenceIdx === entry.globalIdx);
+    const canClick = !isEditing && !isInteractiveStudent && entry && typeof props.onSpeakEntry === 'function';
+    if (!canClick) return bt(str);
+    return (
+      <span
+        role="button"
+        tabIndex={0}
+        data-ac-karaoke-sentence={entry.globalIdx}
+        data-ac-karaoke-active={isActive ? 'true' : 'false'}
+        onClick={(e) => { e.stopPropagation(); props.onSpeakEntry(entry); }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            props.onSpeakEntry(entry);
+          }
+        }}
+        title={tx('anchor_chart.click_to_read', 'Click to read aloud from here')}
+        className={`cursor-pointer rounded px-0.5 transition-colors motion-reduce:transition-none hover:bg-amber-100/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 ${isActive ? 'bg-amber-200/90 ring-2 ring-amber-500 text-slate-950' : ''}`}
+      >
+        {bt(str)}
+      </span>
+    );
+  };
+
   return (
     <div
       className="ac-section relative"
@@ -452,56 +527,23 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                   lineHeight: 1.1,
                   margin: 0,
                 }}
-              >{props.stepLabel ? <span className="sr-only">{props.stepLabel} </span> : null}{bt(label)}</h2>
-              <button
-                type="button"
-                data-ac-listen={sectionIndex}
-                data-help-key="anchor_chart_section_listen"
-                aria-pressed={speakingSec}
-                onClick={() => {
-                  if (speakingSecRef.current) {
-                    stopSecSpeech();
-                    setSpeakingSec(false);
-                    return;
-                  }
-                  const spoken = (isInteractiveStudent || props.studyMasked ? [label] : [label, ...bullets]).filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
-                  if (!spoken) return;
-                  const done = () => { clearSecSpeechListener(); speakingSecRef.current = false; if (sectionMountedRef.current) setSpeakingSec(false); };
-                  clearSecSpeechListener();
-                  try {
-                    if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
-                      let ourId = null;
-                      const onState = (e) => {
-                        const d = (e && e.detail) || {};
-                        if (ourId === null) { if (d.isPlaying) ourId = d.currentId; return; }
-                        if (!d.isPlaying || d.currentId !== ourId) done();
-                      };
-                      secSpeechListenerRef.current = onState;
-                      window.addEventListener('allo-speech-state', onState);
-                      speakingSecRef.current = true;
-                      setSpeakingSec(true);
-                      Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).then((res) => { if (res === null && ourId === null) done(); }, done);
-                    } else if (typeof window !== 'undefined' && typeof window.callTTS === 'function') {
-                      speakingSecRef.current = true;
-                      setSpeakingSec(true);
-                      Promise.resolve(window.callTTS(spoken)).then(done, done);
-                    } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
-                      if (!(typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) {
-                        window.speechSynthesis.cancel();
-                        const utt = new window.SpeechSynthesisUtterance(spoken);
-                        utt.onend = done;
-                        utt.onerror = done;
-                        speakingSecRef.current = true;
-                        setSpeakingSec(true);
-                        window.speechSynthesis.speak(utt);
-                      }
-                    }
-                  } catch (_) { done(); }
-                }}
-                aria-label={speakingSec ? tx('common.stop', 'Stop') + ': ' + label : _alloW2T("anchor_chart.ui.listen_to_section", "Listen to section {v1}", { v1: label })}
-                title={speakingSec ? tx('common.stop', 'Stop') : _alloW2T("anchor_chart.ui.listen_to_section_2", "Listen to section")}
-                className={`no-print shrink-0 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-amber-600 ${speakingSec ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-300 bg-white/80 text-slate-700 hover:bg-amber-50'}`}
-              ><span aria-hidden="true">{speakingSec ? '⏹' : '🔊'}</span><span>{speakingSec ? tx('common.stop', 'Stop') : _alloW2T("anchor_chart.ui.listen", "Listen")}</span></button>
+              >
+                {props.stepLabel ? <span className="sr-only">{props.stepLabel} </span> : null}
+                <button
+                  type="button"
+                  data-ac-listen={sectionIndex}
+                  data-help-key="anchor_chart_section_listen"
+                  data-ac-karaoke-sentence={labelEntries[0] ? labelEntries[0].globalIdx : undefined}
+                  data-ac-karaoke-active={isHeadingActive ? 'true' : 'false'}
+                  aria-pressed={speakingSec || isHeadingActive}
+                  onClick={handleHeadingListenClick}
+                  title={tx('anchor_chart.click_to_read', 'Click to read aloud from here')}
+                  className={`inline text-left font-inherit bg-transparent border-0 p-0 cursor-pointer rounded px-0.5 transition-colors motion-reduce:transition-none hover:bg-amber-100/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 ${isHeadingActive ? 'bg-amber-200/90 ring-2 ring-amber-500 text-slate-950' : ''}`}
+                  style={{ color: 'inherit', font: 'inherit', letterSpacing: 'inherit', lineHeight: 'inherit' }}
+                >
+                  {bt(label)}
+                </button>
+              </h2>
             </div>
           )}
           <ul className="ac-bullets mt-2 space-y-1">
@@ -581,12 +623,22 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                       >✕</button>
                     </>
                   ) : (
-                    <span style={{ fontFamily: 'inherit', fontSize: '1.125rem', color: '#2d3748', lineHeight: 1.3 }}>{bt(b)}</span>
+                    <span style={{ fontFamily: 'inherit', fontSize: '1.125rem', color: '#2d3748', lineHeight: 1.3 }}>
+                      {Array.isArray(bulletEntriesByIdx[idx]) && bulletEntriesByIdx[idx].length > 0
+                        ? bulletEntriesByIdx[idx].map((entry, eIdx) => (
+                            <React.Fragment key={entry.segmentId || eIdx}>
+                              {eIdx > 0 ? ' ' : null}
+                              {renderClickableText(entry.text, entry)}
+                            </React.Fragment>
+                          ))
+                        : bt(b)}
+                    </span>
                   )}
                 </li>
               ))
             )}
           </ul>
+          {isEditing && typeof props.renderEditAudioTools === 'function' ? props.renderEditAudioTools(sectionIndex) : null}
           {isEditing ? (
             <button
               type="button"
@@ -982,6 +1034,180 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
     };
   }, []);
   React.useEffect(() => { setGradingState('idle'); setIsEditing(!!props.startEditing); setShowInteractiveDialog(false); setRegenKeys({}); }, [generatedContent?.id, isTeacherMode]);
+
+  // ── Shared Karaoke TTS / Retained & Editable Read-Aloud (same engine as Adapted Reading & FAQ) ──
+  const handleSpeakProp = typeof props.handleSpeak === 'function' ? props.handleSpeak : null;
+  const isPlayingProp = !!props.isPlaying;
+  const playingContentIdProp = props.playingContentId || null;
+  const playbackStateProp = props.playbackState || null;
+  const isAnchorAudioPlaying = !!(isPlayingProp && playingContentIdProp === 'anchor-chart-active');
+  const activeAnchorSentenceIdx = (isAnchorAudioPlaying && playbackStateProp && typeof playbackStateProp.currentIdx === 'number')
+    ? playbackStateProp.currentIdx : -1;
+  const [acAudioPrep, setAcAudioPrep] = React.useState({ busy: false, done: 0, total: 0 });
+  const [acRegenSegId, setAcRegenSegId] = React.useState(null);
+  const [acAudioNotice, setAcAudioNotice] = React.useState('');
+  const [, setAcAudioTick] = React.useState(0);
+  const acAudioStore = typeof window !== 'undefined' ? window.AlloModules?.KaraokeAudioStore?.current : null;
+  const acResourceId = String(generatedContent?.id || generatedContent?.resourceId || 'anchor-unsaved');
+  const acAudioSpeed = typeof props.voiceSpeed === 'number' && Number.isFinite(props.voiceSpeed) && props.voiceSpeed > 0 ? props.voiceSpeed : 1;
+  const acAudioProfile = {
+    voice: props.selectedVoice || (typeof window !== 'undefined' && window.__alloSelectedVoice) || 'Kore',
+    language: props.effectiveLanguage || lessonRef.language || generatedContent?.config?.language || 'English',
+    speed: acAudioSpeed,
+  };
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const bump = (ev) => {
+      if (ev?.detail?.resourceId != null && String(ev.detail.resourceId) !== acResourceId) return;
+      setAcAudioTick((n) => n + 1);
+    };
+    const evs = ['alloflow:karaoke-audio-updated', 'alloflow:read-aloud-reconciled', 'alloflow:module-registry-changed'];
+    evs.forEach((n) => window.addEventListener(n, bump));
+    const unsub = acAudioStore?.subscribe?.(bump);
+    return () => {
+      evs.forEach((n) => window.removeEventListener(n, bump));
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [acResourceId, acAudioStore]);
+  const splitAnchorSentences = (raw) => {
+    const str = String(raw || '').trim();
+    if (!str) return [];
+    try {
+      if (typeof props.splitTextToSentences === 'function') return props.splitTextToSentences(str).filter((s) => String(s || '').trim());
+      const KS = typeof window !== 'undefined' ? window.AlloModules?.KaraokeAudioStore : null;
+      if (KS && typeof KS.splitSentences === 'function') return KS.splitSentences(str).filter((s) => String(s || '').trim());
+    } catch (_) {}
+    return str.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  };
+  const anchorAudioEntries = React.useMemo(() => {
+    const out = [];
+    const seen = new Map();
+    const pushPart = (rawText, prefix, meta) => {
+      splitAnchorSentences(rawText).forEach((sentence, sIdx) => {
+        const text = String(sentence || '').trim();
+        if (!text) return;
+        const occ = seen.get(text) || 0;
+        seen.set(text, occ + 1);
+        out.push({
+          ...meta,
+          text,
+          occurrence: occ,
+          sentenceIndex: sIdx,
+          segmentId: prefix + '/' + sIdx,
+          globalIdx: out.length,
+        });
+      });
+    };
+    pushPart(title, 'anchor/title', { kind: 'title' });
+    pushPart(generatedContent?.data?.subtitle, 'anchor/subtitle', { kind: 'subtitle' });
+    sections.forEach((sec, secIdx) => {
+      if (!sec) return;
+      pushPart(sec.label, 'anchor/section/' + secIdx + '/label', { kind: 'label', sectionIndex: secIdx });
+      (Array.isArray(sec.bullets) ? sec.bullets : []).forEach((b, bIdx) => {
+        pushPart(b, 'anchor/section/' + secIdx + '/bullet/' + bIdx, { kind: 'bullet', sectionIndex: secIdx, bulletIndex: bIdx });
+      });
+    });
+    pushPart(generatedContent?.data?.footer, 'anchor/footer', { kind: 'footer' });
+    return out;
+  }, [title, generatedContent?.data?.subtitle, generatedContent?.data?.footer, sections]);
+  const handleStopAnchorAudio = () => {
+    try { if (props.playbackSessionRef) props.playbackSessionRef.current += 1; } catch (_) {}
+    try { if (props.audioRef?.current) { props.audioRef.current.pause(); props.audioRef.current = null; } } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer?.stop) window.AlloSpeechPlayer.stop(); } catch (_) {}
+    if (typeof props.setIsPlaying === 'function') props.setIsPlaying(false);
+    if (typeof props.setPlayingContentId === 'function') props.setPlayingContentId(null);
+  };
+  const handleSpeakAnchorEntry = (entry) => {
+    if (!entry) return;
+    if (isAnchorAudioPlaying && activeAnchorSentenceIdx === entry.globalIdx) {
+      handleStopAnchorAudio();
+      return;
+    }
+    if (handleSpeakProp) {
+      handleSpeakProp(entry.text, 'anchor-chart-active', entry.globalIdx);
+      return;
+    }
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer?.speak) window.AlloSpeechPlayer.speak(entry.text);
+    } catch (_) {}
+  };
+  const handlePlayAllAnchorChart = () => {
+    if (isAnchorAudioPlaying) { handleStopAnchorAudio(); return; }
+    if (!anchorAudioEntries.length) return;
+    handleSpeakAnchorEntry(anchorAudioEntries[0]);
+  };
+  const handlePrepareAnchorAudio = async () => {
+    if (acAudioPrep.busy || !anchorAudioEntries.length) return;
+    if (typeof window === 'undefined' || typeof window.__alloPrepareReadAloud !== 'function') {
+      setAcAudioNotice(tx('anchor_chart.audio_tools_loading', 'Audio tools are still loading. Please try again.'));
+      return;
+    }
+    const sentences = anchorAudioEntries.map((e) => e.text);
+    setAcAudioPrep({ busy: true, done: 0, total: sentences.length });
+    setAcAudioNotice('');
+    try {
+      const res = await window.__alloPrepareReadAloud(sentences, (done, total) => {
+        if (mounted.current) setAcAudioPrep({ busy: true, done, total });
+      }, { profile: acAudioProfile });
+      if (mounted.current) {
+        setAcAudioTick((n) => n + 1);
+        setAcAudioNotice(res && res.ok
+          ? tx('anchor_chart.audio_prepared', 'Audio prepared and saved for this anchor chart.')
+          : tx('anchor_chart.audio_prepare_partial', 'Some audio lines could not be prepared; try again when ready.'));
+      }
+    } catch (_) {
+      if (mounted.current) setAcAudioNotice(tx('anchor_chart.audio_prepare_failed', 'Could not prepare audio right now.'));
+    } finally {
+      if (mounted.current) setAcAudioPrep({ busy: false, done: 0, total: 0 });
+    }
+  };
+  const handleRegenerateAnchorSentence = async (entry) => {
+    if (!entry || acRegenSegId || acAudioPrep.busy || typeof window === 'undefined' || typeof window.__alloRegenerateSentenceAudio !== 'function') return;
+    setAcRegenSegId(entry.segmentId);
+    setAcAudioNotice('');
+    try {
+      const url = await window.__alloRegenerateSentenceAudio(entry, { occurrence: entry.occurrence, profile: acAudioProfile });
+      if (!url) throw new Error('No audio returned');
+      if (mounted.current) {
+        setAcAudioTick((n) => n + 1);
+        setAcAudioNotice(tx('anchor_chart.audio_sentence_saved', 'Sentence audio regenerated and saved.'));
+      }
+    } catch (_) {
+      if (mounted.current) setAcAudioNotice(tx('anchor_chart.audio_sentence_failed', 'Could not regenerate sentence audio.'));
+    } finally {
+      if (mounted.current) setAcRegenSegId(null);
+    }
+  };
+  const renderAnchorSectionEditAudio = (secIdx) => {
+    if (!isTeacherMode || !isEditing) return null;
+    const entries = anchorAudioEntries.filter((e) => e.sectionIndex === secIdx);
+    if (!entries.length || typeof window === 'undefined' || typeof window.__alloInspectReadAloudAudio !== 'function') return null;
+    const rows = entries.map((entry) => ({
+      entry,
+      inspection: window.__alloInspectReadAloudAudio(entry, 'reference', { occurrence: entry.occurrence, profile: acAudioProfile }) || { status: 'missing' },
+    }));
+    const readyCount = rows.filter((r) => r.inspection.status === 'ready').length;
+    return (
+      <div role="group" data-ac-audio-group={secIdx} aria-label={tx('anchor_chart.edit_audio_group', 'Section read-aloud audio')} className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50/70 p-2 text-xs">
+        <span className="font-bold text-cyan-800">{`TTS ${readyCount}/${rows.length}`}</span>
+        <span className="text-slate-600">{tx('anchor_chart.edit_audio_hint', 'Tap a line to regenerate audio:')}</span>
+        {rows.map(({ entry, inspection }, rIdx) => {
+          const st = inspection.status || 'missing';
+          const busy = acRegenSegId === entry.segmentId;
+          return (
+            <button key={entry.segmentId} type="button" data-ac-audio-entry={entry.segmentId} data-audio-status={st}
+              disabled={busy || acAudioPrep.busy || !!acRegenSegId}
+              onClick={() => handleRegenerateAnchorSentence(entry)}
+              title={entry.text.slice(0, 90)}
+              aria-label={`Regenerate audio line ${rIdx + 1}: ${entry.text.slice(0, 60)}`}
+              className={`min-h-8 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-50 ${st === 'ready' ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-amber-300 bg-white text-amber-900 hover:bg-amber-50'}`}
+            >{busy ? '⏳' : (st === 'ready' ? '↻' : '🔊')} #{rIdx + 1}</button>
+          );
+        })}
+      </div>
+    );
+  };
   const writeIcon = (resourceId, sectionId, iconUrl, expectedPrompt, opts) => {
     const requireAi = !(opts && opts.requireAi === false);
     const normalizedUrl = iconUrl === '' || iconUrl == null ? '' : (_ac_isSafeIconUrl(iconUrl) ? iconUrl.trim() : null);
@@ -1412,6 +1638,25 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {!isEditing && !(!isTeacherMode && interactive.armed) && anchorAudioEntries.length > 0 && (
+            <button type="button"
+              data-anchor-play-all
+              data-help-key="anchor_chart_play_all"
+              aria-pressed={isAnchorAudioPlaying}
+              onClick={handlePlayAllAnchorChart}
+              className={`min-h-11 px-3 py-1.5 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none ${isAnchorAudioPlaying ? 'bg-rose-700 text-white border-rose-700 hover:bg-rose-800' : 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800'}`}
+              title={isAnchorAudioPlaying ? tx('common.stop', 'Stop reading') : tx('anchor_chart.play_all_hint', 'Read the whole anchor chart aloud with karaoke highlighting, or click any line to start there')}
+            >{isAnchorAudioPlaying ? '⏹ ' + tx('common.stop', 'Stop') : '▶ ' + tx('anchor_chart.read_aloud', 'Read aloud')}</button>
+          )}
+          {isTeacherMode && anchorAudioEntries.length > 0 && typeof window !== 'undefined' && typeof window.__alloPrepareReadAloud === 'function' && (
+            <button type="button"
+              data-anchor-prepare-audio
+              disabled={acAudioPrep.busy}
+              onClick={handlePrepareAnchorAudio}
+              className="min-h-11 px-3 py-1.5 text-xs font-bold rounded-full border bg-white text-cyan-800 border-cyan-300 hover:bg-cyan-50 disabled:opacity-60"
+              title={tx('anchor_chart.prepare_audio_hint', 'Generate and save read-aloud audio so playback is instant and kept with this chart')}
+            >{acAudioPrep.busy ? `⏳ ${acAudioPrep.done}/${acAudioPrep.total}` : '💾 ' + tx('anchor_chart.prepare_audio', 'Save audio')}</button>
+          )}
           {isTeacherMode && <button type="button"
             onClick={() => setIsEditing((v) => !v)}
             className={`min-h-11 px-3 py-1.5 text-xs font-bold rounded-full border ${isEditing ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-amber-800 border-amber-300 hover:bg-amber-50'}`}
@@ -1533,8 +1778,32 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
               aria-label={tx('a11y.chart_title', 'Chart title')}
             />
           ) : (
-            <h1 className="ac-title break-words" style={{ fontSize: '2.625rem', color: '#7a4a1e', margin: 0 }}>{bt(title || tx('anchor_chart.untitled', '(untitled chart)'))}</h1>
+            <h1 className="ac-title break-words" style={{ fontSize: '2.625rem', color: '#7a4a1e', margin: 0 }}>
+              {(() => {
+                const titleEntries = anchorAudioEntries.filter((e) => e.kind === 'title');
+                if (!titleEntries.length) return bt(title || tx('anchor_chart.untitled', '(untitled chart)'));
+                return titleEntries.map((entry, eIdx) => {
+                  const active = isAnchorAudioPlaying && activeAnchorSentenceIdx === entry.globalIdx;
+                  return (
+                    <React.Fragment key={entry.segmentId || eIdx}>
+                      {eIdx > 0 ? ' ' : null}
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        data-ac-karaoke-sentence={entry.globalIdx}
+                        data-ac-karaoke-active={active ? 'true' : 'false'}
+                        onClick={() => handleSpeakAnchorEntry(entry)}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSpeakAnchorEntry(entry); } }}
+                        title={tx('anchor_chart.click_to_read', 'Click to read aloud from here')}
+                        className={`cursor-pointer rounded px-1 transition-colors motion-reduce:transition-none hover:bg-amber-100/90 ${active ? 'bg-amber-200/90 ring-2 ring-amber-500' : ''}`}
+                      >{bt(entry.text)}</span>
+                    </React.Fragment>
+                  );
+                });
+              })()}
+            </h1>
           )}
+          {acAudioNotice ? <div role="status" aria-live="polite" className="ac-no-print mt-1 text-xs font-semibold text-cyan-800">{acAudioNotice}</div> : null}
           {lessonRef.generatedAt && Number.isFinite(Date.parse(lessonRef.generatedAt)) ? (
             <div className="text-xs text-amber-800 italic mt-1">
               {tx('anchor_chart.created_on', 'Created {date}').replace('{date}', () => new Date(lessonRef.generatedAt).toLocaleDateString())}
@@ -1668,6 +1937,13 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
                   })}
                   onStudentAnswerChange={(bidx, text) => handleStudentAnswerChange(s.id, s.bulletIds[bidx], text)}
                   callGeminiImageEdit={callGeminiImageEdit}
+                  hasHostKaraoke={!!handleSpeakProp}
+                  labelEntries={anchorAudioEntries.filter((e) => e.kind === 'label' && e.sectionIndex === idx)}
+                  bulletEntriesByIdx={(Array.isArray(s.bullets) ? s.bullets : []).map((_, bIdx) => anchorAudioEntries.filter((e) => e.kind === 'bullet' && e.sectionIndex === idx && e.bulletIndex === bIdx))}
+                  isKaraokePlaying={isAnchorAudioPlaying}
+                  activeSentenceIdx={activeAnchorSentenceIdx}
+                  onSpeakEntry={handleSpeakAnchorEntry}
+                  renderEditAudioTools={renderAnchorSectionEditAudio}
                   addToast={addToastProp}
                   t={t}
                 />

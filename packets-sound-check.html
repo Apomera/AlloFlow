@@ -126,7 +126,11 @@
         <legend>How will you run this check?</legend>
         <label class="sc-radio">
           <input type="radio" name="sc-mode" value="adult" checked>
-          <span><strong>Adult-led (2.5-second rule)</strong> — You read each prompt aloud and tap <em>Quick (&lt; 2.5 s)</em>, <em>Slow (2.5+ s)</em>, or <em>Missed</em>.</span>
+          <span><strong>Adult-led (2.5-second rule)</strong> — Play the recorded prompt (or read it aloud yourself) and tap <em>Quick (&lt; 2.5 s)</em>, <em>Slow (2.5+ s)</em>, or <em>Missed</em>. The timer starts when the voice stops or when you press <em>Start timer</em>.</span>
+        </label>
+        <label class="qr-check-opt sc-autoplay-setup" id="sc-autoplay-setup-wrap">
+          <input type="checkbox" id="sc-autoplay-setup" checked>
+          <span>Play prompt voice automatically in Adult-led mode (standardized speech sounds; starts the 2.5-second timer right when the voice finishes)</span>
         </label>
         <label class="sc-radio">
           <input type="radio" name="sc-mode" value="student">
@@ -198,6 +202,9 @@
         <p id="sc-run-note" class="hint" role="status" hidden></p>
         <p class="sc-prompt-tools">
           <button type="button" class="btn btn-small" id="sc-speak">Read prompt aloud (R)</button>
+          <button type="button" class="btn btn-small" id="sc-autoplay" aria-pressed="true">Auto-play voice: On</button>
+          <button type="button" class="btn btn-small" id="sc-timer-toggle" aria-pressed="false">Start timer (T)</button>
+          <button type="button" class="btn btn-small" id="sc-timer-reset">Restart timer</button>
           <span id="sc-timer" class="sc-timer" aria-live="off">0.0 s</span>
         </p>
       </div>

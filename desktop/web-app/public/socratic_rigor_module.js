@@ -550,6 +550,22 @@
     ];
   }
 
+  function _socraticExportThemePalette(readingTheme) {
+    var key = String(readingTheme || 'default');
+    var palettes = {
+      warm:         { bg: '#fff1e6', fg: '#432714', cardBg: '#fffaf5', subBg: '#f6dcc9', border: '#a85b2f', accent: '#c2410c', title: '#432714', heading: '#7c2d12', muted: '#5c3318', pillBg: '#f6dcc9', pillBorder: '#a85b2f', pillFg: '#432714', okBg: '#eef7ec', okBorder: '#15803d', okFg: '#123f21', coachBg: '#fef3c7', coachBorder: '#b45309', coachFg: '#432714', barBg: '#e7cbb6', barFill: '#c2410c', scheme: 'light' },
+      sepia:        { bg: '#f3eadb', fg: '#2a1f13', cardBg: '#fbf6ec', subBg: '#ede0ca', border: '#8c6d46', accent: '#92400e', title: '#2a1f13', heading: '#78350f', muted: '#574229', pillBg: '#ede0ca', pillBorder: '#8c6d46', pillFg: '#2a1f13', okBg: '#eef7ec', okBorder: '#15803d', okFg: '#123f21', coachBg: '#fef3c7', coachBorder: '#b45309', coachFg: '#2a1f13', barBg: '#dfd0b8', barFill: '#92400e', scheme: 'light' },
+      blue:         { bg: '#eef5fc', fg: '#16304b', cardBg: '#f8fbff', subBg: '#dcebfa', border: '#3b82f6', accent: '#1d4ed8', title: '#16304b', heading: '#1e3a8a', muted: '#2c4c6e', pillBg: '#dcebfa', pillBorder: '#3b82f6', pillFg: '#1e3a8a', okBg: '#ecfdf5', okBorder: '#059669', okFg: '#065f46', coachBg: '#fffbeb', coachBorder: '#b45309', coachFg: '#16304b', barBg: '#cbdcf2', barFill: '#1d4ed8', scheme: 'light' },
+      green:        { bg: '#eef7ec', fg: '#123f21', cardBg: '#f7fcf6', subBg: '#d9eed6', border: '#15803d', accent: '#15803d', title: '#123f21', heading: '#14532d', muted: '#215732', pillBg: '#d9eed6', pillBorder: '#15803d', pillFg: '#123f21', okBg: '#e6f5e3', okBorder: '#15803d', okFg: '#123f21', coachBg: '#fef3c7', coachBorder: '#b45309', coachFg: '#123f21', barBg: '#c5e2c1', barFill: '#15803d', scheme: 'light' },
+      rose:         { bg: '#fdf0f4', fg: '#561530', cardBg: '#fff8fa', subBg: '#f9dce5', border: '#be185d', accent: '#be123c', title: '#561530', heading: '#881337', muted: '#752344', pillBg: '#f9dce5', pillBorder: '#be185d', pillFg: '#561530', okBg: '#ecfdf5', okBorder: '#059669', okFg: '#065f46', coachBg: '#fffbeb', coachBorder: '#b45309', coachFg: '#561530', barBg: '#f2c8d6', barFill: '#be123c', scheme: 'light' },
+      dyslexia:     { bg: '#faf6e8', fg: '#1c1917', cardBg: '#fffdf5', subBg: '#f2ead2', border: '#a16207', accent: '#92400e', title: '#1c1917', heading: '#78350f', muted: '#44403c', pillBg: '#f2ead2', pillBorder: '#a16207', pillFg: '#1c1917', okBg: '#ecfdf5', okBorder: '#15803d', okFg: '#065f46', coachBg: '#fef3c7', coachBorder: '#b45309', coachFg: '#1c1917', barBg: '#e5dab8', barFill: '#92400e', scheme: 'light' },
+      dim:          { bg: '#b7bec6', fg: '#0b0e14', cardBg: '#c9cfd6', subBg: '#d7dbe0', border: '#475569', accent: '#1e3a8a', title: '#0b0e14', heading: '#0b0e14', muted: '#1e293b', pillBg: '#d7dbe0', pillBorder: '#475569', pillFg: '#0b0e14', okBg: '#c8dfcf', okBorder: '#15803d', okFg: '#0b2919', coachBg: '#e2d9b8', coachBorder: '#854d0e', coachFg: '#0b0e14', barBg: '#9aa4b2', barFill: '#1e3a8a', scheme: 'light' },
+      dark:         { bg: '#0f172a', fg: '#f1f5f9', cardBg: '#1e293b', subBg: '#0f172a', border: '#475569', accent: '#2dd4bf', title: '#f8fafc', heading: '#99f6e4', muted: '#cbd5e1', pillBg: '#134e4a', pillBorder: '#2dd4bf', pillFg: '#ccfbf1', okBg: '#064e3b', okBorder: '#34d399', okFg: '#d1fae5', coachBg: '#451a03', coachBorder: '#fbbf24', coachFg: '#fef3c7', barBg: '#334155', barFill: '#2dd4bf', scheme: 'dark' },
+      highContrast: { bg: '#000000', fg: '#ffff00', cardBg: '#000000', subBg: '#000000', border: '#ffff00', accent: '#ffff00', title: '#ffff00', heading: '#ffff00', muted: '#ffff00', pillBg: '#000000', pillBorder: '#ffff00', pillFg: '#ffff00', okBg: '#000000', okBorder: '#00ff00', okFg: '#00ff00', coachBg: '#000000', coachBorder: '#ffff00', coachFg: '#ffff00', barBg: '#000000', barFill: '#ffff00', scheme: 'dark' }
+    };
+    return palettes[key] || { bg: '#f8fafc', fg: '#1e293b', cardBg: '#ffffff', subBg: '#f8fafc', border: '#cbd5e1', accent: '#0d9488', title: '#0f172a', heading: '#0f766e', muted: '#475569', pillBg: '#f0fdfa', pillBorder: '#99f6e4', pillFg: '#115e59', okBg: '#ecfdf5', okBorder: '#059669', okFg: '#065f46', coachBg: '#fffbeb', coachBorder: '#b45309', coachFg: '#1e293b', barBg: '#e2e8f0', barFill: '#0d9488', scheme: 'light' };
+  }
+
   function buildSocraticStudySheetHtml(opts) {
     var o = opts || {};
     var studentName = _cleanStr(o.studentName || 'Student', 120) || 'Student';
@@ -568,6 +584,9 @@
     var dok = _cleanStr(o.dokLevel || '', 80);
     var ov = (o.teacherOverride && typeof o.teacherOverride === 'object') ? o.teacherOverride : null;
     var dateStr = _cleanStr(o.dateLabel || new Date().toLocaleDateString(), 80);
+    var readingTheme = String(o.readingTheme || 'default');
+    var pal = _socraticExportThemePalette(readingTheme);
+    var bw = readingTheme === 'highContrast' ? '2px' : '1px';
 
     var critRows = criteria ? [
       ['Conceptual Accuracy', criteria.accuracy],
@@ -595,24 +614,26 @@
     return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">\n'
       + '<title>Socratic Study Sheet — ' + _escapeHtml(topic) + '</title>\n<style>\n'
-      + 'body{font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#1e293b;max-width:760px;margin:0 auto;padding:24px 18px;background:#f8fafc;}\n'
-      + 'header{border-bottom:2px solid #cbd5e1;padding-bottom:12px;margin-bottom:18px;}\n'
-      + 'h1{margin:0 0 6px;font-size:1.55em;color:#0f172a;}\n'
-      + 'h2{margin:0 0 8px;font-size:0.9em;text-transform:uppercase;letter-spacing:.05em;color:#0f766e;}\n'
-      + '.meta{color:#475569;font-size:0.9em;margin:0;}\n'
+      + ':root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact;}\n'
+      + '@page{margin:14mm;}\n'
+      + 'body{font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:' + pal.fg + ';max-width:760px;margin:0 auto;padding:24px 18px;background:' + pal.bg + ';}\n'
+      + 'header{border-bottom:2px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px;}\n'
+      + 'h1{margin:0 0 6px;font-size:1.55em;color:' + pal.title + ';}\n'
+      + 'h2{margin:0 0 8px;font-size:0.9em;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + ';}\n'
+      + '.meta{color:' + pal.muted + ';font-size:0.9em;margin:0;}\n'
       + '.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}\n'
-      + '.pill{background:#f0fdfa;border:1px solid #99f6e4;color:#115e59;font-weight:700;font-size:0.8em;padding:3px 10px;border-radius:999px;}\n'
-      + '.pill-teacher{background:#ecfdf5;border-color:#6ee7b7;color:#065f46;}\n'
-      + '.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:14px 16px;margin-bottom:12px;page-break-inside:avoid;}\n'
+      + '.pill{background:' + pal.pillBg + ';border:1px solid ' + pal.pillBorder + ';color:' + pal.pillFg + ';font-weight:700;font-size:0.8em;padding:3px 10px;border-radius:999px;}\n'
+      + '.pill-teacher{background:' + pal.okBg + ';border-color:' + pal.okBorder + ';color:' + pal.okFg + ';}\n'
+      + '.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:12px;padding:14px 16px;margin-bottom:12px;page-break-inside:avoid;}\n'
       + '.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}\n'
-      + '.crit{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px;}\n'
+      + '.crit{background:' + pal.subBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:8px;padding:9px;color:' + pal.fg + ';}\n'
       + '.crit-head{display:flex;justify-content:space-between;font-size:0.84em;margin-bottom:5px;}\n'
-      + '.bar{height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;}\n'
-      + '.fill{height:100%;background:#0d9488;}\n'
-      + '.note{font-size:0.8em;color:#475569;margin:6px 0 0;}\n'
-      + '.explain{white-space:pre-wrap;font-family:Georgia,serif;font-size:1.02em;background:#fcfcfd;border-left:3px solid #0d9488;padding:10px 14px;margin:6px 0 0;}\n'
-      + 'footer{margin-top:20px;font-size:0.78em;color:#64748b;text-align:center;}\n'
-      + '@media print{body{background:#fff;padding:10px;}}\n</style>\n</head>\n<body>\n<main>\n<header>\n'
+      + '.bar{height:7px;background:' + pal.barBg + ';border:1px solid ' + pal.border + ';border-radius:999px;overflow:hidden;}\n'
+      + '.fill{height:100%;background:' + pal.barFill + ';}\n'
+      + '.note{font-size:0.8em;color:' + pal.muted + ';margin:6px 0 0;}\n'
+      + '.explain{white-space:pre-wrap;font-family:Georgia,serif;font-size:1.02em;background:' + pal.subBg + ';border-left:3px solid ' + pal.accent + ';color:' + pal.fg + ';padding:10px 14px;margin:6px 0 0;}\n'
+      + 'footer{margin-top:20px;font-size:0.78em;color:' + pal.muted + ';text-align:center;}\n'
+      + '@media print{:root{color-scheme:light;}body{background:#ffffff;color:#1e293b;padding:10px;}header{border-bottom-color:#0d9488;}h1{color:#0f172a;}h2{color:#0f766e;}.card{background:#ffffff;border:1px solid #cbd5e1;color:#1e293b;}.crit,.explain{background:#f8fafc;color:#1e293b;border-color:#cbd5e1;}.pill{background:#f0fdfa;border-color:#99f6e4;color:#115e59;}.pill-teacher{background:#ecfdf5;border-color:#059669;color:#065f46;}.meta,.note,footer{color:#475569;}}\n</style>\n</head>\n<body>\n<header>\n'
       + '<h1>' + (isOffline ? 'Offline Socratic Study Note: ' : 'Socratic Teach-Back Check-In: ') + _escapeHtml(topic) + '</h1>\n'
       + '<p class="meta">' + _escapeHtml(studentName) + ' · ' + _escapeHtml(dateStr) + (dok ? ' · ' + _escapeHtml(dok) : '') + '</p>\n'
       + '<div class="pills">'
@@ -620,7 +641,7 @@
       + (revCount > 0 ? '<span class="pill">Revised ×' + revCount + (revDelta !== null ? (' (' + (revDelta >= 0 ? '+' : '') + revDelta + ' pts)') : '') + '</span>' : '')
       + (ov && ov.score ? '<span class="pill pill-teacher">Teacher Grade: ' + _escapeHtml(_cleanStr(ov.score, 60)) + '</span>' : '')
       + (standards.length ? '<span class="pill">Standards: ' + _escapeHtml(standards.join('; ')) + '</span>' : '')
-      + '</div>\n</header>\n'
+      + '</div>\n</header>\n<main>\n'
       + '<section class="card"><h2>My Own-Words Explanation</h2><div class="explain">' + _escapeHtml(explanation || '(No explanation recorded)') + '</div></section>\n'
       + critHtml + '\n' + evHtml + '\n'
       + (feedback || nextStep ? '<section class="card"><h2>Tutor Coaching Feedback</h2>' + (feedback ? '<p>' + _escapeHtml(feedback) + '</p>' : '') + (nextStep ? '<p><strong>Next step:</strong> ' + _escapeHtml(nextStep) + '</p>' : '') + '</section>\n' : '')
@@ -633,6 +654,9 @@
     var o = opts || {};
     var classLabel = _cleanStr(o.classLabel || ('Class Socratic Study Sheets (' + list.length + ')'), 160);
     var dateStr = _cleanStr(o.dateLabel || new Date().toLocaleDateString(), 80);
+    var readingTheme = String(o.readingTheme || 'default');
+    var pal = _socraticExportThemePalette(readingTheme);
+    var bw = readingTheme === 'highContrast' ? '2px' : '1px';
 
     var renderEntry = function (entry, idx) {
       var studentName = _cleanStr(entry.studentName || 'Student', 120) || 'Student';
@@ -699,29 +723,31 @@
     return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">\n'
       + '<title>' + _escapeHtml(classLabel) + '</title>\n<style>\n'
-      + 'body{font-family:system-ui,-apple-system,sans-serif;line-height:1.55;color:#1e293b;max-width:820px;margin:0 auto;padding:22px 16px;background:#f8fafc;}\n'
-      + 'header{border-bottom:2px solid #0d9488;padding-bottom:10px;margin-bottom:18px;}\n'
-      + 'h1{margin:0 0 4px;font-size:1.5em;color:#0f172a;}\n'
-      + '.sub{margin:0;color:#475569;font-size:0.86em;}\n'
-      + '.sheet{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:18px;page-break-inside:avoid;}\n'
-      + '.sheet-head h2{margin:0 0 8px;font-size:1.15em;color:#0f172a;}\n'
+      + ':root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact;}\n'
+      + '@page{margin:14mm;}\n'
+      + 'body{font-family:system-ui,-apple-system,sans-serif;line-height:1.55;color:' + pal.fg + ';max-width:820px;margin:0 auto;padding:22px 16px;background:' + pal.bg + ';}\n'
+      + 'header{border-bottom:2px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:18px;}\n'
+      + 'h1{margin:0 0 4px;font-size:1.5em;color:' + pal.title + ';}\n'
+      + '.sub{margin:0;color:' + pal.muted + ';font-size:0.86em;}\n'
+      + '.sheet{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:12px;padding:16px 18px;margin-bottom:18px;page-break-inside:avoid;}\n'
+      + '.sheet-head h2{margin:0 0 8px;font-size:1.15em;color:' + pal.heading + ';}\n'
       + '.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}\n'
-      + '.pill{background:#f0fdfa;border:1px solid #99f6e4;color:#115e59;font-weight:700;font-size:0.78em;padding:2px 9px;border-radius:999px;}\n'
-      + '.pill-teacher{background:#ecfdf5;border-color:#6ee7b7;color:#065f46;}\n'
-      + '.explain{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;border-left:3px solid #0d9488;padding:10px 12px;margin:8px 0 10px;}\n'
+      + '.pill{background:' + pal.pillBg + ';border:1px solid ' + pal.pillBorder + ';color:' + pal.pillFg + ';font-weight:700;font-size:0.78em;padding:2px 9px;border-radius:999px;}\n'
+      + '.pill-teacher{background:' + pal.okBg + ';border-color:' + pal.okBorder + ';color:' + pal.okFg + ';}\n'
+      + '.explain{white-space:pre-wrap;font-family:Georgia,serif;background:' + pal.subBg + ';border-left:3px solid ' + pal.accent + ';color:' + pal.fg + ';padding:10px 12px;margin:8px 0 10px;}\n'
       + '.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:8px;}\n'
-      + '.crit{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;}\n'
+      + '.crit{background:' + pal.subBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:8px;padding:8px;color:' + pal.fg + ';}\n'
       + '.crit-head{display:flex;justify-content:space-between;font-size:0.82em;margin-bottom:4px;}\n'
-      + '.bar{height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;}\n'
-      + '.fill{height:100%;background:#0d9488;}\n'
-      + '.note{font-size:0.78em;color:#475569;margin:4px 0 0;}\n'
-      + '.ev-line{font-size:0.82em;color:#0f766e;margin:6px 0;}\n'
-      + '.coach{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;font-size:0.84em;margin-top:8px;}\n'
+      + '.bar{height:6px;background:' + pal.barBg + ';border:1px solid ' + pal.border + ';border-radius:999px;overflow:hidden;}\n'
+      + '.fill{height:100%;background:' + pal.barFill + ';}\n'
+      + '.note{font-size:0.78em;color:' + pal.muted + ';margin:4px 0 0;}\n'
+      + '.ev-line{font-size:0.82em;color:' + pal.heading + ';margin:6px 0;}\n'
+      + '.coach{background:' + pal.coachBg + ';border:' + bw + ' solid ' + pal.coachBorder + ';color:' + pal.coachFg + ';border-radius:8px;padding:8px 10px;font-size:0.84em;margin-top:8px;}\n'
       + '.coach p{margin:3px 0;}\n'
-      + '.teacher-note{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:8px 10px;font-size:0.84em;margin-top:8px;}\n'
-      + '.empty{color:#64748b;font-style:italic;}\n'
-      + 'footer{margin-top:18px;font-size:0.76em;color:#64748b;text-align:center;}\n'
-      + '@media print{body{background:#fff;padding:10px;}.sheet-break{page-break-after:always;}}\n</style>\n</head>\n<body>\n'
+      + '.teacher-note{background:' + pal.okBg + ';border:' + bw + ' solid ' + pal.okBorder + ';color:' + pal.okFg + ';border-radius:8px;padding:8px 10px;font-size:0.84em;margin-top:8px;}\n'
+      + '.empty{color:' + pal.muted + ';font-style:italic;}\n'
+      + 'footer{margin-top:18px;font-size:0.76em;color:' + pal.muted + ';text-align:center;}\n'
+      + '@media print{:root{color-scheme:light;}body{background:#ffffff;color:#1e293b;padding:10px;}header{border-bottom-color:#0d9488;}h1,.sheet-head h2{color:#0f172a;}.sheet{background:#ffffff;border:1px solid #cbd5e1;}.crit,.explain{background:#f8fafc;color:#1e293b;border-color:#cbd5e1;}.pill{background:#f0fdfa;border-color:#99f6e4;color:#115e59;}.pill-teacher,.teacher-note{background:#ecfdf5;border-color:#059669;color:#065f46;}.coach{background:#fffbeb;border-color:#b45309;color:#1e293b;}.ev-line{color:#0f766e;}.sub,.note,.empty,footer{color:#475569;}.sheet-break{page-break-after:always;}}\n</style>\n</head>\n<body>\n'
       + '<header><h1>' + _escapeHtml(classLabel) + '</h1><p class="sub">' + _escapeHtml(dateStr) + ' · Learner-submitted Teach-Back check-ins &amp; offline study notes (private scratchpad chat excluded).</p></header>\n'
       + '<main>\n' + bodyHtml + '\n</main>\n'
       + '<footer>Generated by AlloFlow Teacher Dashboard · Offline-safe CSP Export</footer>\n</body>\n</html>\n';

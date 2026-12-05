@@ -48,6 +48,7 @@ const AppStylesStatic = React.memo(() => (
           right edge. Scoped to `header.min-w-max` so nothing else is touched. */}
       <style>{`
         header.min-w-max { min-width: 0 !important; }
+        .prose.max-w-none { max-width: none !important; width: 100%; }
       `}</style>
       <style data-docsuite-theme="v1">{`
 /* ── Scoped theme remaps (GENERATED — do not hand-edit) ──

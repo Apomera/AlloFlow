@@ -36,7 +36,7 @@
   if (typeof document === 'undefined' || !document.head || document.getElementById('allo-brainstorm-a11y-css')) return;
   var st = document.createElement('style');
   st.id = 'allo-brainstorm-a11y-css';
-  st.textContent = ['[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{touch-action:manipulation;box-sizing:border-box}', '[data-help-key="brainstorm_panel"] button:focus-visible,[data-help-key="brainstorm_panel"] input:focus-visible,[data-help-key="brainstorm_panel"] select:focus-visible,[data-help-key="brainstorm_panel"] textarea:focus-visible,[data-help-key="brainstorm_panel"] summary:focus-visible{outline:3px solid #4f46e5;outline-offset:2px}', '.theme-contrast [data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '@media (forced-colors:active){[data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{border:1px solid ButtonText}}', '@media (prefers-reduced-motion:reduce){[data-help-key="brainstorm_panel"] *,[data-help-key="brainstorm_panel"] *::before,[data-help-key="brainstorm_panel"] *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}'].join('');
+  st.textContent = ['[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{touch-action:manipulation;box-sizing:border-box}', '[data-help-key="brainstorm_panel"] button:focus-visible,[data-help-key="brainstorm_panel"] input:focus-visible,[data-help-key="brainstorm_panel"] select:focus-visible,[data-help-key="brainstorm_panel"] textarea:focus-visible,[data-help-key="brainstorm_panel"] summary:focus-visible{outline:3px solid #4f46e5;outline-offset:2px}', '.theme-contrast [data-help-key="brainstorm_panel"] :focus-visible,[data-reading-theme="highContrast"] [data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '@media screen{', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(div,p,details,table,thead,tbody,th,td)[class*="bg-"]{background-color:var(--allo-rt-surface-raised,#fffaf5)!important;background-image:none!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where([data-activity-portfolio-bar],thead,thead th,span[class*="bg-"]){background-color:var(--allo-rt-surface-muted,#f6dcc9)!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,th,td,div,svg){color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:var(--allo-rt-control,#fffaf5)!important;border:1px solid var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#5c3318)!important;opacity:1!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2)!important;border-color:var(--allo-rt-link,#1e4ed2)!important;color:#ffffff!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"]{color-scheme:dark;color:#f1f5f9}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(div,p,details,table,tbody,td)[class*="bg-"]{background-color:#1e293b!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where([data-activity-portfolio-bar],thead,thead th,span[class*="bg-"]){background-color:#0f172a!important;border-color:#64748b!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,th,td,div){color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-indigo-700,.text-indigo-800,.text-indigo-900){color:#c7d2fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-amber-700,.text-amber-800,.text-amber-900,.text-yellow-800,.text-yellow-900){color:#fde68a!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-cyan-700,.text-cyan-900){color:#a5f3fc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-emerald-700,.text-emerald-800,.text-emerald-900){color:#a7f3d0!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-violet-700,.text-violet-800,.text-violet-900,.text-violet-950){color:#ddd6fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-rose-700,.text-rose-900){color:#fecdd3!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:#0f172a!important;border:1px solid #64748b!important;color:#f8fafc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#4338ca!important;border-color:#a5b4fc!important;color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#1e293b!important;border-color:#475569!important;color:#94a3b8!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"]{color-scheme:dark;color:#ffff00}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(div,p,details,table,thead,tbody,th,td,span)[class*="bg-"]{background-color:#000000!important;background-image:none!important;border-color:#ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(th,td){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,th,td,div,svg){color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', '}', '@media (forced-colors:active){[data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{border:1px solid ButtonText}}', '@media (prefers-reduced-motion:reduce){[data-help-key="brainstorm_panel"] *,[data-help-key="brainstorm_panel"] *::before,[data-help-key="brainstorm_panel"] *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}'].join('');
   document.head.appendChild(st);
 }
 ensureBrainstormPolishCss();
@@ -420,12 +420,196 @@ function activityBuildPortfolioHtml(opts) {
     exportedDate = '';
   }
   var esc = activityEscapeHtml;
+  var readingTheme = String(cfg.readingTheme || 'default');
+  var palettes = {
+    warm: {
+      bg: '#fff1e6',
+      fg: '#432714',
+      cardBg: '#fffaf5',
+      subBg: '#f6dcc9',
+      border: '#a85b2f',
+      accent: '#c2410c',
+      title: '#432714',
+      heading: '#7c2d12',
+      muted: '#5c3318',
+      badgeBg: '#f6dcc9',
+      badgeBorder: '#a85b2f',
+      badgeFg: '#432714',
+      okBg: '#eef7ec',
+      okBorder: '#15803d',
+      okFg: '#123f21',
+      scheme: 'light'
+    },
+    sepia: {
+      bg: '#f3eadb',
+      fg: '#2a1f13',
+      cardBg: '#fbf6ec',
+      subBg: '#ede0ca',
+      border: '#8c6d46',
+      accent: '#92400e',
+      title: '#2a1f13',
+      heading: '#78350f',
+      muted: '#574229',
+      badgeBg: '#ede0ca',
+      badgeBorder: '#8c6d46',
+      badgeFg: '#2a1f13',
+      okBg: '#eef7ec',
+      okBorder: '#15803d',
+      okFg: '#123f21',
+      scheme: 'light'
+    },
+    blue: {
+      bg: '#eef5fc',
+      fg: '#16304b',
+      cardBg: '#f8fbff',
+      subBg: '#dcebfa',
+      border: '#3b82f6',
+      accent: '#1d4ed8',
+      title: '#16304b',
+      heading: '#1e3a8a',
+      muted: '#2c4c6e',
+      badgeBg: '#dcebfa',
+      badgeBorder: '#3b82f6',
+      badgeFg: '#1e3a8a',
+      okBg: '#ecfdf5',
+      okBorder: '#059669',
+      okFg: '#065f46',
+      scheme: 'light'
+    },
+    green: {
+      bg: '#eef7ec',
+      fg: '#123f21',
+      cardBg: '#f7fcf6',
+      subBg: '#d9eed6',
+      border: '#15803d',
+      accent: '#15803d',
+      title: '#123f21',
+      heading: '#14532d',
+      muted: '#215732',
+      badgeBg: '#d9eed6',
+      badgeBorder: '#15803d',
+      badgeFg: '#123f21',
+      okBg: '#e6f5e3',
+      okBorder: '#15803d',
+      okFg: '#123f21',
+      scheme: 'light'
+    },
+    rose: {
+      bg: '#fdf0f4',
+      fg: '#561530',
+      cardBg: '#fff8fa',
+      subBg: '#f9dce5',
+      border: '#be185d',
+      accent: '#be123c',
+      title: '#561530',
+      heading: '#881337',
+      muted: '#752344',
+      badgeBg: '#f9dce5',
+      badgeBorder: '#be185d',
+      badgeFg: '#561530',
+      okBg: '#ecfdf5',
+      okBorder: '#059669',
+      okFg: '#065f46',
+      scheme: 'light'
+    },
+    dyslexia: {
+      bg: '#faf6e8',
+      fg: '#1c1917',
+      cardBg: '#fffdf5',
+      subBg: '#f2ead2',
+      border: '#a16207',
+      accent: '#92400e',
+      title: '#1c1917',
+      heading: '#78350f',
+      muted: '#44403c',
+      badgeBg: '#f2ead2',
+      badgeBorder: '#a16207',
+      badgeFg: '#1c1917',
+      okBg: '#ecfdf5',
+      okBorder: '#15803d',
+      okFg: '#065f46',
+      scheme: 'light'
+    },
+    dim: {
+      bg: '#b7bec6',
+      fg: '#0b0e14',
+      cardBg: '#c9cfd6',
+      subBg: '#d7dbe0',
+      border: '#475569',
+      accent: '#1e3a8a',
+      title: '#0b0e14',
+      heading: '#0b0e14',
+      muted: '#1e293b',
+      badgeBg: '#d7dbe0',
+      badgeBorder: '#475569',
+      badgeFg: '#0b0e14',
+      okBg: '#c8dfcf',
+      okBorder: '#15803d',
+      okFg: '#0b2919',
+      scheme: 'light'
+    },
+    dark: {
+      bg: '#0f172a',
+      fg: '#f1f5f9',
+      cardBg: '#1e293b',
+      subBg: '#0f172a',
+      border: '#475569',
+      accent: '#818cf8',
+      title: '#e0e7ff',
+      heading: '#c7d2fe',
+      muted: '#cbd5e1',
+      badgeBg: '#312e81',
+      badgeBorder: '#818cf8',
+      badgeFg: '#e0e7ff',
+      okBg: '#064e3b',
+      okBorder: '#34d399',
+      okFg: '#d1fae5',
+      scheme: 'dark'
+    },
+    highContrast: {
+      bg: '#000000',
+      fg: '#ffff00',
+      cardBg: '#000000',
+      subBg: '#000000',
+      border: '#ffff00',
+      accent: '#ffff00',
+      title: '#ffff00',
+      heading: '#ffff00',
+      muted: '#ffff00',
+      badgeBg: '#000000',
+      badgeBorder: '#ffff00',
+      badgeFg: '#ffff00',
+      okBg: '#000000',
+      okBorder: '#00ff00',
+      okFg: '#00ff00',
+      scheme: 'dark'
+    }
+  };
+  var pal = palettes[readingTheme] || {
+    bg: '#ffffff',
+    fg: '#0f172a',
+    cardBg: '#ffffff',
+    subBg: '#f8fafc',
+    border: '#cbd5e1',
+    accent: '#4f46e5',
+    title: '#1e1b4b',
+    heading: '#312e81',
+    muted: '#475569',
+    badgeBg: '#eef2ff',
+    badgeBorder: '#c7d2fe',
+    badgeFg: '#3730a3',
+    okBg: '#ecfdf5',
+    okBorder: '#059669',
+    okFg: '#065f46',
+    scheme: 'light'
+  };
+  var bw = readingTheme === 'highContrast' ? '2px' : '1px';
   var overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note) ? '<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ' + esc(teacherOverride.score || teacherOverride.grade || 'Reviewed') + (teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : '') + '</p></section>' : '';
   var rowsHtml = audit.prompts.map(function (p, i) {
     var badge = p.kind === 'jigsaw' ? 'Jigsaw Accountability Check' : p.depth ? 'Discussion (' + p.depth + ')' : 'Discussion';
     return '<div class="qa-item"><div class="qa-head"><span class="badge">' + esc(badge) + '</span>' + (p.hasReasoning ? '<span class="badge ok">&#10003; Evidence / Reasoning</span>' : '') + '</div>' + '<p class="q"><strong>' + (i + 1) + '.</strong> ' + esc(p.question) + '</p>' + '<div class="a">' + (p.response ? esc(p.response) : '<em>(No response written yet.)</em>') + '</div>' + (includeTeacherKey && p.answerKey ? '<p class="key"><strong>Teacher Reference Key:</strong> ' + esc(p.answerKey) + '</p>' : '') + '</div>';
   }).join('');
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Activity Portfolio: ' + esc(title) + '</title>' + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #4f46e5;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#1e1b4b}h2{font-size:15px;margin:0 0 10px;color:#312e81;border-left:4px solid #6366f1;padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.qa-item{border-top:1px solid #e2e8f0;padding-top:12px;margin-top:12px}.qa-item:first-child{border-top:none;padding-top:0;margin-top:0}.qa-head{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.badge{display:inline-block;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;font-size:10px;font-weight:700;text-transform:uppercase;padding:1px 7px;border-radius:999px}.badge.ok{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}.q{margin:4px 0 6px;font-size:13px;color:#0f172a}.a{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;border-left:3px solid #4f46e5;padding:9px 12px;font-size:13px}.key{margin:6px 0 0;font-size:12px;color:#065f46;background:#f0fdf4;padding:6px 10px;border-radius:6px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>' + '</head><body><header><h1>&#128172; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalPrompts + ' (' + audit.completionPct + '%)</span>' + '<span><strong>Words:</strong> ' + audit.totalWords + '</span>' + '<span><strong>Evidence / Reasoning:</strong> ' + audit.reasoningCount + '/' + audit.totalPrompts + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>' + '</div></header>' + overrideHtml + '<section class="card"><h2>Student Responses</h2>' + (rowsHtml || '<p>No open-ended activity prompts found.</p>') + '</section>' + '<footer>Generated by AlloFlow Interactive Activities &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Activity Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + pal.fg + ';line-height:1.6;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + pal.title + '}h2{font-size:15px;margin:0 0 10px;color:' + pal.heading + ';border-left:4px solid ' + pal.accent + ';padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:' + pal.okBg + ';border:2px solid ' + pal.okBorder + ';color:' + pal.okFg + '}.override-card h2{color:' + pal.okFg + ';border-left-color:' + pal.okBorder + '}.qa-item{border-top:1px solid ' + pal.border + ';padding-top:12px;margin-top:12px}.qa-item:first-child{border-top:none;padding-top:0;margin-top:0}.qa-head{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.badge{display:inline-block;background:' + pal.badgeBg + ';color:' + pal.badgeFg + ';border:1px solid ' + pal.badgeBorder + ';font-size:10px;font-weight:700;text-transform:uppercase;padding:1px 7px;border-radius:999px}.badge.ok{background:' + pal.okBg + ';color:' + pal.okFg + ';border-color:' + pal.okBorder + '}.q{margin:4px 0 6px;font-size:13px;color:' + pal.fg + '}.a{white-space:pre-wrap;font-family:Georgia,serif;background:' + pal.subBg + ';border-left:3px solid ' + pal.accent + ';color:' + pal.fg + ';padding:9px 12px;font-size:13px}.key{margin:6px 0 0;font-size:12px;color:' + pal.okFg + ';background:' + pal.okBg + ';border:1px solid ' + pal.okBorder + ';padding:6px 10px;border-radius:6px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff;color:#0f172a}header{border-bottom-color:#4f46e5}h1{color:#1e1b4b}h2{color:#312e81}.card{background:#ffffff;border:1px solid #cbd5e1;color:#0f172a}.override-card,.key{background:#ecfdf5;border-color:#059669;color:#065f46}.badge{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}.badge.ok{background:#ecfdf5;color:#065f46;border-color:#059669}.q{color:#0f172a}.a{background:#f8fafc;color:#0f172a;border-left-color:#4f46e5}.meta,footer{color:#475569}}</style>' + '</head><body><header><h1>&#128172; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalPrompts + ' (' + audit.completionPct + '%)</span>' + '<span><strong>Words:</strong> ' + audit.totalWords + '</span>' + '<span><strong>Evidence / Reasoning:</strong> ' + audit.reasoningCount + '/' + audit.totalPrompts + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>' + '</div></header><main>' + overrideHtml + '<section class="card"><h2>Student Responses</h2>' + (rowsHtml || '<p>No open-ended activity prompts found.</p>') + '</section>' + '</main><footer>Generated by AlloFlow Interactive Activities &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
 function _bsOwn(obj, key) {
   return obj && typeof obj === 'object' && key != null && Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;
@@ -870,7 +1054,7 @@ function JigsawBody(props) {
     }, /*#__PURE__*/React.createElement("summary", {
       className: "cursor-pointer list-none min-h-11 px-3 py-2 text-sm font-bold text-emerald-900 flex items-center justify-between hover:bg-emerald-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, /*#__PURE__*/React.createElement("span", null, bt(activityDisplayText(chunk.label || (t('brainstorm.expert_group') || 'Expert group') + ' ' + (cIdx + 1)))), /*#__PURE__*/React.createElement("span", {
-      className: "text-emerald-700/70 group-open:rotate-180 transition-transform motion-reduce:transition-none",
+      className: "text-emerald-800 group-open:rotate-180 transition-transform motion-reduce:transition-none",
       "aria-hidden": "true"
     }, "▾")), /*#__PURE__*/React.createElement("div", {
       className: "px-3 pb-3 pt-1 text-sm text-slate-700"
@@ -1093,6 +1277,13 @@ function BrainstormView(props) {
   var activityAudit = !isTeacherMode && learnerAnswers ? activityAuditResponses(items, learnerAnswers, props.inputText || '') : null;
   var downloadActivityPortfolio = function () {
     if (!activityAudit || activityAudit.answeredCount === 0) return;
+    var activeReadingTheme = 'default';
+    try {
+      var rootEl = typeof document !== 'undefined' ? document.documentElement : null;
+      var bodyEl = typeof document !== 'undefined' ? document.body : null;
+      var rt = rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '';
+      if (rt && rt !== 'default') activeReadingTheme = rt;else if (rootEl && rootEl.classList.contains('theme-contrast') || bodyEl && bodyEl.classList.contains('theme-contrast')) activeReadingTheme = 'highContrast';else if (rootEl && (rootEl.classList.contains('theme-dark') || rootEl.classList.contains('dark')) || bodyEl && (bodyEl.classList.contains('theme-dark') || bodyEl.classList.contains('dark'))) activeReadingTheme = 'dark';
+    } catch (_) {}
     var html = activityBuildPortfolioHtml({
       studentName: props.studentName || '',
       title: generatedContent?.title || 'Interactive Activities',
@@ -1100,7 +1291,8 @@ function BrainstormView(props) {
       answers: learnerAnswers,
       sourceText: props.inputText || '',
       audit: activityAudit,
-      includeTeacherKey: false
+      includeTeacherKey: false,
+      readingTheme: activeReadingTheme
     });
     var slug = String(generatedContent?.title || 'activities').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'activities';
     var blob = new Blob([html], {
@@ -1206,7 +1398,7 @@ function BrainstormView(props) {
     className: "flex items-center gap-2 mb-2"
   }, /*#__PURE__*/React.createElement(Lightbulb, {
     size: 18,
-    className: "text-yellow-500 fill-current shrink-0",
+    className: "text-amber-700 fill-current shrink-0",
     "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("input", {
     "aria-label": t('common.enter_idea'),
@@ -1242,7 +1434,7 @@ function BrainstormView(props) {
     className: "font-bold text-lg text-indigo-900 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Lightbulb, {
     size: 18,
-    className: "text-yellow-500 fill-current shrink-0",
+    className: "text-amber-700 fill-current shrink-0",
     "aria-hidden": "true"
   }), " ", bt(activityDisplayText(idea.title))), (() => {
     var ideaSlot = 'idea-' + idx;
@@ -1308,7 +1500,7 @@ function BrainstormView(props) {
     size: 14,
     "aria-hidden": "true"
   }), t('brainstorm.student_worksheet') || 'Student Worksheet', /*#__PURE__*/React.createElement("span", {
-    className: "text-emerald-700/70 ml-0.5 group-open:rotate-180 transition-transform motion-reduce:transition-none",
+    className: "text-emerald-800 ml-0.5 group-open:rotate-180 transition-transform motion-reduce:transition-none",
     "aria-hidden": "true"
   }, "▾")), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 bg-emerald-50/40 rounded-lg p-4 text-sm text-slate-700 border border-emerald-200",
@@ -1379,7 +1571,7 @@ function BrainstormView(props) {
     size: 14,
     "aria-hidden": "true"
   }), activityDisplayText(idea.rubric.title) || t('brainstorm.activity_rubric_title') || 'Activity Rubric', /*#__PURE__*/React.createElement("span", {
-    className: "text-violet-700/70 ml-0.5 group-open:rotate-180 transition-transform motion-reduce:transition-none",
+    className: "text-violet-800 ml-0.5 group-open:rotate-180 transition-transform motion-reduce:transition-none",
     "aria-hidden": "true"
   }, "▾")), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 overflow-x-auto rounded-lg border border-violet-200",
@@ -1578,12 +1770,58 @@ function BrainstormView(props) {
     "data-brainstorm-remove-card": idx,
     onClick: () => handleBrainstormChange(idx, 'remove-card'),
     className: "inline-flex min-h-11 items-center gap-1 rounded-lg border border-rose-200 bg-white px-3 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, label('brainstorm.remove_activity_card', 'Remove activity card'))))))), isTeacherMode && isEditingBrainstorm && typeof handleBrainstormChange === 'function' && /*#__PURE__*/React.createElement("button", {
+  }, label('brainstorm.remove_activity_card', 'Remove activity card'))))))), isTeacherMode && isEditingBrainstorm && typeof handleBrainstormChange === 'function' && /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap gap-2",
+    "data-brainstorm-add-bar": "true"
+  }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-brainstorm-add-card": "true",
     onClick: () => handleBrainstormChange(null, 'add-card'),
-    className: "w-full min-h-11 py-3 border-2 border-dashed border-amber-300 rounded-xl text-amber-900 font-bold text-xs hover:bg-amber-50 transition-colors motion-reduce:transition-none flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, label('brainstorm.add_activity_card', '+ Add activity card')));
+    className: "flex-1 min-w-[180px] min-h-11 py-3 px-4 border-2 border-dashed border-amber-300 rounded-xl text-amber-900 font-bold text-xs hover:bg-amber-50 transition-colors motion-reduce:transition-none flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, label('brainstorm.add_activity_card', '+ Add activity card')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-brainstorm-add-discussion": "true",
+    onClick: () => handleBrainstormChange(null, 'add-card', {
+      kind: 'discussion',
+      title: '',
+      protocol: 'think-pair-share',
+      grouping: '',
+      openingQuestion: '',
+      questionSets: [{
+        depth: 'literal',
+        questions: ['']
+      }],
+      talkStems: {
+        agree: [],
+        disagree: [],
+        clarify: [],
+        build: []
+      },
+      facilitationNotes: '',
+      lookFors: []
+    }),
+    className: "flex-1 min-w-[180px] min-h-11 py-3 px-4 border-2 border-dashed border-violet-300 rounded-xl text-violet-900 font-bold text-xs hover:bg-violet-50 transition-colors motion-reduce:transition-none flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, label('brainstorm.add_discussion_card', '+ Add discussion kit')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-brainstorm-add-jigsaw": "true",
+    onClick: () => handleBrainstormChange(null, 'add-card', {
+      kind: 'jigsaw',
+      title: '',
+      groupSize: 4,
+      chunks: [{
+        label: '',
+        expertPacket: '',
+        teachBack: {
+          keyPoints: [],
+          checkQuestions: []
+        }
+      }],
+      homeGroupTask: '',
+      synthesisOrganizer: '',
+      accountabilityCheck: []
+    }),
+    className: "flex-1 min-w-[180px] min-h-11 py-3 px-4 border-2 border-dashed border-emerald-300 rounded-xl text-emerald-900 font-bold text-xs hover:bg-emerald-50 transition-colors motion-reduce:transition-none flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, label('brainstorm.add_jigsaw_card', '+ Add jigsaw'))));
 }
 BrainstormView.projectStudentActivityResource = projectStudentActivityResource;
 BrainstormView.activityResponseKey = activityResponseKey;

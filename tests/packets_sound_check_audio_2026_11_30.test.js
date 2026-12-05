@@ -76,7 +76,7 @@ function stage(w, kit, speech) {
 }
 
 // The live page with a bank (or none).
-async function openPage(mode, { bank = fakeBank(), kit = audioKit(), start = 5 } = {}) {
+async function openPage(mode, { bank = fakeBank(), kit = audioKit(), start = 5, autoPlayVoice = true } = {}) {
   const dom = new JSDOM(read('packets-sound-check.html'), { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://packets.test/packets-sound-check.html', virtualConsole: quiet() });
   const w = dom.window, d = w.document;
   opened.push(w);
@@ -88,6 +88,10 @@ async function openPage(mode, { bank = fakeBank(), kit = audioKit(), start = 5 }
   w.eval(read('packets-sound-check.js'));
   const $ = (id) => d.getElementById(id);
   d.querySelector('input[name="sc-mode"][value="' + mode + '"]').checked = true;
+  if ($('sc-autoplay-setup')) {
+    $('sc-autoplay-setup').checked = autoPlayVoice;
+    $('sc-autoplay-setup').dispatchEvent(new w.Event('change'));
+  }
   $('sc-form').value = 'A';
   $('sc-start').value = String(start);
   $('sc-adj').value = 'Calm'; $('sc-animal').value = 'Otter';
@@ -108,10 +112,10 @@ async function openPage(mode, { bank = fakeBank(), kit = audioKit(), start = 5 }
   };
 }
 // The downloaded file, built with a bank (or none).
-async function openFile(mode, { bank = fakeBank(), kit = audioKit(), start = 5, form = 'A' } = {}) {
+async function openFile(mode, { bank = fakeBank(), kit = audioKit(), start = 5, form = 'A', autoPlayVoice = true } = {}) {
   const speech = speechMock();
   let clock, saved;
-  const built = SC.buildOfflineHtml({ form, startLevel: start, mode, studentCode: 'Calm Otter', audio: bank });
+  const built = SC.buildOfflineHtml({ form, startLevel: start, mode, autoPlayVoice, studentCode: 'Calm Otter', audio: bank });
   const dom = new JSDOM(built.html, { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: quiet(), beforeParse(w) { clock = stage(w, kit, speech); } });
   const w = dom.window, d = w.document;
   opened.push(w);
@@ -343,18 +347,66 @@ for (const [name, openIt] of [['the live page', openPage], ['the downloaded file
       expect(t.kit.played).toEqual([]);
     });
 
-    it('adult-led: nothing plays by itself; Read prompt aloud plays the recording; Undo stops it', async () => {
+    it('adult-led default: auto-plays the recording, holds timer until voice ends, supports Start/Stop/Restart timer, and Undo stops audio', async () => {
       const t = await openIt('adult');
-      expect(t.kit.played).toEqual([]);
-      t.replay();
+      const timerEl = t.$('sc-timer') || t.$('r-timer');
+      const toggleBtn = t.$('sc-timer-toggle') || t.$('b-timer-toggle');
+      const resetBtn = t.$('sc-timer-reset') || t.$('b-timer-reset');
+      const autoBtn = t.$('sc-autoplay') || t.$('b-autoplay');
+      // Auto-play is ON by default; timer waits while prompt plays and does NOT count prompt duration.
+      expect(autoBtn.getAttribute('aria-pressed')).toBe('true');
       expect(t.kit.played).toEqual(['say:Put these sounds together.']);
       expect(t.speech.said).toHaveLength(0);
+      expect(timerEl.textContent).toMatch(/0\.0 s · Listening/);
+      expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
+      t.clock.now += 4000; // 4 seconds pass while clips play
+      await playThrough(t);
+      // Timer starts fresh at 0.0 s right when the last clip ends.
+      expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+      expect(timerEl.textContent).toBe('0.0 s');
+      // Pause after 1.2 s -> frozen at 1.2 s, Resume adds 0.8 s -> 2.0 s, Restart resets to 0.0 s and runs.
+      t.clock.now += 1200;
+      toggleBtn.click();
+      expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
+      expect(timerEl.textContent).toBe('1.2 s · Paused');
+      t.clock.now += 5000; // time passes while paused -> stays frozen
+      toggleBtn.click(); // resume
+      t.clock.now += 800;
+      toggleBtn.click(); // pause again at 2.0 s
+      expect(timerEl.textContent).toBe('2.0 s · Paused');
+      resetBtn.click(); // restart fresh from 0.0 s
+      expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+      expect(timerEl.textContent).toBe('0.0 s');
+      t.clock.now += 900;
       const quickId = t.$('sc-btn-quick') ? 'sc-btn-quick' : 'b-quick';
       t.$(quickId).click();
-      t.replay();
+      // Next item auto-plays; Undo stops it cleanly.
       const pauses = t.kit.pauses;
       t.$(t.$('sc-undo') ? 'sc-undo' : 'b-undo').click();
       expect(t.kit.pauses).toBeGreaterThan(pauses);
+    });
+
+    it('adult-led with Auto-play voice Off: nothing plays by itself and timer stays Ready until Start timer or Read prompt aloud finishes', async () => {
+      const t = await openIt('adult', { autoPlayVoice: false });
+      const timerEl = t.$('sc-timer') || t.$('r-timer');
+      const toggleBtn = t.$('sc-timer-toggle') || t.$('b-timer-toggle');
+      const autoBtn = t.$('sc-autoplay') || t.$('b-autoplay');
+      expect(autoBtn.getAttribute('aria-pressed')).toBe('false');
+      expect(t.kit.played).toEqual([]);
+      t.clock.now += 6000; // 6 seconds pass before examiner presses Start -> timer stays at 0.0 s Ready!
+      expect(timerEl.textContent).toBe('0.0 s · Ready');
+      expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
+      // Manual Start timer starts from 0.0 s, and Read prompt aloud resets & waits until voice finishes.
+      toggleBtn.click();
+      expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+      t.clock.now += 1500;
+      t.replay();
+      expect(t.kit.played).toEqual(['say:Put these sounds together.']);
+      expect(timerEl.textContent).toMatch(/0\.0 s · Listening/);
+      expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
+      await playThrough(t);
+      expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+      expect(timerEl.textContent).toBe('0.0 s');
     });
   });
 }

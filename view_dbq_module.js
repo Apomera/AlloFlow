@@ -22,6 +22,14 @@
   // Safety helper for DBQ student-writing AI feedback: checks ONLY the student's
 // own written responses (never the historical source documents) for self-harm
 // disclosures, so history passages about wars/battles never false-positive.
+function ensureDbqPolishCss() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-dbq-view-a11y-css')) return;
+  const st = document.createElement('style');
+  st.id = 'allo-dbq-view-a11y-css';
+  st.textContent = ['[data-dbq-view="true"] button,[data-dbq-view="true"] input,[data-dbq-view="true"] textarea,[data-dbq-view="true"] summary,[data-dbq-view="true"] a{touch-action:manipulation;box-sizing:border-box}', '[data-dbq-view="true"] :focus-visible{outline:3px solid #4338ca;outline-offset:2px}', '.theme-contrast [data-dbq-view="true"] :focus-visible,[data-reading-theme="highContrast"] [data-dbq-view="true"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '@media screen{', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] :where(div,section,article,p,details,table,thead,th,td,span)[class*="bg-"]:not([role="progressbar"] > div){background-color:var(--allo-rt-surface-raised,#fffaf5)!important;background-image:none!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] :where([role="tablist"],thead th,[data-dbq-essay-reference-drawer],[data-dbq-manual-annotation],[data-dbq-provenance-editor],span[class*="bg-"]){background-color:var(--allo-rt-surface-muted,#f6dcc9)!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] [role="progressbar"]{background-color:var(--allo-rt-surface-muted,#f6dcc9)!important;border:1px solid var(--allo-rt-border,#a85b2f)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] [role="progressbar"] > div{background:var(--allo-rt-link,#1e4ed2)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,th,td,div){color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] a{background-color:var(--allo-rt-control,#fffaf5)!important;border:1px solid var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-link,#1e4ed2)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] a span{color:var(--allo-rt-link,#1e4ed2)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] :where(button,input,select,textarea){background-color:var(--allo-rt-control,#fffaf5)!important;border:1px solid var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#5c3318)!important;opacity:1!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] button:is([aria-selected="true"],[aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-rose-600"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2)!important;border-color:var(--allo-rt-link,#1e4ed2)!important;color:#ffffff!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] button:is([aria-selected="true"],[aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-rose-600"]):not(:disabled) :where(span,div,svg){color:#ffffff!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-dbq-view="true"] div[class*="bg-emerald-700"][class*="bg-emerald-700"]{background-color:var(--allo-rt-link,#1e4ed2)!important;border-color:var(--allo-rt-link,#1e4ed2)!important;color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"]{color-scheme:dark;color:#f1f5f9}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] :where(div,section,article,p,details,table,td)[class*="bg-"]:not([role="progressbar"] > div){background-color:#1e293b!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] :where([role="tablist"],thead th,[data-dbq-essay-reference-drawer],[data-dbq-manual-annotation],[data-dbq-provenance-editor],span[class*="bg-"]){background-color:#0f172a!important;border-color:#64748b!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] [role="progressbar"]{background-color:#0f172a!important;border:1px solid #475569!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,th,td,div){color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] :where(.text-amber-700,.text-amber-800,.text-amber-900,.text-amber-950,.text-yellow-700,.text-yellow-900,.text-yellow-950,.text-orange-800){color:#fde68a!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] :where(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-blue-600,.text-blue-700,.text-blue-800,.text-blue-900){color:#c7d2fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] :where(.text-purple-600,.text-purple-700,.text-purple-800){color:#e9d5ff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] :where(.text-emerald-700,.text-emerald-800,.text-emerald-900,.text-green-700,.text-green-800){color:#a7f3d0!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] :where(.text-rose-700,.text-rose-800,.text-red-600,.text-red-700,.text-red-800,.text-red-900){color:#fecdd3!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] .text-cyan-900{color:#a5f3fc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] a{background-color:#1e1b4b!important;border:1px solid #818cf8!important;color:#e0e7ff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] a span{color:#e0e7ff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] :where(button,input,select,textarea){background-color:#0f172a!important;border:1px solid #64748b!important;color:#f8fafc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] button:is([aria-selected="true"],[aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-rose-600"]):not(:disabled){background-color:#4338ca!important;border-color:#a5b4fc!important;color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] button:is([aria-selected="true"],[aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-rose-600"]):not(:disabled) :where(span,div,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] button:disabled{background-color:#1e293b!important;border-color:#475569!important;color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-dbq-view="true"][data-dbq-view="true"] div[class*="bg-emerald-700"][class*="bg-emerald-700"]{background-color:#047857!important;color:#ffffff!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"]{color-scheme:dark;color:#ffff00}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"] :where(div,section,article,p,details,table,thead,th,td,span,a)[class*="bg-"]:not([role="progressbar"] > div){background-color:#000000!important;background-image:none!important;border-color:#ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"] :where(th,td){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"] [role="progressbar"]{background-color:#000000!important;border:2px solid #ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"] [role="progressbar"] > div{background:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,th,td,div,a){color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"] :where(button,input,select,textarea){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"] :where(input,textarea)::placeholder{color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"] button:is([aria-selected="true"],[aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-rose-600"]):not(:disabled){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"] button:is([aria-selected="true"],[aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-rose-600"]):not(:disabled) :where(span,div,svg){color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"] button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-dbq-view="true"][data-dbq-view="true"] div[class*="bg-emerald-700"][class*="bg-emerald-700"]{background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', '}', '@media(forced-colors:active){[data-dbq-view="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-dbq-view="true"] button,[data-dbq-view="true"] input,[data-dbq-view="true"] textarea,[data-dbq-view="true"] [role="progressbar"]{border:1px solid ButtonText!important}}', '@media(prefers-reduced-motion:reduce){[data-dbq-view="true"] *{animation:none!important;transition:none!important}}'].join('');
+  document.head.appendChild(st);
+}
+ensureDbqPolishCss();
 const DBQ_SAFETY_PAUSE_MSG = 'We paused feedback for a moment because what you wrote sounds heavy. Your wellbeing matters more than any essay. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone.';
 function dbqCheckStudentSelfHarm(studentText, surface, onSafetyFlag) {
   const msg = String(studentText || '').trim();
@@ -453,6 +461,261 @@ function dbqVerifyEssayQuotes(essayText, docs) {
     unverifiedQuotes
   };
 }
+function dbqExportThemePalette(readingTheme) {
+  const key = String(readingTheme || 'default');
+  const palettes = {
+    warm: {
+      bg: '#fff1e6',
+      fg: '#432714',
+      cardBg: '#fffaf5',
+      subBg: '#f6dcc9',
+      border: '#a85b2f',
+      accent: '#c2410c',
+      title: '#432714',
+      heading: '#7c2d12',
+      muted: '#5c3318',
+      pillBg: '#f6dcc9',
+      pillBorder: '#a85b2f',
+      pillFg: '#432714',
+      okBg: '#eef7ec',
+      okBorder: '#15803d',
+      okFg: '#123f21',
+      warnBg: '#fef3c7',
+      warnBorder: '#b45309',
+      warnFg: '#78350f',
+      overBg: '#eef5fc',
+      overBorder: '#1d4ed8',
+      overFg: '#16304b',
+      thBg: '#f6dcc9',
+      scheme: 'light'
+    },
+    sepia: {
+      bg: '#f3eadb',
+      fg: '#2a1f13',
+      cardBg: '#fbf6ec',
+      subBg: '#ede0ca',
+      border: '#8c6d46',
+      accent: '#92400e',
+      title: '#2a1f13',
+      heading: '#78350f',
+      muted: '#574229',
+      pillBg: '#ede0ca',
+      pillBorder: '#8c6d46',
+      pillFg: '#2a1f13',
+      okBg: '#eef7ec',
+      okBorder: '#15803d',
+      okFg: '#123f21',
+      warnBg: '#fef3c7',
+      warnBorder: '#b45309',
+      warnFg: '#78350f',
+      overBg: '#eef5fc',
+      overBorder: '#1d4ed8',
+      overFg: '#16304b',
+      thBg: '#ede0ca',
+      scheme: 'light'
+    },
+    blue: {
+      bg: '#eef5fc',
+      fg: '#16304b',
+      cardBg: '#f8fbff',
+      subBg: '#dcebfa',
+      border: '#3b82f6',
+      accent: '#1d4ed8',
+      title: '#16304b',
+      heading: '#1e3a8a',
+      muted: '#2c4c6e',
+      pillBg: '#dcebfa',
+      pillBorder: '#3b82f6',
+      pillFg: '#1e3a8a',
+      okBg: '#ecfdf5',
+      okBorder: '#059669',
+      okFg: '#065f46',
+      warnBg: '#fffbeb',
+      warnBorder: '#b45309',
+      warnFg: '#78350f',
+      overBg: '#dbeafe',
+      overBorder: '#1d4ed8',
+      overFg: '#1e3a8a',
+      thBg: '#dcebfa',
+      scheme: 'light'
+    },
+    green: {
+      bg: '#eef7ec',
+      fg: '#123f21',
+      cardBg: '#f7fcf6',
+      subBg: '#d9eed6',
+      border: '#15803d',
+      accent: '#15803d',
+      title: '#123f21',
+      heading: '#14532d',
+      muted: '#215732',
+      pillBg: '#d9eed6',
+      pillBorder: '#15803d',
+      pillFg: '#123f21',
+      okBg: '#e6f5e3',
+      okBorder: '#15803d',
+      okFg: '#123f21',
+      warnBg: '#fef3c7',
+      warnBorder: '#b45309',
+      warnFg: '#78350f',
+      overBg: '#d9eed6',
+      overBorder: '#15803d',
+      overFg: '#123f21',
+      thBg: '#d9eed6',
+      scheme: 'light'
+    },
+    rose: {
+      bg: '#fdf0f4',
+      fg: '#561530',
+      cardBg: '#fff8fa',
+      subBg: '#f9dce5',
+      border: '#be185d',
+      accent: '#be123c',
+      title: '#561530',
+      heading: '#881337',
+      muted: '#752344',
+      pillBg: '#f9dce5',
+      pillBorder: '#be185d',
+      pillFg: '#561530',
+      okBg: '#ecfdf5',
+      okBorder: '#059669',
+      okFg: '#065f46',
+      warnBg: '#fffbeb',
+      warnBorder: '#b45309',
+      warnFg: '#78350f',
+      overBg: '#f9dce5',
+      overBorder: '#be185d',
+      overFg: '#561530',
+      thBg: '#f9dce5',
+      scheme: 'light'
+    },
+    dyslexia: {
+      bg: '#faf6e8',
+      fg: '#1c1917',
+      cardBg: '#fffdf5',
+      subBg: '#f2ead2',
+      border: '#a16207',
+      accent: '#92400e',
+      title: '#1c1917',
+      heading: '#78350f',
+      muted: '#44403c',
+      pillBg: '#f2ead2',
+      pillBorder: '#a16207',
+      pillFg: '#1c1917',
+      okBg: '#ecfdf5',
+      okBorder: '#15803d',
+      okFg: '#065f46',
+      warnBg: '#fef3c7',
+      warnBorder: '#b45309',
+      warnFg: '#78350f',
+      overBg: '#eef5fc',
+      overBorder: '#1d4ed8',
+      overFg: '#16304b',
+      thBg: '#f2ead2',
+      scheme: 'light'
+    },
+    dim: {
+      bg: '#b7bec6',
+      fg: '#0b0e14',
+      cardBg: '#c9cfd6',
+      subBg: '#d7dbe0',
+      border: '#475569',
+      accent: '#1e3a8a',
+      title: '#0b0e14',
+      heading: '#0b0e14',
+      muted: '#1e293b',
+      pillBg: '#d7dbe0',
+      pillBorder: '#475569',
+      pillFg: '#0b0e14',
+      okBg: '#c8dfcf',
+      okBorder: '#15803d',
+      okFg: '#0b2919',
+      warnBg: '#e2d9b8',
+      warnBorder: '#854d0e',
+      warnFg: '#271803',
+      overBg: '#c5d2e4',
+      overBorder: '#1e3a8a',
+      overFg: '#0b0e14',
+      thBg: '#d7dbe0',
+      scheme: 'light'
+    },
+    dark: {
+      bg: '#0f172a',
+      fg: '#f1f5f9',
+      cardBg: '#1e293b',
+      subBg: '#0f172a',
+      border: '#475569',
+      accent: '#818cf8',
+      title: '#e0e7ff',
+      heading: '#c7d2fe',
+      muted: '#cbd5e1',
+      pillBg: '#312e81',
+      pillBorder: '#818cf8',
+      pillFg: '#e0e7ff',
+      okBg: '#064e3b',
+      okBorder: '#34d399',
+      okFg: '#d1fae5',
+      warnBg: '#451a03',
+      warnBorder: '#fbbf24',
+      warnFg: '#fef3c7',
+      overBg: '#1e3a8a',
+      overBorder: '#60a5fa',
+      overFg: '#dbeafe',
+      thBg: '#0f172a',
+      scheme: 'dark'
+    },
+    highContrast: {
+      bg: '#000000',
+      fg: '#ffff00',
+      cardBg: '#000000',
+      subBg: '#000000',
+      border: '#ffff00',
+      accent: '#ffff00',
+      title: '#ffff00',
+      heading: '#ffff00',
+      muted: '#ffff00',
+      pillBg: '#000000',
+      pillBorder: '#ffff00',
+      pillFg: '#ffff00',
+      okBg: '#000000',
+      okBorder: '#00ff00',
+      okFg: '#00ff00',
+      warnBg: '#000000',
+      warnBorder: '#ffff00',
+      warnFg: '#ffff00',
+      overBg: '#000000',
+      overBorder: '#00ffff',
+      overFg: '#00ffff',
+      thBg: '#000000',
+      scheme: 'dark'
+    }
+  };
+  return palettes[key] || {
+    bg: '#ffffff',
+    fg: '#0f172a',
+    cardBg: '#ffffff',
+    subBg: '#f8fafc',
+    border: '#cbd5e1',
+    accent: '#4f46e5',
+    title: '#1e1b4b',
+    heading: '#312e81',
+    muted: '#475569',
+    pillBg: '#e0e7ff',
+    pillBorder: '#c7d2fe',
+    pillFg: '#3730a3',
+    okBg: '#ecfdf5',
+    okBorder: '#059669',
+    okFg: '#065f46',
+    warnBg: '#fffbeb',
+    warnBorder: '#b45309',
+    warnFg: '#92400e',
+    overBg: '#eff6ff',
+    overBorder: '#2563eb',
+    overFg: '#1e3a8a',
+    thBg: '#f1f5f9',
+    scheme: 'light'
+  };
+}
 function dbqBuildPortfolioHtml(opts) {
   const cfg = opts && typeof opts === 'object' ? opts : {};
   const docs = Array.isArray(cfg.docs) ? cfg.docs : [];
@@ -483,6 +746,9 @@ function dbqBuildPortfolioHtml(opts) {
     });
   }
   const esc = dbqEscapePrintText;
+  const readingTheme = String(cfg.readingTheme || 'default');
+  const pal = dbqExportThemePalette(readingTheme);
+  const bw = readingTheme === 'highContrast' ? '2px' : '1px';
   const overrideHtml = teacherOverride && (teacherOverride.grade || teacherOverride.note) ? `<section class="card override-card"><h2>Teacher Grade Override</h2><p>${teacherOverride.grade ? '<strong>Final Grade:</strong> ' + esc(teacherOverride.grade) : ''}${teacherOverride.grade && teacherOverride.note ? ' &mdash; ' : ''}${teacherOverride.note ? esc(teacherOverride.note) : ''}</p></section>` : '';
   const citedSummary = verified.citedDocs.length > 0 ? verified.citedDocs.map(d => `Doc ${esc(d.id)}${d.title ? ' (' + esc(d.title) + ')' : ''}`).join(', ') : 'None mentioned by document label yet';
   const matchedQuotesHtml = verified.matchedQuotes.length > 0 ? `<ul class="quote-list">${verified.matchedQuotes.map(q => `<li class="quote-ok"><strong>&#10003; Doc ${esc(q.docId)}:</strong> &ldquo;${esc(q.quote)}&rdquo;</li>`).join('')}</ul>` : '<p class="muted">No verbatim quoted passages detected in the essay draft.</p>';
@@ -518,7 +784,7 @@ function dbqBuildPortfolioHtml(opts) {
     });
   });
   const annotationsHtml = annEntries.length > 0 ? `<section class="card"><h2>Saved Document Annotations (${annEntries.length})</h2><ul>${annEntries.map(a => `<li><strong>Doc ${esc(a.docId)}:</strong> &ldquo;${esc(a.text)}&rdquo;${a.note ? ' &mdash; ' + esc(a.note) : ''}</li>`).join('')}</ul></section>` : '';
-  return `<!DOCTYPE html><html lang="${esc(rawLang)}"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>DBQ Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #4f46e5;padding-bottom:12px;margin-bottom:20px}h1{font-size:22px;margin:0 0 6px;color:#1e1b4b}h2{font-size:15px;margin:0 0 10px;color:#312e81;border-left:4px solid #6366f1;padding-left:8px}h3{font-size:13px;margin:10px 0 4px;color:#334155}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:#eff6ff;border:2px solid #2563eb}.prompt-box{background:#eef2ff;border-color:#c7d2fe}.essay-body{white-space:pre-wrap;font-family:Georgia,serif;font-size:14px;line-height:1.75;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px}.pill{display:inline-block;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11px;padding:2px 8px;border-radius:999px;margin-left:6px}.udl-note{display:block;font-size:11px;color:#475569;margin-top:4px}.quote-list{padding-left:18px;margin:6px 0}.quote-ok{color:#065f46;margin-bottom:4px}.warn-box{margin-top:8px;padding:8px 10px;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;font-size:12px;color:#92400e}.subblock ul{margin:4px 0 0;padding-left:18px}.next-step{background:#eef2ff;padding:8px 10px;border-radius:6px;margin-top:8px}.muted{color:#64748b;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 10px;text-align:left}thead th{background:#f1f5f9;color:#1e293b}footer{margin-top:20px;padding-top:10px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style></head><body><header><h1>&#128220; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Words:</strong> ${wordCount}</span><span><strong>Documents Cited:</strong> ${verified.citedDocs.length}/${docs.length}</span><span><strong>Verified Quotes:</strong> ${verified.matchedQuotes.length}</span></div></header>${overrideHtml}${synthesisPrompt ? `<section class="card prompt-box"><h2>Synthesis Essay Prompt</h2><p>${esc(synthesisPrompt)}</p></section>` : ''}<section class="card"><h2>Student Synthesis Essay</h2><div class="essay-body">${essayText ? esc(essayText) : '(No essay draft written yet.)'}</div></section><section class="card"><h2>Source Citations &amp; Quote Verification</h2><p><strong>Documents Referenced:</strong> ${citedSummary}</p>${matchedQuotesHtml}${unverifiedHtml}</section>${aiFeedbackHtml}${rubricTableHtml}${annotationsHtml}<footer>AlloFlow DBQ Synthesis Portfolio &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
+  return `<!DOCTYPE html><html lang="${esc(rawLang)}"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>DBQ Portfolio: ${esc(title)}</title><style>:root{color-scheme:${pal.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:${pal.fg};line-height:1.6;background:${pal.bg}}header{border-bottom:3px solid ${pal.accent};padding-bottom:12px;margin-bottom:20px}h1{font-size:22px;margin:0 0 6px;color:${pal.title}}h2{font-size:15px;margin:0 0 10px;color:${pal.heading};border-left:4px solid ${pal.accent};padding-left:8px}h3{font-size:13px;margin:10px 0 4px;color:${pal.heading}}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:${pal.muted}}.card{background:${pal.cardBg};border:${bw} solid ${pal.border};border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:${pal.overBg};border:2px solid ${pal.overBorder};color:${pal.overFg}}.override-card h2{color:${pal.overFg};border-left-color:${pal.overBorder}}.prompt-box{background:${pal.pillBg};border-color:${pal.pillBorder};color:${pal.pillFg}}.prompt-box h2{color:${pal.pillFg}}.essay-body{white-space:pre-wrap;font-family:Georgia,serif;font-size:14px;line-height:1.75;background:${pal.subBg};border:${bw} solid ${pal.border};border-radius:8px;padding:14px;color:${pal.fg}}.pill{display:inline-block;background:${pal.pillBg};border:1px solid ${pal.pillBorder};color:${pal.pillFg};font-weight:700;font-size:11px;padding:2px 8px;border-radius:999px;margin-left:6px}.udl-note{display:block;font-size:11px;color:${pal.muted};margin-top:4px}.quote-list{padding-left:18px;margin:6px 0}.quote-ok{color:${pal.okFg};margin-bottom:4px}.warn-box{margin-top:8px;padding:8px 10px;background:${pal.warnBg};border:${bw} solid ${pal.warnBorder};border-radius:6px;font-size:12px;color:${pal.warnFg}}.subblock ul{margin:4px 0 0;padding-left:18px}.next-step{background:${pal.pillBg};border:${bw} solid ${pal.pillBorder};color:${pal.pillFg};padding:8px 10px;border-radius:6px;margin-top:8px}.muted{color:${pal.muted};font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:${bw} solid ${pal.border};padding:7px 10px;text-align:left;color:${pal.fg}}thead th{background:${pal.thBg};color:${pal.heading}}footer{margin-top:20px;padding-top:10px;border-top:1px solid ${pal.border};font-size:11px;color:${pal.muted};text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff;color:#0f172a}header{border-bottom-color:#4f46e5}h1{color:#1e1b4b}h2,h3{color:#312e81}.card{background:#ffffff;border:1px solid #cbd5e1;color:#0f172a}.override-card{background:#eff6ff;border:2px solid #2563eb;color:#1e3a8a}.prompt-box,.pill,.next-step{background:#eef2ff;border-color:#c7d2fe;color:#312e81}.essay-body{background:#f8fafc;border:1px solid #e2e8f0;color:#0f172a}.quote-ok{color:#065f46}.warn-box{background:#fffbeb;border:1px solid #b45309;color:#92400e}th,td{border:1px solid #cbd5e1;color:#0f172a}thead th{background:#f1f5f9;color:#1e293b}.meta,.udl-note,.muted,footer{color:#475569}}</style></head><body><header><h1>&#128220; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Words:</strong> ${wordCount}</span><span><strong>Documents Cited:</strong> ${verified.citedDocs.length}/${docs.length}</span><span><strong>Verified Quotes:</strong> ${verified.matchedQuotes.length}</span></div></header><main>${overrideHtml}${synthesisPrompt ? `<section class="card prompt-box"><h2>Synthesis Essay Prompt</h2><p>${esc(synthesisPrompt)}</p></section>` : ''}<section class="card"><h2>Student Synthesis Essay</h2><div class="essay-body">${essayText ? esc(essayText) : '(No essay draft written yet.)'}</div></section><section class="card"><h2>Source Citations &amp; Quote Verification</h2><p><strong>Documents Referenced:</strong> ${citedSummary}</p>${matchedQuotesHtml}${unverifiedHtml}</section>${aiFeedbackHtml}${rubricTableHtml}${annotationsHtml}</main><footer>AlloFlow DBQ Synthesis Portfolio &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
 }
 function dbqBuildClassroomPortfoliosHtml(entries, opts) {
   const list = Array.isArray(entries) ? entries.filter(e => e && typeof e === 'object') : [];
@@ -540,6 +806,10 @@ function dbqBuildClassroomPortfoliosHtml(entries, opts) {
     });
   }
   const esc = dbqEscapePrintText;
+  const readingTheme = String(cfg.readingTheme || 'default');
+  const pal = dbqExportThemePalette(readingTheme);
+  const bw = readingTheme === 'highContrast' ? '2px' : '1px';
+  const pageBg = readingTheme === 'default' ? '#f8fafc' : pal.bg;
   const sections = list.map((entry, idx) => {
     const docs = Array.isArray(entry.docs) ? entry.docs : [];
     const rubric = Array.isArray(entry.rubric) ? entry.rubric : [];
@@ -560,7 +830,7 @@ function dbqBuildClassroomPortfoliosHtml(entries, opts) {
     const breakCls = idx < list.length - 1 ? 'sheet sheet-break' : 'sheet';
     return `<article class="${breakCls}"><div class="sheet-head"><h2>${esc(entry.studentName || 'Student')} &mdash; ${esc(entry.title || 'Document-Based Question')}</h2><div class="pills"><span class="pill">${wordCount} words</span><span class="pill">Docs Cited: ${verified.citedDocs.length}/${docs.length}</span><span class="pill">Verified Quotes: ${verified.matchedQuotes.length}</span>${aiFeedback && [1, 2, 3, 4].includes(Number(aiFeedback.overallScore)) ? `<span class="pill">AI Estimate: ${esc(aiFeedback.overallScore)}/4</span>` : ''}${revBadge}${teacherOverride && (teacherOverride.grade || teacherOverride.score) ? `<span class="pill pill-teacher">Teacher Grade: ${esc(teacherOverride.grade || teacherOverride.score)}</span>` : ''}</div></div>${teacherOverride && teacherOverride.note ? `<div class="teacher-note"><strong>Teacher Note:</strong> ${esc(teacherOverride.note)}</div>` : ''}${entry.synthesisPrompt ? `<p class="prompt"><strong>Prompt:</strong> ${esc(entry.synthesisPrompt)}</p>` : ''}<div class="essay">${essayText ? esc(essayText) : '(No synthesis essay draft written yet.)'}</div>${verified.matchedQuotes.length > 0 ? `<ul class="quotes">${verified.matchedQuotes.map(q => `<li><strong>&#10003; Doc ${esc(q.docId)}:</strong> &ldquo;${esc(q.quote)}&rdquo;</li>`).join('')}</ul>` : ''}${aiFeedback && Array.isArray(aiFeedback.evidenceChecks) && aiFeedback.evidenceChecks.length > 0 ? `<ul class="checks">${aiFeedback.evidenceChecks.map(c => `<li><strong>Doc ${esc(c.doc)} (${esc(c.status)}):</strong> ${esc(c.note || '')}</li>`).join('')}</ul>` : ''}${rubricRows ? `<table><thead><tr><th scope="col">Criterion</th><th scope="col">Self-Score</th><th scope="col">AI Estimate</th></tr></thead><tbody>${rubricRows}</tbody></table>` : ''}${aiFeedback && aiFeedback.nextSteps ? `<p class="next-step"><strong>Next Step:</strong> ${esc(aiFeedback.nextSteps)}</p>` : ''}</article>`;
   }).join('\n');
-  return `<!DOCTYPE html><html lang="${esc(rawLang)}"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${esc(classLabel)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #4f46e5;padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 4px;font-size:20px;color:#1e1b4b}.sub{margin:0;font-size:12px;color:#475569}.sheet{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:18px;page-break-inside:avoid}.sheet-head h2{margin:0 0 8px;font-size:16px;color:#0f172a}.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.pill{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px}.pill-teacher{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}.teacher-note{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:8px}.prompt{font-size:12px;color:#312e81;background:#eef2ff;padding:8px 10px;border-radius:6px;margin:0 0 10px}.essay{white-space:pre-wrap;font-family:Georgia,serif;font-size:13px;line-height:1.7;background:#f8fafc;border-left:3px solid #4f46e5;padding:10px 12px;margin-bottom:10px}.quotes,.checks{margin:6px 0 10px;padding-left:18px;font-size:12px}.quotes li{color:#065f46}.next-step{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:7px 10px;font-size:12px;margin:8px 0 0}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}thead th{background:#f1f5f9}.empty{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:10px}.sheet-break{page-break-after:always}}</style></head><body><header><h1>&#128220; ${esc(classLabel)}</h1><p class="sub">${esc(exportedDate)} &bull; Deterministic quote checks &amp; UDL 0% conventions policy.</p></header><main>${sections || '<p class="empty">No DBQ portfolios to export.</p>'}</main><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP Export</footer></body></html>`;
+  return `<!DOCTYPE html><html lang="${esc(rawLang)}"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${esc(classLabel)}</title><style>:root{color-scheme:${pal.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:${pal.fg};line-height:1.55;background:${pageBg}}header{border-bottom:3px solid ${pal.accent};padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 4px;font-size:20px;color:${pal.title}}.sub{margin:0;font-size:12px;color:${pal.muted}}.sheet{background:${pal.cardBg};border:${bw} solid ${pal.border};border-radius:12px;padding:16px 18px;margin-bottom:18px;page-break-inside:avoid}.sheet-head h2{margin:0 0 8px;font-size:16px;color:${pal.heading}}.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.pill{background:${pal.pillBg};border:1px solid ${pal.pillBorder};color:${pal.pillFg};font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px}.pill-teacher{background:${pal.okBg};border-color:${pal.okBorder};color:${pal.okFg}}.teacher-note{background:${pal.okBg};border:${bw} solid ${pal.okBorder};color:${pal.okFg};border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:8px}.prompt{font-size:12px;color:${pal.pillFg};background:${pal.pillBg};border:${bw} solid ${pal.pillBorder};padding:8px 10px;border-radius:6px;margin:0 0 10px}.essay{white-space:pre-wrap;font-family:Georgia,serif;font-size:13px;line-height:1.7;background:${pal.subBg};border-left:3px solid ${pal.accent};color:${pal.fg};padding:10px 12px;margin-bottom:10px}.quotes,.checks{margin:6px 0 10px;padding-left:18px;font-size:12px;color:${pal.fg}}.quotes li{color:${pal.okFg}}.next-step{background:${pal.warnBg};border:${bw} solid ${pal.warnBorder};color:${pal.warnFg};border-radius:6px;padding:7px 10px;font-size:12px;margin:8px 0 0}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}th,td{border:${bw} solid ${pal.border};padding:6px 8px;text-align:left;color:${pal.fg}}thead th{background:${pal.thBg};color:${pal.heading}}.empty{color:${pal.muted};font-style:italic}footer{margin-top:18px;font-size:11px;color:${pal.muted};text-align:center}@media print{:root{color-scheme:light}body{background:#ffffff;color:#0f172a;padding:10px}header{border-bottom-color:#4f46e5}h1{color:#1e1b4b}.sheet{background:#ffffff;border:1px solid #cbd5e1}.sheet-head h2{color:#0f172a}.pill,.prompt{background:#eef2ff;border-color:#c7d2fe;color:#312e81}.pill-teacher,.teacher-note{background:#ecfdf5;border-color:#059669;color:#065f46}.essay{background:#f8fafc;color:#0f172a;border-left-color:#4f46e5}.quotes li{color:#065f46}.next-step{background:#fffbeb;border-color:#b45309;color:#92400e}th,td{border:1px solid #cbd5e1;color:#0f172a}thead th{background:#f1f5f9;color:#1e293b}.sub,.empty,footer{color:#475569}.sheet-break{page-break-after:always}}</style></head><body><header><h1>&#128220; ${esc(classLabel)}</h1><p class="sub">${esc(exportedDate)} &bull; Deterministic quote checks &amp; UDL 0% conventions policy.</p></header><main>${sections || '<p class="empty">No DBQ portfolios to export.</p>'}</main><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP Export</footer></body></html>`;
 }
 function dbqEssayGrounding(docs, rubric) {
   let budget = DBQ_ESSAY_SOURCES_BUDGET,
@@ -679,6 +949,7 @@ function _dbqAiDoor(kind, t) {
   }
 }
 function DbqView(props) {
+  ensureDbqPolishCss();
   var generatedContent = props.generatedContent;
   var studentResponses = props.studentResponses;
   var handleStudentInput = props.handleStudentInput;
@@ -990,6 +1261,13 @@ function DbqView(props) {
   const hasPortfolioContent = Boolean(essayText.trim() || rubricScores.length > 0 || docs.some(d => Array.isArray(annotations[d.id]) && annotations[d.id].length > 0));
   const downloadDbqPortfolio = () => {
     if (!hasPortfolioContent) return;
+    let activeReadingTheme = 'default';
+    try {
+      const rootEl = typeof document !== 'undefined' ? document.documentElement : null;
+      const bodyEl = typeof document !== 'undefined' ? document.body : null;
+      const rt = rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '';
+      if (rt && rt !== 'default') activeReadingTheme = rt;else if (rootEl && rootEl.classList.contains('theme-contrast') || bodyEl && bodyEl.classList.contains('theme-contrast')) activeReadingTheme = 'highContrast';else if (rootEl && (rootEl.classList.contains('theme-dark') || rootEl.classList.contains('dark')) || bodyEl && (bodyEl.classList.contains('theme-dark') || bodyEl.classList.contains('dark'))) activeReadingTheme = 'dark';
+    } catch (_) {}
     const html = dbqBuildPortfolioHtml({
       studentName: props.studentName || '',
       title: dbqData.title || L('dbq.default_title', 'Document-Based Question'),
@@ -1001,7 +1279,8 @@ function DbqView(props) {
       aiFeedback: aiFeedback && typeof aiFeedback === 'object' && !aiFeedback.error ? aiFeedback : null,
       verifiedEvidence: essayQuoteAudit,
       annotations,
-      language: props.language || generatedContent?.config?.language || 'en'
+      language: props.language || generatedContent?.config?.language || 'en',
+      readingTheme: activeReadingTheme
     });
     const slug = String(dbqData.title || 'dbq').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'dbq';
     const blob = new Blob([html], {
@@ -1132,7 +1411,7 @@ function DbqView(props) {
     "data-dbq-view": "true",
     "data-help-key": "dbq_workspace",
     className: "space-y-0 max-w-5xl mx-auto h-full min-h-0 flex flex-col overflow-y-auto overflow-x-hidden"
-  }, /*#__PURE__*/React.createElement("style", null, '[data-dbq-view="true"] button,[data-dbq-view="true"] input,[data-dbq-view="true"] textarea,[data-dbq-view="true"] summary,[data-dbq-view="true"] a{touch-action:manipulation;box-sizing:border-box}[data-dbq-view="true"] :focus-visible{outline:3px solid #4338ca;outline-offset:2px}.theme-contrast [data-dbq-view="true"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}@media(forced-colors:active){[data-dbq-view="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-dbq-view="true"] button,[data-dbq-view="true"] input,[data-dbq-view="true"] textarea,[data-dbq-view="true"] [role="progressbar"]{border:1px solid ButtonText!important}}@media(prefers-reduced-motion:reduce){[data-dbq-view="true"] *{animation:none!important;transition:none!important}}'), isTeacherMode && docsMissing > 0 && /*#__PURE__*/React.createElement("p", {
+  }, isTeacherMode && docsMissing > 0 && /*#__PURE__*/React.createElement("p", {
     role: "alert",
     "data-dbq-missing-docs": true,
     className: "text-sm rounded-lg border-2 border-amber-500 bg-amber-50 text-amber-950 p-3 mb-3"
@@ -1330,7 +1609,7 @@ function DbqView(props) {
         });
       }
       const html = `<!DOCTYPE html><html lang="${docLang}"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>DBQ: ${packetTitle}</title>
-                                    <style>body{font-family:system-ui,-apple-system,sans-serif;max-width:800px;margin:0 auto;padding:1.5rem;color:#1e293b;line-height:1.5}h1{font-size:20px;color:#1e3a5f;border-bottom:3px solid #f59e0b;padding-bottom:6px;margin:0 0 8px}@media print{body{padding:0.4in;font-size:11px}h1{font-size:16px}}</style></head><body>
+                                    <style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:800px;margin:0 auto;padding:1.5rem;color:#1e293b;background:#ffffff;line-height:1.5}h1{font-size:20px;color:#1e3a5f;border-bottom:3px solid #f59e0b;padding-bottom:6px;margin:0 0 8px}@media print{body{padding:0.4in;font-size:11px}h1{font-size:16px}}</style></head><body><main>
                                     <h1>📜 ${packetTitle}</h1>
                                     <div style="display:flex;justify-content:space-between;font-size:11px;color:#475569;margin-bottom:12px"><span>${dbqEscapePrintText(L('dbq.print_name', 'Name'))}: ________________________</span><span>${dbqEscapePrintText(L('dbq.date_label', 'Date'))}: ____________</span><span>${dbqEscapePrintText(L('dbq.print_period', 'Period'))}: ______</span></div>
                                     ${dbqData.historicalContext ? '<div style="background:#fffbeb;border:2px solid #fde68a;border-radius:8px;padding:12px;margin-bottom:16px"><p style="font-size:12px;font-weight:700;color:#92400e;margin:0 0 4px">' + dbqEscapePrintText(t("ui_common.historical_context") || "Historical Context") + '</p><p style="font-size:13px;color:#78350f;line-height:1.6;margin:0">' + dbqEscapePrintText(dbqData.historicalContext) + '</p></div>' : ''}
@@ -1339,7 +1618,7 @@ function DbqView(props) {
                                     ${corrobSection}
                                     ${essaySection}
                                     ${rubricSection}
-                                    <div style="margin-top:24px;padding-top:8px;border-top:2px solid #e2e8f0;font-size:9px;color:#475569;text-align:center">${dbqEscapePrintText(L('dbq.generated_by', 'Generated by AlloFlow'))} &bull; ${dbqEscapePrintText(formattedDate)}</div>
+                                    </main><footer style="margin-top:24px;padding-top:8px;border-top:2px solid #e2e8f0;font-size:9px;color:#475569;text-align:center">${dbqEscapePrintText(L('dbq.generated_by', 'Generated by AlloFlow'))} &bull; ${dbqEscapePrintText(formattedDate)}</footer>
                                     </body></html>`;
       const finalPrintHtml = bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicHtml === 'function' ? window.__alloBionicHtml(html) : html;
       const w = window.open('', '_blank');
@@ -1434,7 +1713,7 @@ function DbqView(props) {
         background: stepsPct === 100 ? '#22c55e' : 'linear-gradient(90deg, #4f46e5, #a78bfa)'
       }
     })), /*#__PURE__*/React.createElement("span", {
-      className: `font-bold ${stepsPct === 100 ? 'text-green-700' : 'text-indigo-700'}`
+      className: `font-bold ${stepsPct === 100 ? 'text-green-800' : 'text-indigo-700'}`
     }, stepsPct, "%")), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap gap-x-2 gap-y-1 justify-between"
     }, progressSteps.map((s, i) => /*#__PURE__*/React.createElement("div", {
@@ -1442,7 +1721,7 @@ function DbqView(props) {
       className: "flex items-center gap-1"
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
-      className: `font-bold ${s.done ? 'text-green-700' : s.partial ? 'text-amber-700' : 'text-slate-600'}`
+      className: `font-bold ${s.done ? 'text-green-800' : s.partial ? 'text-amber-800' : 'text-slate-600'}`
     }, s.done ? '●' : s.partial ? '◐' : '○'), /*#__PURE__*/React.createElement("span", {
       className: "text-slate-600"
     }, s.label), s.detail && /*#__PURE__*/React.createElement("span", {
@@ -1479,9 +1758,9 @@ function DbqView(props) {
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex items-center justify-between gap-1"
     }, /*#__PURE__*/React.createElement("span", null, docLabel(doc.id)), docDone && /*#__PURE__*/React.createElement("span", {
-      className: "text-green-700"
+      className: "text-green-800"
     }, "✓")), /*#__PURE__*/React.createElement("div", {
-      className: "text-xs font-normal mt-0.5 truncate opacity-75 hidden sm:block"
+      className: "text-xs font-normal mt-0.5 truncate hidden sm:block"
     }, doc.title?.replace(`Document ${doc.id}: `, '').replace(L('dbq.document_title', 'Document {id}: {title}', {
       id: doc.id,
       title: ''
@@ -1738,7 +2017,7 @@ function DbqView(props) {
     key: ann.id || ai,
     className: "flex items-start gap-2 mb-2 bg-white rounded-lg p-2 border border-yellow-100"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "text-xs bg-yellow-200 px-2 py-0.5 rounded font-mono shrink-0"
+    className: "text-xs bg-yellow-200 text-slate-900 px-2 py-0.5 rounded font-mono shrink-0"
   }, "\"", ann.text.substring(0, 40), ann.text.length > 40 ? '...' : '', "\""), /*#__PURE__*/React.createElement("input", {
     type: "text",
     maxLength: DBQ_LIMITS.annotationNote,
@@ -1997,9 +2276,9 @@ ${isE ? 'Use simple, encouraging language. Praise their attempt to think critica
     }, ai.studentComparison)), ai.factualConcerns?.length > 0 && /*#__PURE__*/React.createElement("div", {
       className: "bg-amber-50 rounded-lg p-3 border border-amber-200"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "text-xs font-bold text-amber-700 mb-0.5"
+      className: "text-xs font-bold text-amber-900 mb-0.5"
     }, "⚠️ ", L('dbq.factual_concerns', 'FACTUAL CONCERNS')), /*#__PURE__*/React.createElement("ul", {
-      className: "text-xs text-amber-800 space-y-1"
+      className: "text-xs text-amber-900 space-y-1"
     }, ai.factualConcerns.map((c, ci) => /*#__PURE__*/React.createElement("li", {
       key: ci
     }, "• ", c)))), ai.keyQuestion && /*#__PURE__*/React.createElement("div", {
@@ -2120,7 +2399,7 @@ Rules:
       key: k,
       className: "bg-white/60 rounded-lg p-2.5 border border-emerald-100"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "text-xs font-bold text-emerald-700 uppercase mb-0.5"
+      className: "text-xs font-bold text-emerald-800 uppercase mb-0.5"
     }, (happDefs(activeDoc).find(h => h.key === k) || {
       label: k
     }).label), /*#__PURE__*/React.createElement("p", {
@@ -2128,17 +2407,17 @@ Rules:
     }, v)))), docFeedback.sourcingFeedback && /*#__PURE__*/React.createElement("div", {
       className: "bg-white/60 rounded-lg p-3"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "text-xs font-bold text-purple-600 mb-0.5"
+      className: "text-xs font-bold text-purple-800 mb-0.5"
     }, L('dbq.sourcing_caps', 'SOURCING')), /*#__PURE__*/React.createElement("p", {
       className: "text-xs text-slate-700"
     }, docFeedback.sourcingFeedback)), docFeedback.analysisFeedback && /*#__PURE__*/React.createElement("div", {
       className: "bg-white/60 rounded-lg p-3"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "text-xs font-bold text-blue-600 mb-0.5"
+      className: "text-xs font-bold text-blue-800 mb-0.5"
     }, L('dbq.analysis_caps', 'ANALYSIS')), /*#__PURE__*/React.createElement("p", {
       className: "text-xs text-slate-700"
     }, docFeedback.analysisFeedback)), docFeedback.strengths?.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-      className: "text-xs font-bold text-green-700 mb-1"
+      className: "text-xs font-bold text-green-800 mb-1"
     }, "💪 ", L('dbq.strengths', 'Strengths')), /*#__PURE__*/React.createElement("ul", {
       className: "text-xs text-green-800 space-y-1"
     }, docFeedback.strengths.map((s, i) => /*#__PURE__*/React.createElement("li", {
@@ -2146,7 +2425,7 @@ Rules:
       className: "flex items-start gap-1.5"
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
-      className: "text-green-700 mt-0.5"
+      className: "text-green-800 mt-0.5"
     }, "✓"), s)))), docFeedback.nudges?.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
       className: "text-xs font-bold text-amber-800 mb-1"
     }, "🤔 ", L('dbq.think_deeper', 'Think Deeper')), /*#__PURE__*/React.createElement("ul", {
@@ -2271,7 +2550,7 @@ Rules:
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex-1"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-green-700 uppercase mb-1"
+    className: "text-xs font-bold text-green-800 uppercase mb-1"
   }, "✅ ", L('dbq.supporting', 'Supporting')), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-1 flex-wrap"
   }, (claim.supportingDocs || []).map(id => /*#__PURE__*/React.createElement("span", {
@@ -2434,7 +2713,7 @@ Score according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGrade)} exp
     }, "🔗 ", L('dbq.corroboration_feedback', 'Corroboration Feedback')), /*#__PURE__*/React.createElement("span", {
       className: `text-xs font-black px-3 py-1 rounded-full ${corrobFb.overallRating === 'exemplary' ? 'bg-green-100 text-green-800 border border-green-300' : corrobFb.overallRating === 'proficient' ? 'bg-blue-100 text-blue-800 border border-blue-300' : 'bg-amber-100 text-amber-800 border border-amber-300'}`
     }, ratingLabel(corrobFb.overallRating))), corrobFb.corrobStrengths?.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-      className: "text-xs font-bold text-green-700 mb-1"
+      className: "text-xs font-bold text-green-800 mb-1"
     }, "💪 ", L('dbq.strengths', 'Strengths')), /*#__PURE__*/React.createElement("ul", {
       className: "text-xs text-green-800 space-y-1"
     }, corrobFb.corrobStrengths.map((s, i) => /*#__PURE__*/React.createElement("li", {
@@ -2442,7 +2721,7 @@ Score according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGrade)} exp
       className: "flex items-start gap-1.5"
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
-      className: "text-green-700 mt-0.5"
+      className: "text-green-800 mt-0.5"
     }, "✓"), s)))), corrobFb.corrobNudges?.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
       className: "text-xs font-bold text-amber-800 mb-1"
     }, "🤔 ", L('dbq.think_deeper', 'Think Deeper')), /*#__PURE__*/React.createElement("ul", {
@@ -2456,7 +2735,7 @@ Score according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGrade)} exp
     }, "→"), s)))), corrobFb.perspectiveFeedback && corrobFb.perspectiveFeedback !== 'null' && /*#__PURE__*/React.createElement("div", {
       className: "bg-white/60 rounded-lg p-3"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "text-xs font-bold text-purple-600 mb-0.5"
+      className: "text-xs font-bold text-purple-800 mb-0.5"
     }, t("ui_common.perspective")), /*#__PURE__*/React.createElement("p", {
       className: "text-xs text-slate-700"
     }, corrobFb.perspectiveFeedback)), corrobFb.modelCorroboration && /*#__PURE__*/React.createElement("div", {
@@ -2715,7 +2994,7 @@ Score according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGrade)} exp
   }), typeof aiFeedback.revisionDelta === 'number' ? ` (${aiFeedback.revisionDelta > 0 ? '+' : ''}${aiFeedback.revisionDelta} ${L('dbq.level_word', 'level')})` : ''), /*#__PURE__*/React.createElement("div", {
     className: "bg-emerald-700 text-white text-lg font-black px-4 py-1 rounded-full"
   }, aiFeedback.overallScore, "/4"))), aiFeedback.strengths?.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-green-700 mb-1"
+    className: "text-xs font-bold text-green-800 mb-1"
   }, "💪 ", L('dbq.strengths', 'Strengths')), /*#__PURE__*/React.createElement("ul", {
     className: "text-sm text-green-800 space-y-1"
   }, aiFeedback.strengths.map((s, i) => /*#__PURE__*/React.createElement("li", {
@@ -2723,7 +3002,7 @@ Score according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGrade)} exp
     className: "flex items-start gap-1.5"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true",
-    className: "text-green-700 mt-0.5"
+    className: "text-green-800 mt-0.5"
   }, "✓"), s)))), aiFeedback.improvements?.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-amber-800 mb-1"
   }, "📈 ", L('dbq.areas_to_improve', 'Areas to Improve')), /*#__PURE__*/React.createElement("ul", {
@@ -2737,35 +3016,35 @@ Score according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGrade)} exp
   }, "→"), s)))), aiFeedback.thesisFeedback && /*#__PURE__*/React.createElement("div", {
     className: "bg-white/60 rounded-lg p-3"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-indigo-600 mb-0.5"
+    className: "text-xs font-bold text-indigo-800 mb-0.5"
   }, L('dbq.thesis_caps', 'THESIS')), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-700"
   }, aiFeedback.thesisFeedback)), aiFeedback.evidenceFeedback && /*#__PURE__*/React.createElement("div", {
     className: "bg-white/60 rounded-lg p-3"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-blue-600 mb-0.5"
+    className: "text-xs font-bold text-blue-800 mb-0.5"
   }, t("ui_common.evidence")), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-700"
   }, aiFeedback.evidenceFeedback)), aiFeedback.missingDocs?.length > 0 && /*#__PURE__*/React.createElement("p", {
-    className: "text-xs text-red-600 font-bold"
+    className: "text-xs text-red-800 font-bold"
   }, "⚠️ ", L('dbq.docs_not_cited', 'Documents not cited:'), " ", aiFeedback.missingDocs.map(d => docLabel(d)).join(', ')), Array.isArray(aiFeedback.evidenceChecks) && aiFeedback.evidenceChecks.length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-dbq-evidence-checks": true,
     className: "bg-white/60 rounded-lg p-3"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-blue-700 mb-1"
+    className: "text-xs font-bold text-blue-800 mb-1"
   }, L('dbq.evidence_checked', 'Your evidence, checked against the document excerpts (AI)')), /*#__PURE__*/React.createElement("ul", {
     className: "text-xs space-y-1"
   }, aiFeedback.evidenceChecks.map(check => /*#__PURE__*/React.createElement("li", {
     key: check.doc,
     "data-status": check.status,
-    className: check.status === 'accurate' ? 'text-green-800' : check.status === 'misread' ? 'text-amber-900' : 'text-red-700'
+    className: check.status === 'accurate' ? 'text-green-800' : check.status === 'misread' ? 'text-amber-900' : 'text-red-800'
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-bold"
   }, docLabel(check.doc), ": ", check.status === 'accurate' ? L('dbq.evidence_status_accurate', 'Matches the document') : check.status === 'misread' ? L('dbq.evidence_status_misread', 'Misreads the document') : L('dbq.evidence_status_not_in_document', 'Not in the document')), check.note ? ' - ' + check.note : '')))), aiFeedback.rubricScores && Object.keys(aiFeedback.rubricScores).length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-dbq-rubric-scores": true,
     className: "bg-white/60 rounded-lg p-3"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-emerald-700 mb-1"
+    className: "text-xs font-bold text-emerald-800 mb-1"
   }, L('dbq.rubric_levels_ai', 'Rubric levels (AI estimate)')), /*#__PURE__*/React.createElement("ul", {
     className: "text-xs text-slate-700 space-y-0.5"
   }, rubric.map(row => String(row && row.criteria || '').trim()).filter(name => name && aiFeedback.rubricScores[name] != null).map(name => /*#__PURE__*/React.createElement("li", {
@@ -2775,9 +3054,9 @@ Score according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGrade)} exp
   }, name, ":"), " ", aiFeedback.rubricScores[name], "/4")))), aiFeedback.nextSteps && /*#__PURE__*/React.createElement("div", {
     className: "bg-indigo-100 rounded-lg p-3 border border-indigo-200"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-indigo-700 mb-0.5"
+    className: "text-xs font-bold text-indigo-800 mb-0.5"
   }, t("ui_common.next_step")), /*#__PURE__*/React.createElement("p", {
-    className: "text-xs text-indigo-800 font-medium"
+    className: "text-xs text-indigo-900 font-medium"
   }, aiFeedback.nextSteps))), aiFeedback?.error && /*#__PURE__*/React.createElement("p", {
     role: "alert",
     className: "text-sm text-red-700"
@@ -2794,19 +3073,19 @@ Score according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGrade)} exp
   }, /*#__PURE__*/React.createElement("table", {
     className: "w-full text-sm border-collapse mb-4"
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
-    className: "border border-orange-200 p-3 bg-orange-100/50 text-left font-bold text-orange-800",
+    className: "border border-orange-200 p-3 bg-orange-100/50 text-left font-bold text-orange-900",
     scope: "col"
   }, t("ui_common.criteria") || 'Criteria'), /*#__PURE__*/React.createElement("th", {
-    className: "border border-orange-200 p-3 bg-red-50 text-center font-bold text-red-700 w-1/5",
+    className: "border border-orange-200 p-3 bg-red-50 text-center font-bold text-red-800 w-1/5",
     scope: "col"
   }, "1 — ", levelNames[0]), /*#__PURE__*/React.createElement("th", {
-    className: "border border-orange-200 p-3 bg-yellow-50 text-center font-bold text-yellow-700 w-1/5",
+    className: "border border-orange-200 p-3 bg-yellow-50 text-center font-bold text-yellow-900 w-1/5",
     scope: "col"
   }, "2 — ", levelNames[1]), /*#__PURE__*/React.createElement("th", {
-    className: "border border-orange-200 p-3 bg-green-50 text-center font-bold text-green-700 w-1/5",
+    className: "border border-orange-200 p-3 bg-green-50 text-center font-bold text-green-800 w-1/5",
     scope: "col"
   }, "3 — ", levelNames[2]), /*#__PURE__*/React.createElement("th", {
-    className: "border border-orange-200 p-3 bg-blue-50 text-center font-bold text-blue-700 w-1/5",
+    className: "border border-orange-200 p-3 bg-blue-50 text-center font-bold text-blue-800 w-1/5",
     scope: "col"
   }, "4 — ", levelNames[3]))), /*#__PURE__*/React.createElement("tbody", null, rubric.map((row, ri) => /*#__PURE__*/React.createElement("tr", {
     key: ri
@@ -2828,7 +3107,7 @@ Score according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGrade)} exp
     "aria-describedby": 'dbq-rubric-description-' + ri + '-' + level
   }, String(selfScores[row.criteria]) === level && /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true",
-    className: "block text-indigo-600 text-lg mb-1"
+    className: "block text-indigo-700 text-lg mb-1"
   }, "●"), /*#__PURE__*/React.createElement("span", {
     id: 'dbq-rubric-description-' + ri + '-' + level
   }, bt(row[level] || '')))))))))), rubricScores.length > 0 && /*#__PURE__*/React.createElement("div", {
@@ -2847,9 +3126,9 @@ Score according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGrade)} exp
   }, score, "/4"))), rubricScores.length === rubric.length && /*#__PURE__*/React.createElement("div", {
     className: "bg-indigo-100 rounded-lg px-4 py-2 border-2 border-indigo-300"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-indigo-600"
+    className: "text-xs font-bold text-indigo-800"
   }, L('dbq.average_caps', 'AVERAGE')), /*#__PURE__*/React.createElement("div", {
-    className: "text-lg font-black text-indigo-800"
+    className: "text-lg font-black text-indigo-900"
   }, (rubricScores.reduce((sum, entry) => sum + entry[1], 0) / rubricScores.length).toFixed(1), "/4"))))), dbqData.teacherNotes && isTeacherMode && /*#__PURE__*/React.createElement("div", {
     className: "bg-purple-50 border border-purple-200 rounded-xl p-4"
   }, /*#__PURE__*/React.createElement("h4", {

@@ -4,13 +4,48 @@ function _ensureLessonPlanA11yCss() {
   var style = document.createElement('style');
   style.id = 'allo-lesson-plan-a11y-css';
   style.textContent = [
-    '[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
-    '[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; box-sizing: border-box; }',
+    '[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }',
+    '.theme-contrast [data-lesson-plan="true"] :focus-visible, [data-reading-theme="highContrast"] [data-lesson-plan="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '@media screen {',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(div, section, article, p, details, li)[class*="bg-"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(span[class*="bg-"], [data-unit-path-node], [data-plan-added-resources], [data-plan-added-phase]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, div, svg) { color: var(--allo-rt-fg, #432714) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] a { background-color: var(--allo-rt-control, #fffaf5) !important; color: var(--allo-rt-link, #1e4ed2) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(button, input:not([type="checkbox"]), select, textarea, summary) { background-color: var(--allo-rt-control, #fffaf5) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(input, textarea)::placeholder { color: var(--allo-rt-muted, #5c3318) !important; opacity: 1 !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] { color-scheme: dark; color: #f1f5f9; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(div, section, article, p, details, li)[class*="bg-"] { background-color: #1e293b !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(span[class*="bg-"], [data-unit-path-node], [data-plan-added-resources], [data-plan-added-phase]) { background-color: #0f172a !important; border-color: #64748b !important; color: #f1f5f9 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, div) { color: #f1f5f9 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900, .text-blue-700, .text-blue-800) { color: #c7d2fe !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-amber-800, .text-amber-900, .text-amber-950, .text-orange-700, .text-orange-800) { color: #fde68a !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-emerald-700, .text-emerald-800, .text-green-700, .text-green-800) { color: #a7f3d0 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-purple-700, .text-purple-800, .text-violet-700) { color: #e9d5ff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-rose-800, .text-rose-900, .text-red-700) { color: #fecdd3 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] a { color: #93c5fd !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(button, input:not([type="checkbox"]), select, textarea, summary) { background-color: #0f172a !important; border: 1px solid #64748b !important; color: #f8fafc !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(input, textarea)::placeholder { color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) { background-color: #4338ca !important; border-color: #a5b4fc !important; color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #1e293b !important; border-color: #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] { color-scheme: dark; color: #ffff00; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(div, section, article, p, details, li, span)[class*="bg-"] { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, div, a, svg) { color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(button, input:not([type="checkbox"]), select, textarea, summary) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(input, textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }',
+    '}',
     '@media (forced-colors: active) { [data-lesson-plan="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-lesson-plan="true"], [data-lesson-plan="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
   ].join('\n');
   document.head.appendChild(style);
 }
+_ensureLessonPlanA11yCss();
 
 function projectStudentGuideValue(value) {
     if (typeof value === 'string' || typeof value === 'number') return value;
@@ -235,13 +270,30 @@ function _lessonPlanAiDoor(t) {
 }
 function LessonPlanAddedNotice(props) {
   const { items, tl } = props;
+  const noticeSig = (props.planId || '') + '|' + items.map(item => String(item.id || item.title || '')).join(',');
+  const [dismissedSig, setDismissedSig] = React.useState(() => {
+    try { return sessionStorage.getItem('alloflow_dismissed_plan_notice:' + (props.planId || 'active')) || ''; } catch (_) { return ''; }
+  });
+  React.useEffect(() => {
+    try { setDismissedSig(sessionStorage.getItem('alloflow_dismissed_plan_notice:' + (props.planId || 'active')) || ''); } catch (_) { setDismissedSig(''); }
+  }, [props.planId]);
+  if (dismissedSig === noticeSig) return null;
+  const dismissNotice = () => {
+    setDismissedSig(noticeSig);
+    try { sessionStorage.setItem('alloflow_dismissed_plan_notice:' + (props.planId || 'active'), noticeSig); } catch (_) {}
+  };
   const aiDoor = props.aiDoor || _lessonPlanAiDoor(props.t);
   const aiOff = !!(aiDoor && (aiDoor.disabled || aiDoor.available === false));
   const aiTitle = aiOff ? (aiDoor.title || (typeof props.t === 'function' && props.t('ai.setup_required')) || 'Set up AI to use this feature') : undefined;
   const other = items.filter(item => item.phase === 'other');
   const titles = items.map(item => item.title || tl('lesson_plan.added_untitled', 'Untitled resource')).join(', ');
   return <section data-plan-added-resources aria-label={tl('lesson_plan.added_heading', 'Added after this plan')} className="mb-4 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950 no-print">
-    <p className="font-bold">{items.length === 1 ? tl('lesson_plan.added_one', 'One resource was made after this plan:') : tl('lesson_plan.added_many', '{count} resources were made after this plan:').replace('{count}', items.length)} <span className="font-normal">{titles}</span></p>
+    <div className="flex items-start justify-between gap-2">
+      <p className="font-bold min-w-0">{items.length === 1 ? tl('lesson_plan.added_one', 'One resource was made after this plan:') : tl('lesson_plan.added_many', '{count} resources were made after this plan:').replace('{count}', items.length)} <span className="font-normal">{titles}</span></p>
+      <button type="button" data-plan-added-dismiss onClick={dismissNotice} aria-label={tl('lesson_plan.dismiss_added_notice', 'Keep this plan as-is (dismiss notice)')} title={tl('lesson_plan.dismiss_added_notice', 'Keep this plan as-is (dismiss notice)')} className="shrink-0 min-h-11 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+        {tl('lesson_plan.keep_as_is', 'Keep as-is')}
+      </button>
+    </div>
     <p className="mt-1">{tl('lesson_plan.added_note', 'They are listed under the matching parts of the plan below. The plan text has not changed.')}</p>
     {other.length > 0 && <div className="mt-2"><p className="font-semibold">{tl('lesson_plan.added_other', 'Other resources')}</p><LessonPlanAddedList items={other} onOpen={props.onOpen} tl={tl} /></div>}
     {props.canUpdate ? <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -321,10 +373,26 @@ function _lessonPlanPlannedTiming(data) {
 function _lessonPlanPlain(value) {
   return _lessonPlanText(value).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|__/g, '').replace(/^#+\s*/gm, '').trim();
 }
+function _lessonPlanExportPalette(readingTheme) {
+  const key = String(readingTheme || 'default');
+  const palettes = {
+    warm:         { bg: '#fff1e6', fg: '#432714', cardBg: '#fffaf5', eqBg: '#f6dcc9', border: '#a85b2f', accent: '#c2410c', title: '#432714', heading: '#7c2d12', muted: '#5c3318', scheme: 'light' },
+    sepia:        { bg: '#f3eadb', fg: '#2a1f13', cardBg: '#fbf6ec', eqBg: '#ede0ca', border: '#8c6d46', accent: '#92400e', title: '#2a1f13', heading: '#78350f', muted: '#574229', scheme: 'light' },
+    blue:         { bg: '#eef5fc', fg: '#16304b', cardBg: '#f8fbff', eqBg: '#dcebfa', border: '#3b82f6', accent: '#1d4ed8', title: '#16304b', heading: '#1e3a8a', muted: '#2c4c6e', scheme: 'light' },
+    green:        { bg: '#eef7ec', fg: '#123f21', cardBg: '#f7fcf6', eqBg: '#d9eed6', border: '#15803d', accent: '#15803d', title: '#123f21', heading: '#14532d', muted: '#215732', scheme: 'light' },
+    rose:         { bg: '#fdf0f4', fg: '#561530', cardBg: '#fff8fa', eqBg: '#f9dce5', border: '#be185d', accent: '#be123c', title: '#561530', heading: '#881337', muted: '#752344', scheme: 'light' },
+    dyslexia:     { bg: '#faf6e8', fg: '#1c1917', cardBg: '#fffdf5', eqBg: '#f2ead2', border: '#a16207', accent: '#92400e', title: '#1c1917', heading: '#78350f', muted: '#44403c', scheme: 'light' },
+    dim:          { bg: '#b7bec6', fg: '#0b0e14', cardBg: '#c9cfd6', eqBg: '#d7dbe0', border: '#475569', accent: '#1e3a8a', title: '#0b0e14', heading: '#0b0e14', muted: '#1e293b', scheme: 'light' },
+    dark:         { bg: '#0f172a', fg: '#f1f5f9', cardBg: '#1e293b', eqBg: '#1e1b4b', border: '#475569', accent: '#818cf8', title: '#e0e7ff', heading: '#c7d2fe', muted: '#cbd5e1', scheme: 'dark' },
+    highContrast: { bg: '#000000', fg: '#ffff00', cardBg: '#000000', eqBg: '#000000', border: '#ffff00', accent: '#ffff00', title: '#ffff00', heading: '#ffff00', muted: '#ffff00', scheme: 'dark' }
+  };
+  return palettes[key] || { bg: '#ffffff', fg: '#0f172a', cardBg: '#ffffff', eqBg: '#eef2ff', border: '#cbd5e1', accent: '#4338ca', title: '#1e1b4b', heading: '#312e81', muted: '#475569', scheme: 'light' };
+}
 // The facts of "Lesson at a glance" as one printable page of escaped HTML.
-function _lessonPlanSummaryHtml(plan, { t, normalizeMaterialItem, title, gradeLevel }) {
-  const tr = (key, fallback) => t('lesson_plan.' + key) || fallback;
-  const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function _lessonPlanSummaryHtml(plan, { t, normalizeMaterialItem, title, gradeLevel, readingTheme } = {}) {
+  const safeT = typeof t === 'function' ? t : () => '';
+  const tr = (key, fallback) => safeT('lesson_plan.' + key) || fallback;
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const data = (plan && plan.data && typeof plan.data === 'object') ? plan.data : {};
   const list = value => (Array.isArray(value) ? value : value == null ? [] : [value]);
   const items = (values, map) => values.map(map || _lessonPlanPlain).map(text => String(text || '').trim()).filter(Boolean);
@@ -341,17 +409,20 @@ function _lessonPlanSummaryHtml(plan, { t, normalizeMaterialItem, title, gradeLe
   ].join('');
   const question = _lessonPlanPlain(data.essentialQuestion);
   const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
+  const rt = String(readingTheme || 'default');
+  const pal = _lessonPlanExportPalette(rt);
+  const bw = rt === 'highContrast' ? '2px' : '1px';
   return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${esc(title + ' · ' + tr('summary_title', 'One-page summary'))}</title><style>`
-    + '@page{margin:12mm}body{font:10.5pt/1.35 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#111;margin:0}h1{font-size:15pt;margin:0 0 2px}'
-    + '.meta{color:#444;margin:0 0 8px}.eq{border-left:3px solid #4338ca;background:#eef2ff;padding:4px 8px;margin:0 0 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}'
-    + 'section{break-inside:avoid}h2{font-size:11pt;margin:0 0 3px;color:#312e81}ul,ol{margin:0;padding-left:16px}li{margin:0 0 2px}.total{font-weight:700;margin:3px 0 0}footer{margin-top:10px;font-size:8.5pt;color:#555}'
-    + `</style></head><body><h1>${esc(title)}</h1>${gradeLevel ? `<p class="meta">${esc(gradeLevel)}</p>` : ''}`
+    + `:root{color-scheme:${pal.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font:10.5pt/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:${pal.fg};background:${pal.bg};margin:0 auto;max-width:820px;padding:18px}header{border-bottom:2px solid ${pal.accent};padding-bottom:8px;margin-bottom:10px}h1{font-size:15pt;margin:0 0 2px;color:${pal.title}}`
+    + `.meta{color:${pal.muted};margin:0}.eq{border:${bw} solid ${pal.border};border-left:4px solid ${pal.accent};background:${pal.eqBg};color:${pal.fg};padding:6px 10px;border-radius:4px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}`
+    + `section{break-inside:avoid;background:${pal.cardBg};border:${bw} solid ${pal.border};border-radius:8px;padding:8px 10px}h2{font-size:11pt;margin:0 0 4px;color:${pal.heading}}ul,ol{margin:0;padding-left:16px}li{margin:0 0 2px}.total{font-weight:700;margin:4px 0 0}footer{margin-top:12px;font-size:8.5pt;color:${pal.muted}}@media print{:root{color-scheme:light}body{background:#fff;color:#111;padding:0}header{border-bottom-color:#4338ca}h1{color:#1e1b4b}h2{color:#312e81}section{background:#fff;border:1px solid #cbd5e1}.eq{background:#eef2ff;border-color:#c7d2fe;border-left-color:#4338ca;color:#111}.meta,footer{color:#475569}}`
+    + `</style></head><body><header><h1>${esc(title)}</h1>${gradeLevel ? `<p class="meta">${esc(gradeLevel)}</p>` : ''}</header><main>`
     + (question ? `<p class="eq"><strong>${esc(tr('summary_essential_question', 'Essential question:'))}</strong> ${esc(question)}</p>` : '')
-    + `<div class="grid">${body}</div><footer>${esc(tr('summary_footer', 'One-page summary from AlloFlow. The full teacher guide has every step.'))}</footer></body></html>`;
+    + `<div class="grid">${body}</div></main><footer>${esc(tr('summary_footer', 'One-page summary from AlloFlow. The full teacher guide has every step.'))}</footer></body></html>`;
 }
 // Audience-safe Study Guide / Family Guide offline HTML export — strictly omits
 // teacher-only scripts, assessment answer guides, and facilitator prompts.
-function _lessonPlanStudyHtml(plan, { t, normalizeMaterialItem, title, gradeLevel, audienceMode } = {}) {
+function _lessonPlanStudyHtml(plan, { t, normalizeMaterialItem, title, gradeLevel, audienceMode, readingTheme } = {}) {
   const safeT = typeof t === 'function' ? t : () => '';
   const tr = (key, fallback) => safeT('lesson_plan.' + key) || fallback;
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -369,6 +440,10 @@ function _lessonPlanStudyHtml(plan, { t, normalizeMaterialItem, title, gradeLeve
   const question = _lessonPlanPlain(data.essentialQuestion);
   const safeTitle = String(title || _lessonPlanPlain(plan && plan.title) || modeLabel).trim() || modeLabel;
   const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
+  const rt = String(readingTheme || 'default');
+  const pal = _lessonPlanExportPalette(rt);
+  const pageBg = rt === 'default' ? '#f8fafc' : pal.bg;
+  const bw = rt === 'highContrast' ? '2px' : '1px';
   const body = [
     section(tr('overview_objectives', 'Learning Goals'), objectives),
     section(tr('summary_success_criteria', 'What Success Looks Like'), criteria),
@@ -376,16 +451,16 @@ function _lessonPlanStudyHtml(plan, { t, normalizeMaterialItem, title, gradeLeve
     section(tr('activities_heading', 'Activities & Practice'), activities, true),
   ].join('');
   return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${esc(safeTitle + ' · ' + modeLabel)}</title><style>`
-    + '@page{margin:12mm}body{font:11pt/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#0f172a;background:#f8fafc;max-width:800px;margin:0 auto;padding:22px 16px}'
-    + 'header{border-bottom:3px solid #4f46e5;padding-bottom:10px;margin-bottom:16px}h1{font-size:18pt;margin:0 0 4px;color:#1e1b4b}.meta{color:#475569;font-size:10pt;margin:0}'
-    + '.eq{border-left:4px solid #4338ca;background:#eef2ff;padding:8px 12px;border-radius:0 8px 8px 0;margin:0 0 14px}'
-    + '.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:12px;break-inside:avoid}'
-    + 'h2{font-size:11.5pt;margin:0 0 6px;color:#312e81;text-transform:uppercase;letter-spacing:.04em}ul,ol{margin:0;padding-left:18px}li{margin:0 0 4px}'
-    + 'footer{margin-top:16px;font-size:9pt;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}'
-    + `</style></head><body><header><h1>${esc(safeTitle)}</h1><p class="meta">${esc(modeLabel)}${gradeLevel ? ' · ' + esc(gradeLevel) : ''}</p></header>`
+    + `:root{color-scheme:${pal.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font:11pt/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:${pal.fg};background:${pageBg};max-width:800px;margin:0 auto;padding:22px 16px}`
+    + `header{border-bottom:3px solid ${pal.accent};padding-bottom:10px;margin-bottom:16px}h1{font-size:18pt;margin:0 0 4px;color:${pal.title}}.meta{color:${pal.muted};font-size:10pt;margin:0}`
+    + `.eq{border:${bw} solid ${pal.border};border-left:4px solid ${pal.accent};background:${pal.eqBg};color:${pal.fg};padding:8px 12px;border-radius:0 8px 8px 0;margin:0 0 14px}`
+    + `.card{background:${pal.cardBg};border:${bw} solid ${pal.border};border-radius:10px;padding:14px 16px;margin-bottom:12px;break-inside:avoid}`
+    + `h2{font-size:11.5pt;margin:0 0 6px;color:${pal.heading};text-transform:uppercase;letter-spacing:.04em}ul,ol{margin:0;padding-left:18px}li{margin:0 0 4px}`
+    + `footer{margin-top:16px;font-size:9pt;color:${pal.muted};text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:0}header{border-bottom-color:#4f46e5}h1{color:#1e1b4b}h2{color:#312e81}.eq{background:#eef2ff;border-color:#c7d2fe;border-left-color:#4338ca;color:#0f172a}.card{background:#fff;border:1px solid #cbd5e1}.meta,footer{color:#475569}}`
+    + `</style></head><body><header><h1>${esc(safeTitle)}</h1><p class="meta">${esc(modeLabel)}${gradeLevel ? ' · ' + esc(gradeLevel) : ''}</p></header><main>`
     + (question ? `<p class="eq"><strong>${esc(tr('summary_essential_question', 'Essential question:'))}</strong> ${esc(question)}</p>` : '')
     + (body || '<section class="card"><p>No study guide items recorded.</p></section>')
-    + `<footer>${esc(modeLabel)} &bull; Generated by AlloFlow &bull; Offline-safe CSP HTML Export</footer></body></html>`;
+    + `</main><footer>${esc(modeLabel)} &bull; Generated by AlloFlow &bull; Offline-safe CSP HTML Export</footer></body></html>`;
 }
 // Woven teaching view (read-only): lines from the latest saved teaching script, shown under the plan phase
 // each step teaches. Editing, versions and regeneration stay in the Teaching script section.
@@ -566,9 +641,18 @@ function LessonPlanView(props) {
     if (!canDownloadLessonHtml) return;
     try {
       const titleText = _lessonPlanText(generatedContent.title) || sourceTopic || 'Lesson Plan';
+      let activeReadingTheme = 'default';
+      try {
+        const rootEl = typeof document !== 'undefined' ? document.documentElement : null;
+        const bodyEl = typeof document !== 'undefined' ? document.body : null;
+        const rt = rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '';
+        if (rt && rt !== 'default') activeReadingTheme = rt;
+        else if ((rootEl && rootEl.classList.contains('theme-contrast')) || (bodyEl && bodyEl.classList.contains('theme-contrast'))) activeReadingTheme = 'highContrast';
+        else if ((rootEl && (rootEl.classList.contains('theme-dark') || rootEl.classList.contains('dark'))) || (bodyEl && (bodyEl.classList.contains('theme-dark') || bodyEl.classList.contains('dark')))) activeReadingTheme = 'dark';
+      } catch (_) {}
       const html = audienceView
-        ? _lessonPlanStudyHtml(generatedContent, { t, normalizeMaterialItem, title: titleText, gradeLevel, audienceMode: headerMode })
-        : _lessonPlanSummaryHtml(generatedContent, { t, normalizeMaterialItem, title: titleText, gradeLevel });
+        ? _lessonPlanStudyHtml(generatedContent, { t, normalizeMaterialItem, title: titleText, gradeLevel, audienceMode: headerMode, readingTheme: activeReadingTheme })
+        : _lessonPlanSummaryHtml(generatedContent, { t, normalizeMaterialItem, title: titleText, gradeLevel, readingTheme: activeReadingTheme });
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -847,7 +931,7 @@ function LessonPlanView(props) {
                                      </nav>
                                  );
                              })()}
-                             {!audienceView && added && added.length > 0 && <LessonPlanAddedNotice items={added} onOpen={openAdded} tl={tl}
+                             {!audienceView && added && added.length > 0 && <LessonPlanAddedNotice planId={generatedContent?.id || ''} items={added} onOpen={openAdded} tl={tl}
                                  canUpdate={sameUnit && typeof props.onUpdateLessonPlan === 'function'} otherUnit={!sameUnit}
                                  onUpdate={props.onUpdateLessonPlan} isProcessing={props.isProcessing} aiDoor={lessonPlanAiDoor} t={t} />}
                              {woven && !isEditingLessonPlan && (
@@ -902,7 +986,7 @@ function LessonPlanView(props) {
                                                          aria-label={tl('lesson_plan.mark_material_ready', 'Mark material {n} ready').replace('{n}', String(i + 1))}
                                                          className="no-print mt-1 h-4 w-4 shrink-0 rounded border-slate-400 text-indigo-600 accent-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer"
                                                      />
-                                                     <div className={`w-full ${checkedMaterials[i] ? 'line-through text-slate-500' : ''}`}>
+                                                     <div className={`w-full ${checkedMaterials[i] ? 'line-through text-slate-600' : ''}`}>
                                                          <BilingualFieldRenderer text={normalizeMaterialItem(mat)} />
                                                      </div>
                                                  </li>

@@ -935,7 +935,8 @@ function UDLGuideModal(props) {
   const safeAiStandardQuery = aiStandardQuery;
   const safeSuggestedStandards = Array.isArray(suggestedStandards) ? suggestedStandards : [];
   const [udlCrisisBanner, setUdlCrisisBanner] = React.useState("");
-  const sendUdlMessageSafe = React.useCallback((payload) => {
+  const sendUdlMessageSafe = React.useCallback((...args) => {
+    const payload = args[0];
     const candidateText = typeof payload === "string" ? payload : payload && typeof payload === "object" ? typeof payload.text === "string" ? payload.text : typeof payload.instruction === "string" ? payload.instruction : "" : safeUdlInput;
     const crisis = candidateText ? _vmScreenCrisis(candidateText) : null;
     if (crisis) {
@@ -944,7 +945,7 @@ function UDLGuideModal(props) {
     }
     if (udlCrisisBanner) setUdlCrisisBanner("");
     if (typeof handleSendUDLMessage === "function") {
-      return arguments.length ? handleSendUDLMessage(payload) : handleSendUDLMessage();
+      return args.length ? handleSendUDLMessage(payload) : handleSendUDLMessage();
     }
   }, [handleSendUDLMessage, safeUdlInput, udlCrisisBanner]);
   const hardAiBlocked = _vmHardAiPolicyBlocked();
@@ -1797,13 +1798,14 @@ function UDLGuideModal(props) {
       {
         type: "button",
         "aria-label": isShowMeMode ? tx("chat_guide.send_showme_aria", "Show me where this is on screen") : tx("chat_guide.send_aria", "Send message"),
+        title: isShowMeMode ? tx("chat_guide.send_showme_aria", "Show me where this is on screen") : tx("chat_guide.send_aria", "Send message"),
         "aria-busy": isChatProcessing ? "true" : void 0,
         onClick: () => sendUdlMessageSafe(),
         disabled: !udlInput.trim() || isChatProcessing,
         className: `min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${chatStyles.button}`,
         "data-help-key": "chat_send"
       },
-      isShowMeMode ? /* @__PURE__ */ React.createElement(Eye, { size: 18, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Send, { size: 18, "aria-hidden": "true" })
+      isChatProcessing ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 18, className: "motion-safe:animate-spin", "aria-hidden": "true" }) : isShowMeMode ? /* @__PURE__ */ React.createElement(Eye, { size: 18, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Send, { size: 18, "aria-hidden": "true" })
     )))
   );
 }

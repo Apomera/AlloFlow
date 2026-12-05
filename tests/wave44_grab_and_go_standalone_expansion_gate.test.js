@@ -26,7 +26,7 @@ const ALL_TOPIC_TYPES = [
 ];
 const ALL_BLANK_TYPES = [
   'quiz', 'glossary', 'timeline', 'concept-sort',
-  'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan',
+  'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm',
 ];
 const PASSAGE_ONLY_TOPIC_TYPES = ['glossary', 'simplified', 'analysis', 'dbq'];
 
@@ -264,7 +264,7 @@ describe('Wave 44: Expanded Zero-AI Blank Starts (FAQ, Note-Taking, Memory Aid)'
   it('wires all 8 blank types, FAQ edit mode, and MemoryAidView startEditing identically across all 3 host files', () => {
     for (const hostPath of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const text = readFileSync(hostPath, 'utf8');
-      expect(text, hostPath).toContain("window.__alloBlankStartTypes = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan'];");
+      expect(text, hostPath).toContain("window.__alloBlankStartTypes = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm'];");
       expect(text, hostPath).toContain("generatedContent.type === 'faq' && typeof setIsEditingFaq === 'function') setIsEditingFaq(true);");
       expect(text, hostPath).toMatch(/View:\s*window\.AlloModules\.MemoryAidView,[\s\S]{0,900}startEditing:\s*isTeacherMode && isUnfilledBlankDraft\(generatedContent\)/);
     }

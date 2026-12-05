@@ -83,6 +83,225 @@ function timelineAuditReasoning(reasoningText, items) {
     hasCausalOrOrderReasoning
   };
 }
+function _timelineExportPalette(themeKey) {
+  const palettes = {
+    'default': {
+      scheme: 'light',
+      bg: '#ffffff',
+      text: '#0f172a',
+      h1: '#1e1b4b',
+      h2: '#312e81',
+      h2Bar: '#6366f1',
+      muted: '#475569',
+      accent: '#4338ca',
+      border: '#cbd5e1',
+      footerBorder: '#e2e8f0',
+      cardBg: '#ffffff',
+      overrideBg: '#ecfdf5',
+      overrideBorder: '#059669',
+      reasonBg: '#f8fafc',
+      reasonBorder: '#4f46e5',
+      pillBg: '#eef2ff',
+      pillBorder: '#c7d2fe',
+      pillText: '#3730a3'
+    },
+    warm: {
+      scheme: 'light',
+      bg: '#fdf6e7',
+      text: '#241b12',
+      h1: '#312e81',
+      h2: '#312e81',
+      h2Bar: '#4338ca',
+      muted: '#4b3b2c',
+      accent: '#3730a3',
+      border: '#d4c3a3',
+      footerBorder: '#d4c3a3',
+      cardBg: '#fffaf0',
+      overrideBg: '#eef6ee',
+      overrideBorder: '#15803d',
+      reasonBg: '#f5ead6',
+      reasonBorder: '#3730a3',
+      pillBg: '#ece8f8',
+      pillBorder: '#b8b0de',
+      pillText: '#312e81'
+    },
+    sepia: {
+      scheme: 'light',
+      bg: '#f5ecd9',
+      text: '#2a2016',
+      h1: '#2e2214',
+      h2: '#312e81',
+      h2Bar: '#4338ca',
+      muted: '#4a3a28',
+      accent: '#4338ca',
+      border: '#cab798',
+      footerBorder: '#cab798',
+      cardBg: '#faf3e3',
+      overrideBg: '#e8f2e6',
+      overrideBorder: '#166534',
+      reasonBg: '#ede0c7',
+      reasonBorder: '#4338ca',
+      pillBg: '#e8e4f0',
+      pillBorder: '#aea7ce',
+      pillText: '#312e81'
+    },
+    blue: {
+      scheme: 'light',
+      bg: '#ebf4ff',
+      text: '#0c1c30',
+      h1: '#1e3a8a',
+      h2: '#1e3a8a',
+      h2Bar: '#1d4ed8',
+      muted: '#334e6e',
+      accent: '#1d4ed8',
+      border: '#b3cdec',
+      footerBorder: '#b3cdec',
+      cardBg: '#f5f9ff',
+      overrideBg: '#e4f7ef',
+      overrideBorder: '#047857',
+      reasonBg: '#e1eefa',
+      reasonBorder: '#1d4ed8',
+      pillBg: '#dde8fc',
+      pillBorder: '#9bb8ef',
+      pillText: '#1e3a8a'
+    },
+    green: {
+      scheme: 'light',
+      bg: '#ebf6ee',
+      text: '#0f2618',
+      h1: '#14532d',
+      h2: '#14532d',
+      h2Bar: '#15803d',
+      muted: '#31523d',
+      accent: '#15803d',
+      border: '#b2d4bc',
+      footerBorder: '#b2d4bc',
+      cardBg: '#f4fbf6',
+      overrideBg: '#def3e5',
+      overrideBorder: '#15803d',
+      reasonBg: '#e1f1e6',
+      reasonBorder: '#15803d',
+      pillBg: '#dceee2',
+      pillBorder: '#9cc4a8',
+      pillText: '#14532d'
+    },
+    rose: {
+      scheme: 'light',
+      bg: '#fdf1f3',
+      text: '#2b121a',
+      h1: '#881337',
+      h2: '#881337',
+      h2Bar: '#be123c',
+      muted: '#5e3040',
+      accent: '#be123c',
+      border: '#e5bcc6',
+      footerBorder: '#e5bcc6',
+      cardBg: '#fff7f8',
+      overrideBg: '#e8f5ee',
+      overrideBorder: '#15803d',
+      reasonBg: '#f7e5ea',
+      reasonBorder: '#be123c',
+      pillBg: '#f6e1e6',
+      pillBorder: '#d9a6b3',
+      pillText: '#881337'
+    },
+    dyslexia: {
+      scheme: 'light',
+      bg: '#faf6dc',
+      text: '#1c1b12',
+      h1: '#1e1b4b',
+      h2: '#312e81',
+      h2Bar: '#3730a3',
+      muted: '#454229',
+      accent: '#3730a3',
+      border: '#d2ca98',
+      footerBorder: '#d2ca98',
+      cardBg: '#fdfbe9',
+      overrideBg: '#e7f4e8',
+      overrideBorder: '#15803d',
+      reasonBg: '#f2ecc8',
+      reasonBorder: '#3730a3',
+      pillBg: '#ebe8f5',
+      pillBorder: '#b2acd6',
+      pillText: '#312e81'
+    },
+    dim: {
+      scheme: 'light',
+      bg: '#cfd5dc',
+      text: '#111827',
+      h1: '#1e1b4b',
+      h2: '#1e1b4b',
+      h2Bar: '#312e81',
+      muted: '#26303d',
+      accent: '#312e81',
+      border: '#8c96a4',
+      footerBorder: '#8c96a4',
+      cardBg: '#dce1e7',
+      overrideBg: '#cde6d8',
+      overrideBorder: '#14532d',
+      reasonBg: '#e4e8ed',
+      reasonBorder: '#312e81',
+      pillBg: '#e4e8ed',
+      pillBorder: '#7d8796',
+      pillText: '#1e1b4b'
+    },
+    dark: {
+      scheme: 'dark',
+      bg: '#0f172a',
+      text: '#f1f5f9',
+      h1: '#e0e7ff',
+      h2: '#c7d2fe',
+      h2Bar: '#818cf8',
+      muted: '#cbd5e1',
+      accent: '#818cf8',
+      border: '#334155',
+      footerBorder: '#334155',
+      cardBg: '#1e293b',
+      overrideBg: '#064e3b',
+      overrideBorder: '#34d399',
+      reasonBg: '#0f172a',
+      reasonBorder: '#818cf8',
+      pillBg: '#1e1b4b',
+      pillBorder: '#6366f1',
+      pillText: '#c7d2fe'
+    },
+    highContrast: {
+      scheme: 'dark',
+      bg: '#000000',
+      text: '#ffffff',
+      h1: '#ffff00',
+      h2: '#ffff00',
+      h2Bar: '#ffff00',
+      muted: '#ffffff',
+      accent: '#ffff00',
+      border: '#ffffff',
+      footerBorder: '#ffffff',
+      cardBg: '#000000',
+      overrideBg: '#000000',
+      overrideBorder: '#ffff00',
+      reasonBg: '#000000',
+      reasonBorder: '#ffff00',
+      pillBg: '#000000',
+      pillBorder: '#ffff00',
+      pillText: '#ffff00'
+    }
+  };
+  const key = typeof themeKey === 'string' && Object.prototype.hasOwnProperty.call(palettes, themeKey) ? themeKey : 'default';
+  return palettes[key];
+}
+function _ensureTimelineViewA11yCss() {
+  try {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById('allo-timeline-view-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-timeline-view-a11y-css';
+    st.textContent = ['[data-timeline-row]:focus-visible,[data-timeline-move]:focus-visible,[data-timeline-view="true"] button:focus-visible,[data-timeline-view="true"] input:focus-visible,[data-timeline-view="true"] select:focus-visible,[data-timeline-view="true"] textarea:focus-visible,[data-timeline-view="true"] summary:focus-visible{outline:3px solid #4338ca;outline-offset:2px}', '[data-timeline-view="true"] button,[data-timeline-view="true"] input,[data-timeline-view="true"] select,[data-timeline-view="true"] textarea,[data-timeline-view="true"] summary,[data-timeline-view="true"] label{touch-action:manipulation;box-sizing:border-box}', '@media(max-width:639px){[data-timeline-move-controls]{flex-direction:row;margin-top:0}[data-timeline-fields]{flex-basis:100%;order:1}}', '@media(forced-colors:active){[data-timeline-row]:focus-visible,[data-timeline-move]:focus-visible,[data-timeline-view="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-timeline-view="true"] button,[data-timeline-view="true"] input,[data-timeline-view="true"] select,[data-timeline-view="true"] textarea,[data-timeline-view="true"] summary{border-color:ButtonText!important}}', '@media(prefers-reduced-motion:reduce){[data-timeline-view="true"] *{animation:none!important;transition:none!important}}', '@media screen{', '/* Reading themes (tinted & dim) */', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :where(div,section,article,aside,details,summary,label,span)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:var(--allo-rt-surface-raised,#fffdf8)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-amber-50"],[class*="bg-emerald-50"],[class*="bg-red-50"],[class*="bg-rose-100"]):not(button){background-color:var(--allo-rt-surface-muted,#f5efe2)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :where(h1,h2,h3,h4,p,span,li,label,strong,em,summary,div):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]){color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"]),:is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"]) *{color:#ffffff!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:var(--allo-rt-control,#fffaf0)!important;border-color:var(--allo-rt-border,#94a3b8)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]) *{color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :is(input:not([type="range"]),textarea,select){background-color:var(--allo-rt-control,#fffaf0)!important;border-color:var(--allo-rt-border,#64748b)!important;color:var(--allo-rt-fg,#1e293b)!important}', /* Dark theme */
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]{color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :where(div,section,article,aside,details,summary,label,span)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:#1e293b!important;border-color:#334155!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-amber-50"],[class*="bg-emerald-50"],[class*="bg-red-50"],[class*="bg-rose-100"]):not(button){background-color:#0f172a!important;border-color:#475569!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :where(h1,h2,h3,h4,p,span,li,label,strong,em,summary){color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :where(.text-indigo-700,.text-indigo-800,.text-indigo-900){color:#c7d2fe!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :where(.text-emerald-700,.text-emerald-800,.text-emerald-900){color:#a7f3d0!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :where(.text-amber-700,.text-amber-800,.text-amber-900){color:#fde68a!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :where(.text-red-700,.text-red-800,.text-rose-700,.text-rose-900){color:#fecaca!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"]){background-color:#4338ca!important;border-color:#818cf8!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :where([class*="bg-amber-700"]){background-color:#b45309!important;border-color:#fbbf24!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"]) *{color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:#1e293b!important;border-color:#64748b!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]) *{color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :is(input:not([type="range"]),textarea,select){background-color:#0f172a!important;border-color:#64748b!important;color:#f8fafc!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :is(input,textarea)::placeholder{color:#cbd5e1!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"] :focus-visible{outline:3px solid #93c5fd!important;outline-offset:2px}', /* High contrast theme */
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]{color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"] :where(div,section,article,aside,details,summary,label,span)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:#000000!important;border-color:#ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"] :where(h1,h2,h3,h4,p,span,li,label,strong,em,summary){color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"] :where(h1,h2,h3,h4,summary){color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"],[class*="bg-yellow-400"]){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"],[class*="bg-yellow-400"]) *{color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]) *{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"] :is(input:not([type="range"]),textarea,select){background-color:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"] :is(input,textarea)::placeholder{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '}'].join('\n');
+    document.head.appendChild(st);
+  } catch (_) {}
+}
+_ensureTimelineViewA11yCss();
 function timelineBuildPortfolioHtml(opts) {
   const cfg = opts && typeof opts === 'object' ? opts : {};
   const items = Array.isArray(cfg.items) ? cfg.items.filter(it => it && typeof it === 'object') : [];
@@ -93,6 +312,7 @@ function timelineBuildPortfolioHtml(opts) {
   const studentName = String(cfg.studentName || '').trim();
   const includeOrderedKey = cfg.includeOrderedKey === true;
   const teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
+  const p = _timelineExportPalette(cfg.readingTheme);
   const esc = _tlEscapeHtml;
   let exportedDate = '';
   try {
@@ -106,7 +326,7 @@ function timelineBuildPortfolioHtml(opts) {
   }
   const overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note) ? `<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ${esc(teacherOverride.score || teacherOverride.grade || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p></section>` : '';
   const sequenceHtml = includeOrderedKey && items.length ? `<section class="card"><h2>Reference Sequence (${items.length} steps)</h2><ol>${items.map(it => `<li><strong>${esc(it.date || '')}:</strong> ${esc(it.event || '')}</li>`).join('')}</ol></section>` : `<section class="card"><h2>Sequence Summary</h2><p><strong>Total Steps:</strong> ${items.length}${progressionLabel ? ' &bull; <strong>Ordered by:</strong> ' + esc(progressionLabel) : ''}</p><p class="muted">Reference order is withheld in student exports so you can practice sequencing without spoilers.</p></section>`;
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Timeline Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #4338ca;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#1e1b4b}h2{font-size:15px;margin:0 0 10px;color:#312e81;border-left:4px solid #6366f1;padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.reasoning{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;border-left:3px solid #4f46e5;padding:12px;border-radius:6px}.pill{display:inline-block;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px;margin:2px}.muted{color:#64748b;font-size:12px}ol{padding-left:20px}li{margin-bottom:6px;font-size:13px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style></head><body><header><h1>&#128338; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</span><span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span></div></header>${overrideHtml}<section class="card"><h2>Student Order &amp; Causation Reasoning</h2><div class="reasoning">${reasoningText ? esc(reasoningText) : '(No reasoning notes recorded yet.)'}</div><p style="margin-top:8px"><span class="pill">${audit.wordCount} words</span> <span class="pill">${audit.hasCausalOrOrderReasoning ? '&#10003; Order / cause-effect reasoning included' : 'Tip: Explain how one step leads to the next'}</span></p></section>${sequenceHtml}<footer>Generated by AlloFlow Timeline &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Timeline Portfolio: ${esc(title)}</title><style>:root{color-scheme:${p.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:${p.text};line-height:1.6;background:${p.bg}}header{border-bottom:3px solid ${p.accent};padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:${p.h1}}h2{font-size:15px;margin:0 0 10px;color:${p.h2};border-left:4px solid ${p.h2Bar};padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:${p.muted}}.card{background:${p.cardBg};border:1px solid ${p.border};border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:${p.overrideBg};border:2px solid ${p.overrideBorder}}.reasoning{white-space:pre-wrap;font-family:Georgia,serif;background:${p.reasonBg};border-left:3px solid ${p.reasonBorder};padding:12px;border-radius:6px;color:${p.text}}.pill{display:inline-block;background:${p.pillBg};border:1px solid ${p.pillBorder};color:${p.pillText};font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px;margin:2px}.muted{color:${p.muted};font-size:12px}ol{padding-left:20px}li{margin-bottom:6px;font-size:13px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ${p.footerBorder};font-size:11px;color:${p.muted};text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}h2{color:#312e81!important;border-left-color:#6366f1!important}.meta,.muted,footer{color:#475569!important}.card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border-color:#059669!important}.reasoning{background:#f8fafc!important;border-left-color:#4f46e5!important;color:#0f172a!important}.pill{background:#eef2ff!important;border-color:#c7d2fe!important;color:#3730a3!important}}</style></head><body><header><h1>&#128338; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</span><span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span></div></header><main>${overrideHtml}<section class="card"><h2>Student Order &amp; Causation Reasoning</h2><div class="reasoning">${reasoningText ? esc(reasoningText) : '(No reasoning notes recorded yet.)'}</div><p style="margin-top:8px"><span class="pill">${audit.wordCount} words</span> <span class="pill">${audit.hasCausalOrOrderReasoning ? '&#10003; Order / cause-effect reasoning included' : 'Tip: Explain how one step leads to the next'}</span></p></section>${sequenceHtml}</main><footer>Generated by AlloFlow Timeline &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
 }
 
 // Lazy Lucide icon resolution from window.AlloIcons (populated by
@@ -525,6 +745,7 @@ function TimelineView(props) {
   var timelineReasoningAudit = timelineAuditReasoning(timelineStudentReasoning, timelineItems);
   var downloadTimelinePortfolio = function () {
     if (!timelineStudentReasoning.trim()) return;
+    var activeTheme = typeof document !== 'undefined' && document.documentElement ? document.documentElement.getAttribute('data-reading-theme') || (document.documentElement.classList.contains('theme-contrast') ? 'highContrast' : document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark') ? 'dark' : 'default') : 'default';
     var html = timelineBuildPortfolioHtml({
       studentName: props.studentName || '',
       title: generatedContent?.title || _timelineReviewLabel(t, 'timeline.default_title', 'Timeline'),
@@ -532,7 +753,8 @@ function TimelineView(props) {
       items: timelineItems,
       reasoningText: timelineStudentReasoning,
       audit: timelineReasoningAudit,
-      includeOrderedKey: false
+      includeOrderedKey: false,
+      readingTheme: activeTheme
     });
     var slug = String(generatedContent?.title || 'timeline').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'timeline';
     var blob = new Blob([html], {
@@ -567,12 +789,13 @@ function TimelineView(props) {
     }
     return [item && item.date, item && item.event].filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
   };
+  _ensureTimelineViewA11yCss();
   return /*#__PURE__*/React.createElement("div", {
     ref: timelineEditorRef,
     "data-timeline-view": "true",
     "data-help-key": "timeline_workspace",
     className: "space-y-6"
-  }, /*#__PURE__*/React.createElement("style", null, '[data-timeline-row]:focus-visible,[data-timeline-move]:focus-visible,[data-timeline-view="true"] button:focus-visible,[data-timeline-view="true"] input:focus-visible,[data-timeline-view="true"] summary:focus-visible{outline:3px solid #4338ca;outline-offset:2px}[data-timeline-view="true"] button,[data-timeline-view="true"] input,[data-timeline-view="true"] summary,[data-timeline-view="true"] label{touch-action:manipulation;box-sizing:border-box}.theme-contrast [data-timeline-view="true"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}@media(max-width:639px){[data-timeline-move-controls]{flex-direction:row;margin-top:0}[data-timeline-fields]{flex-basis:100%;order:1}}@media(forced-colors:active){[data-timeline-row]:focus-visible,[data-timeline-move]:focus-visible,[data-timeline-view="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-timeline-view="true"] button,[data-timeline-view="true"] input,[data-timeline-view="true"] summary{border-color:ButtonText!important}}@media(prefers-reduced-motion:reduce){[data-timeline-view="true"] *{animation:none!important;transition:none!important}}'), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
     role: "status",
     "aria-live": "polite",
     "aria-atomic": "true",
@@ -807,9 +1030,7 @@ function TimelineView(props) {
     className: "flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-indigo-600 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-md"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "opacity-90"
-  }, t('timeline.order_by')), " ", generatedContent?.data.progressionLabel), timelineModeDef && (!isTeacherMode ? /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", null, t('timeline.order_by')), " ", generatedContent?.data.progressionLabel), timelineModeDef && (!isTeacherMode ? /*#__PURE__*/React.createElement("span", {
     "data-timeline-mode-chip": true,
     className: "bg-slate-100 text-slate-700 border border-slate-400 px-2 py-1 rounded-full text-xs font-bold shadow-sm"
   }, timelineModeDef.label) : /*#__PURE__*/React.createElement("label", {
@@ -932,7 +1153,7 @@ function TimelineView(props) {
       onChange: e => {
         if (typeof handleTimelineChange === 'function') handleTimelineChange(idx, 'date', e.target.value);
       },
-      className: "w-1/3 min-w-0 text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded px-2 py-1 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-indigo-600",
+      className: "w-1/3 min-w-0 text-xs font-bold text-indigo-800 bg-indigo-50 border border-indigo-100 rounded px-2 py-1 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-indigo-600",
       placeholder: t('timeline.label_placeholder')
     }), /*#__PURE__*/React.createElement("input", {
       "aria-label": timelineFieldLabel('timeline.event_placeholder', 'Event description', idx),
@@ -959,7 +1180,7 @@ function TimelineView(props) {
       onChange: e => {
         if (typeof handleTimelineChange === 'function') handleTimelineChange(idx, 'date', e.target.value, true);
       },
-      className: "w-1/3 min-w-0 text-xs font-bold text-indigo-600 bg-white border border-indigo-100 rounded px-2 py-1 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-indigo-600",
+      className: "w-1/3 min-w-0 text-xs font-bold text-indigo-800 bg-white border border-indigo-100 rounded px-2 py-1 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-indigo-600",
       placeholder: _timelineReviewLabel(t, 'translate.companion_label', 'Companion translation')
     })), /*#__PURE__*/React.createElement("input", _extends({}, _timelineTranslationAttributes(generatedContent), {
       "aria-label": timelineFieldLabel('timeline.event_placeholder', 'Event description', idx, true),
@@ -1008,7 +1229,7 @@ function TimelineView(props) {
       disabled: isGeneratingTimelineImage[idx] || !item.event || !timelineImageAiUsable,
       "aria-busy": !!isGeneratingTimelineImage[idx],
       "aria-label": t('timeline.visuals.regen_button_aria') || 'Generate image for this item',
-      className: "w-12 h-12 rounded border-2 border-dashed border-indigo-200 text-indigo-500 hover:border-indigo-400 hover:bg-indigo-50 transition-colors motion-reduce:transition-none flex items-center justify-center disabled:opacity-50 disabled:cursor-wait",
+      className: "w-12 h-12 rounded border-2 border-dashed border-indigo-200 text-indigo-700 hover:border-indigo-400 hover:bg-indigo-50 transition-colors motion-reduce:transition-none flex items-center justify-center disabled:opacity-50 disabled:cursor-wait",
       title: !timelineImageAiUsable ? _timelineReviewLabel(t, 'sidebar.needs_ai_setup', 'Needs AI setup') : t('timeline.visuals.regen_button_aria') || 'Generate image'
     }, isGeneratingTimelineImage[idx] ? /*#__PURE__*/React.createElement(RefreshCw, {
       size: 14,
@@ -1175,7 +1396,7 @@ function TimelineView(props) {
     }, "👁"), " ", _timelineReviewLabel(t, 'timeline.reveal_label', 'Reveal label')) : /*#__PURE__*/React.createElement("span", {
       className: "inline-block bg-indigo-100 text-indigo-800 text-xs font-bold px-2 py-0.5 rounded border border-indigo-200"
     }, bt(item.date), item.date_en && /*#__PURE__*/React.createElement("span", _extends({}, _timelineTranslationAttributes(generatedContent), {
-      className: "opacity-90 font-normal ml-1"
+      className: "font-normal ml-1"
     }), "(", bt(item.date_en), ")")), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-timeline-listen": idx,
@@ -1208,7 +1429,7 @@ function TimelineView(props) {
         className: "flex items-center gap-1.5 mb-1"
       }, /*#__PURE__*/React.createElement(AlertCircle, {
         size: 12,
-        className: "shrink-0 text-red-600",
+        className: "shrink-0 text-red-800",
         "aria-hidden": "true"
       }), /*#__PURE__*/React.createElement("strong", null, t('timeline.validation.flagged') || 'Flagged'), /*#__PURE__*/React.createElement("span", {
         className: "text-red-800"
@@ -1242,7 +1463,7 @@ function TimelineView(props) {
       "aria-hidden": "true",
       className: "text-emerald-800 ml-0.5 group-open:rotate-180 transition-transform motion-reduce:transition-none"
     }, "▾")), /*#__PURE__*/React.createElement("div", {
-      className: "mt-1.5 text-xs bg-emerald-50/50 border-l-2 border-emerald-300 px-2 py-1.5 text-emerald-900/90 leading-relaxed rounded-r"
+      className: "mt-1.5 text-xs bg-emerald-50/50 border-l-2 border-emerald-300 px-2 py-1.5 text-emerald-900 leading-relaxed rounded-r"
     }, bt(item.verification.rationale))) : /*#__PURE__*/React.createElement("div", {
       className: "mt-2 inline-flex items-center gap-1 text-xs bg-emerald-50 border border-emerald-200 rounded px-2 py-0.5 text-emerald-800"
     }, /*#__PURE__*/React.createElement(CheckCircle2, {

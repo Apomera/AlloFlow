@@ -1531,7 +1531,7 @@ function AdventureEpisodeRecap({
     tabIndex: -1,
     "aria-label": label('title', 'Episode recap'),
     style: adventureVisualTokens(theme, immersive),
-    className: "w-full max-w-4xl rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] bg-[var(--av-surface)] p-4 sm:p-6 text-[var(--av-ink)] shadow-[var(--av-shadow)] min-w-0 [overflow-wrap:anywhere] space-y-4"
+    className: "w-full max-w-4xl rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] bg-[var(--av-surface)] p-4 sm:p-6 text-[var(--av-ink)] shadow-[var(--av-shadow)] min-w-0 [overflow-wrap:break-word] [word-break:normal] [hyphens:none] space-y-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3"
   }, /*#__PURE__*/React.createElement(AdventureProfileMark, {
@@ -1699,7 +1699,7 @@ function AdventureTurnStatus({
     "data-adventure-turn-status": true,
     "aria-label": adventureSettingsText(t, 'turn_status', 'Turn status'),
     style: adventureVisualTokens(theme, immersive),
-    className: "w-full max-w-4xl min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-4 sm:p-5 shadow-[var(--av-shadow)] text-[var(--av-ink)] [overflow-wrap:anywhere]"
+    className: "w-full max-w-4xl min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-4 sm:p-5 shadow-[var(--av-shadow)] text-[var(--av-ink)] [overflow-wrap:break-word] [word-break:normal] [hyphens:none]"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3"
   }, /*#__PURE__*/React.createElement("span", {
@@ -1737,7 +1737,7 @@ function AdventureTurnRecovery({
     role: "alert",
     "aria-atomic": "true",
     style: adventureVisualTokens(theme, immersive),
-    className: "w-full min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-4 sm:p-5 text-[var(--av-ink)] shadow-[var(--av-shadow)] [overflow-wrap:anywhere]"
+    className: "w-full min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-4 sm:p-5 text-[var(--av-ink)] shadow-[var(--av-shadow)] [overflow-wrap:break-word] [word-break:normal] [hyphens:none]"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3"
   }, /*#__PURE__*/React.createElement("span", {
@@ -1914,7 +1914,7 @@ function AdventureResourceSummary({
     className: "flex flex-wrap gap-2 min-w-0"
   }, values.map((resource, index) => /*#__PURE__*/React.createElement("div", {
     key: resource.name + '-' + index,
-    className: "min-w-0 max-w-full bg-[var(--av-wash)] border border-[var(--av-line)] rounded-xl px-2.5 py-2 flex flex-wrap items-baseline gap-1.5 text-xs [overflow-wrap:anywhere]"
+    className: "min-w-0 max-w-full bg-[var(--av-wash)] border border-[var(--av-line)] rounded-xl px-2.5 py-2 flex flex-wrap items-baseline gap-1.5 text-xs [overflow-wrap:break-word] [word-break:normal] [hyphens:none]"
   }, /*#__PURE__*/React.createElement("dt", {
     className: "min-w-0 text-[var(--av-muted)]"
   }, /*#__PURE__*/React.createElement("span", {
@@ -2096,7 +2096,7 @@ function AdventureHistoryEntry({
   return /*#__PURE__*/React.createElement("article", {
     "aria-label": label,
     style: adventureVisualTokens(theme, immersive),
-    className: 'rounded-2xl border bg-[var(--av-surface)] p-4 min-w-0 [overflow-wrap:anywhere] text-[var(--av-ink)] ' + (choice ? 'border-[var(--av-accent)] border-l-[3px]' : 'border-[var(--av-line)]')
+    className: 'rounded-2xl border bg-[var(--av-surface)] p-4 min-w-0 [overflow-wrap:break-word] [word-break:normal] [hyphens:none] text-[var(--av-ink)] ' + (choice ? 'border-[var(--av-accent)] border-l-[3px]' : 'border-[var(--av-line)]')
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-bold text-[var(--av-accent)] mb-2 flex items-center gap-2"
   }, choice ? /*#__PURE__*/React.createElement(MousePointerClick, {
@@ -3037,6 +3037,16 @@ function AdventureView(props) {
   var handleUseItem = props.handleUseItem;
   var toggleDemocracyMode = props.toggleDemocracyMode;
   var openAdventureActionVote = props.openAdventureActionVote;
+  var studentAiAllowed = props.studentAiAllowed !== false;
+  var p2pAdventureProposals = Array.isArray(props.p2pAdventureProposals) ? props.p2pAdventureProposals : [];
+  var p2pAdventureBallot = props.p2pAdventureBallot && typeof props.p2pAdventureBallot === 'object' ? props.p2pAdventureBallot : null;
+  var p2pAdventureBallotVotes = props.p2pAdventureBallotVotes && typeof props.p2pAdventureBallotVotes === 'object' ? props.p2pAdventureBallotVotes : {};
+  var onSubmitP2pProposal = typeof props.onSubmitP2pProposal === 'function' ? props.onSubmitP2pProposal : null;
+  var onLaunchP2pBallot = typeof props.onLaunchP2pBallot === 'function' ? props.onLaunchP2pBallot : null;
+  var onSubmitP2pBallotVote = typeof props.onSubmitP2pBallotVote === 'function' ? props.onSubmitP2pBallotVote : null;
+  var onCloseP2pBallot = typeof props.onCloseP2pBallot === 'function' ? props.onCloseP2pBallot : null;
+  var onClearP2pProposals = typeof props.onClearP2pProposals === 'function' ? props.onClearP2pProposals : null;
+  var onApplyP2pAction = typeof props.onApplyP2pAction === 'function' ? props.onApplyP2pAction : null;
   // Pure helpers
   var bionicOn = typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic() : false;
   var bt = function (s) {
@@ -3065,6 +3075,34 @@ function AdventureView(props) {
   React.useEffect(() => {
     setStatusToolsOpen(adventureInputMode === 'system' || adventureInputMode === 'debate');
   }, [adventureInputMode]);
+  // ── P2P Adventure Democracy Mode 2.0 state (timer, written proposals, Single vs Top-3 Ranked Choice IRV) ──
+  var [p2pProposalDraft, setP2pProposalDraft] = React.useState('');
+  var [p2pProposalSent, setP2pProposalSent] = React.useState(false);
+  var [selectedProposalIds, setSelectedProposalIds] = React.useState([]);
+  var [p2pBallotMode, setP2pBallotMode] = React.useState('ranked3');
+  var [p2pBallotTimerSec, setP2pBallotTimerSec] = React.useState(60);
+  var [myRankedChoices, setMyRankedChoices] = React.useState([]);
+  var [myBallotSubmittedRound, setMyBallotSubmittedRound] = React.useState('');
+  var [democracyClockNow, setDemocracyClockNow] = React.useState(() => Date.now());
+  var activeTimerEndsAt = Number(p2pAdventureBallot?.open && p2pAdventureBallot?.timerEndsAt) || Number(sessionData?.democracy?.timerEndsAt) || 0;
+  React.useEffect(() => {
+    if (!activeTimerEndsAt) return undefined;
+    setDemocracyClockNow(Date.now());
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      setDemocracyClockNow(now);
+      if (now >= activeTimerEndsAt + 1000) window.clearInterval(id);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [activeTimerEndsAt]);
+  React.useEffect(() => {
+    setMyRankedChoices([]);
+    setMyBallotSubmittedRound('');
+  }, [p2pAdventureBallot?.roundId]);
+  React.useEffect(() => {
+    setP2pProposalSent(false);
+    setSelectedProposalIds([]);
+  }, [adventureState?.turnCount]);
   var [headerCollapsed, setHeaderCollapsed] = React.useState(() => {
     try {
       return typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem('alloflow_adventure_header_collapsed') === 'true';
@@ -3967,9 +4005,291 @@ function AdventureView(props) {
   var normalizeAdventureVoteOption = function (option) {
     return String(typeof option === 'object' && option && option.action ? option.action : option).trim();
   };
-  var renderDemocracyStatus = function (isDark) {
-    if (!democracyActive && liveStudentWaiting) {
+  var formatCountdown = function (endsAt) {
+    if (!endsAt) return '';
+    var remSec = Math.max(0, Math.ceil((endsAt - democracyClockNow) / 1000));
+    if (remSec <= 0) return 'Time’s up!';
+    var mins = Math.floor(remSec / 60);
+    var secs = remSec % 60;
+    return mins + ':' + String(secs).padStart(2, '0') + ' left';
+  };
+  var renderP2pDemocracyHub = function (isDark) {
+    if (!activeSessionCode) return null;
+    var ballot = p2pAdventureBallot;
+    var ballotOpen = !!(ballot && ballot.open && Array.isArray(ballot.options) && ballot.options.length >= 2);
+    var ballotOptions = ballotOpen ? ballot.options : [];
+    var ballotIsRanked = ballotOpen && ballot.mode === 'ranked3';
+    var tally = ballotOpen ? _advTallyRankedChoiceIRV(ballotOptions, Object.values(p2pAdventureBallotVotes || {})) : null;
+    var timerLabel = ballotOpen && ballot.timerEndsAt ? formatCountdown(ballot.timerEndsAt) : '';
+    var cardCls = (isDark ? 'md:col-span-2 bg-slate-900/90 border-teal-400/50 text-slate-100' : 'sm:col-span-2 bg-white border-teal-300 text-slate-900') + ' rounded-xl border-2 p-3 text-xs space-y-2.5 shadow-sm';
+    if (!isTeacherMode) {
+      if (ballotOpen && onSubmitP2pBallotVote) {
+        var maxRanks = ballotIsRanked ? Math.min(3, ballotOptions.length) : 1;
+        var alreadyVoted = myBallotSubmittedRound === String(ballot.roundId || '');
+        return /*#__PURE__*/React.createElement("div", {
+          "data-adventure-p2p-ballot": true,
+          className: cardCls,
+          role: "region",
+          "aria-label": "Class vote ballot"
+        }, /*#__PURE__*/React.createElement("div", {
+          className: "flex flex-wrap items-center justify-between gap-2"
+        }, /*#__PURE__*/React.createElement("strong", {
+          className: "flex items-center gap-1.5 text-sm"
+        }, /*#__PURE__*/React.createElement(Users, {
+          size: 15,
+          "aria-hidden": "true"
+        }), ballotIsRanked ? 'Rank your top ' + maxRanks + ' choices (Ranked Choice)' : 'Vote for your favorite class idea'), timerLabel && /*#__PURE__*/React.createElement("span", {
+          "data-adventure-vote-timer": true,
+          className: "rounded-full bg-amber-100 px-2.5 py-0.5 font-black text-amber-900 tabular-nums"
+        }, "⏱ ", timerLabel)), /*#__PURE__*/React.createElement("p", {
+          className: "m-0 opacity-85"
+        }, ballotIsRanked ? 'Tap choices in order of preference (#1 = first choice). Tap again to remove.' : 'Tap one option to submit your vote directly to your teacher (closed-loop P2P).'), /*#__PURE__*/React.createElement("div", {
+          className: "space-y-1.5"
+        }, ballotOptions.map(function (optText, idx) {
+          var rankIdx = myRankedChoices.indexOf(idx);
+          var isPicked = rankIdx >= 0;
+          return /*#__PURE__*/React.createElement("button", {
+            key: idx,
+            type: "button",
+            "data-adventure-ballot-opt": idx,
+            onClick: function () {
+              if (!ballotIsRanked) {
+                setMyRankedChoices([idx]);
+                onSubmitP2pBallotVote(ballot.roundId, [idx]);
+                setMyBallotSubmittedRound(String(ballot.roundId || ''));
+                return;
+              }
+              setMyRankedChoices(function (prev) {
+                if (prev.includes(idx)) return prev.filter(function (v) {
+                  return v !== idx;
+                });
+                if (prev.length >= maxRanks) return prev;
+                return prev.concat([idx]);
+              });
+            },
+            className: 'w-full min-h-11 rounded-lg border px-3 py-2 text-left font-semibold flex items-center gap-2 transition-colors motion-reduce:transition-none ' + (isPicked ? 'border-teal-600 bg-teal-600 text-white' : isDark ? 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700' : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-teal-50')
+          }, /*#__PURE__*/React.createElement("span", {
+            className: 'inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[11px] font-black ' + (isPicked ? 'bg-white text-teal-800' : 'bg-slate-200 text-slate-700')
+          }, isPicked ? '#' + (rankIdx + 1) : idx + 1), /*#__PURE__*/React.createElement("span", {
+            className: "min-w-0 flex-1 [overflow-wrap:break-word] [word-break:normal]"
+          }, optText));
+        })), ballotIsRanked && /*#__PURE__*/React.createElement("div", {
+          className: "flex flex-wrap items-center justify-between gap-2 pt-1"
+        }, /*#__PURE__*/React.createElement("span", {
+          className: "opacity-80"
+        }, myRankedChoices.length ? 'Selected: ' + myRankedChoices.map(function (i, r) {
+          return '#' + (r + 1) + ' Option ' + (i + 1);
+        }).join(', ') : 'Pick 1 to ' + maxRanks + ' choices'), /*#__PURE__*/React.createElement("button", {
+          type: "button",
+          "data-adventure-submit-ranked": true,
+          disabled: !myRankedChoices.length,
+          onClick: function () {
+            if (!myRankedChoices.length) return;
+            onSubmitP2pBallotVote(ballot.roundId, myRankedChoices);
+            setMyBallotSubmittedRound(String(ballot.roundId || ''));
+          },
+          className: "min-h-11 rounded-lg bg-teal-700 px-3.5 py-2 font-black text-white hover:bg-teal-800 disabled:opacity-50"
+        }, alreadyVoted ? 'Update ranked vote' : 'Submit ranked vote')), alreadyVoted && /*#__PURE__*/React.createElement("p", {
+          role: "status",
+          className: "m-0 font-bold text-emerald-600"
+        }, "✓ Vote sent to your teacher!"));
+      }
+      if ((adventureFreeResponseEnabled || democracyActive) && onSubmitP2pProposal) {
+        return /*#__PURE__*/React.createElement("div", {
+          "data-adventure-p2p-proposal": true,
+          className: cardCls,
+          role: "region",
+          "aria-label": "Send written idea to teacher"
+        }, /*#__PURE__*/React.createElement("strong", {
+          className: "block"
+        }, "Suggest what the class should do next (private P2P to teacher)"), /*#__PURE__*/React.createElement("div", {
+          className: "flex flex-col sm:flex-row gap-2"
+        }, /*#__PURE__*/React.createElement("input", {
+          type: "text",
+          value: p2pProposalDraft,
+          onChange: function (e) {
+            setP2pProposalDraft(e.target.value);
+          },
+          onKeyDown: function (e) {
+            if (e.key === 'Enter' && p2pProposalDraft.trim()) {
+              e.preventDefault();
+              onSubmitP2pProposal(p2pProposalDraft.trim());
+              setP2pProposalDraft('');
+              setP2pProposalSent(true);
+            }
+          },
+          maxLength: 280,
+          placeholder: "Write your idea for the next move...",
+          "aria-label": "Write your idea for the next move",
+          className: 'flex-1 min-h-11 rounded-lg border px-3 py-2 text-sm ' + (isDark ? 'border-slate-600 bg-slate-800 text-white' : 'border-slate-300 bg-white text-slate-900')
+        }), /*#__PURE__*/React.createElement("button", {
+          type: "button",
+          "data-adventure-send-proposal": true,
+          disabled: !p2pProposalDraft.trim(),
+          onClick: function () {
+            if (!p2pProposalDraft.trim()) return;
+            onSubmitP2pProposal(p2pProposalDraft.trim());
+            setP2pProposalDraft('');
+            setP2pProposalSent(true);
+          },
+          className: "min-h-11 rounded-lg bg-teal-700 px-3.5 py-2 font-black text-white hover:bg-teal-800 disabled:opacity-50"
+        }, "Send to teacher")), p2pProposalSent && /*#__PURE__*/React.createElement("p", {
+          role: "status",
+          className: "m-0 font-bold text-emerald-600"
+        }, "✓ Idea sent privately to your teacher’s device."));
+      }
+      return null;
+    }
+    // Teacher P2P Curation & Ranked-Choice Voting Panel
+    if (!onLaunchP2pBallot) return null;
+    var sceneChoices = (adventureState.currentScene?.options || []).map(normalizeAdventureVoteOption).filter(Boolean);
+    var curatedProposals = p2pAdventureProposals.filter(function (p) {
+      return selectedProposalIds.includes(p.id);
+    }).map(function (p) {
+      return p.text;
+    });
+    var launchCandidates = curatedProposals.length >= 2 ? curatedProposals : sceneChoices;
+    return /*#__PURE__*/React.createElement("div", {
+      "data-adventure-teacher-p2p-hub": true,
+      className: cardCls,
+      role: "region",
+      "aria-label": "Class ideas and ranked choice voting"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("strong", {
+      className: "flex items-center gap-1.5"
+    }, /*#__PURE__*/React.createElement(Users, {
+      size: 15,
+      "aria-hidden": "true"
+    }), "Class Ideas & Ranked Choice Voting (Closed-Loop P2P)"), p2pAdventureProposals.length > 0 && onClearP2pProposals && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: function () {
+        setSelectedProposalIds([]);
+        onClearP2pProposals();
+      },
+      className: "rounded-md border border-slate-300 px-2 py-1 text-[11px] font-bold hover:bg-slate-100 text-slate-700"
+    }, "Clear ideas (", p2pAdventureProposals.length, ")")), p2pAdventureProposals.length > 0 ? /*#__PURE__*/React.createElement("div", {
+      className: "space-y-1.5"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "m-0 opacity-80"
+    }, "Student written ideas (visible only on your device). Pick one to play directly, or check 2+ finalists to put to a class vote:"), p2pAdventureProposals.map(function (prop) {
+      var checked = selectedProposalIds.includes(prop.id);
       return /*#__PURE__*/React.createElement("div", {
+        key: prop.id,
+        className: 'flex flex-wrap items-center gap-2 rounded-lg border px-2.5 py-1.5 ' + (isDark ? 'border-slate-700 bg-slate-800' : 'border-slate-200 bg-slate-50')
+      }, /*#__PURE__*/React.createElement("input", {
+        type: "checkbox",
+        checked: checked,
+        "aria-label": 'Include idea from ' + (prop.name || 'student') + ' in class vote',
+        onChange: function () {
+          setSelectedProposalIds(function (prev) {
+            return prev.includes(prop.id) ? prev.filter(function (x) {
+              return x !== prop.id;
+            }) : prev.concat([prop.id]);
+          });
+        },
+        className: "h-5 w-5 rounded accent-teal-600"
+      }), /*#__PURE__*/React.createElement("span", {
+        className: "min-w-0 flex-1 font-medium [overflow-wrap:break-word]"
+      }, /*#__PURE__*/React.createElement("strong", null, prop.name || 'Student', ":"), " ", prop.text), onApplyP2pAction && /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        onClick: function () {
+          onApplyP2pAction(prop.text);
+        },
+        className: "min-h-8 rounded-md bg-indigo-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-800"
+      }, "Use now"));
+    })) : /*#__PURE__*/React.createElement("p", {
+      className: "m-0 opacity-75"
+    }, "Students can send written ideas privately to your device over P2P, or you can launch a Single / Top-3 Ranked Choice vote on the current scene choices."), /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200/70"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "inline-flex rounded-lg border border-slate-300 overflow-hidden",
+      role: "group",
+      "aria-label": "Voting method"
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: function () {
+        setP2pBallotMode('single');
+      },
+      "aria-pressed": p2pBallotMode === 'single',
+      className: 'px-2.5 py-1.5 font-bold ' + (p2pBallotMode === 'single' ? 'bg-teal-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50')
+    }, "Single vote"), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: function () {
+        setP2pBallotMode('ranked3');
+      },
+      "aria-pressed": p2pBallotMode === 'ranked3',
+      className: 'px-2.5 py-1.5 font-bold ' + (p2pBallotMode === 'ranked3' ? 'bg-teal-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50')
+    }, "Top-3 Ranked (IRV)")), /*#__PURE__*/React.createElement("label", {
+      className: "inline-flex items-center gap-1 font-semibold"
+    }, /*#__PURE__*/React.createElement("span", null, "⏱"), /*#__PURE__*/React.createElement("select", {
+      "aria-label": "Voting timer",
+      value: p2pBallotTimerSec,
+      onChange: function (e) {
+        setP2pBallotTimerSec(Number(e.target.value) || 0);
+      },
+      className: "rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800"
+    }, /*#__PURE__*/React.createElement("option", {
+      value: 0
+    }, "No timer"), /*#__PURE__*/React.createElement("option", {
+      value: 30
+    }, "30s"), /*#__PURE__*/React.createElement("option", {
+      value: 60
+    }, "60s"), /*#__PURE__*/React.createElement("option", {
+      value: 90
+    }, "90s"))), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-adventure-launch-p2p-ballot": true,
+      disabled: launchCandidates.length < 2,
+      onClick: function () {
+        onLaunchP2pBallot({
+          options: launchCandidates,
+          mode: p2pBallotMode,
+          timerSeconds: p2pBallotTimerSec
+        });
+      },
+      className: "min-h-10 rounded-lg bg-teal-700 px-3 py-1.5 font-black text-white hover:bg-teal-800 disabled:opacity-50"
+    }, curatedProposals.length >= 2 ? 'Vote on ' + curatedProposals.length + ' selected ideas' : 'Launch ranked/class vote'), ballotOpen && onCloseP2pBallot && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: onCloseP2pBallot,
+      className: "min-h-10 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 font-bold text-rose-800 hover:bg-rose-100"
+    }, "Close ballot")), ballotOpen && tally && /*#__PURE__*/React.createElement("div", {
+      "data-adventure-irv-results": true,
+      className: 'rounded-lg border p-2.5 space-y-1.5 ' + (isDark ? 'border-teal-400/40 bg-teal-950/50' : 'border-teal-200 bg-teal-50/70')
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "font-black"
+    }, ballotIsRanked ? 'Top-3 Ranked Choice (IRV) Live Tally' : 'Class Vote Live Tally', " · ", tally.totalBallots, " ballot", tally.totalBallots === 1 ? '' : 's'), timerLabel && /*#__PURE__*/React.createElement("span", {
+      "data-adventure-vote-timer": true,
+      className: "rounded-full bg-amber-100 px-2 py-0.5 font-black text-amber-900 tabular-nums"
+    }, "⏱ ", timerLabel)), ballotOptions.map(function (optText, idx) {
+      var firstCount = tally.firstChoiceCounts[idx] || 0;
+      var isWin = tally.winnerIndex === idx && tally.totalBallots > 0;
+      return /*#__PURE__*/React.createElement("div", {
+        key: idx,
+        className: "flex items-center justify-between gap-2 text-xs"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: isWin ? 'font-black text-teal-800' : ''
+      }, isWin ? '🏆 ' : '', idx + 1, ". ", optText), /*#__PURE__*/React.createElement("span", {
+        className: "shrink-0 font-bold tabular-nums"
+      }, firstCount, " #1 vote", firstCount === 1 ? '' : 's'));
+    }), ballotIsRanked && tally.rounds.length > 1 && /*#__PURE__*/React.createElement("p", {
+      className: "m-0 text-[11px] opacity-80"
+    }, "IRV resolved in ", tally.rounds.length, " rounds."), tally.totalBallots > 0 && tally.winnerText && onApplyP2pAction && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-adventure-apply-irv-winner": true,
+      onClick: function () {
+        onApplyP2pAction(tally.winnerText);
+        if (onCloseP2pBallot) onCloseP2pBallot();
+      },
+      className: "min-h-10 rounded-lg bg-indigo-700 px-3 py-1.5 font-black text-white hover:bg-indigo-800"
+    }, "▶ Play winning action: “", tally.winnerText.slice(0, 60), "”")));
+  };
+  var renderDemocracyStatus = function (isDark) {
+    var sessionTimerLabel = democracyActive && sessionData?.democracy?.timerEndsAt ? formatCountdown(sessionData.democracy.timerEndsAt) : '';
+    if (!democracyActive && liveStudentWaiting) {
+      return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
         role: "status",
         "data-adventure-live-wait": true,
         className: (isDark ? 'md:col-span-2 bg-indigo-950/80 border-indigo-300 text-indigo-100' : 'sm:col-span-2 bg-indigo-50 border-indigo-300 text-indigo-950') + ' rounded-xl border px-3 py-2 text-xs'
@@ -3977,19 +4297,53 @@ function AdventureView(props) {
         className: "block"
       }, t('adventure.teacher_controls_live') || 'The teacher controls this class adventure.'), /*#__PURE__*/React.createElement("span", {
         className: "mt-0.5 block"
-      }, t('adventure.wait_for_class_vote') || 'When your teacher opens class voting, you can choose here.'));
+      }, t('adventure.wait_for_class_vote') || 'When your teacher opens class voting, you can choose here.')), renderP2pDemocracyHub(isDark));
     }
-    if (!democracyActive) return null;
-    var message = isTeacherMode ? democracyAudienceTotal > 0 ? democracyTotalVotes + ' of ' + democracyAudienceTotal + ' students voted' : democracyTotalVotes + ' student votes received' : currentUserVote ? 'Vote submitted. Choose another option to change it.' : 'Choose one option. You can change your vote until the teacher continues.';
-    return /*#__PURE__*/React.createElement("div", {
+    if (!democracyActive) return renderP2pDemocracyHub(isDark);
+    var message = isTeacherMode ? democracyAudienceTotal > 0 ? democracyTotalVotes + ' of ' + democracyAudienceTotal + ' students voted' : democracyTotalVotes + ' student votes received' : currentUserVote ? 'Vote submitted. Choose another option to change it.' : 'Class Vote is ON — tap an option to cast your vote until the teacher continues.';
+    return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
       role: "status",
       "aria-live": "polite",
       "aria-atomic": "true",
-      className: (isDark ? 'md:col-span-2 bg-teal-500/15 border-teal-300/40 text-teal-50' : 'sm:col-span-2 bg-teal-50 border-teal-300 text-teal-950') + ' flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold'
+      className: (isDark ? 'md:col-span-2 bg-teal-500/15 border-teal-300/40 text-teal-50' : 'sm:col-span-2 bg-teal-50 border-teal-300 text-teal-950') + ' flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-bold'
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center gap-2 min-w-0"
     }, /*#__PURE__*/React.createElement(Users, {
       size: 15,
-      "aria-hidden": "true"
-    }), /*#__PURE__*/React.createElement("span", null, message));
+      "aria-hidden": "true",
+      className: "shrink-0"
+    }), /*#__PURE__*/React.createElement("span", null, message), sessionTimerLabel && /*#__PURE__*/React.createElement("span", {
+      "data-adventure-vote-timer": true,
+      className: "rounded-full bg-amber-100 px-2 py-0.5 font-black text-amber-900 tabular-nums"
+    }, "⏱ ", sessionTimerLabel)), isTeacherMode && typeof toggleDemocracyMode === 'function' && /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center gap-1",
+      role: "group",
+      "aria-label": "Vote timer"
+    }, [30, 60, 90].map(function (sec) {
+      return /*#__PURE__*/React.createElement("button", {
+        key: sec,
+        type: "button",
+        "data-adventure-timer-btn": sec,
+        onClick: function () {
+          toggleDemocracyMode({
+            active: true,
+            keepVotes: true,
+            timerSeconds: sec
+          });
+        },
+        className: "min-h-8 rounded-md border border-teal-400/60 bg-white/90 px-2 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+      }, "⏱ ", sec, "s");
+    }), sessionData?.democracy?.timerEndsAt ? /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: function () {
+        toggleDemocracyMode({
+          active: true,
+          keepVotes: true,
+          timerSeconds: 0
+        });
+      },
+      className: "min-h-8 rounded-md border border-slate-300 bg-white/90 px-2 py-0.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+    }, "Clear") : null)), renderP2pDemocracyHub(isDark));
   };
   var renderAdventureChoiceListen = function (opt, idx) {
     const optionText = typeof opt === 'object' && opt?.action ? opt.action : String(opt);
@@ -4266,7 +4620,7 @@ function AdventureView(props) {
     className: "text-yellow-300",
     "aria-hidden": "true"
   })), /*#__PURE__*/React.createElement("span", {
-    className: "min-w-0 [overflow-wrap:anywhere]"
+    className: "min-w-0 [overflow-wrap:break-word] [word-break:normal] [hyphens:none]"
   }, t('adventure.title'))), /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-1.5 shrink-0"
   }, !isZenMode && onToggleSidebar && /*#__PURE__*/React.createElement("button", {
@@ -4553,13 +4907,19 @@ function AdventureView(props) {
     "aria-hidden": "true"
   }), " ", /*#__PURE__*/React.createElement("span", {
     className: "hidden xl:inline"
-  }, t('adventure.edit_options_btn'))), isTeacherMode && activeSessionCode && !adventureFreeResponseEnabled && /*#__PURE__*/React.createElement("button", {
+  }, t('adventure.edit_options_btn'))), isTeacherMode && activeSessionCode && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-help-key": "democracy_toggle",
-    onClick: toggleDemocracyMode,
+    onClick: () => {
+      if (sessionData?.democracy?.isActive && !studentAiAllowed) {
+        if (typeof addToast === 'function') addToast('Class Vote stays ON while Student AI is disabled (enable Student AI in session settings for individual student adventures).', 'info');
+        return;
+      }
+      toggleDemocracyMode();
+    },
     className: `min-w-11 min-h-11 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors motion-reduce:transition-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] ${sessionData?.democracy?.isActive ? 'bg-teal-700 text-white border-teal-500 ring-2 ring-teal-400' : 'bg-[var(--av-surface)] text-[var(--av-ink)] border-[var(--av-control)] hover:bg-[var(--av-wash)]'}`,
-    title: t('adventure.tooltips.democracy_toggle'),
-    "aria-label": t('adventure.tooltips.democracy_toggle'),
+    title: sessionData?.democracy?.isActive ? studentAiAllowed ? 'Class Vote is ON — click to switch to Individual AI Adventure' : 'Class Vote is ON by default while Student AI is off' : t('adventure.tooltips.democracy_toggle') || 'Turn on Class Vote (Democracy Mode)',
+    "aria-label": t('adventure.tooltips.democracy_toggle') || 'Toggle Class Vote (Democracy Mode)',
     "aria-pressed": !!sessionData?.democracy?.isActive
   }, sessionData?.democracy?.isActive ? /*#__PURE__*/React.createElement(Users, {
     size: 14,
@@ -4568,8 +4928,8 @@ function AdventureView(props) {
     size: 14,
     "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("span", {
-    className: "hidden xl:inline"
-  }, sessionData?.democracy?.isActive ? t('adventure.democracy_on') : t('adventure.democracy_off'))), !isZenMode && /*#__PURE__*/React.createElement("button", {
+    className: "hidden sm:inline"
+  }, sessionData?.democracy?.isActive ? t('adventure.democracy_on') || 'Class Vote ON' : t('adventure.democracy_off') || 'Class Vote OFF')), !isZenMode && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": t('adventure.maximize_tooltip'),
     onClick: handleSetIsZenModeToTrue,
@@ -4894,7 +5254,7 @@ function AdventureView(props) {
     className: "mb-3 text-xs text-[var(--av-muted)]"
   }, adventureState.loadingStage && /*#__PURE__*/React.createElement("span", null, adventureState.loadingStage, " "), adventureSettingsText(t, 'illustration_loading', 'Creating an illustration. You can start reading now.')) : null, /*#__PURE__*/React.createElement("div", {
     "data-adventure-prose": true,
-    className: "prose prose-sm text-[var(--av-ink)] font-medium font-serif text-base leading-relaxed max-w-[68ch] mx-auto [overflow-wrap:anywhere]"
+    className: "prose prose-sm text-[var(--av-ink)] font-medium font-serif text-base leading-relaxed max-w-[68ch] mx-auto [overflow-wrap:break-word] [word-break:normal] [hyphens:none]"
   }, /*#__PURE__*/React.createElement("div", {
     className: "space-y-4",
     onPointerEnter: () => {
@@ -5217,7 +5577,7 @@ function AdventureView(props) {
     className: "text-sm",
     "aria-hidden": "true"
   }, resource.icon || '📊'), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-col leading-relaxed min-w-0 [overflow-wrap:anywhere]"
+    className: "flex flex-col leading-relaxed min-w-0 [overflow-wrap:break-word] [word-break:normal] [hyphens:none]"
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-amber-100"
   }, resource.name), /*#__PURE__*/React.createElement("span", {
@@ -5365,7 +5725,7 @@ function AdventureView(props) {
         "aria-hidden": "true",
         className: "w-7 h-7 shrink-0 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[var(--av-accent)] flex items-center justify-center text-xs font-bold"
       }, idx + 1), /*#__PURE__*/React.createElement("span", {
-        className: 'min-w-0 pt-0.5 [overflow-wrap:anywhere]' + (isEliminated ? ' line-through opacity-50' : '')
+        className: 'min-w-0 pt-0.5 [overflow-wrap:break-word] [word-break:normal] [hyphens:none]' + (isEliminated ? ' line-through opacity-50' : '')
       }, bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? '')))), renderAdventureChoiceEliminate(idx), renderAdventureChoiceListen(opt, idx)), renderAdventureChoiceStatus(isDemocracy, isMyVote, voteCount, percent, isReadingThisOption));
     });
   })()))) : /*#__PURE__*/React.createElement("div", {
@@ -5596,7 +5956,7 @@ function AdventureView(props) {
         size: 14,
         "aria-hidden": "true"
       }) : idx + 1), /*#__PURE__*/React.createElement("span", {
-        className: 'min-w-0 pt-0.5 [overflow-wrap:anywhere]' + (isEliminated ? ' line-through opacity-50' : '')
+        className: 'min-w-0 pt-0.5 [overflow-wrap:break-word] [word-break:normal] [hyphens:none]' + (isEliminated ? ' line-through opacity-50' : '')
       }, bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? '')))), renderAdventureChoiceEliminate(idx), renderAdventureChoiceListen(opt, idx)), renderAdventureChoiceStatus(isDemocracy, isMyVote, voteCount, percent, isReadingThisOption));
     });
   })()) : !isTeacherMode && activeSessionCode ? /*#__PURE__*/React.createElement("div", {
@@ -5718,6 +6078,93 @@ function AdventureView(props) {
     "aria-hidden": "true"
   }), " ", t('adventure.use_item') || 'Use Item')))))));
 }
+
+// Pure deterministic Instant-Runoff Voting (IRV) / Single-Vote tally helper.
+// Each ballot is an array of 0-based option indices in preference order (e.g. [2, 0, 1]).
+function _advTallyRankedChoiceIRV(options, rawBallots) {
+  var list = Array.isArray(options) ? options : [];
+  var n = list.length;
+  var ballots = (Array.isArray(rawBallots) ? rawBallots : []).map(function (b) {
+    var arr = Array.isArray(b) ? b : b && Array.isArray(b.ranking) ? b.ranking : [];
+    var seen = new Set();
+    return arr.map(Number).filter(function (idx) {
+      if (!Number.isInteger(idx) || idx < 0 || idx >= n || seen.has(idx)) return false;
+      seen.add(idx);
+      return true;
+    });
+  }).filter(function (arr) {
+    return arr.length > 0;
+  });
+  var firstChoiceCounts = Array(n).fill(0);
+  ballots.forEach(function (arr) {
+    firstChoiceCounts[arr[0]] += 1;
+  });
+  if (!n || !ballots.length) {
+    return {
+      winnerIndex: -1,
+      winnerText: '',
+      rounds: [],
+      totalBallots: 0,
+      firstChoiceCounts: firstChoiceCounts
+    };
+  }
+  var active = new Set();
+  for (var i = 0; i < n; i++) active.add(i);
+  var rounds = [];
+  var winnerIndex = -1;
+  while (active.size > 0) {
+    var counts = {};
+    active.forEach(function (idx) {
+      counts[idx] = 0;
+    });
+    var activeBallots = 0;
+    ballots.forEach(function (arr) {
+      var pick = arr.find(function (idx) {
+        return active.has(idx);
+      });
+      if (pick !== undefined) {
+        counts[pick] += 1;
+        activeBallots += 1;
+      }
+    });
+    rounds.push({
+      counts: Object.assign({}, counts),
+      activeBallots: activeBallots
+    });
+    if (activeBallots === 0) break;
+    var entries = Array.from(active).map(function (idx) {
+      return {
+        idx: idx,
+        count: counts[idx]
+      };
+    });
+    entries.sort(function (a, b) {
+      return b.count - a.count || a.idx - b.idx;
+    });
+    if (entries[0].count > activeBallots / 2 || active.size === 1) {
+      winnerIndex = entries[0].idx;
+      break;
+    }
+    var minCount = entries[entries.length - 1].count;
+    var toEliminate = entries.filter(function (e) {
+      return e.count === minCount;
+    });
+    if (toEliminate.length === active.size) {
+      winnerIndex = entries[0].idx;
+      break;
+    }
+    // Eliminate lowest candidate (deterministic tie-break: highest index)
+    active.delete(toEliminate[toEliminate.length - 1].idx);
+  }
+  return {
+    winnerIndex: winnerIndex,
+    winnerText: winnerIndex >= 0 ? String(list[winnerIndex] || '') : '',
+    rounds: rounds,
+    totalBallots: ballots.length,
+    firstChoiceCounts: firstChoiceCounts
+  };
+}
+AdventureView.tallyRankedChoiceIRV = _advTallyRankedChoiceIRV;
 
 // Offline Adventure (2026-11-04): a teacher-reviewed branching story students
 // play with no AI. Stored as a history item { type: 'adventure', data: { offlineStory,

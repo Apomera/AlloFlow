@@ -20,6 +20,10 @@
   var startedAt = 0;
   var itemStartedAt = 0;
   var timerId = null;
+  var timerRunning = false;
+  var timerAccumMs = 0;
+  var timerRunFrom = 0;
+  var autoPlayVoice = true;
   var currentMode = 'adult';
   var lastFiles = null;
   var lastSummary = null;
@@ -263,29 +267,77 @@
     if ($('sc-animal')) $('sc-animal').value = '';
   }
 
-  function stopTimer() {
-    if (timerId) { window.clearInterval(timerId); timerId = null; }
+  function currentTimerMs() {
+    if (timerRunning) return timerAccumMs + Math.max(0, Date.now() - timerRunFrom);
+    return timerAccumMs;
   }
 
-  function startTimer() {
-    stopTimer();
+  function renderTimerDisplay() {
+    var out = $('sc-timer');
+    var toggleBtn = $('sc-timer-toggle');
+    var resetBtn = $('sc-timer-reset');
+    var autoBtn = $('sc-autoplay');
+    var isAdult = currentMode === 'adult';
+    if (out) out.hidden = !isAdult;
+    if (toggleBtn) toggleBtn.hidden = !isAdult;
+    if (resetBtn) resetBtn.hidden = !isAdult;
+    if (autoBtn) autoBtn.hidden = !isAdult;
+    if (!isAdult) return;
+    var s = currentTimerMs() / 1000;
+    if (out) {
+      if (timerRunning) {
+        out.textContent = s.toFixed(1) + ' s' + (s >= 2.5 ? ' (2.5+ s)' : '');
+      } else if (speechPlaying) {
+        out.textContent = '0.0 s \u00b7 Listening\u2026';
+      } else if (timerAccumMs > 0) {
+        out.textContent = s.toFixed(1) + ' s' + (s >= 2.5 ? ' (2.5+ s)' : '') + ' \u00b7 Paused';
+      } else {
+        out.textContent = '0.0 s \u00b7 Ready';
+      }
+    }
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-pressed', timerRunning ? 'true' : 'false');
+      toggleBtn.textContent = timerRunning ? 'Stop timer (T)' : (timerAccumMs > 0 ? 'Resume timer (T)' : 'Start timer (T)');
+    }
+    if (autoBtn) {
+      autoBtn.setAttribute('aria-pressed', autoPlayVoice ? 'true' : 'false');
+      autoBtn.textContent = autoPlayVoice ? 'Auto-play voice: On' : 'Auto-play voice: Off';
+    }
+  }
+
+  function stopTimer() {
+    if (timerId) { window.clearInterval(timerId); timerId = null; }
+    if (timerRunning) {
+      timerAccumMs += Math.max(0, Date.now() - timerRunFrom);
+      timerRunning = false;
+      timerRunFrom = 0;
+    }
+    renderTimerDisplay();
+  }
+
+  function beginTimer(resetFirst) {
+    if (currentMode !== 'adult') return;
+    if (timerId) { window.clearInterval(timerId); timerId = null; }
+    if (resetFirst) timerAccumMs = 0;
+    timerRunFrom = Date.now();
+    timerRunning = true;
+    if (resetFirst || !itemStartedAt) itemStartedAt = timerRunFrom;
+    renderTimerDisplay();
+    timerId = window.setInterval(renderTimerDisplay, 100);
+  }
+
+  function resetTimerForItem() {
+    if (timerId) { window.clearInterval(timerId); timerId = null; }
+    timerRunning = false;
+    timerAccumMs = 0;
+    timerRunFrom = 0;
     itemStartedAt = Date.now();
     itemShownAt = itemStartedAt;
     firstEndAt = 0;
     itemReplays = 0;
     itemChoiceListens = 0;
     speechPlaying = false;
-    var out = $('sc-timer');
-    if (currentMode === 'student') {
-      if (out) out.hidden = true;
-      return;
-    }
-    if (out) { out.hidden = false; out.textContent = '0.0 s'; }
-    timerId = window.setInterval(function () {
-      if (!out) return;
-      var s = (Date.now() - itemStartedAt) / 1000;
-      out.textContent = s.toFixed(1) + ' s' + (s >= 2.5 ? ' (2.5+ s)' : '');
-    }, 100);
+    renderTimerDisplay();
   }
 
   // 2026-11-29: a student who can read answered these listening items from the printed prompt ('Say "cowboy" without
@@ -319,6 +371,7 @@
       $('sc-run-note').textContent = why + ' An adult reads the prompt aloud.';
     }
     showWords();
+    renderTimerDisplay();
   }
 
   function quiet() {
@@ -344,12 +397,20 @@
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
     var my = spk;
     var student = currentMode === 'student';
+    if (!student) {
+      if (timerId) { window.clearInterval(timerId); timerId = null; }
+      timerRunning = false;
+      timerAccumMs = 0;
+      timerRunFrom = 0;
+    }
     speechPlaying = true;
+    renderTimerDisplay();
     player.play(steps, {
       end: function () {
         if (my !== spk) return;
         speechPlaying = false;
-        if (student && !firstEndAt) { firstEndAt = Date.now(); itemStartedAt = firstEndAt; }
+        if (!firstEndAt) { firstEndAt = Date.now(); itemStartedAt = firstEndAt; }
+        if (!student) beginTimer(true);
       },
       fail: function () {
         if (my !== spk) return;
@@ -381,6 +442,12 @@
     quiet();
     var my = spk;
     var student = currentMode === 'student';
+    if (!student) {
+      if (timerId) { window.clearInterval(timerId); timerId = null; }
+      timerRunning = false;
+      timerAccumMs = 0;
+      timerRunFrom = 0;
+    }
     try {
       if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
         cannotSay('This browser has no device voice.');
@@ -408,7 +475,8 @@
         if (my !== spk) return;
         if (heardTimer) { window.clearTimeout(heardTimer); heardTimer = null; }
         speechPlaying = false;
-        if (student && !firstEndAt) { firstEndAt = Date.now(); itemStartedAt = firstEndAt; }
+        if (!firstEndAt) { firstEndAt = Date.now(); itemStartedAt = firstEndAt; }
+        if (!student) beginTimer(true);
       };
       u.onerror = function (ev) {
         // A prompt cut off by the next one (or by the end of the check) is not a failure.
@@ -418,6 +486,7 @@
       };
       heardTimer = window.setTimeout(function () { heardTimer = null; if (my === spk) cannotSay('The device voice did not start.'); }, 4000);
       speechPlaying = true;
+      renderTimerDisplay();
       window.speechSynthesis.speak(u);
     } catch (_) {
       cannotSay('The device voice could not say the prompt.');
@@ -507,8 +576,8 @@
         studentBox.appendChild(pair);
       });
     }
-    startTimer();
-    if (currentMode === 'student') sayPrompt(cur.item.prompt);
+    resetTimerForItem();
+    if (currentMode === 'student' || (currentMode === 'adult' && autoPlayVoice)) sayPrompt(cur.item.prompt);
   }
 
   function statusLabel(st) {
@@ -646,6 +715,7 @@
           form: assignedForm,
           startLevel: startLevel,
           mode: mode,
+          autoPlayVoice: $('sc-autoplay-setup') ? !!$('sc-autoplay-setup').checked : autoPlayVoice,
           homeLang: homeLang,
           studentCode: studentCode,
           qrPublicKey: qrPub,
@@ -698,6 +768,14 @@
     if (cfg.mode === 'student' || cfg.mode === 'adult') {
       var radio = document.querySelector('input[name="sc-mode"][value="' + cfg.mode + '"]');
       if (radio) radio.checked = true;
+    }
+    if (typeof cfg.autoPlayVoice === 'boolean') {
+      autoPlayVoice = cfg.autoPlayVoice;
+      if ($('sc-autoplay-setup')) $('sc-autoplay-setup').checked = autoPlayVoice;
+    }
+    if ($('sc-autoplay-setup-wrap')) {
+      var mRadio = document.querySelector('input[name="sc-mode"]:checked');
+      $('sc-autoplay-setup-wrap').hidden = !!(mRadio && mRadio.value === 'student');
     }
     if (cfg.homeLang !== undefined && $('sc-lang')) {
       $('sc-lang').value = String(cfg.homeLang || '');
@@ -775,9 +853,21 @@
     ['sc-form', 'sc-start', 'sc-station-mode'].forEach(function (id) {
       if ($(id)) $(id).addEventListener('change', function () { syncReadinessBar(); });
     });
+    function syncSetupAutoplayVisibility() {
+      var modeRadio = document.querySelector('input[name="sc-mode"]:checked');
+      var isStudent = !!(modeRadio && modeRadio.value === 'student');
+      if ($('sc-autoplay-setup-wrap')) $('sc-autoplay-setup-wrap').hidden = isStudent;
+    }
     Array.prototype.forEach.call(document.querySelectorAll('input[name="sc-mode"]'), function (r) {
-      r.addEventListener('change', function () { syncReadinessBar(); });
+      r.addEventListener('change', function () { syncSetupAutoplayVisibility(); syncReadinessBar(); });
     });
+    if ($('sc-autoplay-setup')) {
+      autoPlayVoice = !!$('sc-autoplay-setup').checked;
+      $('sc-autoplay-setup').addEventListener('change', function () {
+        autoPlayVoice = !!$('sc-autoplay-setup').checked;
+      });
+    }
+    syncSetupAutoplayVisibility();
     if ($('sc-lang')) {
       $('sc-lang').addEventListener('change', function () {
         biOn = true;
@@ -805,6 +895,7 @@
       var start = Number(($('sc-start') && $('sc-start').value) || 3);
       var modeEl = document.querySelector('input[name="sc-mode"]:checked');
       currentMode = modeEl ? modeEl.value : 'adult';
+      if ($('sc-autoplay-setup')) autoPlayVoice = !!$('sc-autoplay-setup').checked;
       replays = 0;
       audioFailures = 0;
       voiceFallbacks = 0;
@@ -838,6 +929,7 @@
           form: form,
           startLevel: start,
           mode: mode,
+          autoPlayVoice: $('sc-autoplay-setup') ? !!$('sc-autoplay-setup').checked : autoPlayVoice,
           homeLang: homeLang,
           studentCode: selectedCodeName(),
           qrPublicKey: qrPub,
@@ -857,19 +949,61 @@
       var cur = engine && engine.currentItem();
       if (cur) { replays++; itemReplays++; sayPrompt(cur.item.prompt); }
     });
+    if ($('sc-autoplay')) {
+      $('sc-autoplay').addEventListener('click', function () {
+        if (currentMode !== 'adult') return;
+        autoPlayVoice = !autoPlayVoice;
+        if ($('sc-autoplay-setup')) $('sc-autoplay-setup').checked = autoPlayVoice;
+        if (!autoPlayVoice && speechPlaying) {
+          quiet();
+          try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+          speechPlaying = false;
+        } else if (autoPlayVoice && engine && !timerRunning && timerAccumMs === 0 && !speechPlaying) {
+          var cur = engine.currentItem();
+          if (cur) { sayPrompt(cur.item.prompt); return; }
+        }
+        renderTimerDisplay();
+      });
+    }
+    if ($('sc-timer-toggle')) {
+      $('sc-timer-toggle').addEventListener('click', function () {
+        if (!engine || currentMode !== 'adult') return;
+        if (timerRunning) {
+          stopTimer();
+          return;
+        }
+        if (speechPlaying) {
+          quiet();
+          try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+          speechPlaying = false;
+        }
+        beginTimer(false);
+      });
+    }
+    if ($('sc-timer-reset')) {
+      $('sc-timer-reset').addEventListener('click', function () {
+        if (!engine || currentMode !== 'adult') return;
+        if (speechPlaying) {
+          quiet();
+          try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+          speechPlaying = false;
+        }
+        beginTimer(true);
+      });
+    }
     $('sc-btn-quick').addEventListener('click', function () {
       if (!engine) return;
-      engine.record(withItemLog({ correct: true, automatic: true, ms: Date.now() - itemStartedAt }));
+      engine.record(withItemLog({ correct: true, automatic: true, ms: currentTimerMs() }));
       renderItem();
     });
     $('sc-btn-slow').addEventListener('click', function () {
       if (!engine) return;
-      engine.record(withItemLog({ correct: true, automatic: false, ms: Date.now() - itemStartedAt }));
+      engine.record(withItemLog({ correct: true, automatic: false, ms: currentTimerMs() }));
       renderItem();
     });
     $('sc-btn-missed').addEventListener('click', function () {
       if (!engine) return;
-      engine.record(withItemLog({ correct: false, automatic: false, ms: Date.now() - itemStartedAt }));
+      engine.record(withItemLog({ correct: false, automatic: false, ms: currentTimerMs() }));
       renderItem();
     });
     if ($('sc-undo')) {
@@ -958,6 +1092,7 @@
         return;
       }
       if (currentMode === 'adult') {
+        if (ev.key === 't' || ev.key === 'T') { ev.preventDefault(); if ($('sc-timer-toggle')) $('sc-timer-toggle').click(); return; }
         if (ev.key === '1' || ev.key === 'q' || ev.key === 'Q') { ev.preventDefault(); $('sc-btn-quick').click(); return; }
         if (ev.key === '2' || ev.key === 's' || ev.key === 'S') { ev.preventDefault(); $('sc-btn-slow').click(); return; }
         if (ev.key === '3' || ev.key === 'm' || ev.key === 'M') { ev.preventDefault(); $('sc-btn-missed').click(); return; }
@@ -981,6 +1116,9 @@
         if ($('sc-station-mode')) $('sc-station-mode').checked = false;
         var adultRadio = document.querySelector('input[name="sc-mode"][value="adult"]');
         if (adultRadio) adultRadio.checked = true;
+        autoPlayVoice = true;
+        if ($('sc-autoplay-setup')) $('sc-autoplay-setup').checked = true;
+        syncSetupAutoplayVisibility();
         syncBiUi();
         showScreen('sc-setup');
         if ($('forget-said')) $('forget-said').textContent = 'Page choices reset.';
@@ -995,7 +1133,7 @@
       lines.push('Sound Skills Check \u2014 Examiner Directions (Form ' + formVal + ', starting Level ' + startVal + ')');
       lines.push('Mode: ' + (modeVal === 'student'
         ? 'Student self-tap mode (choices 1 to 4, press R to repeat audio)'
-        : 'Adult-led oral mode (Quick < 2.5 s [1], Slow 2.5+ s [2], Missed [3], R repeat, Z undo)'));
+        : 'Adult-led oral mode (Quick < 2.5 s [1], Slow 2.5+ s [2], Missed [3], T start/stop timer, R repeat, Z undo)'));
       lines.push('Say to student: "We are going to play a listening game with word sounds. Listen carefully and tell me what you hear. Take your time."');
       lines.push('Scoring guide: Tap Quick (< 2.5 s) for automatic mastery, Slow (2.5+ s) for accurate effortful responses, or Missed. Press R to repeat a prompt.');
       var biPack = currentBiPack();

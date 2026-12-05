@@ -3223,7 +3223,7 @@ const hasMinimumContent = (type, data) => {
         case 'note-taking': {
             const template = data && data.templateType;
             if (template === 'cornell-notes') return some(['cues'], ['text', 'question', 'cue']);
-            if (template === 'guided-notes') return some(['blanks'], ['text', 'answer', 'sentence']);
+            if (template === 'guided-notes') return some(['blanks'], ['text', 'answer', 'sentence', 'before']);
             if (template === 'q-and-a') return some(['pairs'], ['question', 'answer', 'text']);
             if (template === 'double-entry') return some(['entries'], ['quote']);
             if (template === 'lab-report') return !!_minContentText(data.question) || some(['materials'], ['text']);
@@ -3242,6 +3242,14 @@ const hasMinimumContent = (type, data) => {
                 return false;
             };
             return ['title', 'essentialQuestion', 'hook', 'directInstruction', 'guidedPractice', 'independentPractice', 'closure', 'objectives', 'materialsNeeded', 'successCriteria', 'extensions'].some(k => _lpHasText(data[k]));
+        }
+        case 'brainstorm': {
+            const list = _minContentList(data, ['activities', 'ideas', 'items']);
+            return list.some(item => item && typeof item === 'object' && (
+                ['title', 'description', 'openingQuestion', 'homeGroupTask', 'connection', 'facilitationNotes', 'synthesisOrganizer'].some(k => !!_minContentText(item[k]))
+                || (Array.isArray(item.questionSets) && item.questionSets.some(s => s && Array.isArray(s.questions) && s.questions.some(q => !!_minContentText(q))))
+                || (Array.isArray(item.chunks) && item.chunks.some(c => c && (!!_minContentText(c.label) || !!_minContentText(c.expertPacket))))
+            ));
         }
         default: return true;
     }
@@ -3449,7 +3457,7 @@ const GLOSSARY_IN_TEXT_RULES = 'Choose ONLY words that actually appear in the so
 // Tools whose prompts can start from a topic instead of source material (seed start).
 const SEED_START_TYPES = ['anchor-chart', 'concept-sort', 'persona', 'timeline', 'quiz', 'faq', 'sentence-frames', 'lesson-plan', 'adventure', 'outline', 'memory-aid', 'image', 'brainstorm', 'applied-challenge', 'note-taking'];
 // Tools whose editors can fill an empty resource by hand (Start blank, no AI call).
-const BLANK_START_TYPES = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan'];
+const BLANK_START_TYPES = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm'];
 const blankResourceContent = (type, options = {}) => {
     if (type === 'quiz') return { questions: [], reflections: [] };
     if (type === 'glossary') return [];
@@ -3471,6 +3479,9 @@ const blankResourceContent = (type, options = {}) => {
         }
         if (templateType === 'q-and-a') {
             return { templateType: 'q-and-a', title: '', pairs: [], connections: '', lessonRef };
+        }
+        if (templateType === 'guided-notes') {
+            return { templateType: 'guided-notes', title: '', blanks: [], notesExtra: '', lessonRef };
         }
         return { templateType: 'cornell-notes', title: '', cues: [], notes: [], summary: '', connections: '', lessonRef };
     }
@@ -3499,6 +3510,7 @@ const blankResourceContent = (type, options = {}) => {
             extensions: [],
         };
     }
+    if (type === 'brainstorm') return [];
     return null;
 };
 function _wordListError(message, response) {

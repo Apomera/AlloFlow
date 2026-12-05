@@ -185,6 +185,202 @@ function mathAuditWork(problems, studentAnswers, checkResults, hintData, resourc
   };
 }
 
+function _mathExportPalette(themeKey) {
+  var palettes = {
+    'default': {
+      scheme: 'light', bg: '#ffffff', text: '#0f172a', h1: '#1e1b4b', h2: '#1e293b',
+      muted: '#475569', accent: '#4338ca', border: '#cbd5e1', footerBorder: '#e2e8f0',
+      cardBg: '#ffffff', overrideBg: '#ecfdf5', overrideBorder: '#059669',
+      badgeBg: '#f1f5f9', badgeText: '#334155', badgeBorder: '#cbd5e1',
+      okBg: '#dcfce7', okText: '#166534', okBorder: '#86efac',
+      partialBg: '#fef3c7', partialText: '#92400e', partialBorder: '#fcd34d',
+      badBg: '#fee2e2', badText: '#991b1b', badBorder: '#fca5a5',
+      metaBg: '#eef2ff', metaText: '#3730a3', metaBorder: '#c7d2fe',
+      workBg: '#f8fafc', workBorder: '#4f46e5',
+      fbBg: '#fffbeb', fbText: '#334155', fbBorder: '#fde68a',
+      keyBg: '#f0fdf4', keyText: '#065f46', keyBorder: '#bbf7d0'
+    },
+    warm: {
+      scheme: 'light', bg: '#fdf6e7', text: '#241b12', h1: '#312e81', h2: '#241b12',
+      muted: '#4b3b2c', accent: '#3730a3', border: '#d4c3a3', footerBorder: '#d4c3a3',
+      cardBg: '#fffaf0', overrideBg: '#eef6ee', overrideBorder: '#15803d',
+      badgeBg: '#f5ead6', badgeText: '#241b12', badgeBorder: '#c9b38f',
+      okBg: '#e2f4e7', okText: '#14532d', okBorder: '#86c89a',
+      partialBg: '#faecc8', partialText: '#78350f', partialBorder: '#d4a74a',
+      badBg: '#fae0e0', badText: '#7f1d1d', badBorder: '#d99898',
+      metaBg: '#ece8f8', metaText: '#312e81', metaBorder: '#b8b0de',
+      workBg: '#f5ead6', workBorder: '#3730a3',
+      fbBg: '#f9efd4', fbText: '#3b2608', fbBorder: '#d4b46a',
+      keyBg: '#e6f4ea', keyText: '#14532d', keyBorder: '#86c89a'
+    },
+    sepia: {
+      scheme: 'light', bg: '#f5ecd9', text: '#2a2016', h1: '#2e2214', h2: '#2a2016',
+      muted: '#4a3a28', accent: '#4338ca', border: '#cab798', footerBorder: '#cab798',
+      cardBg: '#faf3e3', overrideBg: '#e8f2e6', overrideBorder: '#166534',
+      badgeBg: '#ede0c7', badgeText: '#2a2016', badgeBorder: '#bfa986',
+      okBg: '#dfefe0', okText: '#14532d', okBorder: '#7ab88a',
+      partialBg: '#f5e4bc', partialText: '#78350f', partialBorder: '#c89b44',
+      badBg: '#f5dada', badText: '#7f1d1d', badBorder: '#cf8e8e',
+      metaBg: '#e8e4f0', metaText: '#312e81', metaBorder: '#aea7ce',
+      workBg: '#ede0c7', workBorder: '#4338ca',
+      fbBg: '#f2e4c2', fbText: '#3a270b', fbBorder: '#c8a560',
+      keyBg: '#e2f0e3', keyText: '#14532d', keyBorder: '#7ab88a'
+    },
+    blue: {
+      scheme: 'light', bg: '#ebf4ff', text: '#0c1c30', h1: '#1e3a8a', h2: '#0f2744',
+      muted: '#334e6e', accent: '#1d4ed8', border: '#b3cdec', footerBorder: '#b3cdec',
+      cardBg: '#f5f9ff', overrideBg: '#e4f7ef', overrideBorder: '#047857',
+      badgeBg: '#dceafb', badgeText: '#0f2744', badgeBorder: '#9ec0e6',
+      okBg: '#d8f3e5', okText: '#14532d', okBorder: '#74c69d',
+      partialBg: '#f8ecc9', partialText: '#78350f', partialBorder: '#d6ae55',
+      badBg: '#fadcdc', badText: '#7f1d1d', badBorder: '#dc9393',
+      metaBg: '#dde8fc', metaText: '#1e3a8a', metaBorder: '#9bb8ef',
+      workBg: '#e1eefa', workBorder: '#1d4ed8',
+      fbBg: '#f7eed2', fbText: '#3b2608', fbBorder: '#d4b36a',
+      keyBg: '#ddf3e8', keyText: '#065f46', keyBorder: '#7cc7a2'
+    },
+    green: {
+      scheme: 'light', bg: '#ebf6ee', text: '#0f2618', h1: '#14532d', h2: '#143822',
+      muted: '#31523d', accent: '#15803d', border: '#b2d4bc', footerBorder: '#b2d4bc',
+      cardBg: '#f4fbf6', overrideBg: '#def3e5', overrideBorder: '#15803d',
+      badgeBg: '#dceee2', badgeText: '#143822', badgeBorder: '#9cc4a8',
+      okBg: '#d4f0dc', okText: '#14532d', okBorder: '#6ebe88',
+      partialBg: '#f6ecc7', partialText: '#78350f', partialBorder: '#cfa74e',
+      badBg: '#f8dcdc', badText: '#7f1d1d', badBorder: '#d99393',
+      metaBg: '#e2ecf8', metaText: '#1e3a8a', metaBorder: '#a3bde0',
+      workBg: '#e1f1e6', workBorder: '#15803d',
+      fbBg: '#f5edd0', fbText: '#3b2608', fbBorder: '#ccb068',
+      keyBg: '#d9f0e0', keyText: '#14532d', keyBorder: '#78c08e'
+    },
+    rose: {
+      scheme: 'light', bg: '#fdf1f3', text: '#2b121a', h1: '#881337', h2: '#4c1125',
+      muted: '#5e3040', accent: '#be123c', border: '#e5bcc6', footerBorder: '#e5bcc6',
+      cardBg: '#fff7f8', overrideBg: '#e8f5ee', overrideBorder: '#15803d',
+      badgeBg: '#f6e1e6', badgeText: '#4c1125', badgeBorder: '#d9a6b3',
+      okBg: '#def3e6', okText: '#14532d', okBorder: '#7ac294',
+      partialBg: '#f9ecd0', partialText: '#78350f', partialBorder: '#d6ae55',
+      badBg: '#fad8de', badText: '#881337', badBorder: '#dd94a2',
+      metaBg: '#efe5f8', metaText: '#4c1d95', metaBorder: '#c2ace0',
+      workBg: '#f7e5ea', workBorder: '#be123c',
+      fbBg: '#f9efd5', fbText: '#3b2608', fbBorder: '#d4b46a',
+      keyBg: '#e2f4ea', keyText: '#065f46', keyBorder: '#82c59d'
+    },
+    dyslexia: {
+      scheme: 'light', bg: '#faf6dc', text: '#1c1b12', h1: '#1e1b4b', h2: '#1c1b12',
+      muted: '#454229', accent: '#3730a3', border: '#d2ca98', footerBorder: '#d2ca98',
+      cardBg: '#fdfbe9', overrideBg: '#e7f4e8', overrideBorder: '#15803d',
+      badgeBg: '#f0e9c2', badgeText: '#1c1b12', badgeBorder: '#c4ba80',
+      okBg: '#dff2e1', okText: '#14532d', okBorder: '#78bf86',
+      partialBg: '#f7e6b7', partialText: '#713f12', partialBorder: '#cca040',
+      badBg: '#f8dbdb', badText: '#7f1d1d', badBorder: '#d89090',
+      metaBg: '#ebe8f5', metaText: '#312e81', metaBorder: '#b2acd6',
+      workBg: '#f2ecc8', workBorder: '#3730a3',
+      fbBg: '#f6ebc0', fbText: '#3a270b', fbBorder: '#c9aa5c',
+      keyBg: '#e3f3e5', keyText: '#14532d', keyBorder: '#7ec28b'
+    },
+    dim: {
+      scheme: 'light', bg: '#cfd5dc', text: '#111827', h1: '#1e1b4b', h2: '#111827',
+      muted: '#26303d', accent: '#312e81', border: '#8c96a4', footerBorder: '#8c96a4',
+      cardBg: '#dce1e7', overrideBg: '#cde6d8', overrideBorder: '#14532d',
+      badgeBg: '#e4e8ed', badgeText: '#111827', badgeBorder: '#7d8796',
+      okBg: '#cae6d5', okText: '#0f3d21', okBorder: '#5ca377',
+      partialBg: '#ebe0be', partialText: '#5c2808', partialBorder: '#b08938',
+      badBg: '#ebd0d0', badText: '#6e1414', badBorder: '#b87676',
+      metaBg: '#d8dff0', metaText: '#1e1b4b', metaBorder: '#8c9ac4',
+      workBg: '#e4e8ed', workBorder: '#312e81',
+      fbBg: '#eae0c4', fbText: '#2c1d06', fbBorder: '#a88c48',
+      keyBg: '#cce6d8', keyText: '#0f3d21', keyBorder: '#5ca377'
+    },
+    dark: {
+      scheme: 'dark', bg: '#0f172a', text: '#f1f5f9', h1: '#e0e7ff', h2: '#f8fafc',
+      muted: '#cbd5e1', accent: '#818cf8', border: '#334155', footerBorder: '#334155',
+      cardBg: '#1e293b', overrideBg: '#064e3b', overrideBorder: '#34d399',
+      badgeBg: '#334155', badgeText: '#f1f5f9', badgeBorder: '#475569',
+      okBg: '#064e3b', okText: '#a7f3d0', okBorder: '#34d399',
+      partialBg: '#451a03', partialText: '#fde68a', partialBorder: '#f59e0b',
+      badBg: '#450a0a', badText: '#fecaca', badBorder: '#f87171',
+      metaBg: '#1e1b4b', metaText: '#c7d2fe', metaBorder: '#6366f1',
+      workBg: '#0f172a', workBorder: '#818cf8',
+      fbBg: '#422006', fbText: '#fef3c7', fbBorder: '#d97706',
+      keyBg: '#052e16', keyText: '#bbf7d0', keyBorder: '#22c55e'
+    },
+    highContrast: {
+      scheme: 'dark', bg: '#000000', text: '#ffffff', h1: '#ffff00', h2: '#ffff00',
+      muted: '#ffffff', accent: '#ffff00', border: '#ffffff', footerBorder: '#ffffff',
+      cardBg: '#000000', overrideBg: '#000000', overrideBorder: '#ffff00',
+      badgeBg: '#000000', badgeText: '#ffff00', badgeBorder: '#ffff00',
+      okBg: '#000000', okText: '#00ff88', okBorder: '#00ff88',
+      partialBg: '#000000', partialText: '#ffff00', partialBorder: '#ffff00',
+      badBg: '#000000', badText: '#ff8080', badBorder: '#ff8080',
+      metaBg: '#000000', metaText: '#00ffff', metaBorder: '#00ffff',
+      workBg: '#000000', workBorder: '#ffff00',
+      fbBg: '#000000', fbText: '#ffff00', fbBorder: '#ffff00',
+      keyBg: '#000000', keyText: '#00ff88', keyBorder: '#00ff88'
+    }
+  };
+  var key = typeof themeKey === 'string' && Object.prototype.hasOwnProperty.call(palettes, themeKey) ? themeKey : 'default';
+  return palettes[key];
+}
+
+function _ensureMathViewA11yCss() {
+  try {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById('allo-math-view-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-math-view-a11y-css';
+    st.textContent = [
+      '[data-math-view="true"] :is(button,a,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}',
+      '[data-math-view="true"] :is(button,a,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #4338ca;outline-offset:2px}',
+      '@media(prefers-reduced-motion:reduce){[data-math-view="true"] *{animation:none!important;transition:none!important}}',
+      '@media(forced-colors:active){[data-math-view="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-math-view="true"] :is(button,a,input,select,textarea,summary){border-color:ButtonText!important}}',
+      '@media screen{',
+      '/* Reading themes (tinted & dim) */',
+      ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-math-view="true"] :where(div,section,header,article,aside,details,summary,pre,blockquote)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-blue-700"]):not([class*="bg-purple-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]):not([class*="from-blue-700"]):not([data-math-svg-frame="true"]):not(.svg-container){background-color:var(--allo-rt-surface-raised,#fffdf8)!important;background-image:none!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}',
+      ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-math-view="true"] :where([class*="bg-slate-50"],[class*="bg-indigo-50"],[class*="bg-amber-50"],[class*="bg-emerald-50"],[class*="bg-green-50"],[class*="bg-red-50"],[class*="bg-blue-50"],[class*="bg-purple-50"],[class*="bg-green-100"],[class*="bg-amber-100"],[class*="bg-red-100"],[class*="bg-green-200"],[class*="bg-amber-200"],[class*="bg-red-200"]):not(button):not([data-math-svg-frame="true"]):not(.svg-container){background-color:var(--allo-rt-surface-muted,#f5efe2)!important;background-image:none!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}',
+      ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-math-view="true"] :where(h1,h2,h3,h4,p,span,li,label,strong,em,small,code,summary,div):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-blue-700"]):not([data-math-svg-frame="true"]):not(.svg-container){color:var(--allo-rt-fg,#1e293b)!important}',
+      ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-math-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"],[class*="from-blue-700"]),:is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-math-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"],[class*="from-blue-700"]) *{color:#ffffff!important}',
+      ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-math-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]){background-color:var(--allo-rt-control,#fffaf0)!important;background-image:none!important;border-color:var(--allo-rt-border,#94a3b8)!important;color:var(--allo-rt-fg,#1e293b)!important}',
+      ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-math-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]) *{color:var(--allo-rt-fg,#1e293b)!important}',
+      ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-math-view="true"] :is(input,textarea,select){background-color:var(--allo-rt-control,#fffaf0)!important;border-color:var(--allo-rt-border,#64748b)!important;color:var(--allo-rt-fg,#1e293b)!important}',
+      ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-math-view="true"] a{background-color:var(--allo-rt-control,#fffaf0)!important;color:var(--allo-rt-link,#1d4ed8)!important}',
+      /* Dark theme */
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"]{color:#f1f5f9!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where(div,section,header,article,aside,details,summary,pre,blockquote)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]):not([class*="from-blue-700"]):not([data-math-svg-frame="true"]):not(.svg-container){background-color:#1e293b!important;background-image:none!important;border-color:#334155!important;color:#f1f5f9!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where([class*="bg-slate-50"],[class*="bg-indigo-50"],[class*="bg-amber-50"],[class*="bg-emerald-50"],[class*="bg-green-50"],[class*="bg-red-50"],[class*="bg-blue-50"],[class*="bg-purple-50"],[class*="bg-green-100"],[class*="bg-amber-100"],[class*="bg-red-100"],[class*="bg-green-200"],[class*="bg-amber-200"],[class*="bg-red-200"]):not(button):not([data-math-svg-frame="true"]):not(.svg-container){background-color:#0f172a!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where([data-math-svg-frame="true"],.svg-container){background-color:#ffffff!important;border-color:#475569!important;color:#0f172a!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where(h1,h2,h3,h4,p,span,li,label,strong,em,small,code,summary){color:#f1f5f9!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where(.text-indigo-700,.text-indigo-800,.text-blue-700,.text-blue-800,.text-purple-700){color:#c7d2fe!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where(.text-emerald-700,.text-emerald-800,.text-green-700,.text-green-800){color:#a7f3d0!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where(.text-amber-800,.text-amber-900){color:#fde68a!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where(.text-red-700,.text-red-800,.text-red-900){color:#fecaca!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-blue-700"]){background-color:#4338ca!important;background-image:none!important;border-color:#818cf8!important;color:#ffffff!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where([class*="bg-emerald-700"],[class*="from-emerald-700"]){background-color:#047857!important;background-image:none!important;border-color:#34d399!important;color:#ffffff!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"],[class*="from-blue-700"]) *{color:#ffffff!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]){background-color:#1e293b!important;background-image:none!important;border-color:#64748b!important;color:#f1f5f9!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]) *{color:#f1f5f9!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is(input,textarea,select){background-color:#0f172a!important;border-color:#64748b!important;color:#f8fafc!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is(input,textarea)::placeholder{color:#cbd5e1!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :focus-visible{outline:3px solid #93c5fd!important;outline-offset:2px}',
+      /* High contrast theme */
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"]{color:#ffffff!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :where(div,section,header,article,aside,details,summary,pre,blockquote)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]):not([class*="from-blue-700"]):not([data-math-svg-frame="true"]):not(.svg-container){background-color:#000000!important;background-image:none!important;border-color:#ffffff!important;color:#ffffff!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :where([data-math-svg-frame="true"],.svg-container){background-color:#ffffff!important;border:2px solid #ffff00!important;color:#000000!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :where(h1,h2,h3,h4,p,span,li,label,strong,em,small,code,summary){color:#ffffff!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :where(h1,h2,h3,h4,summary){color:#ffff00!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"],[class*="from-blue-700"]){background-color:#ffff00!important;background-image:none!important;border:2px solid #ffff00!important;color:#000000!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :where([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"],[class*="from-blue-700"]) *{color:#000000!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]){background-color:#000000!important;background-image:none!important;border:2px solid #ffff00!important;color:#ffff00!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]) *{color:#ffff00!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :is(input,textarea,select){background-color:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :is(input,textarea)::placeholder{color:#ffff00!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  } catch (_) {}
+}
+_ensureMathViewA11yCss();
+
 function mathBuildPortfolioHtml(opts) {
   var cfg = opts && typeof opts === 'object' ? opts : {};
   var audit = cfg.audit && typeof cfg.audit === 'object'
@@ -195,6 +391,7 @@ function mathBuildPortfolioHtml(opts) {
   var studentName = String(cfg.studentName || '').trim();
   var includeAnswerKey = cfg.includeAnswerKey === true;
   var teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
+  var p = _mathExportPalette(cfg.readingTheme);
   var esc = _mathEscapeHtml;
   var exportedDate = '';
   try { exportedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (_) { exportedDate = ''; }
@@ -224,7 +421,7 @@ function mathBuildPortfolioHtml(opts) {
   return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
     + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">'
     + '<title>Math Portfolio: ' + esc(title) + '</title>'
-    + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #4338ca;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#1e1b4b}h2{font-size:15px;margin:0;color:#1e293b}.meta-row{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.badges{display:flex;flex-wrap:wrap;gap:6px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}.badge.correct{background:#dcfce7;color:#166534;border-color:#86efac}.badge.partial{background:#fef3c7;color:#92400e;border-color:#fcd34d}.badge.incorrect{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.badge.meta{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}.q{margin:0 0 10px;font-size:14px;color:#0f172a}.work{background:#f8fafc;border-left:3px solid #4f46e5;padding:10px 12px;border-radius:6px;font-size:13px}.work-body{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;margin-top:4px}.fb{margin:8px 0 0;font-size:12px;color:#334155;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:7px 10px}.key{margin:8px 0 0;font-size:12px;color:#065f46;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:6px 10px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>'
+    + '<style>:root{color-scheme:' + p.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + p.text + ';line-height:1.6;background:' + p.bg + '}header{border-bottom:3px solid ' + p.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + p.h1 + '}h2{font-size:15px;margin:0;color:' + p.h2 + '}.meta-row{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + p.muted + '}.card{background:' + p.cardBg + ';border:1px solid ' + p.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:' + p.overrideBg + ';border:2px solid ' + p.overrideBorder + '}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.badges{display:flex;flex-wrap:wrap;gap:6px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + p.badgeBg + ';color:' + p.badgeText + ';border:1px solid ' + p.badgeBorder + '}.badge.correct{background:' + p.okBg + ';color:' + p.okText + ';border-color:' + p.okBorder + '}.badge.partial{background:' + p.partialBg + ';color:' + p.partialText + ';border-color:' + p.partialBorder + '}.badge.incorrect{background:' + p.badBg + ';color:' + p.badText + ';border-color:' + p.badBorder + '}.badge.meta{background:' + p.metaBg + ';color:' + p.metaText + ';border-color:' + p.metaBorder + '}.q{margin:0 0 10px;font-size:14px;color:' + p.text + '}.work{background:' + p.workBg + ';border-left:3px solid ' + p.workBorder + ';padding:10px 12px;border-radius:6px;font-size:13px;color:' + p.text + '}.work-body{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;margin-top:4px}.fb{margin:8px 0 0;font-size:12px;color:' + p.fbText + ';background:' + p.fbBg + ';border:1px solid ' + p.fbBorder + ';border-radius:6px;padding:7px 10px}.key{margin:8px 0 0;font-size:12px;color:' + p.keyText + ';background:' + p.keyBg + ';border:1px solid ' + p.keyBorder + ';border-radius:6px;padding:6px 10px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + p.footerBorder + ';font-size:11px;color:' + p.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}h2{color:#1e293b!important}.meta-row,footer{color:#475569!important}.card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border-color:#059669!important}.badge{background:#f1f5f9!important;color:#334155!important;border-color:#cbd5e1!important}.badge.correct{background:#dcfce7!important;color:#166534!important;border-color:#86efac!important}.badge.partial{background:#fef3c7!important;color:#92400e!important;border-color:#fcd34d!important}.badge.incorrect{background:#fee2e2!important;color:#991b1b!important;border-color:#fca5a5!important}.badge.meta{background:#eef2ff!important;color:#3730a3!important;border-color:#c7d2fe!important}.q,.work{color:#0f172a!important}.work{background:#f8fafc!important;border-left-color:#4f46e5!important}.fb{background:#fffbeb!important;color:#334155!important;border-color:#fde68a!important}.key{background:#f0fdf4!important;color:#065f46!important;border-color:#bbf7d0!important}}</style>'
     + '</head><body><header><h1>&#129518; ' + esc(title) + '</h1><div class="meta-row">'
     + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '')
     + (subject ? '<span><strong>Subject:</strong> ' + esc(subject) + '</span>' : '')
@@ -233,10 +430,10 @@ function mathBuildPortfolioHtml(opts) {
     + (audit.avgScore !== null ? '<span><strong>Checked Avg:</strong> ' + audit.avgScore + '% (' + audit.checkedCount + ' checked)</span>' : '')
     + '<span><strong>Hints Used:</strong> ' + audit.totalHintsUsed + '</span>'
     + '<span><strong>UDL Policy:</strong> 0% spelling/language penalty</span>'
-    + '</div></header>'
+    + '</div></header><main>'
     + overrideHtml
     + (problemsHtml || '<p>No math problems included.</p>')
-    + '<footer>Generated by AlloFlow Math Lab &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+    + '</main><footer>Generated by AlloFlow Math Lab &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
 
 function _mathScalarText(value, maxLength = 12000) {
@@ -1512,7 +1709,7 @@ function MathView(props) {
                                                // Inline accessible diagram (step 2): show the parametric scaffold inline +
                                                // screen-readable for supported types; the Open-in-Lab button below stays for full editing.
                                                var _suppSvg = _mathSanitizeInlineSvg(_renderDiagramSvg(problem.manipulativeSupport.tool, problem.manipulativeSupport.state, mathTitle));
-                                               return _suppSvg ? (<div className="mb-2 flex justify-center bg-slate-50 rounded-lg border border-slate-100 p-3 overflow-x-auto" dangerouslySetInnerHTML={{ __html: _suppSvg }} />) : null;
+                                               return _suppSvg ? (<div data-math-svg-frame="true" className="mb-2 flex justify-center bg-slate-50 rounded-lg border border-slate-100 p-3 overflow-x-auto" dangerouslySetInnerHTML={{ __html: _suppSvg }} />) : null;
                                             })()}
                                             {problem.manipulativeSupport && (
                                                <button type="button" disabled={!canOpenStemLab} onClick={() => openMathManipulativeSupport(problem)} className="flex min-h-[44px] items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 font-bold rounded-lg border border-blue-600 hover:bg-blue-100 transition-all motion-reduce:transition-none text-sm mb-2 disabled:cursor-not-allowed disabled:opacity-50">
@@ -1553,22 +1750,16 @@ function MathView(props) {
           </button>
         </div>
         {typeof resourceStudentResponses[problem.__viewKey] === 'string' && resourceStudentResponses[problem.__viewKey] && (
-          <div role="status" aria-live="polite" className={`mt-3 text-sm font-bold ${resourceStudentResponses[problem.__viewKey].startsWith('(Manipulative: CORRECT') ? 'text-green-700' : 'text-red-600'}`}>
+          <div role="status" aria-live="polite" className={`mt-3 text-sm font-bold ${resourceStudentResponses[problem.__viewKey].startsWith('(Manipulative: CORRECT') ? 'text-green-800' : 'text-red-800'}`}>
             {resourceStudentResponses[problem.__viewKey]}
           </div>
         )}
       </div>
     );
   };
+  _ensureMathViewA11yCss();
   return (
                     <div data-math-view="true" className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-2 pb-10" data-help-key="math_panel">
-                        <style>{`
-[data-math-view="true"] :is(button,a,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}
-[data-math-view="true"] :is(button,a,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #4338ca;outline-offset:2px}
-.theme-contrast [data-math-view="true"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){[data-math-view="true"] *{animation:none!important;transition:none!important}}
-@media(forced-colors:active){[data-math-view="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-math-view="true"] :is(button,a,input,select,textarea,summary){border-color:ButtonText!important}}
-`}</style>
                         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{mathAsyncStatus || mathSrAnnouncement}</div>
                         <div className="bg-indigo-50 p-4 sm:p-6 rounded-xl border border-indigo-100 shadow-sm">
                             <div className="flex flex-wrap justify-between items-start gap-3 mb-3">
@@ -1622,6 +1813,9 @@ function MathView(props) {
                                                 const hd = (mathHintData && mathHintData[mathResourceId] && mathHintData[mathResourceId][p.__viewKey]) || null;
                                                 if (hd) hintsMap[p.__viewKey] = hd;
                                             });
+                                            const activeReadingTheme = (typeof document !== 'undefined' && document.documentElement)
+                                                ? (document.documentElement.getAttribute('data-reading-theme') || (document.documentElement.classList.contains('theme-contrast') ? 'highContrast' : (document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark')) ? 'dark' : 'default'))
+                                                : 'default';
                                             const html = mathBuildPortfolioHtml({
                                                 studentName: props.studentName || '',
                                                 title: mathTitle || tr('math.default_title', 'Math Practice'),
@@ -1631,7 +1825,8 @@ function MathView(props) {
                                                 checkResults: checksMap,
                                                 hintData: hintsMap,
                                                 resourceId: mathResourceId,
-                                                includeAnswerKey: Boolean(isTeacherMode && showMathAnswers)
+                                                includeAnswerKey: Boolean(isTeacherMode && showMathAnswers),
+                                                readingTheme: activeReadingTheme
                                             });
                                             const slug = String(mathTitle || 'math').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'math';
                                             const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -2296,7 +2491,7 @@ function MathView(props) {
                                                                 {problem.answer && (
                                                                     <div className="p-3 bg-green-50 rounded-lg border border-green-200 flex items-center gap-2">
                                                                         <span className="text-sm">✅</span>
-                                                                        <span className="text-sm font-bold text-green-700">{_mathT(t, 'math.solution.answer_label', 'Answer:')} <MathSymbol text={problem.answer} /></span>
+                                                                        <span className="text-sm font-bold text-green-800">{_mathT(t, 'math.solution.answer_label', 'Answer:')} <MathSymbol text={problem.answer} /></span>
                                                                         {(mathSubject === 'Geometry' || /volum|prism|cube|dimension|rectangular/i.test(problem.question || problem.title || '')) && (
                                                                             <button type="button" disabled={!canOpenCubeLab} onClick={() => { setShowStemLab(true); setStemLabTab('explore'); setStemLabTool('volume'); setCubeBuilderMode('freeform'); setCubePositions(new Set()); const vol = _mathCubeChallengeVolume(problem.answer); setCubeBuilderChallenge(vol ? {type:'volume', answer: vol, shape:'any'} : null); setCubeBuilderFeedback(null); }} className="ml-auto min-h-[44px] text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-600 rounded-full px-2.5 py-0.5 transition-all motion-reduce:transition-none hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50">
                                                                                 📦 {_mathT(t, 'math.solution.try_with_cubes', 'Try with cubes')}

@@ -3920,14 +3920,20 @@ async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps
     if (_inputAction) return;
 
     // (2) If the last bot message is an on-screen chooser (the pack-choice
-    //     buttons OR our own confirm chip), the reply belongs to that chooser —
-    //     hand it straight to the chat module, never the command router.
+    //     buttons OR our own confirm chip) OR guided lesson setup is already
+    //     waiting on a stage reply (e.g. cold-start topic/grade prompt), the
+    //     reply belongs to the guided flow — skip command pre-routing so we
+    //     don't burn a hidden Gemini round-trip before handing off to chat.
     const _lastMsg = (Array.isArray(udlMessages) && udlMessages.length) ? udlMessages[udlMessages.length - 1] : null;
     const _awaitingChoice = !!(_lastMsg && _lastMsg.role === 'model' && _lastMsg.type === 'choices' && _lastMsg.stage);
+    const _rawGuidedStage = (deps.isAutoFillMode && deps.guidedFlowState && deps.guidedFlowState.isFlowActive && deps.guidedFlowState.currentStage)
+      ? deps.guidedFlowState.currentStage
+      : null;
+    const _inGuidedStage = !!(_rawGuidedStage && !(_rawGuidedStage === 'blueprint_review' && !deps.activeBlueprint));
 
     // (3) Command PREVIEW — a match only PROPOSES a confirm chip; nothing runs
     //     until the user clicks "Do it".
-    if (!_awaitingChoice && _rawUtter !== '__allo_do' && _rawUtter !== '__allo_skip') {
+    if (!_awaitingChoice && !_inGuidedStage && _rawUtter !== '__allo_do' && _rawUtter !== '__allo_skip') {
       const _botPlanningController = typeof AbortController === 'function' ? new AbortController() : null;
       const _botPlanningRequest = { controller: _botPlanningController, serial: _botPlanningSerial };
       _botCommandPlanningRef.current = _botPlanningRequest;
@@ -3937,6 +3943,21 @@ async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps
       const _releaseBotCommandPlanning = () => {
         if (_botCommandPlanningRef.current === _botPlanningRequest) {
           _botCommandPlanningRef.current = { controller: null, serial: _botPlanningSerial };
+        }
+      };
+      let _planningBusy = false;
+      const _beginPlanningBusy = () => {
+        if (!_planningBusy) {
+          _planningBusy = true;
+          setIsChatProcessing(true);
+        }
+      };
+      const _endPlanningBusy = () => {
+        if (_planningBusy) {
+          _planningBusy = false;
+          if (Number((_botCommandPlanningRef.current || {}).serial) === _botPlanningSerial) {
+            setIsChatProcessing(false);
+          }
         }
       };
       try {
@@ -3964,6 +3985,7 @@ async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps
           }
         }
         if (_AC && typeof _AC.routeUtterance === 'function' && _rawUtter.trim()) {
+          _beginPlanningBusy();
           const _routingCtx = _alloCmdCtx();
           const _routingScope = _captureBotCommandScope(_routingCtx, deps);
           const _canSuggest = typeof _AC.getCommandSuggestions === 'function';
@@ -4059,6 +4081,8 @@ async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps
           return;
         }
         /* the router must never break the chat */
+      } finally {
+        _endPlanningBusy();
       }
       _releaseBotCommandPlanning();
     }

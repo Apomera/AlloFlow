@@ -1332,6 +1332,8 @@ const GuidedNotesView = React.memo((props) => {
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
+  const handleTemplateUpdate = typeof props.handleTemplateUpdate === "function" ? props.handleTemplateUpdate : null;
+  const canAuthorBlanks = !!handleTemplateUpdate && !!props.isTeacherMode && !props.previewMode;
   const t = _ntWrapT(props.t);
   const data = generatedContent && generatedContent.data || {};
   const title = data.title || "";
@@ -1341,8 +1343,10 @@ const GuidedNotesView = React.memo((props) => {
   const bt = _useNoteBionic(lessonRef.language || generatedContent && generatedContent.config && generatedContent.config.language);
   const fb = _useNotesFeedback(props, "guided-notes");
   const [revealed, setRevealed] = React.useState(false);
+  const [editingBlanks, setEditingBlanks] = React.useState(() => canAuthorBlanks && blanks.length === 0);
   React.useEffect(() => {
     setRevealed(false);
+    setEditingBlanks(canAuthorBlanks && blanks.length === 0);
   }, [generatedContent && generatedContent.id]);
   const updateBlank = (idx, value) => {
     if (!blanks[idx]) return;
@@ -1350,9 +1354,34 @@ const GuidedNotesView = React.memo((props) => {
     next[idx] = { ...next[idx], studentAnswer: value };
     handleNoteUpdate("blanks", next);
   };
+  const updateBlankTemplateField = (idx, field, value) => {
+    if (!canAuthorBlanks || !blanks[idx]) return;
+    const next = blanks.slice();
+    next[idx] = { ...next[idx], [field]: value };
+    handleTemplateUpdate("blanks", next);
+  };
+  const addBlankTemplateRow = () => {
+    if (!canAuthorBlanks) return;
+    setEditingBlanks(true);
+    handleTemplateUpdate("blanks", blanks.concat([{ id: _genId("gn"), before: "", answer: "", after: "", studentAnswer: "" }]));
+  };
+  const removeBlankTemplateRow = (idx) => {
+    if (!canAuthorBlanks) return;
+    handleTemplateUpdate("blanks", blanks.filter((_, i) => i !== idx));
+  };
   const filledCount = blanks.filter((b) => b && (b.studentAnswer || "").trim()).length;
   const correctCount = blanks.filter((b) => b && _normalizeBlank(b.studentAnswer) && _normalizeBlank(b.studentAnswer) === _normalizeBlank(b.answer)).length;
-  return /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto px-4 py-6 space-y-4", "data-help-key": "guided_notes_panel" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border-l-4 border-emerald-600 p-3 rounded" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-700 uppercase tracking-wider" }, _noteText(t, "note_taking.heading_guided", "Guided Notes")), blanks.length > 0 ? /* @__PURE__ */ React.createElement("span", { "data-guided-notes-progress": true, className: `text-xs font-bold rounded-full border px-2.5 py-0.5 ${filledCount === blanks.length ? "bg-emerald-100 text-emerald-800 border-emerald-300" : "bg-white text-slate-700 border-slate-300"}` }, _noteText(t, "note_taking.blanks_filled_progress", "{filled}/{total} filled").replace("{filled}", () => filledCount).replace("{total}", () => blanks.length)) : null), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto px-4 py-6 space-y-4", "data-help-key": "guided_notes_panel" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border-l-4 border-emerald-600 p-3 rounded" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-700 uppercase tracking-wider" }, _noteText(t, "note_taking.heading_guided", "Guided Notes")), blanks.length > 0 ? /* @__PURE__ */ React.createElement("span", { "data-guided-notes-progress": true, className: `text-xs font-bold rounded-full border px-2.5 py-0.5 ${filledCount === blanks.length ? "bg-emerald-100 text-emerald-800 border-emerald-300" : "bg-white text-slate-700 border-slate-300"}` }, _noteText(t, "note_taking.blanks_filled_progress", "{filled}/{total} filled").replace("{filled}", () => filledCount).replace("{total}", () => blanks.length)) : null), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, canAuthorBlanks ? /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-guided-notes-edit-toggle": "true",
+      "aria-pressed": editingBlanks,
+      onClick: () => setEditingBlanks((v) => !v),
+      className: `min-h-11 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${editingBlanks ? "bg-emerald-700 text-white border-emerald-700 hover:bg-emerald-800" : "bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50"}`
+    },
+    editingBlanks ? _noteText(t, "note_taking.done_editing_blanks", "Done editing blanks") : _noteText(t, "note_taking.edit_blanks", "Edit blanks")
+  ) : null, /* @__PURE__ */ React.createElement(
     _NoteListenButton,
     {
       kind: "guided-notes",
@@ -1360,18 +1389,71 @@ const GuidedNotesView = React.memo((props) => {
       resourceId: generatedContent && generatedContent.id,
       getText: () => [title].concat(blanks.map((b) => `${b.before || ""}${(b.studentAnswer || "").trim() || _noteText(t, "note_taking.spoken_blank", "blank")}${b.after || ""}`)).concat(notesExtra ? [notesExtra] : []).filter(Boolean).join(". ")
     }
-  )), /* @__PURE__ */ React.createElement(
+  ))), /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",
       value: title,
-      onChange: (e) => handleNoteUpdate("title", e.target.value),
+      "data-teacher-template-input": canAuthorBlanks ? "true" : void 0,
+      onChange: (e) => (canAuthorBlanks ? handleTemplateUpdate : handleNoteUpdate)("title", e.target.value),
       placeholder: _noteText(t, "note_taking.lesson_title_placeholder", "Today's lesson title"),
       className: "w-full text-xl font-black text-slate-800 bg-transparent border-b border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1 py-1",
       "aria-label": _noteText(t, "note_taking.lesson_title", "Lesson title"),
       "data-help-key": "guided_notes_title_field"
     }
-  ), _formatNoteDate(lessonRef.generatedAt) ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, _noteText(t, "note_taking.started_on", "Started: {date}").replace("{date}", () => _formatNoteDate(lessonRef.generatedAt))) : null), /* @__PURE__ */ React.createElement(_CardSection, { title: _noteText(t, "note_taking.fill_blanks", "Fill in the blanks"), hint: _noteText(t, "note_taking.fill_blanks_hint", "Read or listen along, then complete each key term. Use Check answers when you're done to see how you did \u2014 matching ignores capitals and punctuation."), color: "emerald" }, blanks.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, _noteText(t, "note_taking.no_blanks", "No guided notes were generated for this source. Use the notes space below to take your own.")) : /* @__PURE__ */ React.createElement("ol", { className: "space-y-3" }, blanks.map((b, idx) => {
+  ), _formatNoteDate(lessonRef.generatedAt) ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, _noteText(t, "note_taking.started_on", "Started: {date}").replace("{date}", () => _formatNoteDate(lessonRef.generatedAt))) : null), /* @__PURE__ */ React.createElement(_CardSection, { title: _noteText(t, "note_taking.fill_blanks", "Fill in the blanks"), hint: _noteText(t, "note_taking.fill_blanks_hint", "Read or listen along, then complete each key term. Use Check answers when you're done to see how you did \u2014 matching ignores capitals and punctuation."), color: "emerald" }, canAuthorBlanks && editingBlanks ? /* @__PURE__ */ React.createElement("div", { className: "space-y-3", "data-guided-notes-author-panel": "true" }, blanks.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, _noteText(t, "note_taking.author_blanks_empty", "Add fill-in-the-blank statements below \u2014 type the text before the blank, the key term answer, and any text after.")) : /* @__PURE__ */ React.createElement("ol", { className: "space-y-3" }, blanks.map((b, idx) => /* @__PURE__ */ React.createElement("li", { key: b.id || idx, className: "rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-emerald-900" }, _noteText(t, "note_taking.blank_n", "Blank {n}").replace("{n}", () => idx + 1)), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-guided-blank-remove": idx,
+      onClick: () => removeBlankTemplateRow(idx),
+      "aria-label": _noteText(t, "note_taking.remove_blank_n", "Remove blank {n}").replace("{n}", () => idx + 1),
+      className: "min-h-11 rounded-lg border border-rose-300 bg-white px-3 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+    },
+    _noteText(t, "note_taking.remove_blank", "Remove")
+  )), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-semibold text-slate-700" }, _noteText(t, "note_taking.blank_before_label", "Text before blank"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "text",
+      "data-teacher-template-input": "true",
+      "data-guided-blank-before": idx,
+      value: b.before || "",
+      onChange: (e) => updateBlankTemplateField(idx, "before", e.target.value),
+      placeholder: _noteText(t, "note_taking.blank_before_placeholder", "e.g. Plants make food via "),
+      className: "mt-1 w-full min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-300"
+    }
+  )), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-semibold text-emerald-900" }, _noteText(t, "note_taking.blank_answer_label", "Key term (answer)"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "text",
+      "data-teacher-template-input": "true",
+      "data-guided-blank-answer": idx,
+      value: b.answer || "",
+      onChange: (e) => updateBlankTemplateField(idx, "answer", e.target.value),
+      placeholder: _noteText(t, "note_taking.blank_answer_placeholder", "e.g. photosynthesis"),
+      className: "mt-1 w-full min-h-11 rounded-lg border border-emerald-400 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-300"
+    }
+  )), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-semibold text-slate-700" }, _noteText(t, "note_taking.blank_after_label", "Text after blank"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "text",
+      "data-teacher-template-input": "true",
+      "data-guided-blank-after": idx,
+      value: b.after || "",
+      onChange: (e) => updateBlankTemplateField(idx, "after", e.target.value),
+      placeholder: _noteText(t, "note_taking.blank_after_placeholder", "e.g. using sunlight."),
+      className: "mt-1 w-full min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-300"
+    }
+  )))))), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-guided-blank-add": "true",
+      onClick: addBlankTemplateRow,
+      className: "min-h-11 inline-flex items-center gap-1.5 rounded-xl border-2 border-dashed border-emerald-400 bg-white px-4 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+    },
+    blanks.length === 0 ? _noteText(t, "note_taking.add_first_blank", "+ Add your first blank") : _noteText(t, "note_taking.add_blank", "+ Add blank")
+  )) : blanks.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, _noteText(t, "note_taking.no_blanks", "No guided notes were generated for this source. Use the notes space below to take your own.")) : /* @__PURE__ */ React.createElement("ol", { className: "space-y-3" }, blanks.map((b, idx) => {
     const studentAnswer = b.studentAnswer || "";
     const isCorrect = !!_normalizeBlank(studentAnswer) && _normalizeBlank(studentAnswer) === _normalizeBlank(b.answer);
     const showState = revealed && !!studentAnswer.trim();
@@ -1391,7 +1473,7 @@ const GuidedNotesView = React.memo((props) => {
         style: { width: "min(100%, 14rem)", maxWidth: "100%" }
       }
     ), /* @__PURE__ */ React.createElement("span", { id: sentenceId + "-after" }, bt(b.after || "")), revealed && studentAnswer.trim() && isCorrect ? /* @__PURE__ */ React.createElement("span", { role: "img", className: "ml-1 text-xs font-black text-emerald-700", "aria-label": _noteText(t, "note_taking.correct", "Correct") }, "\u2713") : null, revealed && studentAnswer.trim() && !isCorrect ? /* @__PURE__ */ React.createElement("span", { className: "ml-2 text-xs font-bold text-emerald-700" }, /* @__PURE__ */ React.createElement("span", { role: "img", className: "text-rose-700", "aria-label": _noteText(t, "note_taking.incorrect", "Incorrect") }, "\u2717 "), "\u2192 ", b.answer) : null, revealed && !studentAnswer.trim() ? /* @__PURE__ */ React.createElement("span", { className: "ml-2 text-xs italic text-slate-600" }, _noteText(t, "notes_feedback.blank_not_tried", "Try this blank first to check it.")) : null);
-  })), blanks.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-4" }, /* @__PURE__ */ React.createElement(
+  })), !(canAuthorBlanks && editingBlanks) && blanks.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-4" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -1585,12 +1667,13 @@ const NoteTakingView = React.memo((props) => {
     const root = _autoGrowRootRef.current;
     if (!isNoteTaking || !root || !learnerReadOnly) return;
     root.querySelectorAll("input, textarea").forEach(function(el) {
+      if (el.getAttribute("data-teacher-template-input") === "true") return;
       el.readOnly = true;
     });
   }, [isNoteTaking, learnerReadOnly, generatedContent && generatedContent.id, templateType]);
   if (!isNoteTaking) return null;
   const viewProps = learnerReadOnly ? { ...props, handleNoteUpdate: () => {
-  } } : props;
+  }, handleTemplateUpdate: props.isTeacherMode && !props.previewMode ? props.handleNoteUpdate : void 0 } : { ...props, handleTemplateUpdate: props.isTeacherMode ? props.handleNoteUpdate : void 0 };
   let _view = null;
   if (templateType === "cornell-notes") _view = React.createElement(CornellNotesView, viewProps);
   else if (templateType === "lab-report") _view = React.createElement(LabReportView, viewProps);

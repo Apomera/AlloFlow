@@ -1091,7 +1091,7 @@ var _lazyIcon = function (name) {
       try { popup.opener = null; } catch (_) {}
       var reportLang = resolveAuditLanguageTag(c);
       var summaryHtml = buildAdminSummaryText().split('\n').map(function (line) { return '<p style="margin:4px 0">' + esc(line) + '</p>'; }).join('');
-      popup.document.write('<!doctype html><html lang="' + esc(reportLang && reportLang !== 'und' ? reportLang : 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>Curriculum Audit Summary</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.5}h1{font-size:20px;border-bottom:2px solid #4f46e5;padding-bottom:8px}</style></head><body><h1>Curriculum Audit Summary</h1>' + summaryHtml + '</body></html>');
+      popup.document.write('<!doctype html><html lang="' + esc(reportLang && reportLang !== 'und' ? reportLang : 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>Curriculum Audit Summary</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;background:#ffffff;line-height:1.5}h1{font-size:20px;border-bottom:2px solid #4f46e5;padding-bottom:8px}</style></head><body><main><h1>Curriculum Audit Summary</h1>' + summaryHtml + '</main></body></html>');
       popup.document.close();
       try { popup.focus(); popup.print(); } catch (_) {}
     };
@@ -1099,10 +1099,20 @@ var _lazyIcon = function (name) {
     var handleDownloadAuditHtml = function () {
       if (!canDownloadAuditHtml) return;
       try {
+        var activeReadingTheme = 'default';
+        try {
+          var rootEl = typeof document !== 'undefined' ? document.documentElement : null;
+          var bodyEl = typeof document !== 'undefined' ? document.body : null;
+          var rt = rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '';
+          if (rt && rt !== 'default') activeReadingTheme = rt;
+          else if ((rootEl && rootEl.classList.contains('theme-contrast')) || (bodyEl && bodyEl.classList.contains('theme-contrast'))) activeReadingTheme = 'highContrast';
+          else if ((rootEl && (rootEl.classList.contains('theme-dark') || rootEl.classList.contains('dark'))) || (bodyEl && (bodyEl.classList.contains('theme-dark') || bodyEl.classList.contains('dark')))) activeReadingTheme = 'dark';
+        } catch (_) {}
         var html = alignmentBuildReportHtml(c, {
           standardsReportCount: standardsReportCount,
           topRecs: topRecs,
           summaryLines: buildAdminSummaryText().split('\n'),
+          readingTheme: activeReadingTheme,
         });
         var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
         var url = URL.createObjectURL(blob);
@@ -1153,7 +1163,7 @@ var _lazyIcon = function (name) {
             // anchor that smooth-scrolls to the matching dimension card. Falls back
             // to a plain span when no dimensionKey is available (e.g., generic blocking
             // issue with an unrecognized dimension label).
-            var chipChildren = [<span key="lbl">{r.dimension}</span>, r.dimensionKey ? <span key="arr" aria-hidden="true" className="opacity-60"> ↓</span> : null];
+            var chipChildren = [<span key="lbl">{r.dimension}</span>, r.dimensionKey ? <span key="arr" aria-hidden="true"> ↓</span> : null];
             var chip = r.dimensionKey ? <a href={'#audit-' + r.dimensionKey} className={'flex-shrink-0 min-h-11 inline-flex items-center justify-center text-xs font-bold uppercase px-2.5 py-1 rounded border no-underline transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2 ' + prClass} style={{
               minWidth: '90px',
               textAlign: 'center'
@@ -1428,13 +1438,47 @@ var _lazyIcon = function (name) {
     var style = document.createElement('style');
     style.id = 'allo-alignment-report-a11y-css';
     style.textContent = [
-      '.curriculum-audit-report :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
-      '.curriculum-audit-report :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+      '.curriculum-audit-report :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; box-sizing: border-box; }',
+      '.curriculum-audit-report :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }',
+      '.theme-contrast .curriculum-audit-report :focus-visible, [data-reading-theme="highContrast"] .curriculum-audit-report :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '@media screen {',
+      '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report :where(div, section, article, details, p, table, thead, th, td)[class*="bg-"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+      '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report :where(span[class*="bg-"], thead th) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+      '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, dt, dd, th, td, div, time) { color: var(--allo-rt-fg, #432714) !important; }',
+      '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report a { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-link, #1e4ed2) !important; }',
+      '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report a span { color: var(--allo-rt-link, #1e4ed2) !important; }',
+      '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report :where(button, input, select, textarea, summary) { background-color: var(--allo-rt-control, #fffaf5) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+      '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }',
+      '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report { color-scheme: dark; color: #f1f5f9; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(div, section, article, details, p, table, td)[class*="bg-"] { background-color: #1e293b !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(span[class*="bg-"], thead th) { background-color: #0f172a !important; border-color: #64748b !important; color: #f1f5f9 !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, dt, dd, th, td, div, time) { color: #f1f5f9 !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-emerald-700, .text-emerald-800, .text-emerald-900, .text-green-700, .text-green-800) { color: #a7f3d0 !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-amber-800, .text-amber-900, .text-amber-950) { color: #fde68a !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-rose-800, .text-rose-900, .text-red-700, .text-red-800) { color: #fecdd3 !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-indigo-700, .text-indigo-800, .text-indigo-900, .text-indigo-950, .text-blue-700, .text-blue-800) { color: #c7d2fe !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report a { background-color: #0f172a !important; border-color: #64748b !important; color: #93c5fd !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report a span { color: #93c5fd !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(button, input, select, textarea, summary) { background-color: #0f172a !important; border: 1px solid #64748b !important; color: #f8fafc !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) { background-color: #4338ca !important; border-color: #a5b4fc !important; color: #ffffff !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }',
+      '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report button:disabled { background-color: #1e293b !important; border-color: #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }',
+      '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report { color-scheme: dark; color: #ffff00; }',
+      '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :where(div, section, article, details, p, table, thead, th, td, span, a)[class*="bg-"] { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
+      '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :where(th, td) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+      '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, dt, dd, th, td, div, time, a) { color: #ffff00 !important; }',
+      '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :where(button, input, select, textarea, summary) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+      '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+      '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) :where(span, svg) { color: #000000 !important; }',
+      '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }',
+      '}',
       '@media (forced-colors: active) { .curriculum-audit-report :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
       '@media (prefers-reduced-motion: reduce) { .curriculum-audit-report, .curriculum-audit-report * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
     ].join('\n');
     document.head.appendChild(style);
   }
+  _ensureAlignmentReportA11yCss();
 
   function AlignmentReportView(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
     props = props && typeof props === 'object' ? props : {};
@@ -1529,35 +1573,49 @@ var _lazyIcon = function (name) {
         }).join('') + '</ol></section>'
       : '';
     var stdHtml = audit.standards.length
-      ? '<section class="card"><h2>Standards Coverage (' + audit.standardsCount + ')</h2><table><thead><tr><th>Standard</th><th>Status</th><th>Evidence / Notes</th></tr></thead><tbody>'
-        + audit.standards.map(function (s) { return '<tr><td><strong>' + esc(s.code || '—') + '</strong></td><td>' + esc(s.status || '—') + '</td><td>' + esc(s.summary || '—') + '</td></tr>'; }).join('')
+      ? '<section class="card"><h2>Standards Coverage (' + audit.standardsCount + ')</h2><table><thead><tr><th scope="col">Standard</th><th scope="col">Status</th><th scope="col">Evidence / Notes</th></tr></thead><tbody>'
+        + audit.standards.map(function (s) { return '<tr><th scope="row">' + esc(s.code || '—') + '</th><td>' + esc(s.status || '—') + '</td><td>' + esc(s.summary || '—') + '</td></tr>'; }).join('')
         + '</tbody></table></section>'
       : '';
     var dimsHtml = audit.dimensions.length
-      ? '<section class="card"><h2>Curriculum Dimensions (' + audit.dimensionCount + ')</h2><table><thead><tr><th>Dimension</th><th>Status</th><th>Summary</th></tr></thead><tbody>'
-        + audit.dimensions.map(function (d) { return '<tr><td><strong>' + esc(d.label) + '</strong></td><td>' + esc(d.status) + '</td><td>' + esc(d.summary || '—') + '</td></tr>'; }).join('')
+      ? '<section class="card"><h2>Curriculum Dimensions (' + audit.dimensionCount + ')</h2><table><thead><tr><th scope="col">Dimension</th><th scope="col">Status</th><th scope="col">Summary</th></tr></thead><tbody>'
+        + audit.dimensions.map(function (d) { return '<tr><th scope="row">' + esc(d.label) + '</th><td>' + esc(d.status) + '</td><td>' + esc(d.summary || '—') + '</td></tr>'; }).join('')
         + '</tbody></table></section>'
       : '';
     var summaryLinesHtml = (!dimsHtml && !stdHtml && Array.isArray(cfg.summaryLines) && cfg.summaryLines.length)
       ? '<section class="card"><h2>Audit Summary</h2>' + cfg.summaryLines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</section>'
       : '';
+    var readingTheme = String(cfg.readingTheme || 'default');
+    var palettes = {
+      warm:         { bg: '#fff1e6', fg: '#432714', cardBg: '#fffaf5', thBg: '#f6dcc9', border: '#a85b2f', accent: '#c2410c', title: '#432714', heading: '#7c2d12', muted: '#5c3318', scheme: 'light' },
+      sepia:        { bg: '#f3eadb', fg: '#2a1f13', cardBg: '#fbf6ec', thBg: '#ede0ca', border: '#8c6d46', accent: '#92400e', title: '#2a1f13', heading: '#78350f', muted: '#574229', scheme: 'light' },
+      blue:         { bg: '#eef5fc', fg: '#16304b', cardBg: '#f8fbff', thBg: '#dcebfa', border: '#3b82f6', accent: '#1d4ed8', title: '#16304b', heading: '#1e3a8a', muted: '#2c4c6e', scheme: 'light' },
+      green:        { bg: '#eef7ec', fg: '#123f21', cardBg: '#f7fcf6', thBg: '#d9eed6', border: '#15803d', accent: '#15803d', title: '#123f21', heading: '#14532d', muted: '#215732', scheme: 'light' },
+      rose:         { bg: '#fdf0f4', fg: '#561530', cardBg: '#fff8fa', thBg: '#f9dce5', border: '#be185d', accent: '#be123c', title: '#561530', heading: '#881337', muted: '#752344', scheme: 'light' },
+      dyslexia:     { bg: '#faf6e8', fg: '#1c1917', cardBg: '#fffdf5', thBg: '#f2ead2', border: '#a16207', accent: '#92400e', title: '#1c1917', heading: '#78350f', muted: '#44403c', scheme: 'light' },
+      dim:          { bg: '#b7bec6', fg: '#0b0e14', cardBg: '#c9cfd6', thBg: '#d7dbe0', border: '#475569', accent: '#1e3a8a', title: '#0b0e14', heading: '#0b0e14', muted: '#1e293b', scheme: 'light' },
+      dark:         { bg: '#0f172a', fg: '#f1f5f9', cardBg: '#1e293b', thBg: '#0f172a', border: '#475569', accent: '#818cf8', title: '#e0e7ff', heading: '#c7d2fe', muted: '#cbd5e1', scheme: 'dark' },
+      highContrast: { bg: '#000000', fg: '#ffff00', cardBg: '#000000', thBg: '#000000', border: '#ffff00', accent: '#ffff00', title: '#ffff00', heading: '#ffff00', muted: '#ffff00', scheme: 'dark' }
+    };
+    var pal = palettes[readingTheme] || { bg: '#f8fafc', fg: '#0f172a', cardBg: '#ffffff', thBg: '#eef2ff', border: '#cbd5e1', accent: '#4f46e5', title: '#1e1b4b', heading: '#4338ca', muted: '#475569', scheme: 'light' };
+    var bw = readingTheme === 'highContrast' ? '2px' : '1px';
     return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
       + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">'
       + '<title>' + esc(title) + '</title>'
-      + '<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:24px 18px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #4f46e5;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.stat{flex:1;min-width:120px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:19px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#4338ca}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#eef2ff;color:#312e81}ol{margin:0;padding-left:18px}li{margin:4px 0;font-size:13px}footer{margin-top:16px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style>'
+      + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:24px 18px;color:' + pal.fg + ';line-height:1.55;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.stat{flex:1;min-width:120px;background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:19px;font-weight:800;color:' + pal.title + '}.stat-lbl{font-size:11px;color:' + pal.muted + ';text-transform:uppercase}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:' + bw + ' solid ' + pal.border + ';padding:7px 9px;text-align:left;vertical-align:top;color:' + pal.fg + '}thead th{background:' + pal.thBg + ';color:' + pal.heading + '}ol{margin:0;padding-left:18px}li{margin:4px 0;font-size:13px}footer{margin-top:16px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:0}header{border-bottom-color:#4f46e5}h1,.stat-val{color:#1e1b4b}.stat,.card{background:#fff;border:1px solid #cbd5e1}h2{color:#4338ca}th,td{border:1px solid #cbd5e1;color:#0f172a}thead th{background:#eef2ff;color:#312e81}.meta,.stat-lbl,footer{color:#475569}}</style>'
       + '</head><body>'
       + '<header><h1>' + esc(title) + '</h1><div class="meta">'
       + '<span><strong>Readiness:</strong> ' + esc(audit.label) + '</span>'
       + '<span><strong>Standards Audited:</strong> ' + audit.standardsCount + '</span>'
       + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '')
-      + '</div></header>'
+      + '</div></header><main>'
       + '<div class="stats">'
       + '<div class="stat"><div class="stat-val">' + (audit.score !== null ? audit.score + '/100' : '—') + '</div><div class="stat-lbl">Readiness Score</div></div>'
       + '<div class="stat"><div class="stat-val">' + audit.standardsCount + '</div><div class="stat-lbl">Standards</div></div>'
       + '<div class="stat"><div class="stat-val">' + audit.dimensionCount + '</div><div class="stat-lbl">Dimensions</div></div>'
       + '</div>'
       + recsHtml + stdHtml + dimsHtml + summaryLinesHtml
-      + '<footer>Generated by AlloFlow Curriculum Alignment Audit &bull; Offline-safe CSP HTML Export</footer>'
+      + '</main><footer>Generated by AlloFlow Curriculum Alignment Audit &bull; Offline-safe CSP HTML Export</footer>'
       + '</body></html>';
   }
   AlignmentReportView.helpers = Object.freeze({

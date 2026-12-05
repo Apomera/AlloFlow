@@ -34,6 +34,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
         } }
       `), /*#__PURE__*/React.createElement("style", null, `
         header.min-w-max { min-width: 0 !important; }
+        .prose.max-w-none { max-width: none !important; width: 100%; }
       `), /*#__PURE__*/React.createElement("style", {
   "data-docsuite-theme": "v1"
 }, `

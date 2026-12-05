@@ -4,6 +4,7 @@
 .sc-mode-box legend { font-weight: 700; padding: 0 0.35rem; }
 .sc-radio { display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; line-height: 1.45; }
 .sc-radio input { margin-top: 0.25rem; min-width: 1.15rem; min-height: 1.15rem; }
+.sc-autoplay-setup { margin: -0.15rem 0 0.25rem 1.75rem; font-size: 0.94rem; }
 .sc-run-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 1rem; }
 .sc-prompt-card { padding: 1.25rem; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); margin-bottom: 1rem; }
 .sc-prompt { font-size: 1.35rem; font-weight: 700; margin: 0 0 0.5rem; color: var(--ink); }

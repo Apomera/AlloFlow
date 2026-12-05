@@ -10783,27 +10783,41 @@ const handleShopPurchase = (item) => {
       __d.playSound('correct');
       __d.addToast(__d.t('adventure.status_messages.bought', { item: localizedName }), "success");
   };
-const toggleDemocracyMode = async () => {
+const toggleDemocracyMode = async (opts = null) => {
       const targetAppId = __d.activeSessionAppId || __d.appId;
       if (!__d.activeSessionCode || !__d.sessionData) return;
-      const newState = !__d.sessionData.democracy?.isActive;
-      const activeOptions = Array.from(new Set((__d.adventureState.currentScene?.options || [])
+      const options = opts && typeof opts === 'object' ? opts : null;
+      const currentActive = !!__d.sessionData.democracy?.isActive;
+      const newState = options && typeof options.active === 'boolean' ? options.active : !currentActive;
+      const timerSeconds = options && Number.isFinite(Number(options.timerSeconds)) ? Math.max(0, Math.min(600, Math.round(Number(options.timerSeconds)))) : null;
+      const activeOptions = Array.from(new Set(((options && Array.isArray(options.activeOptions) ? options.activeOptions : null) || __d.adventureState.currentScene?.options || [])
           .map(option => String(typeof option === 'object' && option?.action ? option.action : option).trim())
           .filter(Boolean))).slice(0, 12);
       const sessionRef = __d.doc(__d.db, 'artifacts', targetAppId, 'public', 'data', 'sessions', __d.activeSessionCode);
+      const timerEndsAt = timerSeconds === null
+          ? (__d.sessionData.democracy?.timerEndsAt || null)
+          : (timerSeconds > 0 ? Date.now() + timerSeconds * 1000 : null);
       try {
         await __d.updateDoc(sessionRef, newState ? {
             'democracy.isActive': true,
             'democracy.phase': 'voting',
             'democracy.activeOptions': activeOptions,
-            'democracy.votes': {}
+            ...(options && options.keepVotes ? {} : { 'democracy.votes': {} }),
+            'democracy.timerEndsAt': timerEndsAt,
+            ...(options && options.mode ? { 'democracy.mode': String(options.mode) } : {}),
         } : {
             'democracy.isActive': false,
             'democracy.phase': 'idle',
             'democracy.activeOptions': [],
-            'democracy.votes': {}
+            'democracy.votes': {},
+            'democracy.timerEndsAt': null,
+            'democracy.mode': 'solo',
         });
-        __d.addToast(newState ? (__d.t('toasts.democracy_mode_on') || "Democracy Mode Enabled: Class Voting ON") : (__d.t('toasts.democracy_mode_off') || "Democracy Mode Disabled: Solo Play"), "info");
+        if (!options || options.silent !== true) {
+          __d.addToast(timerSeconds !== null
+            ? (timerSeconds > 0 ? `Voting timer set for ${timerSeconds}s.` : 'Voting timer cleared.')
+            : (newState ? (__d.t('toasts.democracy_mode_on') || "Democracy Mode Enabled: Class Voting ON") : (__d.t('toasts.democracy_mode_off') || "Democracy Mode Disabled: Solo Play")), "info");
+        }
       } catch(e) {
           __d.warnLog("Failed to toggle democracy mode", e);
           __d.addToast(__d.t('toasts.mode_toggle_failed'), "error");

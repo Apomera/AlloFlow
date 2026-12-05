@@ -1470,7 +1470,7 @@ function _lmGrabTools(roleKey, tx) {
         { label: '🧪 Science Lab Report', text: 'Lab investigation testing how ramp height affects the distance a toy car rolls' },
         { label: '📖 Double-Entry Notes', text: 'Key takeaways and personal reflections on renewable vs. nonrenewable energy' }
       ],
-      hint: tr('lesson_map.grab_note_taking_hint', 'Pick Cornell, Lab Report, Reading Response, or Double-Entry — or open blank with no AI.'),
+      hint: tr('lesson_map.grab_note_taking_hint', 'Pick Cornell, Lab Report, Reading Response, Double-Entry, Guided Notes, or Q&A — or open any template blank with no AI.'),
       blankCapable: true
     },
     {
@@ -1529,7 +1529,8 @@ function _lmGrabTools(roleKey, tx) {
         { label: '🧩 Ecosystem Jigsaw', text: 'Four expert groups investigating deserts, rainforests, tundra, and coral reefs' },
         { label: '💡 Design Brainstorm', text: 'Creative ways to reduce food waste in our school cafeteria' }
       ],
-      hint: tr('lesson_map.grab_brainstorm_hint', 'Pick Activity Ideas, Discussion Kit, Jigsaw, or Interactive Sim in Options below.')
+      hint: tr('lesson_map.grab_brainstorm_hint', 'Pick Activity Ideas, Discussion Kit, Jigsaw, or Interactive Sim — or open blank with no AI.'),
+      blankCapable: true
     },
     {
       id: 'applied-challenge',
@@ -7768,6 +7769,68 @@ function LessonMapView(props) {
                     )}
                   </div>
                 </div>
+
+                {/* Live Golden Thread Indicator (surfaces Blueprint lessonDNA continuity across Step 3 boxes) */}
+                {(() => {
+                  const dna = (blueprint && (blueprint.persistedLessonDNA || blueprint.activeBlueprint?.lessonDNA)) || null;
+                  if (!dna || typeof dna !== 'object') return null;
+                  const concepts = Array.isArray(dna.concepts) ? dna.concepts.filter(Boolean) : [];
+                  const keyTerms = Array.isArray(dna.keyTerms) ? dna.keyTerms.filter(Boolean) : [];
+                  const eq = String(dna.essentialQuestion || '').trim();
+                  const dnaTopic = String(dna.topic || '').trim();
+                  if (!dnaTopic && !concepts.length && !keyTerms.length && !eq) return null;
+                  const isPersisted = Boolean(blueprint && blueprint.persistedLessonDNA);
+                  return (
+                    <details data-lesson-map-golden-thread className="lm-subpanel rounded-xl border border-amber-300/90 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950">
+                      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 font-bold list-none">
+                        <span className="flex flex-wrap items-center gap-1.5 min-w-0">
+                          <span aria-hidden="true">🧵</span>
+                          <span>{tx('lesson_map.golden_thread_active', 'Golden Thread active')}</span>
+                          {dnaTopic && (
+                            <span className="lm-muted font-semibold text-amber-900">· {dnaTopic.slice(0, 60)}</span>
+                          )}
+                          {concepts.length > 0 && (
+                            <span className="lm-pill rounded-full border border-amber-300 bg-white px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                              {tx('lesson_map.golden_thread_concepts_count', '{count} core concepts', { count: concepts.length })}
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-[11px] font-semibold text-amber-800 underline">
+                          {tx('lesson_map.golden_thread_details', 'Details ▾')}
+                        </span>
+                      </summary>
+                      <div className="mt-2.5 space-y-1.5 border-t border-amber-200/80 pt-2.5 text-xs">
+                        <p className="lm-muted text-[11px] text-amber-900">
+                          {tx('lesson_map.golden_thread_hint', 'Extra resources you build in Step 3 inherit this Blueprint thread so concepts and vocabulary stay consistent.')}
+                        </p>
+                        {eq && (
+                          <p><span className="font-bold">{tx('lesson_map.golden_thread_eq', 'Essential question:')}</span> {eq}</p>
+                        )}
+                        {concepts.length > 0 && (
+                          <p><span className="font-bold">{tx('lesson_map.golden_thread_concepts', 'Core concepts:')}</span> {concepts.join(' · ')}</p>
+                        )}
+                        {keyTerms.length > 0 && (
+                          <p><span className="font-bold">{tx('lesson_map.golden_thread_terms', 'Anchor vocabulary:')}</span> {keyTerms.join(', ')}</p>
+                        )}
+                        {isPersisted && typeof blueprint.onClearLessonDNA === 'function' && (
+                          <div className="pt-1">
+                            <button
+                              type="button"
+                              data-lesson-map-clear-golden-thread
+                              onClick={() => {
+                                blueprint.onClearLessonDNA();
+                                addToast(tx('lesson_map.golden_thread_cleared', 'Cleared active Golden Thread.'), 'info');
+                              }}
+                              className="lm-soft-btn min-h-8 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
+                            >
+                              {tx('lesson_map.golden_thread_clear', 'Clear Golden Thread')}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </details>
+                  );
+                })()}
 
                 {!aiUsable && (
                   <div data-lesson-map-step3-ai-hint role="status" className="lm-warn-banner flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">

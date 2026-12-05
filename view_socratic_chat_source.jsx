@@ -28,13 +28,66 @@ function _ensureSocraticChatA11yCss() {
   const style = document.createElement('style');
   style.id = 'allo-socratic-chat-a11y-css';
   style.textContent = [
-    '[data-socratic-chat="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
-    '[data-socratic-chat="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }',
+    '[data-socratic-chat="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; box-sizing: border-box; }',
+    '[data-socratic-chat="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #0f766e; outline-offset: 2px; }',
+    '.theme-contrast [data-socratic-chat="true"] :focus-visible, [data-reading-theme="highContrast"] [data-socratic-chat="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '@media screen {',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(div, section, form, details, p)[class*="bg-"]:not([data-socratic-meter="true"] > div):not([data-socratic-role="user"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where([data-socratic-header="true"], [data-socratic-source-drawer], [data-socratic-teachback-panel], [data-socratic-scaffold-bar], span[class*="bg-"]:not([data-socratic-score-badge="true"])) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] [data-socratic-meter="true"] { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] [data-socratic-meter="true"] > div { background-color: var(--allo-rt-link, #1e4ed2) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(h1, h2, h3, h4, p, span, strong, li, label, summary, div, svg) { color: var(--allo-rt-fg, #432714) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-role="user"][data-socratic-role="user"] { background-color: var(--allo-rt-link, #1e4ed2) !important; border: 1px solid var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-role="user"][data-socratic-role="user"] :where(div, p, span, strong, svg) { color: #ffffff !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] span[data-socratic-score-badge="true"][data-socratic-score-badge="true"] { background-color: var(--allo-rt-link, #1e4ed2) !important; border: 1px solid var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(button, input, select, textarea, summary) { background-color: var(--allo-rt-control, #fffaf5) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(input, textarea)::placeholder { color: var(--allo-rt-muted, #5c3318) !important; opacity: 1 !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:is([aria-pressed="true"], [data-socratic-source-toggle][aria-expanded="true"], [data-socratic-action="teach-back"][aria-expanded="true"], [type="submit"], [data-socratic-offline-save], [data-socratic-teachback-submit]):not(:disabled) { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:is([aria-pressed="true"], [data-socratic-source-toggle][aria-expanded="true"], [data-socratic-action="teach-back"][aria-expanded="true"], [type="submit"], [data-socratic-offline-save], [data-socratic-teachback-submit]):not(:disabled) :where(span, svg) { color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] { color-scheme: dark; background-color: #0f172a !important; border-color: #2dd4bf !important; color: #f1f5f9 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(div, section, form, details, p)[class*="bg-"]:not([data-socratic-meter="true"] > div):not([data-socratic-role="user"]):not([data-socratic-header="true"]):not([data-socratic-crisis-notice]) { background-color: #1e293b !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] [role="log"] { background-color: #0f172a !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-header="true"][data-socratic-header="true"] { background-color: #115e59 !important; border-bottom: 1px solid #2dd4bf !important; color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-header="true"][data-socratic-header="true"] :where(h3, svg) { color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where([data-socratic-source-drawer], [data-socratic-teachback-panel], [data-socratic-scaffold-bar], form, span[class*="bg-"]:not([data-socratic-score-badge="true"])) { background-color: #0f172a !important; border-color: #64748b !important; color: #f1f5f9 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-crisis-notice][data-socratic-crisis-notice] { background-color: #4c0519 !important; border-color: #fb7185 !important; color: #ffe4e6 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] [data-socratic-meter="true"] { background-color: #0f172a !important; border: 1px solid #475569 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] [data-socratic-meter="true"] > div { background-color: #2dd4bf !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(h1, h2, h3, h4, p, span, strong, li, label, summary, div) { color: #f1f5f9 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(.text-teal-800, .text-teal-900, .text-teal-950) { color: #99f6e4 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(.text-amber-900) { color: #fde68a !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(.text-rose-800, .text-rose-900) { color: #fecdd3 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-role="user"][data-socratic-role="user"] { background-color: #115e59 !important; border: 1px solid #2dd4bf !important; color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-role="user"][data-socratic-role="user"] :where(div, p, span, strong, svg) { color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] span[data-socratic-score-badge="true"][data-socratic-score-badge="true"] { background-color: #115e59 !important; border: 1px solid #5eead4 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(button, input, select, textarea, summary) { background-color: #0f172a !important; border: 1px solid #64748b !important; color: #f8fafc !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] [data-socratic-header="true"] button { background-color: #134e4a !important; border: 1px solid #5eead4 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(input, textarea)::placeholder { color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:is([aria-pressed="true"], [data-socratic-source-toggle][aria-expanded="true"], [data-socratic-action="teach-back"][aria-expanded="true"], [type="submit"], [data-socratic-offline-save], [data-socratic-teachback-submit]):not(:disabled) { background-color: #115e59 !important; border-color: #5eead4 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:is([aria-pressed="true"], [data-socratic-source-toggle][aria-expanded="true"], [data-socratic-action="teach-back"][aria-expanded="true"], [type="submit"], [data-socratic-offline-save], [data-socratic-teachback-submit]):not(:disabled) :where(span, svg) { color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:disabled { background-color: #1e293b !important; border-color: #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] { color-scheme: dark; background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(div, section, form, details, p, span)[class*="bg-"]:not([data-socratic-meter="true"] > div):not([data-socratic-role="user"]):not([data-socratic-score-badge="true"]) { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-header="true"][data-socratic-header="true"] { background-color: #000000 !important; border-bottom: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] [data-socratic-meter="true"] { background-color: #000000 !important; border: 1px solid #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] [data-socratic-meter="true"] > div { background-color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(h1, h2, h3, h4, p, span, strong, li, label, summary, div, svg) { color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-role="user"][data-socratic-role="user"] { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-role="user"][data-socratic-role="user"] :where(div, p, span, strong, svg) { color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] span[data-socratic-score-badge="true"][data-socratic-score-badge="true"] { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(button, input, select, textarea, summary) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(input, textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:is([aria-pressed="true"], [data-socratic-source-toggle][aria-expanded="true"], [data-socratic-action="teach-back"][aria-expanded="true"], [type="submit"], [data-socratic-offline-save], [data-socratic-teachback-submit]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:is([aria-pressed="true"], [data-socratic-source-toggle][aria-expanded="true"], [data-socratic-action="teach-back"][aria-expanded="true"], [type="submit"], [data-socratic-offline-save], [data-socratic-teachback-submit]):not(:disabled) :where(span, svg) { color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }',
+    '}',
     '@media (forced-colors: active) { [data-socratic-chat="true"] { border: 1px solid CanvasText !important; } [data-socratic-chat="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-socratic-chat="true"], [data-socratic-chat="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
   ].join('\n');
   document.head.appendChild(style);
 }
+_ensureSocraticChatA11yCss();
 
 function SocraticChat({
   alloBotRef = null,
@@ -284,6 +337,15 @@ function SocraticChat({
 
   const _downloadStudySheet = (opts) => {
     if (!rigorApi || typeof rigorApi.buildSocraticStudySheetHtml !== 'function') return;
+    let activeReadingTheme = 'default';
+    try {
+      const rootEl = typeof document !== 'undefined' ? document.documentElement : null;
+      const bodyEl = typeof document !== 'undefined' ? document.body : null;
+      const rt = rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '';
+      if (rt && rt !== 'default') activeReadingTheme = rt;
+      else if ((rootEl && rootEl.classList.contains('theme-contrast')) || (bodyEl && bodyEl.classList.contains('theme-contrast'))) activeReadingTheme = 'highContrast';
+      else if ((rootEl && (rootEl.classList.contains('theme-dark') || rootEl.classList.contains('dark'))) || (bodyEl && (bodyEl.classList.contains('theme-dark') || bodyEl.classList.contains('dark')))) activeReadingTheme = 'dark';
+    } catch (_) {}
     const html = rigorApi.buildSocraticStudySheetHtml({
       studentName: studentNickname || 'Student',
       topic: opts.topic || socraticTopic || 'Lesson Study Check-In',
@@ -298,7 +360,8 @@ function SocraticChat({
       revisionCount: opts.revisionCount,
       revisionDelta: opts.revisionDelta,
       targetStandards,
-      dokLevel
+      dokLevel,
+      readingTheme: activeReadingTheme
     });
     const slug = String(opts.topic || socraticTopic || 'study-sheet').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'study-sheet';
     const filename = `socratic-study-sheet-${slug}.html`;
@@ -417,6 +480,7 @@ function SocraticChat({
     >
       <p id={descId} className="sr-only">{t('socratic.placeholder')}</p>
       <div
+        data-socratic-header="true"
         className={`p-3 flex justify-between items-center shrink-0 cursor-grab active:cursor-grabbing select-none touch-none ${_header}`}
         onMouseDown={(e) => {
           if (startSocraticDrag(e.clientX, e.clientY, e.target, e.currentTarget)) e.preventDefault();
@@ -551,7 +615,7 @@ function SocraticChat({
           </div>
         )}
         {!hasConversationTurns && !isSocraticThinking && (
-          <div className={`${_modelBubble} p-3 rounded-xl text-xs leading-relaxed opacity-95`}>
+          <div data-socratic-role="model" className={`${_modelBubble} p-3 rounded-xl text-xs leading-relaxed`}>
             <p>{socraticLabel('socratic.empty_welcome', 'Ask a question about this lesson or share your thinking to get a guiding prompt.')}</p>
             {socraticAiAvailable && typeof setSocraticInput === 'function' && (
               <div data-socratic-starters className="mt-2.5 flex flex-col gap-1.5" role="group" aria-label={socraticLabel('socratic.starters_label', 'Starter prompts')}>
@@ -568,7 +632,7 @@ function SocraticChat({
                       setSocraticInput(starter);
                       try { socraticInputRef.current?.focus(); } catch (_) {}
                     }}
-                    className={`min-h-11 w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium border transition-colors motion-reduce:transition-none hover:opacity-100 opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${_modelBubble}`}
+                    className={`min-h-11 w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${_modelBubble}`}
                   >
                     {bt(starter)}
                   </button>
@@ -579,7 +643,7 @@ function SocraticChat({
         )}
         {safeMessages.map((msg, i) => (
           <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-            <div className={`max-w-[90%] p-2.5 rounded-xl text-xs shadow-sm leading-relaxed ${msg.role === 'user' ? `${_userBubble} rounded-br-none` : `${_modelBubble} rounded-bl-none`}`}>
+            <div data-socratic-role={msg.role === 'user' ? 'user' : 'model'} className={`max-w-[90%] p-2.5 rounded-xl text-xs shadow-sm leading-relaxed ${msg.role === 'user' ? `${_userBubble} rounded-br-none` : `${_modelBubble} rounded-bl-none`}`}>
               {msg.role !== 'user' && (msg.hintLabel || msg.leakGuarded) && (
                 <div className="mb-1 flex flex-wrap items-center gap-1 text-[10px] font-bold">
                   {msg.hintLabel && <span data-socratic-hint-badge className="rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-teal-800">{msg.hintLabel}</span>}
@@ -606,7 +670,7 @@ function SocraticChat({
                   <button
                     type="button"
                     onClick={() => _speakSocraticMessage(msg.text)}
-                    className="inline-flex items-center gap-1 min-h-11 px-2.5 py-0.5 rounded text-[11px] opacity-80 hover:opacity-100 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                    className="inline-flex items-center gap-1 min-h-11 px-2.5 py-0.5 rounded border border-teal-200 text-[11px] font-semibold text-teal-800 hover:bg-teal-50 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
                     aria-label={socraticLabel('socratic.listen_reply', 'Read tutor reply aloud')}
                     title={socraticLabel('socratic.listen_reply', 'Read tutor reply aloud')}
                   >
@@ -630,7 +694,7 @@ function SocraticChat({
         <section data-socratic-source-drawer aria-label="Lesson source passage" className="shrink-0 max-h-36 overflow-y-auto border-t border-teal-200 bg-teal-50/90 px-3 py-2 text-[11px] text-slate-800 space-y-1.5 custom-scrollbar">
           <div className="flex items-center justify-between gap-2">
             <span className="font-black uppercase tracking-wider text-teal-900">Lesson Passage (¶1–¶{indexedSource.paragraphs.length})</span>
-            <button type="button" onClick={() => setShowSourceDrawer(false)} className="rounded border border-teal-300 bg-white px-2 py-0.5 font-bold text-teal-900 hover:bg-teal-100">Hide</button>
+            <button type="button" onClick={() => setShowSourceDrawer(false)} className="min-h-9 rounded border border-teal-300 bg-white px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100">Hide</button>
           </div>
           {indexedSource.paragraphs.slice(0, 8).map(para => (
             <div key={para.index} className="flex items-start justify-between gap-1.5 rounded bg-white p-1.5 border border-teal-100">
@@ -643,7 +707,7 @@ function SocraticChat({
                   const cur = String(socraticInput || '').trimEnd();
                   setSocraticInput(((cur ? cur + ' ' : '') + '[' + para.tag + '] ').slice(0, 2000));
                   try { socraticInputRef.current?.focus(); } catch (_) {}
-                }} className="shrink-0 rounded border border-teal-200 bg-teal-50 px-1.5 py-0.5 font-bold text-teal-900 hover:bg-teal-100">
+                }} className="min-h-9 shrink-0 rounded border border-teal-200 bg-teal-50 px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100">
                   Cite
                 </button>
               )}
@@ -655,12 +719,12 @@ function SocraticChat({
         <section data-socratic-teachback-panel aria-label="Explain it back mastery check" className="shrink-0 max-h-72 overflow-y-auto border-t-2 border-teal-300 bg-teal-50/80 p-3 text-xs text-slate-800 space-y-2 custom-scrollbar">
           <div className="flex items-center justify-between gap-2">
             <span className="font-black uppercase tracking-wider text-teal-900">Explain It Back · Mastery Check</span>
-            <button type="button" onClick={() => setShowTeachBack(false)} className="rounded border border-teal-300 bg-white px-2 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100">Close</button>
+            <button type="button" onClick={() => setShowTeachBack(false)} className="min-h-9 rounded border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100">Close</button>
           </div>
           {teachBackResult ? (
             <div className="space-y-2" data-socratic-teachback-result>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="rounded-full bg-teal-700 px-2.5 py-0.5 font-black text-white">{teachBackResult.score}/100 · {teachBackResult.proficiencyBand}</span>
+                <span data-socratic-score-badge="true" className="rounded-full bg-teal-700 px-2.5 py-0.5 font-black text-white">{teachBackResult.score}/100 · {teachBackResult.proficiencyBand}</span>
                 {Number.isFinite(Number(teachBackResult.revisionDelta)) && (
                   <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-bold text-emerald-900">
                     Revision {teachBackResult.revisionDelta >= 0 ? '+' : ''}{teachBackResult.revisionDelta} pts
@@ -677,7 +741,7 @@ function SocraticChat({
                   {[['Accuracy', teachBackResult.criteria.accuracy], ['Evidence', teachBackResult.criteria.evidence], ['Clarity', teachBackResult.criteria.clarity]].map(([lbl, cObj]) => cObj ? (
                     <div key={lbl} className="rounded-lg border border-slate-200 bg-white p-1.5">
                       <div className="flex justify-between text-[11px] font-bold"><span>{lbl}</span><span className="text-teal-800">{cObj.score}/4</span></div>
-                      <div className="mt-1 h-1 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-teal-600" style={{ width: `${(cObj.score / 4) * 100}%` }} /></div>
+                      <div data-socratic-meter="true" className="mt-1 h-1 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-teal-600" style={{ width: `${(cObj.score / 4) * 100}%` }} /></div>
                     </div>
                   ) : null)}
                 </div>

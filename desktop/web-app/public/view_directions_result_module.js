@@ -120,9 +120,10 @@ function _ensureDirectionsResultA11yCss() {
   if (document.getElementById(DIRECTIONS_RESULT_A11Y_CSS_ID)) return;
   const style = document.createElement('style');
   style.id = DIRECTIONS_RESULT_A11Y_CSS_ID;
-  style.textContent = ['[data-directions-result="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; }', '[data-directions-result="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 2px solid #4338ca; outline-offset: 2px; }', '@media (forced-colors: active) {', '  [data-directions-result="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-directions-result="true"], [data-directions-result="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}'].join('\n');
+  style.textContent = ['[data-directions-result="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; box-sizing: border-box; }', '[data-directions-result="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 3px solid #4338ca; outline-offset: 2px; }', '.theme-contrast [data-directions-result="true"] :focus-visible, [data-reading-theme="highContrast"] [data-directions-result="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '@media screen {', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-directions-result="true"] :where(div, section, p)[class*="bg-"]:not([data-directions-progress-bar="true"] > div) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-directions-result="true"] :where([data-quest-map-card="true"], span[class*="bg-"]:not([class*="bg-indigo-600"])) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-directions-result="true"] [data-directions-progress-bar="true"] { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-directions-result="true"] [data-directions-progress-bar="true"] > div { background-color: var(--allo-rt-link, #1e4ed2) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-directions-result="true"] :where(h1, h2, h3, h4, p, span, strong, li, label, summary, div) { color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-directions-result="true"] [data-quest-map-card="true"] svg text:is(.text-slate-600, .text-amber-800) { color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-directions-result="true"] :where(button, summary) { background-color: var(--allo-rt-control, #fffaf5) !important; background-image: none !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-directions-result="true"] button:is([aria-pressed="true"]:not([aria-label*="Choose"]), [class*="bg-amber-500"], [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-directions-result="true"] button:is([aria-pressed="true"]:not([aria-label*="Choose"]), [class*="bg-amber-500"], [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-directions-result="true"] span[class*="bg-indigo-600"][class*="bg-indigo-600"] { background-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] { color-scheme: dark; color: #f1f5f9; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] :where(div, section, p)[class*="bg-"]:not([data-directions-progress-bar="true"] > div) { background-color: #1e293b !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] :where([data-quest-map-card="true"], span[class*="bg-"]:not([class*="bg-indigo-600"])) { background-color: #0f172a !important; border-color: #64748b !important; color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] [data-directions-progress-bar="true"] { background-color: #0f172a !important; border: 1px solid #475569 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] :where(h1, h2, h3, h4, p, span, strong, li, label, summary, div) { color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] :where(.text-amber-700, .text-amber-800, .text-amber-900) { color: #fde68a !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] :where(.text-indigo-700, .text-indigo-800, .text-indigo-900) { color: #c7d2fe !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] :where(.text-emerald-700, .text-emerald-800, .text-emerald-900) { color: #a7f3d0 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] [data-quest-map-card="true"] svg text.text-slate-600 { color: #e2e8f0 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] [data-quest-map-card="true"] svg text.text-amber-800 { color: #fde68a !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] :where(button, summary) { background-color: #0f172a !important; background-image: none !important; border: 1px solid #64748b !important; color: #f8fafc !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] button[class*="bg-amber-500"][class*="bg-amber-500"] { background-color: #f59e0b !important; border-color: #fbbf24 !important; color: #020617 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] button[class*="bg-amber-500"][class*="bg-amber-500"] :where(span, svg) { color: #020617 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] button:is([aria-pressed="true"]:not([aria-label*="Choose"]), [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) { background-color: #4338ca !important; border-color: #a5b4fc !important; color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"][data-directions-result="true"] button:is([aria-pressed="true"]:not([aria-label*="Choose"]), [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-directions-result="true"][data-directions-result="true"] { color-scheme: dark; color: #ffff00; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-directions-result="true"][data-directions-result="true"] :where(div, section, p, span)[class*="bg-"]:not([data-directions-progress-bar="true"] > div) { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-directions-result="true"][data-directions-result="true"] [data-directions-progress-bar="true"] { background-color: #000000 !important; border: 2px solid #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-directions-result="true"][data-directions-result="true"] [data-directions-progress-bar="true"] > div { background-color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-directions-result="true"][data-directions-result="true"] :where(h1, h2, h3, h4, p, span, strong, li, label, summary, div, a) { color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-directions-result="true"][data-directions-result="true"] [data-quest-map-card="true"] svg text:is(.text-slate-600, .text-amber-800) { color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-directions-result="true"][data-directions-result="true"] :where(button, summary) { background-color: #000000 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-directions-result="true"][data-directions-result="true"] button:is([aria-pressed="true"]:not([aria-label*="Choose"]), [class*="bg-amber-500"], [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-directions-result="true"][data-directions-result="true"] button:is([aria-pressed="true"]:not([aria-label*="Choose"]), [class*="bg-amber-500"], [class*="bg-indigo-600"], [class*="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #000000 !important; }', '}', '@media (forced-colors: active) {', '  [data-directions-result="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-directions-result="true"], [data-directions-result="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}'].join('\n');
   document.head.appendChild(style);
 }
+_ensureDirectionsResultA11yCss();
 function directionsEscapeHtml(value) {
   return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
@@ -169,7 +170,131 @@ function directionsBuildChecklistHtml(opts) {
   const choicesHtml = audit.choices.length ? '<section class="card"><h2>' + esc(cfg.choiceBoard && cfg.choiceBoard.title || 'Activity Choices') + '</h2>' + (cfg.choiceBoard && cfg.choiceBoard.prompt ? '<p class="prompt">' + esc(cfg.choiceBoard.prompt) + '</p>' : '') + '<ul>' + audit.choices.map(c => '<li><strong>' + esc(c.label || '') + '</strong>' + (c.typeLabel ? ' (' + esc(c.typeLabel) + ')' : '') + (c.description ? ' &mdash; ' + esc(c.description) : '') + '</li>').join('') + '</ul></section>' : '';
   const stationsHtml = audit.stations.length ? '<section class="card"><h2>Stations (' + audit.visitedStations + '/' + audit.stationCount + ' visited)</h2><ul>' + audit.stations.map(s => '<li>' + (s.visited ? '&#10003; ' : '&#9675; ') + '<strong>' + esc(s.title || s.typeLabel || 'Station') + '</strong>' + (s.typeLabel ? ' &middot; ' + esc(s.typeLabel) : '') + '</li>').join('') + '</ul></section>' : '';
   const bodyHtml = audit.bodyText ? '<section class="card"><h2>Directions</h2><p class="body">' + esc(audit.bodyText).replace(/\r?\n/g, '<br>') + '</p></section>' : '';
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">' + '<title>' + esc(audit.title) + '</title>' + '<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #d97706;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:#78350f}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}h2{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#b45309}.body{margin:0;white-space:pre-wrap;font-size:14px}.goals{list-style:none;padding:0;margin:0}.goals li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}.goals li.done{color:#047857;text-decoration:line-through}.box{font-size:16px;line-height:1.2}.prompt{font-size:13px;color:#475569;margin:0 0 8px}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style>' + '</head><body>' + '<header><h1>' + esc(audit.title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + (audit.totalGoals > 0 ? '<span><strong>Progress:</strong> ' + audit.doneGoals + '/' + audit.totalGoals + ' (' + audit.completionPct + '%)</span>' : '') + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div></header>' + bodyHtml + goalsHtml + choicesHtml + stationsHtml + '<footer>Generated by AlloFlow Clear Directions &bull; Offline-safe CSP HTML Checklist</footer>' + '</body></html>';
+  const readingTheme = String(cfg.readingTheme || 'default');
+  const palettes = {
+    warm: {
+      bg: '#fff1e6',
+      fg: '#432714',
+      cardBg: '#fffaf5',
+      border: '#a85b2f',
+      accent: '#c2410c',
+      title: '#432714',
+      heading: '#7c2d12',
+      muted: '#5c3318',
+      doneFg: '#123f21',
+      scheme: 'light'
+    },
+    sepia: {
+      bg: '#f3eadb',
+      fg: '#2a1f13',
+      cardBg: '#fbf6ec',
+      border: '#8c6d46',
+      accent: '#92400e',
+      title: '#2a1f13',
+      heading: '#78350f',
+      muted: '#574229',
+      doneFg: '#123f21',
+      scheme: 'light'
+    },
+    blue: {
+      bg: '#eef5fc',
+      fg: '#16304b',
+      cardBg: '#f8fbff',
+      border: '#3b82f6',
+      accent: '#1d4ed8',
+      title: '#16304b',
+      heading: '#1e3a8a',
+      muted: '#2c4c6e',
+      doneFg: '#065f46',
+      scheme: 'light'
+    },
+    green: {
+      bg: '#eef7ec',
+      fg: '#123f21',
+      cardBg: '#f7fcf6',
+      border: '#15803d',
+      accent: '#15803d',
+      title: '#123f21',
+      heading: '#14532d',
+      muted: '#215732',
+      doneFg: '#123f21',
+      scheme: 'light'
+    },
+    rose: {
+      bg: '#fdf0f4',
+      fg: '#561530',
+      cardBg: '#fff8fa',
+      border: '#be185d',
+      accent: '#be123c',
+      title: '#561530',
+      heading: '#881337',
+      muted: '#752344',
+      doneFg: '#065f46',
+      scheme: 'light'
+    },
+    dyslexia: {
+      bg: '#faf6e8',
+      fg: '#1c1917',
+      cardBg: '#fffdf5',
+      border: '#a16207',
+      accent: '#92400e',
+      title: '#1c1917',
+      heading: '#78350f',
+      muted: '#44403c',
+      doneFg: '#065f46',
+      scheme: 'light'
+    },
+    dim: {
+      bg: '#b7bec6',
+      fg: '#0b0e14',
+      cardBg: '#c9cfd6',
+      border: '#475569',
+      accent: '#1e3a8a',
+      title: '#0b0e14',
+      heading: '#0b0e14',
+      muted: '#1e293b',
+      doneFg: '#0b2919',
+      scheme: 'light'
+    },
+    dark: {
+      bg: '#0f172a',
+      fg: '#f1f5f9',
+      cardBg: '#1e293b',
+      border: '#475569',
+      accent: '#fbbf24',
+      title: '#fef3c7',
+      heading: '#fde68a',
+      muted: '#cbd5e1',
+      doneFg: '#a7f3d0',
+      scheme: 'dark'
+    },
+    highContrast: {
+      bg: '#000000',
+      fg: '#ffff00',
+      cardBg: '#000000',
+      border: '#ffff00',
+      accent: '#ffff00',
+      title: '#ffff00',
+      heading: '#ffff00',
+      muted: '#ffff00',
+      doneFg: '#00ff00',
+      scheme: 'dark'
+    }
+  };
+  const pal = palettes[readingTheme] || {
+    bg: '#f8fafc',
+    fg: '#0f172a',
+    cardBg: '#ffffff',
+    border: '#cbd5e1',
+    accent: '#d97706',
+    title: '#78350f',
+    heading: '#92400e',
+    muted: '#475569',
+    doneFg: '#047857',
+    scheme: 'light'
+  };
+  const bw = readingTheme === 'highContrast' ? '2px' : '1px';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">' + '<title>' + esc(audit.title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:0 auto;padding:22px 16px;color:' + pal.fg + ';line-height:1.55;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}h2{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}.body{margin:0;white-space:pre-wrap;font-size:14px}.goals{list-style:none;padding:0;margin:0}.goals li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}.goals li.done{color:' + pal.doneFg + ';text-decoration:line-through}.box{font-size:16px;line-height:1.2}.prompt{font-size:13px;color:' + pal.muted + ';margin:0 0 8px}footer{margin-top:18px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:0}header{border-bottom-color:#d97706}h1{color:#78350f}h2{color:#92400e}.card{background:#fff;border:1px solid #cbd5e1}.goals li.done{color:#047857}.meta,.prompt,footer{color:#475569}}</style>' + '</head><body>' + '<header><h1>' + esc(audit.title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + (audit.totalGoals > 0 ? '<span><strong>Progress:</strong> ' + audit.doneGoals + '/' + audit.totalGoals + ' (' + audit.completionPct + '%)</span>' : '') + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div></header><main>' + bodyHtml + goalsHtml + choicesHtml + stationsHtml + '</main><footer>Generated by AlloFlow Clear Directions &bull; Offline-safe CSP HTML Checklist</footer>' + '</body></html>';
 }
 function DirectionsResultView({
   t,
@@ -405,12 +530,20 @@ function DirectionsResultView({
   const downloadDirectionsChecklist = () => {
     if (!canDownloadChecklist) return;
     try {
+      let activeReadingTheme = 'default';
+      try {
+        const rootEl = typeof document !== 'undefined' ? document.documentElement : null;
+        const bodyEl = typeof document !== 'undefined' ? document.body : null;
+        const rt = rootEl && rootEl.getAttribute ? rootEl.getAttribute('data-reading-theme') : '';
+        if (rt && rt !== 'default') activeReadingTheme = rt;else if (rootEl && rootEl.classList.contains('theme-contrast') || bodyEl && bodyEl.classList.contains('theme-contrast')) activeReadingTheme = 'highContrast';else if (rootEl && (rootEl.classList.contains('theme-dark') || rootEl.classList.contains('dark')) || bodyEl && (bodyEl.classList.contains('theme-dark') || bodyEl.classList.contains('dark'))) activeReadingTheme = 'dark';
+      } catch (_) {}
       const html = directionsBuildChecklistHtml({
         title: resolvedTitle,
         bodyText: htmlToPlainText(trustedBodyHtml),
         goals,
         choiceBoard,
-        stations
+        stations,
+        readingTheme: activeReadingTheme
       });
       const blob = new Blob([html], {
         type: 'text/html;charset=utf-8'
@@ -440,7 +573,7 @@ function DirectionsResultView({
     className: "flex items-center gap-2 mb-3 flex-wrap"
   }, /*#__PURE__*/React.createElement(ClipboardList, {
     size: 20,
-    className: "text-amber-600",
+    className: "text-amber-700",
     "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("h1", {
     className: "text-lg font-bold text-slate-800 flex-1 min-w-0"
@@ -787,7 +920,7 @@ function DirectionsResultView({
       className: 'text-sm ' + (goal.done ? 'text-emerald-700 line-through decoration-emerald-300' : 'text-slate-700')
     }, bt(goal.label))) : /*#__PURE__*/React.createElement(React.Fragment, null, goal.done ? /*#__PURE__*/React.createElement(CheckCircle2, {
       size: 16,
-      className: "text-emerald-600 flex-shrink-0",
+      className: "text-emerald-700 flex-shrink-0",
       "aria-hidden": "true"
     }) : /*#__PURE__*/React.createElement("span", {
       className: "w-4 h-4 rounded-full border-2 border-slate-300 inline-block flex-shrink-0",
@@ -805,7 +938,7 @@ function DirectionsResultView({
       "aria-label": text('openActivity', 'Open activity') + ': ' + (linkedStation.title || linkedStation.typeLabel),
       className: (goal.progressText ? 'ml-1 ' : 'ml-auto ') + 'min-h-11 flex-shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:border-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700'
     }, text('directions.goal_go', 'Go'), " \u2192"), goal.done && /*#__PURE__*/React.createElement("span", {
-      className: "text-xs text-emerald-600 font-bold ml-auto flex-shrink-0",
+      className: "text-xs text-emerald-700 font-bold ml-auto flex-shrink-0",
       "aria-hidden": "true"
     }, "\u2713"));
   })), /*#__PURE__*/React.createElement("p", {

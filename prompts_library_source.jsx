@@ -207,7 +207,11 @@ const createPromptsLibrary = ({ STEM_TOOL_REGISTRY } = {}) => {
            - "title": "${cleanLang} Title --- ENGLISH TRANSLATION --- ${cleanTarget} Title"
            - "description": "${cleanLang} Description... --- ENGLISH TRANSLATION --- ${cleanTarget} Description..."
         ` : `
-        SINGLE LANGUAGE OUTPUT: write every field in ${cleanLang} only. Do NOT add a translation
+        SINGLE LANGUAGE OUTPUT (STRICT): Write EVERY field ("materialsNeeded", "objectives", "successCriteria",
+        "essentialQuestion", "hook", "directInstruction", "guidedPractice", "independentPractice", "closure",
+        and "extensions") strictly in ${cleanLang} ONLY. Even if any referenced resource title, topic word, or
+        source excerpt includes words from another language, NEVER drift into another language — keep all
+        prose and "I can ..." successCriteria statements strictly in ${cleanLang}. Do NOT add a translation
         into any other language, and do NOT emit the "--- ENGLISH TRANSLATION ---" delimiter.
         `}
         NEGATIVE CONSTRAINTS:
