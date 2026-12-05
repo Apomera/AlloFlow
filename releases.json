@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261205T191238Z_v1_32",
+    "version": "1.32",
+    "canvas_url": "https://share.gemini.google/gcxfqjaG0ZFR",
+    "released": "2026-12-05T19:12:38.316Z",
+    "notes": "Live Share E2EE privacy hardening + 1-page disclosure/policy toggle, Tier 1 Karaoke TTS (DBQ, Lesson Plan, Note-Taking, Outline, Timeline), and test-drift fixes"
+  },
+  {
     "id": "rel_20261205T165810Z_v1_31",
     "version": "1.31",
     "canvas_url": "https://share.gemini.google/8NJIfG1WQsSk",
