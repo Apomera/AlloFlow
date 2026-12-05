@@ -1,6 +1,6 @@
 {
-  "version": "1.32",
-  "canvas_url": "https://share.gemini.google/gcxfqjaG0ZFR",
-  "released": "2026-12-05T19:12:38.316Z",
-  "notes": "Live Share E2EE privacy hardening + 1-page disclosure/policy toggle, Tier 1 Karaoke TTS (DBQ, Lesson Plan, Note-Taking, Outline, Timeline), and test-drift fixes"
+  "version": "1.33",
+  "canvas_url": "https://share.gemini.google/vBe7TQeiPYek",
+  "released": "2026-12-05T23:34:08.400Z",
+  "notes": "Karaoke TTS Tier 2+3, api.alloflow.dev, Packets waves 137-138, and Note-Taking/STEM/Lesson Map updates"
 }
