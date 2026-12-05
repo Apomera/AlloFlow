@@ -1,0 +1,16 @@
+{
+  "common.read_aloud": "Read aloud",
+  "common.stop_reading": "Stop reading",
+  "common.save_audio": "Save audio",
+  "common.saving_audio": "Saving…",
+  "common.save_audio_title": "Save read-aloud audio clips with this resource",
+  "common.edit_audio": "Edit audio",
+  "common.regenerate_audio": "Regenerate",
+  "common.cancel_saving_audio": "Stop saving",
+  "common.save_audio_cancelled": "Saving stopped. Clips saved so far are kept.",
+  "common.save_audio_partial": "Some clips could not be saved. Try again to fill the gaps.",
+  "common.save_audio_failed": "Audio could not be saved. Check your voice settings and try again.",
+  "common.dismiss": "Dismiss",
+  "common.listen": "Listen",
+  "common.stop": "Stop"
+}

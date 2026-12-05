@@ -1218,6 +1218,35 @@ function BrainstormView(props) {
     return v == null ? '' : String(v);
   };
   var resourceId = generatedContent && generatedContent.id;
+  var krRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  var KR = krRef.current;
+  var bsLang = props.effectiveLanguage || props.leveledTextLanguage || generatedContent && generatedContent.config && generatedContent.config.language || 'English';
+  var bsKaraokeModel = React.useMemo(function () {
+    if (!KR || !generatedContent) return {
+      entries: [],
+      firstIndexByGroup: {},
+      entriesByGroup: {}
+    };
+    var parts = KR.collectParts(generatedContent, {
+      language: bsLang
+    });
+    return KR.buildEntries(parts, {
+      language: bsLang
+    });
+  }, [KR, generatedContent, bsLang]);
+  var bsAudio = KR ? KR.useKaraokeResourceAudio({
+    contentId: 'brainstorm-active',
+    entries: bsKaraokeModel.entries,
+    language: bsLang,
+    handleSpeak: props.handleSpeak,
+    isPlaying: props.isPlaying,
+    playingContentId: props.playingContentId,
+    playbackState: props.playbackState,
+    stopPlayback: props.stopPlayback,
+    selectedVoice: props.selectedVoice,
+    voiceSpeed: props.voiceSpeed
+  }) : null;
+  var useBsKaraoke = Boolean(bsAudio && typeof props.handleSpeak === 'function');
   var [speakingSlot, setSpeakingSlot] = React.useState(null);
   var speakingSlotRef = React.useRef(null);
   speakingSlotRef.current = speakingSlot;
@@ -1256,7 +1285,43 @@ function BrainstormView(props) {
       _brainstormStopSpeech();
     };
   }, [resourceId]);
+  var items = Array.isArray(generatedContent?.data) ? generatedContent.data : [];
+  var _bsSlotToGroupKey = function (slotKey) {
+    var s = String(slotKey || '');
+    var mChunk = s.match(/^jigsaw-(\d+)-chunk-(\d+)$/);
+    if (mChunk) return 'item:' + mChunk[1] + ':chunk:' + mChunk[2];
+    var mCard = s.match(/^(?:idea|discussion|jigsaw)-(\d+)$/);
+    if (mCard) return 'item:' + mCard[1];
+    return '';
+  };
+  var activeSlotFromKaraoke = null;
+  if (useBsKaraoke && bsAudio.isPlaying && bsAudio.activeGroupKey) {
+    var _mCh = String(bsAudio.activeGroupKey).match(/^item:(\d+):chunk:(\d+)$/);
+    if (_mCh) {
+      activeSlotFromKaraoke = 'jigsaw-' + _mCh[1] + '-chunk-' + _mCh[2];
+    } else {
+      var _mIt = String(bsAudio.activeGroupKey).match(/^item:(\d+)/);
+      if (_mIt) {
+        var _kIdx = Number(_mIt[1]);
+        var _kKind = items[_kIdx] && items[_kIdx].kind;
+        activeSlotFromKaraoke = (_kKind === 'discussion' ? 'discussion-' : _kKind === 'jigsaw' ? 'jigsaw-' : 'idea-') + _kIdx;
+      }
+    }
+  }
+  var effectiveSpeakingSlot = useBsKaraoke ? activeSlotFromKaraoke : speakingSlot;
   var toggleBrainstormSpeak = function (slotKey, rawText) {
+    if (useBsKaraoke) {
+      var gKey = _bsSlotToGroupKey(slotKey);
+      var startIdx = gKey && bsKaraokeModel.firstIndexByGroup[gKey] !== undefined ? bsKaraokeModel.firstIndexByGroup[gKey] : -1;
+      if (startIdx >= 0) {
+        if (activeSlotFromKaraoke === slotKey) {
+          bsAudio.stop();
+        } else {
+          bsAudio.playFrom(startIdx);
+        }
+        return;
+      }
+    }
     if (speakingSlotRef.current === slotKey) {
       _brainstormStopSpeech();
       if (mountedBsRef.current) setSpeakingSlot(null);
@@ -1273,7 +1338,6 @@ function BrainstormView(props) {
   var onAnswer = learnerAnswers ? function (key, value) {
     handleStudentInput(resourceId, key, value);
   } : null;
-  var items = Array.isArray(generatedContent?.data) ? generatedContent.data : [];
   var activityAudit = !isTeacherMode && learnerAnswers ? activityAuditResponses(items, learnerAnswers, props.inputText || '') : null;
   var downloadActivityPortfolio = function () {
     if (!activityAudit || activityAudit.answeredCount === 0) return;
@@ -1334,16 +1398,27 @@ function BrainstormView(props) {
     disabled: activityAudit.answeredCount === 0,
     onClick: downloadActivityPortfolio,
     className: "min-h-11 rounded-lg border border-indigo-300 bg-white hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed px-3 py-1.5 text-xs font-bold text-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, "📄 ", activityT(t, 'brainstorm.download_portfolio', 'Download Activity Portfolio (HTML)'))), isTeacherMode && (textAiDoor?.disabled || imageAiDoor?.disabled) && typeof window !== 'undefined' && window.AlloAiSetupNotice ? React.createElement(window.AlloAiSetupNotice, {
+  }, "📄 ", activityT(t, 'brainstorm.download_portfolio', 'Download Activity Portfolio (HTML)'))), !isTeacherMode && KR && bsAudio && bsAudio.totalCount > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-brainstorm-karaoke-bar": "true",
+    className: "no-print flex flex-wrap items-center justify-end gap-2"
+  }, /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+    audio: bsAudio,
+    isTeacherMode: false,
+    t: t
+  })), isTeacherMode && (textAiDoor?.disabled || imageAiDoor?.disabled) && typeof window !== 'undefined' && window.AlloAiSetupNotice ? React.createElement(window.AlloAiSetupNotice, {
     t,
     kind: textAiDoor?.disabled ? 'text' : 'images'
   }) : null, isTeacherMode && /*#__PURE__*/React.createElement("div", {
-    className: "bg-yellow-50 p-4 rounded-lg border border-yellow-100 mb-6 flex justify-between items-center gap-4"
+    className: "bg-yellow-50 p-4 rounded-lg border border-yellow-100 mb-6 flex flex-wrap justify-between items-center gap-4"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-yellow-900 flex-grow"
   }, /*#__PURE__*/React.createElement("strong", null, t('brainstorm.udl_goal_label') || 'UDL Goal:'), " ", t('brainstorm.udl_goal_body') || 'Providing options for engagement. Connecting concepts to student lives and physical activities increases relevance and motivation.'), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap-2"
-  }, /*#__PURE__*/React.createElement("button", {
+    className: "flex flex-wrap items-center gap-2"
+  }, KR && bsAudio && bsAudio.totalCount > 0 && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+    audio: bsAudio,
+    isTeacherMode: !!isTeacherMode,
+    t: t
+  }), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-pressed": !!isEditingBrainstorm,
     onClick: handleToggleIsEditingBrainstorm,
@@ -1361,7 +1436,8 @@ function BrainstormView(props) {
     className: "text-sm text-slate-600 bg-slate-50 border border-slate-300 rounded-lg p-4"
   }, t('brainstorm.empty') || 'No activities available yet.') : items.map((idea, idx) => !idea || typeof idea !== 'object' ? null : /*#__PURE__*/React.createElement("div", {
     key: idx,
-    className: "bg-white p-6 rounded-xl border border-slate-400 shadow-sm hover:shadow-md transition-shadow motion-reduce:transition-none",
+    "data-karaoke-active": bsAudio && bsAudio.isPlaying && (bsAudio.activeGroupKey === 'item:' + idx || String(bsAudio.activeGroupKey || '').indexOf('item:' + idx + ':') === 0) ? 'true' : undefined,
+    className: `p-6 rounded-xl border shadow-sm hover:shadow-md transition-shadow motion-reduce:transition-none ${bsAudio && bsAudio.isPlaying && (bsAudio.activeGroupKey === 'item:' + idx || String(bsAudio.activeGroupKey || '').indexOf('item:' + idx + ':') === 0) ? 'bg-amber-50/40 border-amber-400 ring-2 ring-amber-400' : 'bg-white border-slate-400'}`,
     "data-help-key": "brainstorm_card"
   }, isTeacherMode && isEditingBrainstorm && ['discussion', 'jigsaw'].includes(idea.kind) ? /*#__PURE__*/React.createElement(ActivityStructuredEditor, {
     item: idea,
@@ -1370,7 +1446,7 @@ function BrainstormView(props) {
   }) : idea.kind === 'discussion' ? /*#__PURE__*/React.createElement(DiscussionKitBody, {
     item: idea,
     cardKey: idx,
-    speakingSlot: speakingSlot,
+    speakingSlot: effectiveSpeakingSlot,
     onToggleSpeak: toggleBrainstormSpeak,
     t: t,
     bt: bt,
@@ -1384,7 +1460,7 @@ function BrainstormView(props) {
   }) : idea.kind === 'jigsaw' ? /*#__PURE__*/React.createElement(JigsawBody, {
     item: idea,
     cardKey: idx,
-    speakingSlot: speakingSlot,
+    speakingSlot: effectiveSpeakingSlot,
     onToggleSpeak: toggleBrainstormSpeak,
     t: t,
     bt: bt,
@@ -1438,7 +1514,7 @@ function BrainstormView(props) {
     "aria-hidden": "true"
   }), " ", bt(activityDisplayText(idea.title))), (() => {
     var ideaSlot = 'idea-' + idx;
-    var isIdeaSpeaking = speakingSlot === ideaSlot;
+    var isIdeaSpeaking = effectiveSpeakingSlot === ideaSlot;
     return /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-brainstorm-listen": idx,

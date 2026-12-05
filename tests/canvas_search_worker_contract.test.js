@@ -14,7 +14,7 @@ let WebSearchProvider;
 let worker;
 let originalCanvasDescriptor;
 
-const WORKER_URL = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/search';
+const WORKER_URL = 'https://api.alloflow.dev/search';
 
 beforeAll(async () => {
   loadAlloModule('ai_backend_module.js');

@@ -2497,10 +2497,13 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       localStorage.removeItem('alloflow_live_share_matchmaker_url');
 
       expect(LS.isDefaultMatchmakerDisabled()).toBe(false);
-      expect(LS.getStoredLiveShareMatchmakerUrl()).toContain('alloflow-live-share-matchmaker');
+      expect(LS.getStoredLiveShareMatchmakerUrl()).toBe('wss://signal.alloflow.dev/ws');
 
-      // Enabling district policy strips even a previously cached default community URL
+      // Legacy personal workers.dev URL cached in localStorage auto-migrates to signal.alloflow.dev
       localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev/ws');
+      expect(LS.getStoredLiveShareMatchmakerUrl()).toBe('wss://signal.alloflow.dev/ws');
+
+      // Enabling district policy strips even a previously cached community URL (both new and legacy)
       window.__alloDisableDefaultMatchmaker = true;
       expect(LS.isDefaultMatchmakerDisabled()).toBe(true);
       expect(LS.getStoredLiveShareMatchmakerUrl()).toBe('');
@@ -2523,7 +2526,7 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       });
       expect(host.querySelector('[data-live-share-policy-notice]')).toBeTruthy();
       expect(host.querySelector('[data-live-share-deploy-worker-link]')?.getAttribute('href')).toContain('deploy.workers.cloudflare.com');
-      expect(host.querySelector('[data-live-share-privacy-doc-link]')?.getAttribute('href')).toContain('PRIVACY_ARCHITECTURE.md');
+      expect(host.querySelector('[data-live-share-privacy-doc-link]')?.getAttribute('href')).toContain('privacy-architecture.html');
 
       act(() => { host.querySelector('[data-live-share-start]').click(); });
       expect(createHub).not.toHaveBeenCalled();

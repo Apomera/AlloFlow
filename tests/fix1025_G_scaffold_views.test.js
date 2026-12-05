@@ -121,7 +121,9 @@ describe('1b. Notebook Print / PDF prints the full notes in its own window', () 
     expect(html).toContain('ribosome');
     expect(html).not.toContain('ANSWER_KEY_TEXT');
     expect(html).toContain('Cell &lt;b&gt;energy&lt;/b&gt;');
-    expect(html).toContain('window.print()');
+    // No inline script in the printed document (CSP-safe); the opener calls
+    // popup.print() itself after the document is written.
+    expect(html).not.toMatch(/<script/i);
     expect(addToast).not.toHaveBeenCalled();
   });
   it('a blocked pop-up or a failure tells the student instead of failing silently', () => {

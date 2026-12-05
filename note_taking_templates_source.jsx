@@ -2553,7 +2553,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
     } catch (e) {
       if (!notebookMountedRef.current || insightsReqRef.current !== reqId) return;
       console.warn('[NoteInsights] failed', e);
-      addToast(t('note_insights.error') || 'Could not generate insights right now. Try again in a moment.', 'error');
+      addToast(t('note_insights.error', 'Could not generate insights right now. Try again in a moment.'), 'error');
       setInsightsOpen(false);
     } finally {
       if (notebookMountedRef.current && insightsReqRef.current === reqId) {
@@ -2787,13 +2787,13 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
           <span className="font-mono">{sortedEntries.length} {_alloW2T("note_taking.ui.total", "total")}</span>
         </div>
       </div>
-      <_NoteInsightsBoundary insights={insights} onError={() => { setInsightsOpen(false); setInsights(null); addToast(t('note_insights.error') || 'Could not generate insights right now. Try again in a moment.', 'error'); }}>
+      <_NoteInsightsBoundary insights={insights} onError={() => { setInsightsOpen(false); setInsights(null); addToast(t('note_insights.error', 'Could not generate insights right now. Try again in a moment.'), 'error'); }}>
         <_NoteInsightsModal
           isOpen={insightsOpen}
           onClose={() => { insightsReqRef.current += 1; setInsightsLoading(false); setInsightsOpen(false); }}
           insights={insights}
           isLoading={insightsLoading}
-          t={t}
+          t={typeof props.t === 'function' ? props.t : t}
         />
       </_NoteInsightsBoundary>
     </div>

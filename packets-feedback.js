@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
 
-  var ENDPOINT = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/packetsFeedback';
+  var ENDPOINT = 'https://api.alloflow.dev/packetsFeedback';
   var MAX = 600;
   var PAGES = ['packets', 'packets-make', 'packets-vocab', 'packets-math-practice', 'packets-check', 'packets-symbol-runner', 'packets-read-along', 'packets-voice',
     'packets-choice', 'packets-maze', 'packets-manipulatives', 'packets-stem-lab', 'packets-life-skills', 'packets-aac', 'packets-sel', 'packets-playlist', 'packets-packs', 'packets-compile',

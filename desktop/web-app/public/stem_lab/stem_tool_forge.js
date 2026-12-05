@@ -309,7 +309,7 @@
   var CONTRACT = (ForgeContract && ForgeContract.CONTRACT) || { version: '1.0', requiredFields: [], ctxSurface: [], themeColors: [], categories: [] };
 
   // submission spine (the same Worker the catalog/PD/bug forms use)
-  var WORKER_BASE = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev';
+  var WORKER_BASE = 'https://api.alloflow.dev';
 
   // CDN assets the harness lazy-loads (Aaron-only dev tool — runtime CDN is fine)
   var ACORN_URL = 'https://cdn.jsdelivr.net/npm/acorn@8.16.0/dist/acorn.js';

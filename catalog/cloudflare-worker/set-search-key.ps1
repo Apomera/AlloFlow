@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $WorkerDir = Join-Path $RepoRoot 'catalog\cloudflare-worker'
 $WranglerWrapper = Join-Path $RepoRoot 'dev-tools\wrangler.cjs'
-$Endpoint = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/search'
+$Endpoint = 'https://api.alloflow.dev/search'
 
 Write-Host ''
 Write-Host 'AlloFlow — set the web-search key' -ForegroundColor Cyan

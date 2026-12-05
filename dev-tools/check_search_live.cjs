@@ -22,7 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const WORKER = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/search';
+const WORKER = 'https://api.alloflow.dev/search';
 const CDN = 'https://alloflow-cdn.pages.dev/ai_backend_module.js';
 const REPO = path.resolve(__dirname, '..');
 

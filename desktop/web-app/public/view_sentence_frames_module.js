@@ -548,6 +548,34 @@ function SentenceFramesView(props) {
     }
     wasSessionOpenRef.current = isSessionOpen;
   }, [isSessionOpen]);
+  const krRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  const KR = krRef.current;
+  const sfLang = props.effectiveLanguage || leveledTextLanguage || generatedContent && generatedContent.config && generatedContent.config.language || 'English';
+  const sfKaraokeModel = React.useMemo(() => {
+    if (!KR || !generatedContent) return {
+      entries: [],
+      firstIndexByGroup: {},
+      entriesByGroup: {}
+    };
+    const parts = KR.collectParts(generatedContent, {
+      language: sfLang
+    });
+    return KR.buildEntries(parts, {
+      language: sfLang
+    });
+  }, [KR, generatedContent, sfLang]);
+  const sfAudio = KR ? KR.useKaraokeResourceAudio({
+    contentId: 'sentence-frames-active',
+    entries: sfKaraokeModel.entries,
+    language: sfLang,
+    handleSpeak: props.handleSpeak,
+    isPlaying: props.isPlaying,
+    playingContentId: props.playingContentId,
+    playbackState: props.playbackState,
+    stopPlayback: props.stopPlayback,
+    selectedVoice: props.selectedVoice,
+    voiceSpeed: props.voiceSpeed
+  }) : null;
   if (!scaffoldData || !effectiveEditingScaffolds && (scaffoldData.mode === 'list' ? !usableItems.some(isUsableItem) : typeof scaffoldData.text !== 'string' || !scaffoldData.text.trim())) {
     return /*#__PURE__*/React.createElement("div", {
       role: "status",
@@ -887,7 +915,11 @@ function SentenceFramesView(props) {
     className: "text-xs font-semibold text-rose-800"
   }, draftStats.words, " ", draftStats.words === 1 ? label('common.word', 'word') : label('common.words', 'words'))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-3 ml-auto"
-  }, ['saving', 'saved', 'error'].includes(studentWorkStatus) && /*#__PURE__*/React.createElement("div", {
+  }, KR && sfAudio && sfAudio.totalCount > 0 && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+    audio: sfAudio,
+    isTeacherMode: !!isTeacherMode,
+    t: t
+  }), ['saving', 'saved', 'error'].includes(studentWorkStatus) && /*#__PURE__*/React.createElement("div", {
     role: "status",
     "aria-live": "polite",
     "aria-atomic": "true",
@@ -1038,8 +1070,9 @@ function SentenceFramesView(props) {
     className: "w-full min-h-11 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:border-rose-600 focus:ring-2 focus:ring-rose-200"
   })), wordBank.length > 0 && /*#__PURE__*/React.createElement("section", {
     "data-scaffold-word-bank": true,
+    "data-karaoke-active": sfAudio && sfAudio.isPlaying && sfAudio.activeGroupKey === 'wordbank' ? 'true' : undefined,
     "aria-labelledby": wordBankHeadingId,
-    className: "bg-amber-50 border border-amber-200 rounded-xl p-4"
+    className: `rounded-xl p-4 border transition-colors motion-reduce:transition-none ${sfAudio && sfAudio.isPlaying && sfAudio.activeGroupKey === 'wordbank' ? 'bg-amber-100/80 border-amber-500 ring-2 ring-amber-400' : 'bg-amber-50 border-amber-200'}`
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-baseline justify-between gap-2 mb-2"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1150,92 +1183,112 @@ function SentenceFramesView(props) {
     className: "min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-rose-700 text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 shadow-sm"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "+"), " ", label('scaffolds.add_first_prompt', 'Add your first prompt'))), usableItems.map((item, idx) => isUsableItem(item) && (effectiveTierFilter === 'all' || tierOf(item) === effectiveTierFilter) ? /*#__PURE__*/React.createElement("div", {
-    key: idx,
-    className: "bg-white p-4 rounded-xl border border-slate-400 shadow-sm hover:border-indigo-200 transition-colors motion-reduce:transition-none",
-    "data-help-key": "scaffolds_item"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-start gap-3"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "bg-rose-100 text-rose-800 font-bold px-2 py-1 rounded text-xs shrink-0 mt-1"
-  }, visibleItemNumbers[idx]), /*#__PURE__*/React.createElement("div", {
-    className: "w-full min-w-0"
-  }, tierOf(item) && /*#__PURE__*/React.createElement("span", {
-    "data-scaffold-tier": tierOf(item),
-    className: `inline-block mb-1 px-2 py-0.5 rounded-full border text-xs font-bold uppercase tracking-wider ${TIER_CLASSES[tierOf(item)]}`
-  }, label(TIER_LABELS[tierOf(item)][0], TIER_LABELS[tierOf(item)][1])), effectiveEditingScaffolds ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-start gap-2"
-  }, /*#__PURE__*/React.createElement("textarea", {
-    "aria-label": t('scaffolds.edit_item') || `Edit scaffold item ${idx + 1}`,
-    value: item.text,
-    placeholder: label('scaffolds.edit_item_placeholder', 'Write a sentence starter or prompt (e.g., One reason is ___ because ___)...'),
-    onChange: e => {
-      if (typeof handleScaffoldChange === 'function') handleScaffoldChange(idx, 'text', e.target.value);
-    },
-    className: "w-full text-lg font-medium text-slate-800 bg-transparent border border-slate-200 hover:border-slate-300 focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600 rounded px-2 py-1 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 resize-none transition-all motion-reduce:transition-none font-serif",
-    rows: safeGetRows(item.text)
-  }), canMutateScaffolds && /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    "data-scaffolds-remove": idx,
-    onClick: () => handleRemoveScaffoldItem(idx),
-    "aria-label": `${label('scaffolds.remove_prompt', 'Remove prompt')} ${visibleItemNumbers[idx]}`,
-    title: label('scaffolds.remove_prompt', 'Remove prompt'),
-    className: "min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 text-xs font-bold"
-  }, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
-  }, "✕"))), (item.text_en !== undefined || Boolean(leveledTextLanguage && leveledTextLanguage !== 'English')) && /*#__PURE__*/React.createElement("textarea", _extends({}, _scaffoldTranslationAttributes(generatedContent), {
-    "aria-label": t('scaffolds.edit_item_translation') || `Edit scaffold item ${idx + 1} translation`,
-    value: item.text_en || '',
-    onChange: e => {
-      if (typeof handleScaffoldChange === 'function') handleScaffoldChange(idx, 'text_en', e.target.value, true);
-    },
-    className: "w-full text-sm text-slate-600 italic bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600 rounded px-2 py-1 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 resize-none transition-all motion-reduce:transition-none",
-    rows: safeGetRows(item.text_en || ''),
-    placeholder: t('common.placeholder_translation')
-  }))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap items-start justify-between gap-2 mb-1"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "min-w-0 flex-1"
-  }, /*#__PURE__*/React.createElement("p", {
-    id: `scaffold-prompt-${generatedContent.id}-${idx}`,
-    lang: leveledTextLanguage && leveledTextLanguage !== 'English' && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(leveledTextLanguage) : undefined,
-    dir: "auto",
-    className: "text-lg break-words font-medium text-slate-800 font-serif px-2 py-1"
-  }, bt(item.text)), item.text_en && /*#__PURE__*/React.createElement("p", _extends({}, _scaffoldTranslationAttributes(generatedContent), {
-    className: "text-sm text-slate-600 italic px-2"
-  }), bt(item.text_en))), typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && /*#__PURE__*/React.createElement("div", {
-    "data-scaffolds-dictate-wrap": "true",
-    className: "shrink-0 opacity-85 hover:opacity-100 focus-within:opacity-100 transition-opacity motion-reduce:transition-none"
-  }, React.createElement(window.AlloDictationButton, {
-    t,
-    language: leveledTextLanguage,
-    label: label('scaffolds.dictate_response', 'Dictate response'),
-    className: '!border-slate-200 !bg-slate-50/70 hover:!bg-indigo-50 !text-slate-600 hover:!text-indigo-700 !shadow-none',
-    onTranscript: spoken => {
-      const prev = String(studentResponses[generatedContent.id]?.[idx] || '');
-      const sep = prev && !/\s$/.test(prev) ? ' ' : '';
-      handleStudentInput(generatedContent.id, idx, prev + sep + spoken);
-    }
-  }))), /*#__PURE__*/React.createElement("textarea", {
-    "aria-label": `${label('scaffolds.student_response', 'Student response')} ${visibleItemNumbers[idx]}`,
-    "aria-describedby": `scaffold-prompt-${generatedContent.id}-${idx}`,
-    value: studentResponses[generatedContent.id]?.[idx] || '',
-    onFocus: e => {
-      activeFieldRef.current = {
-        resourceId: generatedContent.id,
-        key: idx,
-        el: e.currentTarget
-      };
-    },
-    onChange: e => handleStudentInput(generatedContent.id, idx, e.target.value),
-    "data-help-key": "scaffolds_student_input",
-    className: "w-full mt-1.5 p-3 border border-slate-400 rounded-lg text-sm focus:ring-2 focus:ring-rose-600 focus:border-rose-600 focus-visible:outline-2 focus-visible:outline-rose-600 focus-visible:outline-offset-2 resize-y bg-slate-50 focus:bg-white transition-all motion-reduce:transition-none font-sans",
-    rows: 3,
-    placeholder: isDiscussionPrompts ? label('scaffolds.discussion_placeholder', 'Write your response to the question...') : t('scaffolds.sentence_placeholder')
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "mt-3 border-b border-slate-100 border-dashed w-full"
-  })))) : null)) : /*#__PURE__*/React.createElement("div", {
-    className: "bg-white p-4 sm:p-8 rounded-xl border border-slate-400 shadow-sm",
+  }, "+"), " ", label('scaffolds.add_first_prompt', 'Add your first prompt'))), usableItems.map((item, idx) => {
+    if (!(isUsableItem(item) && (effectiveTierFilter === 'all' || tierOf(item) === effectiveTierFilter))) return null;
+    const frameGroupKey = 'frame:' + idx;
+    const isFrameActive = Boolean(sfAudio && sfAudio.isPlaying && sfAudio.activeGroupKey === frameGroupKey);
+    const frameStartIdx = sfKaraokeModel.firstIndexByGroup[frameGroupKey];
+    return /*#__PURE__*/React.createElement("div", {
+      key: idx,
+      "data-karaoke-active": isFrameActive ? 'true' : undefined,
+      className: `p-4 rounded-xl border shadow-sm transition-colors motion-reduce:transition-none ${isFrameActive ? 'bg-amber-50/50 border-amber-400 ring-2 ring-amber-400' : 'bg-white border-slate-400 hover:border-indigo-200'}`,
+      "data-help-key": "scaffolds_item"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-start gap-3"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "bg-rose-100 text-rose-800 font-bold px-2 py-1 rounded text-xs shrink-0 mt-1"
+    }, visibleItemNumbers[idx]), /*#__PURE__*/React.createElement("div", {
+      className: "w-full min-w-0"
+    }, tierOf(item) && /*#__PURE__*/React.createElement("span", {
+      "data-scaffold-tier": tierOf(item),
+      className: `inline-block mb-1 px-2 py-0.5 rounded-full border text-xs font-bold uppercase tracking-wider ${TIER_CLASSES[tierOf(item)]}`
+    }, label(TIER_LABELS[tierOf(item)][0], TIER_LABELS[tierOf(item)][1])), effectiveEditingScaffolds ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-start gap-2"
+    }, /*#__PURE__*/React.createElement("textarea", {
+      "aria-label": t('scaffolds.edit_item') || `Edit scaffold item ${idx + 1}`,
+      value: item.text,
+      placeholder: label('scaffolds.edit_item_placeholder', 'Write a sentence starter or prompt (e.g., One reason is ___ because ___)...'),
+      onChange: e => {
+        if (typeof handleScaffoldChange === 'function') handleScaffoldChange(idx, 'text', e.target.value);
+      },
+      className: "w-full text-lg font-medium text-slate-800 bg-transparent border border-slate-200 hover:border-slate-300 focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600 rounded px-2 py-1 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 resize-none transition-all motion-reduce:transition-none font-serif",
+      rows: safeGetRows(item.text)
+    }), canMutateScaffolds && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-scaffolds-remove": idx,
+      onClick: () => handleRemoveScaffoldItem(idx),
+      "aria-label": `${label('scaffolds.remove_prompt', 'Remove prompt')} ${visibleItemNumbers[idx]}`,
+      title: label('scaffolds.remove_prompt', 'Remove prompt'),
+      className: "min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 text-xs font-bold"
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "✕"))), (item.text_en !== undefined || Boolean(leveledTextLanguage && leveledTextLanguage !== 'English')) && /*#__PURE__*/React.createElement("textarea", _extends({}, _scaffoldTranslationAttributes(generatedContent), {
+      "aria-label": t('scaffolds.edit_item_translation') || `Edit scaffold item ${idx + 1} translation`,
+      value: item.text_en || '',
+      onChange: e => {
+        if (typeof handleScaffoldChange === 'function') handleScaffoldChange(idx, 'text_en', e.target.value, true);
+      },
+      className: "w-full text-sm text-slate-600 italic bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600 rounded px-2 py-1 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 resize-none transition-all motion-reduce:transition-none",
+      rows: safeGetRows(item.text_en || ''),
+      placeholder: t('common.placeholder_translation')
+    }))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-start justify-between gap-2 mb-1"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "min-w-0 flex-1"
+    }, /*#__PURE__*/React.createElement("p", {
+      id: `scaffold-prompt-${generatedContent.id}-${idx}`,
+      lang: leveledTextLanguage && leveledTextLanguage !== 'English' && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(leveledTextLanguage) : undefined,
+      dir: "auto",
+      className: "text-lg break-words font-medium text-slate-800 font-serif px-2 py-1"
+    }, bt(item.text)), item.text_en && /*#__PURE__*/React.createElement("p", _extends({}, _scaffoldTranslationAttributes(generatedContent), {
+      className: "text-sm text-slate-600 italic px-2"
+    }), bt(item.text_en))), /*#__PURE__*/React.createElement("div", {
+      className: "shrink-0 flex items-center gap-1.5"
+    }, sfAudio && frameStartIdx !== undefined && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-scaffolds-listen-frame": idx,
+      "aria-pressed": isFrameActive,
+      onClick: () => isFrameActive ? sfAudio.stop() : sfAudio.playFrom(frameStartIdx),
+      "aria-label": (isFrameActive ? label('common.stop', 'Stop') : label('common.listen', 'Listen')) + ' ' + visibleItemNumbers[idx],
+      title: isFrameActive ? label('common.stop', 'Stop') : label('a11y.read_aloud', 'Listen'),
+      className: `no-print min-h-11 inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isFrameActive ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-indigo-700 hover:bg-indigo-50'}`
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, isFrameActive ? '⏹' : '🔊'), /*#__PURE__*/React.createElement("span", null, isFrameActive ? label('common.stop', 'Stop') : label('common.listen', 'Listen'))), typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && /*#__PURE__*/React.createElement("div", {
+      "data-scaffolds-dictate-wrap": "true",
+      className: "shrink-0 opacity-85 hover:opacity-100 focus-within:opacity-100 transition-opacity motion-reduce:transition-none"
+    }, React.createElement(window.AlloDictationButton, {
+      t,
+      language: leveledTextLanguage,
+      label: label('scaffolds.dictate_response', 'Dictate response'),
+      className: '!border-slate-200 !bg-slate-50/70 hover:!bg-indigo-50 !text-slate-600 hover:!text-indigo-700 !shadow-none',
+      onTranscript: spoken => {
+        const prev = String(studentResponses[generatedContent.id]?.[idx] || '');
+        const sep = prev && !/\s$/.test(prev) ? ' ' : '';
+        handleStudentInput(generatedContent.id, idx, prev + sep + spoken);
+      }
+    })))), /*#__PURE__*/React.createElement("textarea", {
+      "aria-label": `${label('scaffolds.student_response', 'Student response')} ${visibleItemNumbers[idx]}`,
+      "aria-describedby": `scaffold-prompt-${generatedContent.id}-${idx}`,
+      value: studentResponses[generatedContent.id]?.[idx] || '',
+      onFocus: e => {
+        activeFieldRef.current = {
+          resourceId: generatedContent.id,
+          key: idx,
+          el: e.currentTarget
+        };
+      },
+      onChange: e => handleStudentInput(generatedContent.id, idx, e.target.value),
+      "data-help-key": "scaffolds_student_input",
+      className: "w-full mt-1.5 p-3 border border-slate-400 rounded-lg text-sm focus:ring-2 focus:ring-rose-600 focus:border-rose-600 focus-visible:outline-2 focus-visible:outline-rose-600 focus-visible:outline-offset-2 resize-y bg-slate-50 focus:bg-white transition-all motion-reduce:transition-none font-sans",
+      rows: 3,
+      placeholder: isDiscussionPrompts ? label('scaffolds.discussion_placeholder', 'Write your response to the question...') : t('scaffolds.sentence_placeholder')
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "mt-3 border-b border-slate-100 border-dashed w-full"
+    }))));
+  })) : /*#__PURE__*/React.createElement("div", {
+    "data-karaoke-active": sfAudio && sfAudio.isPlaying && sfAudio.activeGroupKey === 'paragraph' ? 'true' : undefined,
+    className: `p-4 sm:p-8 rounded-xl border shadow-sm transition-colors motion-reduce:transition-none ${sfAudio && sfAudio.isPlaying && sfAudio.activeGroupKey === 'paragraph' ? 'bg-amber-50/50 border-amber-400 ring-2 ring-amber-400' : 'bg-white border-slate-400'}`,
     "data-help-key": "scaffolds_paragraph_frame"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-4"

@@ -214,6 +214,11 @@ const CLOUD_TARGETS = [
     command: 'node dev-tools/cf_worker.cjs deploy --worker bug-digest --yes  # or in CI: npx wrangler deploy --config catalog/bug-digest-worker/wrangler.jsonc',
     match: (p) => p.startsWith('catalog/bug-digest-worker/'),
   },
+  {
+    id: 'cloudflare-live-share-worker',
+    command: 'node dev-tools/cf_worker.cjs deploy --worker live-share --yes',
+    match: (p) => p.startsWith('services/live-share-matchmaker/'),
+  },
 ];
 
 function readRegularNoSymlink(rootDir, relPath, label, parityErrors) {
@@ -284,12 +289,16 @@ function inspectCloudParity(options = {}) {
   const catalogEntryRel = 'catalog/cloudflare-worker/src/index.js';
   const digestConfigRel = 'catalog/bug-digest-worker/wrangler.jsonc';
   const digestEntryRel = 'catalog/bug-digest-worker/src/index.js';
-  checkedFiles.push(catalogTomlRel, catalogEntryRel, digestConfigRel, digestEntryRel);
+  const liveShareConfigRel = 'services/live-share-matchmaker/wrangler.jsonc';
+  const liveShareEntryRel = 'services/live-share-matchmaker/src/index.js';
+  checkedFiles.push(catalogTomlRel, catalogEntryRel, digestConfigRel, digestEntryRel, liveShareConfigRel, liveShareEntryRel);
 
   const catalogTomlPath = path.join(rootDir, catalogTomlRel);
   const catalogEntryPath = path.join(rootDir, catalogEntryRel);
   const digestConfigPath = path.join(rootDir, digestConfigRel);
   const digestEntryPath = path.join(rootDir, digestEntryRel);
+  const liveShareConfigPath = path.join(rootDir, liveShareConfigRel);
+  const liveShareEntryPath = path.join(rootDir, liveShareEntryRel);
 
   let catalogBugReportsId = null;
   if (!fs.existsSync(catalogTomlPath)) {
@@ -355,6 +364,34 @@ function inspectCloudParity(options = {}) {
       }
     } catch (err) {
       parityErrors.push(`Invalid ${digestConfigRel}: ${err.message}`);
+    }
+  }
+
+  if (fs.existsSync(liveShareEntryPath) || fs.existsSync(liveShareConfigPath)) {
+    if (!fs.existsSync(liveShareEntryPath)) {
+      parityErrors.push(`Missing ${liveShareEntryRel}`);
+    } else {
+      try {
+        createWorkerUpload(liveShareEntryPath, {
+          main_module: 'index.js',
+          compatibility_date: '2026-07-29',
+          bindings: [],
+        });
+      } catch (err) {
+        parityErrors.push(`Cloudflare live-share worker bundle validation failed: ${err.message}`);
+      }
+    }
+    if (!fs.existsSync(liveShareConfigPath)) {
+      parityErrors.push(`Missing ${liveShareConfigRel}`);
+    } else {
+      try {
+        const lsCfg = JSON.parse(stripJsonComments(fs.readFileSync(liveShareConfigPath, 'utf8')));
+        if (lsCfg.observability && lsCfg.observability.enabled === true) {
+          parityErrors.push(`${liveShareConfigRel} must keep observability.enabled=false for zero-logging privacy`);
+        }
+      } catch (err) {
+        parityErrors.push(`Invalid ${liveShareConfigRel}: ${err.message}`);
+      }
     }
   }
 

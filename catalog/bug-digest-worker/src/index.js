@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 
-export const INBOX_URL = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/bug-inbox';
+export const INBOX_URL = 'https://api.alloflow.dev/bug-inbox';
 const SENDER = 'alerts@alloflow.dev';
 const OBJECT_NAME = 'alloflow-developer-inbox-v1';
 const RECEIPT = /^bug:(\d{13}):[a-z0-9]{1,32}$/;

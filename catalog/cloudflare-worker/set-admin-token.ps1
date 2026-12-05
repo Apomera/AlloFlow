@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $WorkerDir = Join-Path $RepoRoot 'catalog\cloudflare-worker'
 $WranglerWrapper = Join-Path $RepoRoot 'dev-tools\wrangler.cjs'
-$Base = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev'
+$Base = 'https://api.alloflow.dev'
 
 Write-Host ''
 Write-Host 'AlloFlow — set ADMIN_TOKEN' -ForegroundColor Cyan

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://alloflow-catalog-submit.aaron-pomeranz.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.alloflow.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Send feedback</title>
@@ -34,7 +34,7 @@
   </summary>
   <div class="wrap wrap-narrow proof-body">
     <ul>
-      <li id="proof-reach">This page can reach only one address: AlloFlow's feedback inbox at <code>alloflow-catalog-submit.aaron-pomeranz.workers.dev</code>. The rule below names that one address, and the browser refuses everything else, this site included. Standard practice files, checks, and the core maker and results pages never send anything to AlloFlow; see <a href="packets-it.html">Guide for school IT</a> for the few optional pages that can contact another host.</li>
+      <li id="proof-reach">This page can reach only one address: AlloFlow's feedback inbox at <code>api.alloflow.dev</code>. The rule below names that one address, and the browser refuses everything else, this site included. Standard practice files, checks, and the core maker and results pages never send anything to AlloFlow; see <a href="packets-it.html">Guide for school IT</a> for the few optional pages that can contact another host.</li>
       <li id="proof-when">Nothing is sent when the page opens or while you type. A message is sent only when you check the box saying you have read it and press <strong>Send</strong>.</li>
       <li id="proof-sent">What is sent is exactly what the box "What will be sent" shows: the page you chose, the kind of feedback, your message after it was cleaned, and two words about your device (for example "Chrome" and "computer"). There is no name or email box, nothing can be attached, and this page reads nothing that other Packets pages keep in your browser.</li>
       <li id="proof-clean">Before you see it, the message is cleaned on this device: anything that looks like an email, a phone or ID number, a date, an address, a web link with details in it, a name, or a diagnosis is replaced with a word in brackets, such as [name]. The inbox checks again and refuses a message that still looks personal.</li>

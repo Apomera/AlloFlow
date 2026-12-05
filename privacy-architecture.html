@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <title>District Privacy &amp; Architecture Disclosure | AlloFlow</title>
+    <meta name="description" content="Printable 1-page AlloFlow privacy and architecture brief for K-12 IT directors, CISOs, and superintendents: external endpoints, Live Class Share E2EE handshake audit links, and 3 district deployment tiers.">
+    <link rel="canonical" href="https://apomera.github.io/AlloFlow/privacy-architecture.html">
+    <link rel="icon" type="image/svg+xml" href="allobot.svg">
+    <link rel="apple-touch-icon" href="allobot.png">
+    <link rel="preload" as="font" type="font/woff2" href="vendor/fonts/Outfit-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="vendor/fonts/PlusJakartaSans-latin.woff2" crossorigin>
+    <link rel="stylesheet" href="shared.css">
+    <link rel="stylesheet" href="promotion-wave3.css">
+    <link rel="stylesheet" href="promotion-wave3-shell.css">
+    <link rel="stylesheet" href="promo-nav-breakpoint.css">
+    <script src="site.js" defer></script>
+    <script src="vendor/lucide-promo-subset.min.js" defer></script>
+    <style>
+        .pa-wrap { max-width: 960px; margin: 0 auto; padding: 36px 20px 64px; }
+        .pa-hero { background: linear-gradient(135deg, #eef2ff 0%, #ecfeff 100%); border-bottom: 1px solid #cbd5e1; padding: 36px 20px 28px; }
+        .pa-hero-inner { max-width: 960px; margin: 0 auto; }
+        .pa-kicker { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #3730a3; margin: 0 0 8px; }
+        .pa-hero h1 { font-size: clamp(1.7rem, 3.2vw, 2.35rem); font-weight: 900; color: #0f172a; margin: 0 0 10px; line-height: 1.18; }
+        .pa-lede { color: #334155; font-size: 1rem; line-height: 1.55; margin: 0 0 18px; max-width: 780px; }
+        .pa-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .pa-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; text-decoration: none; cursor: pointer; border: 1px solid #4f46e5; background: #4f46e5; color: #ffffff; }
+        .pa-btn:hover { background: #4338ca; }
+        .pa-btn--soft { background: #ffffff; color: #3730a3; border-color: #a5b4fc; }
+        .pa-btn--soft:hover { background: #eef2ff; }
+        .pa-notice { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0891b2; border-radius: 10px; padding: 14px 16px; color: #1e293b; font-size: 0.9rem; line-height: 1.55; margin-bottom: 24px; }
+        .pa-section { margin-bottom: 26px; }
+        .pa-section h2 { font-size: 1.25rem; font-weight: 900; color: #0f172a; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0; }
+        .pa-list { margin: 0; padding-left: 20px; color: #334155; line-height: 1.6; font-size: 0.93rem; }
+        .pa-list li { margin-bottom: 6px; }
+        .pa-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; }
+        .pa-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        .pa-table th { background: #f1f5f9; color: #0f172a; text-align: left; padding: 10px 12px; font-weight: 800; border-bottom: 1px solid #cbd5e1; }
+        .pa-table td { padding: 10px 12px; color: #334155; border-top: 1px solid #e2e8f0; vertical-align: top; line-height: 1.48; }
+        .pa-table tr:nth-child(even) td { background: #f8fafc; }
+        .pa-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+        .pa-tier { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; }
+        .pa-tier--rec { border-color: #6366f1; background: #eef2ff44; }
+        .pa-tier h3 { font-size: 0.98rem; font-weight: 800; color: #1e1b4b; margin: 0 0 6px; }
+        .pa-tier p { margin: 0; font-size: 0.87rem; color: #334155; line-height: 1.5; }
+        .pa-wrap code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 0.84em; color: #0f172a; }
+        .pa-wrap a { color: #3730a3; text-decoration: underline; text-underline-offset: 0.16em; }
+        .pa-foot-meta { margin-top: 24px; padding-top: 12px; border-top: 1px solid #cbd5e1; font-size: 0.82rem; color: #475569; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+        @media print {
+            .navbar, .mobile-nav, .footer, .no-print, .skip-link { display: none !important; }
+            body { background: #ffffff !important; color: #0f172a !important; font-size: 9.5pt; }
+            .pa-hero { background: #ffffff !important; border-bottom: 2px solid #0f172a; padding: 0 0 10px !important; }
+            .pa-hero h1 { font-size: 16pt; margin-bottom: 4px; }
+            .pa-lede { font-size: 9.5pt; margin-bottom: 6px; }
+            .pa-wrap { padding: 10px 0 0 !important; max-width: 100% !important; }
+            .pa-section { margin-bottom: 12px; page-break-inside: avoid; }
+            .pa-section h2 { font-size: 11.5pt; margin-bottom: 6px; }
+            .pa-table { font-size: 8.5pt; }
+            .pa-table th, .pa-table td { padding: 5px 7px; }
+            .pa-tiers { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .pa-tier { padding: 8px 10px; }
+            .pa-notice { padding: 8px 10px; margin-bottom: 10px; font-size: 8.5pt; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <nav class="navbar" aria-label="Primary">
+        <div class="navbar-inner">
+            <a href="./" class="nav-logo"><i data-lucide="layers" aria-hidden="true" style="width:28px;height:28px"></i> AlloFlow</a>
+            <div class="nav-links" data-site-nav="primary">
+                <a href="tools.html">Find a Tool</a>
+                <a href="packets.html">Quick Practice &amp; Checks</a>
+                <a href="features.html">Features</a>
+                <a href="remediation.html">Remediation</a>
+                <a href="ways-to-use.html">Ways to Use</a>
+                <a href="for-districts.html">For Districts</a>
+                <a href="manuals.html">Manuals</a>
+                <a href="launch.html" class="cta-btn"><i data-lucide="rocket" aria-hidden="true" style="width:16px;height:16px"></i> Launch AlloFlow</a>
+            </div>
+            <button type="button" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true" style="width:24px;height:24px"></i></button>
+        </div>
+    </nav>
+
+    <header class="pa-hero">
+        <div class="pa-hero-inner">
+            <p class="pa-kicker">District IT &amp; Privacy Officer Reference &middot; Printable 1-Page Brief</p>
+            <h1>AlloFlow Privacy &amp; Architecture Disclosure</h1>
+            <p class="pa-lede">Exact external endpoints, data-flow boundaries, auditable Live Class Share encryption safeguards, and three deployment tiers so districts can adopt AlloFlow on their own terms.</p>
+            <div class="pa-actions no-print" role="group" aria-label="Document actions">
+                <button type="button" class="pa-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+                <a class="pa-btn pa-btn--soft" href="https://deploy.workers.cloudflare.com/?url=https://github.com/Apomera/AlloFlow/tree/main/services/live-share-matchmaker" target="_blank" rel="noopener noreferrer">☁️ 1-Click Self-Host Relay</a>
+                <a class="pa-btn pa-btn--soft" href="for-districts.html">← Back to For Districts</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="pa-wrap" tabindex="-1">
+        <div class="pa-notice">
+            <strong>Open-source, local-first notice:</strong> AlloFlow is free, open-source software licensed under the <a href="https://github.com/Apomera/AlloFlow/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU AGPL v3.0</a> and provided <strong>&ldquo;AS IS&rdquo;</strong> without warranty. It is not a hosted SaaS subscription or student-record platform. AlloFlow does not make blanket statutory compliance claims (FERPA, COPPA, NY Ed Law 2-d, IL SOPPA, TX SCOPE, CA SOPIPA); each school or district evaluates its chosen deployment tier, network allowlist, and any optional AI or cloud providers under its own policies.
+        </div>
+
+        <section class="pa-section" aria-labelledby="arch-heading">
+            <h2 id="arch-heading">1. Architecture at a Glance</h2>
+            <ul class="pa-list">
+                <li><strong>Zero student accounts &amp; zero AlloFlow backend database:</strong> Core tools run in the browser or AlloFlow Desktop with local device storage (<code>IndexedDB</code> / <code>localStorage</code>) and offline-safe CSP-hardened HTML exports.</li>
+                <li><strong>No analytics, ad trackers, or external font CDNs:</strong> Static JS, CSS, fonts, and icons are self-hosted with <code>Referrer-Policy: no-referrer</code>.</li>
+                <li><strong>Teacher-first AI defaults:</strong> Shared student links keep runtime AI off by default unless a teacher/district explicitly configures an AI provider (Gemini Canvas under district Workspace terms, a district API key, or local Ollama models via Desktop).</li>
+                <li><strong>Peer-to-peer Live Class Share (optional):</strong> Lessons, codenames, PINs, and student responses travel directly between classroom browsers over <strong>DTLS-encrypted WebRTC DataChannels</strong>&mdash;never through an AlloFlow database or TURN media relay.</li>
+            </ul>
+        </section>
+
+        <section class="pa-section" aria-labelledby="endpoints-heading">
+            <h2 id="endpoints-heading">2. Exact External Endpoints &amp; Data-Flow Boundaries</h2>
+            <div class="pa-table-wrap">
+                <table class="pa-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width:27%">Origin / Service</th>
+                            <th scope="col" style="width:21%">When Contacted</th>
+                            <th scope="col" style="width:34%">What Crosses the Wire</th>
+                            <th scope="col" style="width:18%">Stored / Logged?</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>alloflow.dev</code><br><code>alloflow-cdn.pages.dev</code><br><code>apomera.github.io/AlloFlow</code></td>
+                            <td>Loading public browser app, STEM tools, or docs</td>
+                            <td>Static HTML, JS, CSS, self-hosted fonts, and lesson-pack assets only</td>
+                            <td><strong>No</strong> (static CDN; zero student DB)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Live Share Signaling Relay</strong> <em>(optional)</em>:<br><code>wss://signal.alloflow.dev/ws</code><br>or district-owned Worker</td>
+                            <td>Only when a teacher starts Live Class Share (~2s WebRTC setup)</td>
+                            <td>Source IP + opaque room bucket + <strong>E2EE-sealed SDP/ICE ciphertext</strong> (HKDF-SHA256 + AES-256-GCM keyed by the QR <code>#hash</code> secret)</td>
+                            <td><strong>No</strong> (<code>ctx.storage</code> unused; <code>observability: false</code>; expires &le; 6h)</td>
+                        </tr>
+                        <tr>
+                            <td><code>stun:stun.cloudflare.com:3478</code> <em>(UDP)</em></td>
+                            <td>Only during Live Class Share ICE discovery</td>
+                            <td>Standard STUN NAT-mapping packets so classroom devices locate direct Wi-Fi/LAN paths</td>
+                            <td><strong>No</strong> (zero AlloFlow TURN servers)</td>
+                        </tr>
+                        <tr>
+                            <td><code>api.alloflow.dev</code> <em>(optional helper Worker)</em></td>
+                            <td>Only when a teacher uses Canvas-path web search, presses Send on a feedback form, or opts in to a bug report</td>
+                            <td>Search query text, or the exact feedback / bug-report text the teacher confirmed before sending</td>
+                            <td><strong>Search:</strong> not stored (short-lived edge cache only). <strong>Feedback / bug reports:</strong> kept for maintainer review; never rosters or student accounts</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Direct WebRTC DataChannel</strong> <em>(classroom Wi-Fi/LAN)</em></td>
+                            <td>Active Live Class Share session</td>
+                            <td>Lesson packs, student codenames (<code>hello</code>), optional join PIN, responses, and feedback</td>
+                            <td><strong>No</strong> (DTLS-encrypted browser-to-browser)</td>
+                        </tr>
+                        <tr>
+                            <td><code>gemini.google.com</code> / district AI / <code>script.google.com</code> / district Firebase</td>
+                            <td>Only if explicitly configured by teacher or district</td>
+                            <td>Prompt requests or teacher-owned Class Mailbox messages (expire &le; 45 min)</td>
+                            <td>Governed by <strong>district&rsquo;s own account / DPA</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="pa-section" aria-labelledby="audit-heading">
+            <h2 id="audit-heading">3. Five-Minute Source Audit Checklist (Live Class Share)</h2>
+            <div class="pa-table-wrap">
+                <table class="pa-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width:62%">Technical Safeguard</th>
+                            <th scope="col">Auditable Source File</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Zero persistent storage &amp; zero logging:</strong> <code>ctx.storage</code> is never called; <code>observability.enabled</code> is <code>false</code>.</td>
+                            <td><a href="https://github.com/Apomera/AlloFlow/blob/main/services/live-share-matchmaker/src/index.js" target="_blank" rel="noopener noreferrer">matchmaker/src/index.js</a> &middot; <a href="https://github.com/Apomera/AlloFlow/blob/main/services/live-share-matchmaker/wrangler.jsonc" target="_blank" rel="noopener noreferrer">wrangler.jsonc</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Strict edge schema whitelist (&le; 16 KB):</strong> Only WebRTC signaling envelopes pass; names, codenames, lessons, images, and answers are rejected at the edge.</td>
+                            <td><a href="https://github.com/Apomera/AlloFlow/blob/main/services/live-share-matchmaker/src/protocol.js" target="_blank" rel="noopener noreferrer">matchmaker/src/protocol.js</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>End-to-end encrypted signaling (v2):</strong> Client derives an AES-256-GCM key via HKDF-SHA256 from the QR secret and wraps SDP/ICE in <code>type: &quot;sealed&quot;</code> envelopes.</td>
+                            <td><a href="https://github.com/Apomera/AlloFlow/blob/main/live_share_source.jsx" target="_blank" rel="noopener noreferrer">live_share_source.jsx</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>URL <code>#hash</code>-only join secrets &amp; queryless HTTP fallback:</strong> Room code &amp; secret never appear in HTTP request URLs or referrer logs; HTTP fallback uses <code>POST</code> JSON bodies.</td>
+                            <td><a href="https://github.com/Apomera/AlloFlow/blob/main/live_share_source.jsx" target="_blank" rel="noopener noreferrer">live_share_source.jsx</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Codenames withheld from signaling:</strong> Even on optional district-Firebase sessions, codenames travel only after the encrypted WebRTC DataChannel opens.</td>
+                            <td><a href="https://github.com/Apomera/AlloFlow/blob/main/live_polling_module.js" target="_blank" rel="noopener noreferrer">live_polling_module.js</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="pa-section" aria-labelledby="tiers-heading">
+            <h2 id="tiers-heading">4. Three District Deployment Tiers</h2>
+            <div class="pa-tiers">
+                <article class="pa-tier">
+                    <h3>Tier 1 &mdash; Offline / Local-Only</h3>
+                    <p>Use AlloFlow Desktop (local Ollama AI), exported HTML practice packets, or the browser app without Live Share. <strong>Zero external live server traffic.</strong></p>
+                </article>
+                <article class="pa-tier pa-tier--rec">
+                    <h3>Tier 2 &mdash; Public App + 3-Min District Relay</h3>
+                    <p>Keep teachers on the public static app (zero app-update maintenance) while deploying <em>only</em> the ~200-line Cloudflare Worker to your district&rsquo;s own account (<a href="https://github.com/Apomera/AlloFlow/tree/main/services/live-share-matchmaker" target="_blank" rel="noopener noreferrer">1-click deploy</a>). <strong>Zero student handshake traffic touches any third-party live server.</strong></p>
+                </article>
+                <article class="pa-tier">
+                    <h3>Tier 3 &mdash; Full Self-Host + Policy Lock</h3>
+                    <p>Host the entire open-source repo on district infrastructure and set <code>REACT_APP_ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER=true</code> (or <code>window.__alloDisableDefaultMatchmaker = true</code>) to hard-block the community relay and require your district URL.</p>
+                </article>
+            </div>
+        </section>
+
+        <div class="pa-foot-meta">
+            <span>Canonical repo: <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener noreferrer">github.com/Apomera/AlloFlow</a> &middot; Markdown mirror: <a href="https://github.com/Apomera/AlloFlow/blob/main/docs/PRIVACY_ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">docs/PRIVACY_ARCHITECTURE.md</a></span>
+            <span>License: GNU AGPL v3.0 &middot; Maintainer: Aaron Pomeranz, PsyD</span>
+        </div>
+    </main>
+</body>
+</html>

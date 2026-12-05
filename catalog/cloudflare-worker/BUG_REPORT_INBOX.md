@@ -2,7 +2,7 @@
 
 Open `Open Bug Report Inbox.cmd` from the repository folder on the configured Windows computer. It copies the inbox token and opens the private inbox. Paste the token into **Inbox access token**, then choose **Open inbox**. You can also run `catalog/cloudflare-worker/open-bug-inbox.ps1` in PowerShell.
 
-Inbox: https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/bug-inbox
+Inbox: https://api.alloflow.dev/bug-inbox
 
 The inbox uses a dedicated `BUG_REPORTS_ADMIN_TOKEN` Worker secret. It authorizes reading bug reports and adding private review events. Existing `ADMIN_TOKEN` remains unchanged for other queues. If the dedicated secret is absent, the inbox supports the existing admin token as a fallback. Send the token as an Authorization Bearer header; query-string tokens are not accepted.
 

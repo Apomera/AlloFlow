@@ -460,6 +460,26 @@ function SentenceFramesView(props) {
     }
     wasSessionOpenRef.current = isSessionOpen;
   }, [isSessionOpen]);
+  const krRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  const KR = krRef.current;
+  const sfLang = props.effectiveLanguage || leveledTextLanguage || (generatedContent && generatedContent.config && generatedContent.config.language) || 'English';
+  const sfKaraokeModel = React.useMemo(() => {
+    if (!KR || !generatedContent) return { entries: [], firstIndexByGroup: {}, entriesByGroup: {} };
+    const parts = KR.collectParts(generatedContent, { language: sfLang });
+    return KR.buildEntries(parts, { language: sfLang });
+  }, [KR, generatedContent, sfLang]);
+  const sfAudio = KR ? KR.useKaraokeResourceAudio({
+    contentId: 'sentence-frames-active',
+    entries: sfKaraokeModel.entries,
+    language: sfLang,
+    handleSpeak: props.handleSpeak,
+    isPlaying: props.isPlaying,
+    playingContentId: props.playingContentId,
+    playbackState: props.playbackState,
+    stopPlayback: props.stopPlayback,
+    selectedVoice: props.selectedVoice,
+    voiceSpeed: props.voiceSpeed,
+  }) : null;
   if (!scaffoldData || (!effectiveEditingScaffolds && (scaffoldData.mode === 'list' ? !usableItems.some(isUsableItem) : typeof scaffoldData.text !== 'string' || !scaffoldData.text.trim()))) {
     return <div role="status" data-sentence-frames-view="true" className="rounded-xl border border-slate-300 bg-slate-50 p-5 text-slate-700">{label('scaffolds.empty_resource', 'No writing prompts are available. Choose or regenerate a writing scaffold to begin.')}</div>;
   }
@@ -746,6 +766,9 @@ function SentenceFramesView(props) {
                             </div>
                         )}
                         <div className="flex flex-wrap items-center gap-3 ml-auto">
+                            {KR && sfAudio && sfAudio.totalCount > 0 && (
+                                <KR.KaraokeAudioControls audio={sfAudio} isTeacherMode={!!isTeacherMode} t={t} />
+                            )}
                             {['saving', 'saved', 'error'].includes(studentWorkStatus) && (
                                 <div role="status" aria-live="polite" aria-atomic="true" className={`flex flex-wrap items-center gap-1.5 text-xs font-bold ${studentWorkStatus === 'error' ? 'text-red-700' : studentWorkStatus === 'saving' ? 'text-rose-700' : 'text-green-700'}`}>
                                     {studentWorkStatus === 'saving' ? <><RefreshCw size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> {t('status.saving')}</>
@@ -905,7 +928,7 @@ function SentenceFramesView(props) {
                         </div>
                     )}
                     {wordBank.length > 0 && (
-                        <section data-scaffold-word-bank aria-labelledby={wordBankHeadingId} className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                        <section data-scaffold-word-bank data-karaoke-active={sfAudio && sfAudio.isPlaying && sfAudio.activeGroupKey === 'wordbank' ? 'true' : undefined} aria-labelledby={wordBankHeadingId} className={`rounded-xl p-4 border transition-colors motion-reduce:transition-none ${sfAudio && sfAudio.isPlaying && sfAudio.activeGroupKey === 'wordbank' ? 'bg-amber-100/80 border-amber-500 ring-2 ring-amber-400' : 'bg-amber-50 border-amber-200'}`}>
                             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                                 <div className="flex items-center gap-2">
                                     <h4 id={wordBankHeadingId} className="text-xs font-bold text-amber-900 uppercase tracking-wider">{label('scaffolds.word_bank', 'Word bank')}</h4>
@@ -1013,8 +1036,13 @@ function SentenceFramesView(props) {
                                      )}
                                  </div>
                              )}
-                             {usableItems.map((item, idx) => (isUsableItem(item) && (effectiveTierFilter === 'all' || tierOf(item) === effectiveTierFilter)) ? (
-                                 <div key={idx} className="bg-white p-4 rounded-xl border border-slate-400 shadow-sm hover:border-indigo-200 transition-colors motion-reduce:transition-none" data-help-key="scaffolds_item">
+                             {usableItems.map((item, idx) => {
+                                 if (!(isUsableItem(item) && (effectiveTierFilter === 'all' || tierOf(item) === effectiveTierFilter))) return null;
+                                 const frameGroupKey = 'frame:' + idx;
+                                 const isFrameActive = Boolean(sfAudio && sfAudio.isPlaying && sfAudio.activeGroupKey === frameGroupKey);
+                                 const frameStartIdx = sfKaraokeModel.firstIndexByGroup[frameGroupKey];
+                                 return (
+                                 <div key={idx} data-karaoke-active={isFrameActive ? 'true' : undefined} className={`p-4 rounded-xl border shadow-sm transition-colors motion-reduce:transition-none ${isFrameActive ? 'bg-amber-50/50 border-amber-400 ring-2 ring-amber-400' : 'bg-white border-slate-400 hover:border-indigo-200'}`} data-help-key="scaffolds_item">
                                      <div className="flex items-start gap-3">
                                          <div className="bg-rose-100 text-rose-800 font-bold px-2 py-1 rounded text-xs shrink-0 mt-1">{visibleItemNumbers[idx]}</div>
                                          <div className="w-full min-w-0">
@@ -1062,21 +1090,34 @@ function SentenceFramesView(props) {
                                                             <p id={`scaffold-prompt-${generatedContent.id}-${idx}`} lang={leveledTextLanguage && leveledTextLanguage !== 'English' && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(leveledTextLanguage) : undefined} dir="auto" className="text-lg break-words font-medium text-slate-800 font-serif px-2 py-1">{bt(item.text)}</p>
                                                             {item.text_en && <p {..._scaffoldTranslationAttributes(generatedContent)} className="text-sm text-slate-600 italic px-2">{bt(item.text_en)}</p>}
                                                         </div>
-                                                        {typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && (
-                                                            <div data-scaffolds-dictate-wrap="true" className="shrink-0 opacity-85 hover:opacity-100 focus-within:opacity-100 transition-opacity motion-reduce:transition-none">
-                                                                {React.createElement(window.AlloDictationButton, {
-                                                                    t,
-                                                                    language: leveledTextLanguage,
-                                                                    label: label('scaffolds.dictate_response', 'Dictate response'),
-                                                                    className: '!border-slate-200 !bg-slate-50/70 hover:!bg-indigo-50 !text-slate-600 hover:!text-indigo-700 !shadow-none',
-                                                                    onTranscript: (spoken) => {
-                                                                        const prev = String(studentResponses[generatedContent.id]?.[idx] || '');
-                                                                        const sep = prev && !/\s$/.test(prev) ? ' ' : '';
-                                                                        handleStudentInput(generatedContent.id, idx, prev + sep + spoken);
-                                                                    },
-                                                                })}
-                                                            </div>
-                                                        )}
+                                                        <div className="shrink-0 flex items-center gap-1.5">
+                                                            {sfAudio && frameStartIdx !== undefined && (
+                                                                <button
+                                                                    type="button"
+                                                                    data-scaffolds-listen-frame={idx}
+                                                                    aria-pressed={isFrameActive}
+                                                                    onClick={() => isFrameActive ? sfAudio.stop() : sfAudio.playFrom(frameStartIdx)}
+                                                                    aria-label={(isFrameActive ? label('common.stop', 'Stop') : label('common.listen', 'Listen')) + ' ' + visibleItemNumbers[idx]}
+                                                                    title={isFrameActive ? label('common.stop', 'Stop') : label('a11y.read_aloud', 'Listen')}
+                                                                    className={`no-print min-h-11 inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isFrameActive ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-indigo-700 hover:bg-indigo-50'}`}
+                                                                ><span aria-hidden="true">{isFrameActive ? '⏹' : '🔊'}</span><span>{isFrameActive ? label('common.stop', 'Stop') : label('common.listen', 'Listen')}</span></button>
+                                                            )}
+                                                            {typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && (
+                                                                <div data-scaffolds-dictate-wrap="true" className="shrink-0 opacity-85 hover:opacity-100 focus-within:opacity-100 transition-opacity motion-reduce:transition-none">
+                                                                    {React.createElement(window.AlloDictationButton, {
+                                                                        t,
+                                                                        language: leveledTextLanguage,
+                                                                        label: label('scaffolds.dictate_response', 'Dictate response'),
+                                                                        className: '!border-slate-200 !bg-slate-50/70 hover:!bg-indigo-50 !text-slate-600 hover:!text-indigo-700 !shadow-none',
+                                                                        onTranscript: (spoken) => {
+                                                                            const prev = String(studentResponses[generatedContent.id]?.[idx] || '');
+                                                                            const sep = prev && !/\s$/.test(prev) ? ' ' : '';
+                                                                            handleStudentInput(generatedContent.id, idx, prev + sep + spoken);
+                                                                        },
+                                                                    })}
+                                                                </div>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                     <textarea
                                                         aria-label={`${label('scaffolds.student_response', 'Student response')} ${visibleItemNumbers[idx]}`}
@@ -1095,10 +1136,11 @@ function SentenceFramesView(props) {
                                          </div>
                                      </div>
                                  </div>
-                              ) : null)}
+                                 );
+                             })}
                         </div>
                     ) : (
-                        <div className="bg-white p-4 sm:p-8 rounded-xl border border-slate-400 shadow-sm" data-help-key="scaffolds_paragraph_frame">
+                        <div data-karaoke-active={sfAudio && sfAudio.isPlaying && sfAudio.activeGroupKey === 'paragraph' ? 'true' : undefined} className={`p-4 sm:p-8 rounded-xl border shadow-sm transition-colors motion-reduce:transition-none ${sfAudio && sfAudio.isPlaying && sfAudio.activeGroupKey === 'paragraph' ? 'bg-amber-50/50 border-amber-400 ring-2 ring-amber-400' : 'bg-white border-slate-400'}`} data-help-key="scaffolds_paragraph_frame">
                             <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4">{t('scaffolds.paragraph_frame') || 'Paragraph Frame'}</h4>
                             {effectiveEditingScaffolds ? (
                                 <textarea

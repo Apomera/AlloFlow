@@ -6,6 +6,7 @@ on:
     paths:
       - 'catalog/cloudflare-worker/**'
       - 'catalog/bug-digest-worker/**'
+      - 'services/live-share-matchmaker/**'
       - 'firestore.rules'
       - 'firestore.indexes.json'
       - 'desktop/web-app/firestore.rules'
@@ -29,6 +30,7 @@ on:
           - cloudflare-workers
           - catalog-worker
           - bug-digest-worker
+          - live-share-worker
           - firestore
           - firebase-functions
           - all
@@ -87,6 +89,7 @@ jobs:
           set -euo pipefail
           deploy_catalog="false"
           deploy_bug_digest="false"
+          deploy_live_share="false"
           deploy_firestore="false"
           deploy_functions="false"
 
@@ -95,12 +98,16 @@ jobs:
               cloudflare-workers)
                 deploy_catalog="true"
                 deploy_bug_digest="true"
+                deploy_live_share="true"
                 ;;
               catalog-worker)
                 deploy_catalog="true"
                 ;;
               bug-digest-worker)
                 deploy_bug_digest="true"
+                ;;
+              live-share-worker)
+                deploy_live_share="true"
                 ;;
               firestore)
                 deploy_firestore="true"
@@ -111,6 +118,7 @@ jobs:
               all)
                 deploy_catalog="true"
                 deploy_bug_digest="true"
+                deploy_live_share="true"
                 deploy_firestore="true"
                 deploy_functions="true"
                 ;;
@@ -134,6 +142,9 @@ jobs:
               if printf '%s' "$parity_json" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); process.exit((d.pendingTargets || []).some(t => t.target === 'cloudflare-bug-digest-worker') ? 0 : 1);"; then
                 deploy_bug_digest="true"
               fi
+              if printf '%s' "$parity_json" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); process.exit((d.pendingTargets || []).some(t => t.target === 'cloudflare-live-share-worker') ? 0 : 1);"; then
+                deploy_live_share="true"
+              fi
               if printf '%s' "$parity_json" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); process.exit((d.pendingTargets || []).some(t => t.target === 'firestore') ? 0 : 1);"; then
                 deploy_firestore="true"
               fi
@@ -150,6 +161,7 @@ jobs:
           fi
           echo "catalog=$deploy_catalog" >> "$GITHUB_OUTPUT"
           echo "bug_digest=$deploy_bug_digest" >> "$GITHUB_OUTPUT"
+          echo "live_share=$deploy_live_share" >> "$GITHUB_OUTPUT"
           echo "firestore=$deploy_firestore" >> "$GITHUB_OUTPUT"
           echo "firebase_functions=$deploy_functions" >> "$GITHUB_OUTPUT"
           {
@@ -157,13 +169,14 @@ jobs:
             echo "- Event: \`$EVENT_NAME\` (dry_run: \`${DRY_RUN:-false}\`)"
             echo "- \`alloflow-catalog-submit\`: \`$deploy_catalog\`"
             echo "- \`alloflow-bug-digest\`: \`$deploy_bug_digest\`"
+            echo "- \`alloflow-live-share-matchmaker\`: \`$deploy_live_share\`"
             echo "- \`firestore\`: \`$deploy_firestore\`"
             echo "- \`firebase-functions\`: \`$deploy_functions\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check Cloudflare deployment credentials
         id: cf-auth
-        if: steps.plan.outputs.dry_run != 'true' && (steps.plan.outputs.catalog == 'true' || steps.plan.outputs.bug_digest == 'true')
+        if: steps.plan.outputs.dry_run != 'true' && (steps.plan.outputs.catalog == 'true' || steps.plan.outputs.bug_digest == 'true' || steps.plan.outputs.live_share == 'true')
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -197,6 +210,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           BUG_DIGEST_DESTINATION_ADDRESS: ${{ secrets.BUG_DIGEST_DESTINATION_ADDRESS }}
         run: node dev-tools/cf_worker.cjs deploy --worker bug-digest --yes
+
+      - name: Deploy alloflow-live-share-matchmaker Worker
+        if: steps.plan.outputs.dry_run != 'true' && steps.plan.outputs.live_share == 'true' && steps.cf-auth.outputs.configured == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node dev-tools/cf_worker.cjs deploy --worker live-share --yes
 
       - name: Verify Firebase security contract
         if: steps.plan.outputs.firestore == 'true' || steps.plan.outputs.firebase_functions == 'true'

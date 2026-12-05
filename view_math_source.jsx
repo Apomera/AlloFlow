@@ -980,7 +980,48 @@ function MathView(props) {
       window.speechSynthesis.speak(utt);
     }
   };
+  var mathKrRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  var mathKR = mathKrRef.current;
+  // Hook availability is fixed for the life of the environment, so call order stays invariant.
+  var mathKrHooksOk = Boolean(mathKR && typeof React.useMemo === 'function' && typeof React.useState === 'function' && typeof React.useEffect === 'function' && typeof React.useCallback === 'function');
+  var mathKaraokeLang = props.effectiveLanguage || props.leveledTextLanguage || 'English';
+  var _mathEmptyKaraoke = { entries: [], firstIndexByGroup: {}, entriesByGroup: {} };
+  var mathKaraokeModel = mathKrHooksOk ? React.useMemo(function () {
+    if (!props.generatedContent) return _mathEmptyKaraoke;
+    try {
+      var parts = mathKR.collectParts(props.generatedContent, {
+        toSpokenText: _mathToSpokenText,
+        formatQuestion: typeof props.formatMathQuestion === 'function' ? props.formatMathQuestion : undefined,
+      });
+      return mathKR.buildEntries(parts, { language: mathKaraokeLang });
+    } catch (_) { return _mathEmptyKaraoke; }
+  }, [props.generatedContent, props.formatMathQuestion, mathKaraokeLang]) : _mathEmptyKaraoke;
+  var mathAudio = mathKrHooksOk ? mathKR.useKaraokeResourceAudio({
+    contentId: 'math-active',
+    entries: mathKaraokeModel.entries,
+    language: mathKaraokeLang,
+    handleSpeak: props.handleSpeak,
+    isPlaying: props.isPlaying,
+    playingContentId: props.playingContentId,
+    playbackState: props.playbackState,
+    stopPlayback: props.stopPlayback,
+    selectedVoice: props.selectedVoice,
+    voiceSpeed: props.voiceSpeed,
+  }) : null;
+  var useMathKaraoke = Boolean(mathAudio && typeof props.handleSpeak === 'function');
+  var isMathProblemKaraokeActive = function (pIdx) {
+    return Boolean(mathAudio && mathAudio.isPlaying && mathAudio.activeGroupKey === 'p:' + pIdx);
+  };
   var handleSpeakMathProblem = function (slotKey, problemNum, questionText) {
+    if (useMathKaraoke) {
+      var mathGroupKey = 'p:' + (problemNum - 1);
+      var mathStartIdx = mathKaraokeModel.firstIndexByGroup[mathGroupKey];
+      if (mathStartIdx !== undefined) {
+        if (isMathProblemKaraokeActive(problemNum - 1)) mathAudio.stop();
+        else mathAudio.playFrom(mathStartIdx);
+        return;
+      }
+    }
     var spoken = _mathToSpokenText('Problem ' + problemNum + '. ' + questionText);
     if (!spoken) return;
     try {
@@ -1767,6 +1808,9 @@ function MathView(props) {
                                     {mathMeta ? mathMeta.split(' - ')[0] : mathSubject}
                                 </span>
                                 <div className="flex flex-wrap gap-2">
+                                    {mathKR && mathAudio && mathAudio.totalCount > 0 && (
+                                        <mathKR.KaraokeAudioControls audio={mathAudio} isTeacherMode={!!isTeacherMode} t={t} />
+                                    )}
                                     {isTeacherMode && !mathSelfGradeMode && (
                                         <button
                                             type="button"
@@ -1968,8 +2012,8 @@ function MathView(props) {
                             </div>
                         )}
                         {mathProblems.map((problem, pIdx) => (
-                            <section id={`math-problem-${pIdx}`} key={problem.__viewKey} aria-label={tr('math.problem_number', 'Problem {n}', { n: pIdx + 1 })} className="space-y-4 border-b border-slate-100 pb-8 last:border-0 scroll-mt-4" data-help-key="math_problem">
-                                <div className={`bg-white p-4 rounded-xl border shadow-sm flex flex-wrap sm:flex-nowrap gap-4 items-start ${isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? 'border-amber-300 ring-2 ring-amber-100' : 'border-indigo-100'}`}>
+                            <section id={`math-problem-${pIdx}`} key={problem.__viewKey} data-karaoke-active={isMathProblemKaraokeActive(pIdx) ? 'true' : undefined} aria-label={tr('math.problem_number', 'Problem {n}', { n: pIdx + 1 })} className="space-y-4 border-b border-slate-100 pb-8 last:border-0 scroll-mt-4" data-help-key="math_problem">
+                                <div className={`bg-white p-4 rounded-xl border shadow-sm flex flex-wrap sm:flex-nowrap gap-4 items-start ${isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? 'border-amber-300 ring-2 ring-amber-100' : isMathProblemKaraokeActive(pIdx) ? 'border-amber-400 ring-2 ring-amber-400' : 'border-indigo-100'}`}>
                                     <div aria-hidden="true" className="bg-indigo-600 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm mt-0.5 shadow-sm">
                                         {pIdx + 1}
                                     </div>
@@ -2044,13 +2088,13 @@ function MathView(props) {
                                         </p>}
                                     </div>
                                     {!isMathEditing(pIdx, problem.__viewKey, mathResourceId) && (() => {
-                                        var isSpeakingThisProblem = activeSpokenSlot === problem.__viewKey;
+                                        var isSpeakingThisProblem = useMathKaraoke ? isMathProblemKaraokeActive(pIdx) : activeSpokenSlot === problem.__viewKey;
                                         return (
                                         <button
                                             type="button"
                                             data-math-listen={pIdx}
                                             aria-pressed={isSpeakingThisProblem}
-                                            disabled={!canSpeakMath}
+                                            disabled={!canSpeakMath && !useMathKaraoke}
                                             onClick={() => handleSpeakMathProblem(problem.__viewKey, pIdx + 1, formatMathQuestion(problem))}
                                             aria-label={isSpeakingThisProblem ? _mathT(t, 'math.stop_problem_aria', 'Stop listening to problem {n}', { n: pIdx + 1 }) : _mathT(t, 'math.listen_problem_aria', 'Listen to problem {n}', { n: pIdx + 1 })}
                                             title={isSpeakingThisProblem ? _mathT(t, 'common.stop', 'Stop') : _mathT(t, 'math.listen_problem_aria', 'Listen to problem {n}', { n: pIdx + 1 })}
@@ -2598,6 +2642,8 @@ function MathView(props) {
                     </div>
   );
 }
+// Shared with KaraokeResourceReadAloud so host-side audio prep speaks Math stems the same way.
+MathView.toSpokenText = _mathToSpokenText;
 MathView.helpers = {
   mathProblemKey: _mathProblemKey,
   mathAuditWork: mathAuditWork,

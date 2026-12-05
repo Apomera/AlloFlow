@@ -564,7 +564,9 @@ function _quizReadAloudText(q) {
   }
   return parts.filter(Boolean).join('. ');
 }
+var QuizKaraokeContext = React.createContext(null);
 function QuizListenButton(p) {
+  var karaokeCtx = React.useContext(QuizKaraokeContext);
   var listenLabel = _quizGradedCopy('common.listen', 'Listen');
   var loadingLabel = _quizGradedCopy('common.loading', 'Loading…');
   var stopLabel = _quizGradedCopy('common.stop', 'Stop');
@@ -592,8 +594,20 @@ function QuizListenButton(p) {
       window.removeEventListener('allo-speech-state', onState);
     };
   }, []);
-  var isActive = speechStatus === 'generating' || speechStatus === 'playing';
+  var qGroupKey = p.questionIdx != null ? 'q:' + p.questionIdx : '';
+  var karaokeStartIdx = karaokeCtx && karaokeCtx.hasHostSpeak && karaokeCtx.audio && !p.text && qGroupKey && karaokeCtx.firstIndexByGroup && karaokeCtx.firstIndexByGroup[qGroupKey] !== undefined ? karaokeCtx.firstIndexByGroup[qGroupKey] : -1;
+  var useKaraoke = karaokeStartIdx >= 0;
+  var karaokeActive = Boolean(useKaraoke && karaokeCtx.audio.isPlaying && karaokeCtx.audio.activeGroupKey === qGroupKey);
+  var isActive = useKaraoke ? karaokeActive : speechStatus === 'generating' || speechStatus === 'playing';
   var handleClick = function () {
+    if (useKaraoke) {
+      if (karaokeActive) {
+        karaokeCtx.audio.stop();
+      } else {
+        karaokeCtx.audio.playFrom(karaokeStartIdx);
+      }
+      return;
+    }
     if (isActive && typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') {
       ownTextRef.current = '';
       setSpeechStatus('idle');
@@ -603,13 +617,13 @@ function QuizListenButton(p) {
     ownTextRef.current = spokenText;
     _quizSpeakAloud(spokenText, p.callTTS);
   };
-  var icon = speechStatus === 'generating' ? '⏳' : speechStatus === 'playing' ? '⏹' : '🔊';
-  var textLabel = speechStatus === 'generating' ? loadingLabel : speechStatus === 'playing' ? stopLabel : listenLabel;
+  var icon = useKaraoke ? karaokeActive ? '⏹' : '🔊' : speechStatus === 'generating' ? '⏳' : speechStatus === 'playing' ? '⏹' : '🔊';
+  var textLabel = useKaraoke ? karaokeActive ? stopLabel : listenLabel : speechStatus === 'generating' ? loadingLabel : speechStatus === 'playing' ? stopLabel : listenLabel;
   return /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-quiz-listen": p.questionIdx,
     "aria-pressed": isActive,
-    "aria-busy": speechStatus === 'generating' || undefined,
+    "aria-busy": !useKaraoke && speechStatus === 'generating' || undefined,
     onClick: handleClick,
     "aria-label": isActive ? stopLabel + ': ' + ariaLabel : ariaLabel,
     title: isActive ? stopLabel : ariaBase,
@@ -13835,6 +13849,41 @@ function QuizViewContent(props) {
   });
   var attemptReceipt = attemptReceiptState[0];
   var setAttemptReceipt = attemptReceiptState[1];
+  var krRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  var KR = krRef.current;
+  var quizKaraokeLang = props.effectiveLanguage || props.leveledTextLanguage || props.generatedContent && props.generatedContent.config && props.generatedContent.config.language || 'English';
+  var quizKaraokeModel = React.useMemo(function () {
+    if (!KR || !props.generatedContent) return {
+      entries: [],
+      firstIndexByGroup: {},
+      entriesByGroup: {}
+    };
+    var parts = KR.collectParts(props.generatedContent, {
+      language: quizKaraokeLang
+    });
+    return KR.buildEntries(parts, {
+      language: quizKaraokeLang
+    });
+  }, [KR, props.generatedContent, quizKaraokeLang]);
+  var quizAudio = KR ? KR.useKaraokeResourceAudio({
+    contentId: 'quiz-active',
+    entries: quizKaraokeModel.entries,
+    language: quizKaraokeLang,
+    handleSpeak: props.handleSpeak,
+    isPlaying: props.isPlaying,
+    playingContentId: props.playingContentId,
+    playbackState: props.playbackState,
+    stopPlayback: props.stopPlayback,
+    selectedVoice: props.selectedVoice,
+    voiceSpeed: props.voiceSpeed
+  }) : null;
+  var quizKaraokeCtx = React.useMemo(function () {
+    return {
+      audio: quizAudio,
+      firstIndexByGroup: quizKaraokeModel.firstIndexByGroup,
+      hasHostSpeak: typeof props.handleSpeak === 'function'
+    };
+  }, [quizAudio, quizKaraokeModel.firstIndexByGroup, props.handleSpeak]);
   var earlierWorkState = React.useState(function () {
     if (!learnerBaseDraftNamespace || props._assessmentPreview) return null;
     var legacyNamespace = _quizLegacyDraftNamespace(assessmentData, activeSessionCode) + (sessionData?.quizState?.activityId ? ':' + sessionData.quizState.activityId : '') + (props.user?.uid ? ':user-' + encodeURIComponent(props.user.uid) : '');
@@ -17386,7 +17435,9 @@ function QuizViewContent(props) {
       className: "min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 font-bold"
     }, quizCopy('common.close', 'Close'))));
   }
-  return /*#__PURE__*/React.createElement("div", {
+  return /*#__PURE__*/React.createElement(QuizKaraokeContext.Provider, {
+    value: quizKaraokeCtx
+  }, /*#__PURE__*/React.createElement("div", {
     className: "space-y-6"
   }, isTeacherMode && !isParentMode && /*#__PURE__*/React.createElement(QuizAiSetupNotice, {
     t: t
@@ -18719,11 +18770,21 @@ function QuizViewContent(props) {
     className: "text-lg text-indigo-200 italic mt-4"
   }, _quizRich(ref.text_en))))))) : /*#__PURE__*/React.createElement("div", {
     className: "space-y-6"
-  }, isEditingQuiz && !(generatedContent?.data?.questions || []).length && /*#__PURE__*/React.createElement(AssessmentEmptyAddPanel, {
+  }, KR && quizAudio && quizAudio.totalCount > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-quiz-karaoke-bar": "true",
+    className: "no-print flex flex-wrap items-center justify-end gap-2"
+  }, /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+    audio: quizAudio,
+    isTeacherMode: Boolean(isTeacherMode && !isParentMode),
+    t: t
+  })), isEditingQuiz && !(generatedContent?.data?.questions || []).length && /*#__PURE__*/React.createElement(AssessmentEmptyAddPanel, {
     authoring: assessmentAuthoring
-  }), (Array.isArray(generatedContent?.data?.questions) ? generatedContent.data.questions : []).map((q, i) => oneQuestionAtATime && i !== currentQuestionIdx ? null : !q ? null : q.type && q.type !== 'mcq' ? /*#__PURE__*/React.createElement(FreeformItemsBlock, {
-    questions: generatedContent.data.questions,
+  }), (Array.isArray(generatedContent?.data?.questions) ? generatedContent.data.questions : []).map((q, i) => oneQuestionAtATime && i !== currentQuestionIdx ? null : !q ? null : q.type && q.type !== 'mcq' ? /*#__PURE__*/React.createElement("div", {
     key: i,
+    "data-karaoke-active": quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'true' : undefined,
+    className: quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'rounded-xl ring-2 ring-amber-400' : undefined
+  }, /*#__PURE__*/React.createElement(FreeformItemsBlock, {
+    questions: generatedContent.data.questions,
     compact: true,
     sourceContext: inputText,
     deferFeedback: deferFeedback,
@@ -18748,10 +18809,11 @@ function QuizViewContent(props) {
     onRegenerateQuestion: regenerateAssessmentQuestion,
     regeneratingQuestions: regeneratingQuestions,
     authoring: assessmentAuthoring
-  }) : /*#__PURE__*/React.createElement("div", {
+  })) : /*#__PURE__*/React.createElement("div", {
     key: i,
     id: 'assessment-question-' + i,
-    className: "bg-white p-6 rounded-xl border border-slate-400 shadow-sm relative group/question scroll-mt-24"
+    "data-karaoke-active": quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'true' : undefined,
+    className: `p-6 rounded-xl border shadow-sm relative group/question scroll-mt-24 transition-colors motion-reduce:transition-none ${quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'bg-amber-50/40 border-amber-400 ring-2 ring-amber-400' : 'bg-white border-slate-400'}`
   }, q.imageUrl && /*#__PURE__*/React.createElement("div", {
     className: "relative mb-3"
   }, /*#__PURE__*/React.createElement("img", {
@@ -19255,7 +19317,7 @@ function QuizViewContent(props) {
       setReviewOpen(true);
     },
     className: "min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800"
-  }, _quizGradedCopy('quiz.student.review_submit', 'Review & submit')))));
+  }, _quizGradedCopy('quiz.student.review_submit', 'Review & submit'))))));
 }
 QuizView.voiceBoundary = Object.freeze({
   controlEvent: QUIZ_VOICE_CONTROL_EVENT,

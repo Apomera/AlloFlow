@@ -1422,6 +1422,42 @@ function AnalysisView(props) {
       if (passageMountedRef.current) setSpeakingPassage(false);
     }
   };
+  const analysisKrRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  const analysisKR = analysisKrRef.current;
+  const analysisKaraokeLang = (shownPassage && !isEditingAnalysis ? shownPassageLanguage : asText(analysisData.sourceLanguage)) || props.effectiveLanguage || 'English';
+  const analysisKaraokeModel = React.useMemo(() => {
+    if (!analysisKR || !generatedContent) return {
+      entries: [],
+      firstIndexByGroup: {},
+      entriesByGroup: {}
+    };
+    return analysisKR.buildEntries(analysisKR.collectParts(generatedContent, {
+      passageText: activePassageText
+    }), {
+      language: analysisKaraokeLang
+    });
+  }, [analysisKR, generatedContent, activePassageText, analysisKaraokeLang]);
+  const analysisAudio = analysisKR ? analysisKR.useKaraokeResourceAudio({
+    contentId: 'analysis-active',
+    entries: analysisKaraokeModel.entries,
+    language: analysisKaraokeLang,
+    handleSpeak: props.handleSpeak,
+    isPlaying: props.isPlaying,
+    playingContentId: props.playingContentId,
+    playbackState: props.playbackState,
+    stopPlayback: props.stopPlayback,
+    selectedVoice: props.selectedVoice,
+    voiceSpeed: props.voiceSpeed
+  }) : null;
+  const useAnalysisKaraoke = Boolean(analysisAudio && typeof props.handleSpeak === 'function' && analysisAudio.totalCount > 0);
+  const passageIsSpeaking = useAnalysisKaraoke ? Boolean(analysisAudio.isPlaying) : speakingPassage;
+  const onPassageListen = () => {
+    if (useAnalysisKaraoke) {
+      analysisAudio.togglePlayAll();
+      return;
+    }
+    toggleSpeakPassage();
+  };
   const jumpToAnalysisSection = secId => {
     try {
       const el = typeof document !== 'undefined' ? document.getElementById(secId) : null;
@@ -2073,22 +2109,28 @@ ${safeOriginalText}
   }, analysisLabel('analysis.source_updated_undo', 'Undo this change'))), /*#__PURE__*/React.createElement("div", {
     id: "analysis-sec-source",
     tabIndex: -1,
-    className: "bg-slate-50 p-6 rounded-xl border border-slate-400 relative group"
+    "data-karaoke-active": passageIsSpeaking && useAnalysisKaraoke ? 'true' : undefined,
+    className: 'bg-slate-50 p-6 rounded-xl border relative group transition-colors motion-reduce:transition-none ' + (passageIsSpeaking && useAnalysisKaraoke ? 'border-amber-400 ring-2 ring-amber-400' : 'border-slate-400')
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex justify-between items-center mb-3 flex-wrap gap-2"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-bold text-slate-600 uppercase tracking-wider"
   }, shownPassage && !isEditingAnalysis ? /*#__PURE__*/React.createElement(React.Fragment, null, analysisLabel('analysis.translated_passage', 'Translated passage'), " · ", languageLabel(shownPassageLanguage)) : t('output.common_original')), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
-  }, canSpeakPassage && /*#__PURE__*/React.createElement("button", {
+  }, (canSpeakPassage || useAnalysisKaraoke) && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-analysis-listen": true,
-    "aria-pressed": speakingPassage,
-    onClick: toggleSpeakPassage,
+    "aria-pressed": passageIsSpeaking,
+    onClick: onPassageListen,
     className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, speakingPassage ? '⏹' : '🔊'), /*#__PURE__*/React.createElement("span", null, speakingPassage ? analysisLabel('common.stop', 'Stop') : analysisLabel('common.listen', 'Listen'))), /*#__PURE__*/React.createElement("button", {
+  }, passageIsSpeaking ? '⏹' : '🔊'), /*#__PURE__*/React.createElement("span", null, passageIsSpeaking ? analysisLabel('common.stop', 'Stop') : analysisLabel('common.listen', 'Listen'))), isTeacherMode && analysisKR && analysisAudio && analysisAudio.totalCount > 0 && /*#__PURE__*/React.createElement(analysisKR.KaraokeAudioControls, {
+    audio: analysisAudio,
+    isTeacherMode: true,
+    t: t,
+    hidePlayButton: true
+  }), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-analysis-download-brief": "true",
     disabled: !canDownloadAnalysisBrief,

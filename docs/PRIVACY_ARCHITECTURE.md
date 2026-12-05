@@ -20,8 +20,9 @@ Allowlist only the origins required by your chosen deployment tier:
 | Origin / Service | When Contacted | What Crosses the Wire | Stored / Logged by AlloFlow? |
 | :--- | :--- | :--- | :--- |
 | `alloflow.dev` / `alloflow-cdn.pages.dev` / `apomera.github.io/AlloFlow` | Loading the public static browser app, STEM tools, or docs | Static HTML, JS, CSS, fonts, and lesson-pack files only | **No** (static CDN; zero student DB) |
-| **Live Share Handshake Relay** *(optional)* — community default (`wss://alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev/ws`, future alias `signal.alloflow.dev`) **or** your district's own Cloudflare Worker | Only when a teacher explicitly starts **Live Class Share** (~2-second WebRTC setup) | Source IP + opaque room bucket + **E2EE-sealed WebRTC SDP/ICE ciphertext** (HKDF-SHA256 + AES-256-GCM keyed by the QR `#hash` secret) | **No** (`ctx.storage` unused; `observability.enabled: false`; vanishes when room closes or after max 6h) |
+| **Live Share Handshake Relay** *(optional)* — community default (`wss://signal.alloflow.dev/ws`) **or** your district's own Cloudflare Worker | Only when a teacher explicitly starts **Live Class Share** (~2-second WebRTC setup) | Source IP + opaque room bucket + **E2EE-sealed WebRTC SDP/ICE ciphertext** (HKDF-SHA256 + AES-256-GCM keyed by the QR `#hash` secret) | **No** (`ctx.storage` unused; `observability.enabled: false`; vanishes when room closes or after max 6h) |
 | `stun:stun.cloudflare.com:3478` *(UDP)* | Only during Live Class Share WebRTC ICE discovery | Standard STUN NAT-mapping packets so classroom devices locate direct Wi-Fi/LAN paths | **No** (zero AlloFlow-hosted TURN servers) |
+| `api.alloflow.dev` *(optional helper Worker)* | Only when a teacher uses Canvas-path web search, presses **Send** on a feedback form, or opts in to a bug report | Search query text; or the exact feedback / bug-report text the teacher confirmed before sending | **Search:** not stored (short-lived edge cache only). **Feedback / bug reports:** kept for maintainer review, never student rosters or accounts |
 | **Peer-to-Peer WebRTC DataChannel** *(classroom LAN/Wi-Fi)* | Active Live Class Share session | Lesson packs, student codenames (`hello`), optional join PIN, student responses, teacher feedback | **No** (DTLS-encrypted direct browser-to-browser) |
 | `gemini.google.com` / district AI endpoint / `script.google.com` / district Firebase | Only if explicitly chosen by the teacher/district | Prompt/content requests or teacher-owned Class Mailbox messages (expire ≤ 45 min) | Governed by **district's own provider account / DPA** |
 
@@ -57,4 +58,4 @@ You do **not** need to host the entire AlloFlow platform just to keep student ha
 
 ---
 
-*Canonical repository:* <https://github.com/Apomera/AlloFlow> · *License:* GNU AGPL v3.0 · *Maintainer:* Aaron Pomeranz, PsyD
+*Printable web edition:* <https://apomera.github.io/AlloFlow/privacy-architecture.html> · *Canonical repository:* <https://github.com/Apomera/AlloFlow> · *License:* GNU AGPL v3.0 · *Maintainer:* Aaron Pomeranz, PsyD

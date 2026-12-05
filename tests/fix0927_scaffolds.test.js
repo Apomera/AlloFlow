@@ -226,9 +226,9 @@ describe('scaffold content and presentation', () => {
 
   it('students do not see the teacher UDL banner', () => {
     const el = render(SentenceFramesView, viewProps({ isTeacherMode: false }));
-    expect(el.textContent).not.toContain('about.action_title');
+    expect(el.textContent).not.toContain('Action & Expression');
     act(() => root.render(React.createElement(SentenceFramesView, viewProps({ isTeacherMode: true }))));
-    expect(container.textContent).toContain('about.action_title');
+    expect(container.textContent).toContain('Action & Expression');
   });
 
   it('cloud scaffold output is normalized and an empty list is an error', () => {

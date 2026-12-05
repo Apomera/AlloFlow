@@ -100,6 +100,13 @@ const READ_ALOUD_STORE_CONTENT_IDS = new Set([
     'note-taking-active',
     'outline-active',
     'timeline-active',
+    'quiz-active',
+    'brainstorm-active',
+    'sentence-frames-active',
+    'concept-sort-active',
+    'math-active',
+    'analysis-active',
+    'image-active',
 ]);
 // The original pane of the Both view: read sentence by sentence and highlighted,
 // but its clips belong to the original, not the adapted resource that is open.
@@ -1538,7 +1545,10 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
         const _isKaraokeResourceContentId = !!contentId && (
             contentId === 'dbq-active' || contentId === 'lesson-plan-active'
             || contentId === 'note-taking-active' || contentId === 'outline-active'
-            || contentId === 'timeline-active'
+            || contentId === 'timeline-active' || contentId === 'quiz-active'
+            || contentId === 'brainstorm-active' || contentId === 'sentence-frames-active'
+            || contentId === 'concept-sort-active' || contentId === 'math-active'
+            || contentId === 'analysis-active' || contentId === 'image-active'
         );
         const _textIsArray = Array.isArray(text);
         const _looksLikeTranslationKey = !_textIsArray && typeof text === 'string' && isUiSpeech && !text.includes(' ') && text.length < 100;
@@ -5338,7 +5348,8 @@ const buildKaraokeResourceEntries = (parts, options = {}) => {
         const groupKey = (typeof part === 'object' && part.groupKey != null) ? String(part.groupKey) : prefix;
         const label = (typeof part === 'object' && part.label) ? String(part.label) : '';
         const partLang = (typeof part === 'object' && part.language) ? String(part.language) : language;
-        const sentences = _krSplitSentences(clean, customSplit);
+        // Math stems ("3.5 + 2.25") must stay one clip; a period-based splitter would cut decimals.
+        const sentences = (typeof part === 'object' && part.noSplit) ? [clean] : _krSplitSentences(clean, customSplit);
         sentences.forEach((sentence, sIdx) => {
             const spoken = sanitizeTtsText(sentence);
             if (!spoken) return;
@@ -5379,9 +5390,9 @@ const collectKaraokeResourceParts = (resource, options = {}) => {
     const type = String(resource.type || '').toLowerCase();
     const d = resource.data && typeof resource.data === 'object' ? resource.data : {};
     const parts = [];
-    const push = (prefix, value, groupKey, label) => {
+    const push = (prefix, value, groupKey, label, extra) => {
         const txt = _krTextVal(value);
-        if (txt) parts.push({ prefix, text: txt, groupKey: groupKey || prefix, label: label || '' });
+        if (txt) parts.push(Object.assign({ prefix, text: txt, groupKey: groupKey || prefix, label: label || '' }, extra || {}));
     };
 
     if (type === 'dbq') {
@@ -5535,6 +5546,227 @@ const collectKaraokeResourceParts = (resource, options = {}) => {
         return parts;
     }
 
+    if (type === 'quiz') {
+        // Strict no-spoiler contract: NEVER include correctAnswer, correctIndex,
+        // correctIndices, correctAnswers, expectedAnswer, answer, answerKey,
+        // explanation, optionFeedback, sampleAnswer, canonicalOrder, or factCheck.
+        const questions = Array.isArray(d.questions) ? d.questions : [];
+        const speakBlanks = (txt) => String(txt || '').replace(/_{2,}|\[\s*blank\s*\]/gi, 'blank').trim();
+        questions.forEach((q, qi) => {
+            if (!q || typeof q !== 'object') return;
+            const gKey = 'q:' + qi;
+            const qLabel = 'Question ' + (qi + 1);
+            const qType = String(q.type || 'mcq');
+            const rawStem = speakBlanks(_krTextVal(q.question || q.contextSentence || q.prompt || ''));
+            if (rawStem) {
+                const stemWithNum = /^Question\s+\d+\b/i.test(rawStem) ? rawStem : (qLabel + ': ' + rawStem);
+                push('quiz/q/' + qi + '/stem', stemWithNum, gKey, qLabel);
+            }
+            if ((qType === 'mcq' || qType === 'multi-select' || qType === 'opinion-mcq') && Array.isArray(q.options)) {
+                q.options.forEach((opt, oi) => {
+                    const optTxt = _krTextVal(opt);
+                    if (optTxt) {
+                        const letter = String.fromCharCode(65 + oi);
+                        push('quiz/q/' + qi + '/opt/' + oi, letter + ': ' + optTxt, gKey, qLabel + ' Option ' + letter);
+                    }
+                });
+            } else if (qType === 'likert') {
+                const minVal = Number.isInteger(q.scaleMin) ? q.scaleMin : 1;
+                const maxVal = Number.isInteger(q.scaleMax) && q.scaleMax > minVal ? q.scaleMax : 5;
+                const low = _krTextVal(q.lowLabel);
+                const high = _krTextVal(q.highLabel);
+                push('quiz/q/' + qi + '/scale', 'Rate from ' + minVal + (low ? ' (' + low + ')' : '') + ' to ' + maxVal + (high ? ' (' + high + ')' : ''), gKey, qLabel);
+            } else if (qType === 'answer-evidence') {
+                const ansOpts = Array.isArray(q.answerOptions) ? q.answerOptions : (Array.isArray(q.options) ? q.options : []);
+                ansOpts.forEach((opt, oi) => {
+                    const optTxt = _krTextVal(opt);
+                    if (optTxt) push('quiz/q/' + qi + '/ans/' + oi, (oi === 0 ? 'Part 1, ' : '') + String.fromCharCode(65 + oi) + ': ' + optTxt, gKey, qLabel);
+                });
+                if (q.evidencePrompt) push('quiz/q/' + qi + '/evPrompt', _krTextVal(q.evidencePrompt), gKey, qLabel);
+                if (Array.isArray(q.evidenceOptions)) {
+                    q.evidenceOptions.forEach((opt, oi) => {
+                        const optTxt = _krTextVal(opt);
+                        if (optTxt) push('quiz/q/' + qi + '/ev/' + oi, (oi === 0 ? 'Part 2, ' : '') + String.fromCharCode(65 + oi) + ': ' + optTxt, gKey, qLabel);
+                    });
+                }
+            } else if (qType === 'sequence-sense' && Array.isArray(q.items)) {
+                const order = Array.isArray(q.presentedOrder) && q.presentedOrder.length === q.items.length
+                    ? q.presentedOrder
+                    : q.items.map((_, idx) => idx);
+                order.forEach((origIdx, pos) => {
+                    const itemTxt = _krTextVal(q.items[origIdx]);
+                    if (itemTxt) push('quiz/q/' + qi + '/seq/' + pos, 'Step ' + (pos + 1) + ': ' + itemTxt, gKey, qLabel);
+                });
+            } else if (qType === 'relation-mismatch' && Array.isArray(q.pairs)) {
+                q.pairs.forEach((pair, pi) => {
+                    if (!pair || typeof pair !== 'object') return;
+                    const l = _krTextVal(pair.left);
+                    const r = _krTextVal(pair.right);
+                    if (l || r) push('quiz/q/' + qi + '/pair/' + pi, 'Pair ' + (pi + 1) + ': ' + l + (r ? ' with ' + r : ''), gKey, qLabel);
+                });
+            } else if (qType === 'numeric-response' && q.unit) {
+                push('quiz/q/' + qi + '/unit', 'Include units: ' + _krTextVal(q.unit), gKey, qLabel);
+            }
+        });
+        if (Array.isArray(d.reflections)) {
+            d.reflections.forEach((ref, ri) => {
+                const refTxt = _krTextVal(ref && typeof ref === 'object' ? (ref.text || ref.prompt || ref.question) : ref);
+                if (refTxt) push('quiz/ref/' + ri, refTxt, 'ref:' + ri, 'Reflection ' + (ri + 1));
+            });
+        } else if (d.reflection) {
+            const refTxt = _krTextVal(typeof d.reflection === 'object' ? (d.reflection.text || d.reflection.prompt || d.reflection.question) : d.reflection);
+            if (refTxt) push('quiz/ref/0', refTxt, 'ref:0', 'Reflection');
+        }
+        return parts;
+    }
+
+    if (type === 'brainstorm') {
+        // Student-safe across all 3 activity kinds (classic idea, discussion kit,
+        // jigsaw). Strictly excludes teacher-only guides, facilitation notes,
+        // look-fors, and jigsaw accountability check answer keys.
+        const list = Array.isArray(resource.data) ? resource.data : (Array.isArray(d.items) ? d.items : []);
+        list.forEach((item, idx) => {
+            if (!item || typeof item !== 'object') return;
+            const gKey = 'item:' + idx;
+            const itemLabel = _krTextVal(item.title) || ('Activity ' + (idx + 1));
+            if (item.kind === 'discussion') {
+                push('bs/' + idx + '/title', item.title, gKey, itemLabel);
+                push('bs/' + idx + '/opening', item.openingQuestion, gKey, itemLabel);
+                const sets = Array.isArray(item.questionSets) ? item.questionSets : [];
+                sets.forEach((set, si) => {
+                    const qs = Array.isArray(set && set.questions) ? set.questions : [];
+                    qs.forEach((q, qi) => push('bs/' + idx + '/qs/' + si + '/' + qi, q, gKey, itemLabel));
+                });
+            } else if (item.kind === 'jigsaw') {
+                push('bs/' + idx + '/title', item.title, gKey, itemLabel);
+                push('bs/' + idx + '/homeTask', item.homeGroupTask, gKey, itemLabel);
+                push('bs/' + idx + '/synth', item.synthesisOrganizer, gKey, itemLabel);
+                const chunks = Array.isArray(item.chunks) ? item.chunks : [];
+                chunks.forEach((chunk, ci) => {
+                    if (!chunk || typeof chunk !== 'object') return;
+                    const cKey = gKey + ':chunk:' + ci;
+                    const cLabel = _krTextVal(chunk.label) || ('Expert group ' + (ci + 1));
+                    push('bs/' + idx + '/chunk/' + ci + '/label', chunk.label || cLabel, cKey, cLabel);
+                    push('bs/' + idx + '/chunk/' + ci + '/packet', chunk.expertPacket, cKey, cLabel);
+                    const tb = chunk.teachBack && typeof chunk.teachBack === 'object' ? chunk.teachBack : {};
+                    const kps = Array.isArray(tb.keyPoints) ? tb.keyPoints : [];
+                    kps.forEach((kp, ki) => push('bs/' + idx + '/chunk/' + ci + '/kp/' + ki, kp, cKey, cLabel));
+                    const cqs = Array.isArray(tb.checkQuestions) ? tb.checkQuestions : [];
+                    cqs.forEach((cq, qi) => push('bs/' + idx + '/chunk/' + ci + '/cq/' + qi, cq, cKey, cLabel));
+                });
+                const checks = Array.isArray(item.accountabilityCheck) ? item.accountabilityCheck : [];
+                checks.forEach((chk, ci) => {
+                    if (chk && chk.q) push('bs/' + idx + '/check/' + ci, chk.q, gKey + ':checks', itemLabel + ' Check');
+                });
+            } else {
+                push('bs/' + idx + '/title', item.title, gKey, itemLabel);
+                push('bs/' + idx + '/desc', item.description, gKey, itemLabel);
+                push('bs/' + idx + '/conn', item.connection, gKey, itemLabel);
+            }
+        });
+        return parts;
+    }
+
+    if (type === 'sentence-frames') {
+        const wb = (Array.isArray(d.wordBank) ? d.wordBank : []).map(_krTextVal).filter(Boolean).slice(0, 40);
+        if (wb.length) {
+            push('sf/wordbank', 'Word bank: ' + wb.join(', '), 'wordbank', 'Word Bank');
+        }
+        if (d.mode === 'list' || (d.mode !== 'paragraph' && Array.isArray(d.items) && d.items.length > 0)) {
+            const items = Array.isArray(d.items) ? d.items : [];
+            items.forEach((item, idx) => {
+                if (!item) return;
+                if (typeof item === 'object' && (item.isSelected === false || item.selected === false)) return;
+                const raw = _krTextVal(typeof item === 'string' ? item : item.text);
+                if (!raw) return;
+                const spoken = raw.replace(/_{2,}/g, 'blank');
+                push('sf/item/' + idx, spoken, 'frame:' + idx, 'Prompt ' + (idx + 1));
+            });
+        } else if (typeof d.text === 'string' && d.text.trim()) {
+            const spokenPara = d.text.trim().replace(/\[([^\]]+)\]/g, 'blank ($1)').replace(/_{2,}/g, 'blank');
+            push('sf/paragraph', spokenPara, 'paragraph', 'Paragraph Frame');
+        }
+        return parts;
+    }
+
+    if (type === 'concept-sort') {
+        // Strict no-spoiler contract: emit categories first, then items sorted
+        // deterministically by text (NOT grouped by categoryId) and NEVER speak
+        // which category an item belongs to. Teacher and student modes produce
+        // identical segments so saved audio clips hit 100% cache offline.
+        push('cs/title', d.title || resource.title, 'header', 'Title');
+        if (d.instructions) push('cs/instructions', d.instructions, 'header', 'Instructions');
+        const cats = (Array.isArray(d.categories) ? d.categories : [])
+            .filter(c => c && c.isSelected !== false && c.selected !== false);
+        const allowedCatIds = new Set(cats.map(c => String(c.id)));
+        cats.forEach((c, ci) => {
+            const cid = c.id != null ? String(c.id) : String(ci);
+            push('cs/cat/' + ci, c.label, 'cat:' + cid, 'Category ' + (ci + 1));
+        });
+        const items = (Array.isArray(d.items) ? d.items : [])
+            .filter(it => it && it.isSelected !== false && it.selected !== false && (!allowedCatIds.size || allowedCatIds.has(String(it.categoryId))))
+            .slice()
+            .sort((a, b) => {
+                const ta = _krTextVal(a.content).toLowerCase();
+                const tb = _krTextVal(b.content).toLowerCase();
+                if (ta < tb) return -1;
+                if (ta > tb) return 1;
+                return String(a.id || '').localeCompare(String(b.id || ''));
+            });
+        items.forEach((it, ii) => {
+            const iid = it.id != null ? String(it.id) : String(ii);
+            push('cs/item/' + ii, it.content, 'item:' + iid, 'Card ' + (ii + 1));
+        });
+        return parts;
+    }
+
+    if (type === 'math') {
+        // Strict no-spoiler contract: problem stems only. NEVER answer,
+        // correct_answer, steps, hints, expression keys, or verification notes.
+        const mathView = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.MathView : null;
+        const toSpoken = typeof options.toSpokenText === 'function' ? options.toSpokenText
+            : (mathView && typeof mathView.toSpokenText === 'function' ? mathView.toSpokenText : (s) => String(s || ''));
+        const formatQ = typeof options.formatQuestion === 'function' ? options.formatQuestion
+            : (typeof window !== 'undefined' && typeof window.__alloFormatMathQuestion === 'function' ? window.__alloFormatMathQuestion
+                : (p) => p.question || p.problem || '');
+        const raw = Array.isArray(d.problems) ? d.problems
+            : (d.problem != null || d.question != null) ? [{ question: d.problem != null ? d.problem : d.question, taskType: d.taskType }] : [];
+        const scalar = (v) => (typeof v === 'string' || typeof v === 'number') ? String(v) : '';
+        const problems = raw.filter(p => p && typeof p === 'object' && !Array.isArray(p) && (scalar(p.question).trim() || scalar(p.problem).trim()));
+        problems.forEach((p, i) => {
+            let shown = '';
+            try { shown = scalar(formatQ(p)); } catch (_) { shown = ''; }
+            shown = shown || scalar(p.question) || scalar(p.problem);
+            const spoken = String(toSpoken('Problem ' + (i + 1) + ': ' + shown) || '').trim();
+            push('math/p/' + i, spoken, 'p:' + i, 'Problem ' + (i + 1), { noSplit: true });
+        });
+        return parts;
+    }
+
+    if (type === 'analysis') {
+        // Student-facing source passage only (never teacher accuracy audits).
+        const passage = typeof options.passageText === 'string' ? options.passageText
+            : (typeof d.originalText === 'string' ? d.originalText : (typeof d.sourceText === 'string' ? d.sourceText : ''));
+        String(passage || '').split(/\n{2,}/).map(s => s.trim()).filter(Boolean).forEach((para, pi) => {
+            push('analysis/para/' + pi, para, 'para:' + pi, 'Paragraph ' + (pi + 1));
+        });
+        return parts;
+    }
+
+    if (type === 'image') {
+        // Single-picture description only. Multi-panel grids keep their own
+        // per-panel speech inside VisualPanelGrid, and decorative/stale
+        // descriptions are never read (the picture changed or carries no info).
+        const plan = d.visualPlan && typeof d.visualPlan === 'object' ? d.visualPlan : null;
+        const panels = plan && Array.isArray(plan.panels) ? plan.panels : [];
+        const usesGrid = panels.length > 1 || (panels.length === 1 && typeof (panels[0] && panels[0].imageUrl) === 'string' && panels[0].imageUrl.trim().length > 0);
+        if (usesGrid) return parts;
+        const desc = typeof options.description === 'string' ? options.description
+            : (d.decorative !== true && d.altSource !== 'stale' && typeof d.altText === 'string' ? d.altText : '');
+        push('image/desc', desc, 'desc', 'Image Description');
+        return parts;
+    }
+
     return parts;
 };
 
@@ -5555,6 +5787,7 @@ const useKaraokeResourceAudio = ({
     selectedVoice = '',
     voiceSpeed = 1,
 }) => {
+    _ensureKaraokeThemeCss();
     const [audioTick, setAudioTick] = React.useState(0);
     const [localPlaying, setLocalPlaying] = React.useState(false);
     const [localActiveIdx, setLocalActiveIdx] = React.useState(-1);
@@ -5708,18 +5941,39 @@ const useKaraokeResourceAudio = ({
     const saveAllAudio = React.useCallback(async () => {
         if (prep.busy || !sentences.length || typeof window === 'undefined' || typeof window.__alloPrepareReadAloud !== 'function') return;
         setPrep({ busy: true, done: 0, total: sentences.length, error: '' });
+        let lastDone = 0;
         try {
-            await window.__alloPrepareReadAloud(sentences, (done, total) => {
+            const result = await window.__alloPrepareReadAloud(sentences, (done, total) => {
+                lastDone = Number(done) || 0;
                 if (mountedRef.current) setPrep({ busy: true, done, total: total || sentences.length, error: '' });
             });
+            if (!mountedRef.current) return;
+            // The host returns a summary object; older hosts return undefined.
+            const cancelled = Boolean(result && result.cancelled);
+            const remaining = result && Number.isFinite(Number(result.remaining)) ? Number(result.remaining) : 0;
+            const failed = Boolean(result && (result.ok === false || result.failure)) && !cancelled;
+            const error = cancelled ? 'cancelled' : (failed || remaining > 0) ? 'partial' : '';
+            setPrep({ busy: false, done: Math.max(0, sentences.length - remaining) || lastDone, total: sentences.length, error });
+            setAudioTick(v => v + 1);
+        } catch (_) {
             if (mountedRef.current) {
-                setPrep({ busy: false, done: sentences.length, total: sentences.length, error: '' });
+                setPrep({ busy: false, done: lastDone, total: sentences.length, error: 'failed' });
                 setAudioTick(v => v + 1);
             }
-        } catch (_) {
-            if (mountedRef.current) setPrep({ busy: false, done: 0, total: sentences.length, error: 'failed' });
         }
     }, [prep.busy, sentences]);
+
+    const cancelSave = React.useCallback(() => {
+        if (typeof window === 'undefined') return;
+        try {
+            if (typeof window.__alloCancelPrepareReadAloud === 'function') window.__alloCancelPrepareReadAloud();
+            else window.__alloPrepareReadAloudCancel = true;
+        } catch (_) {}
+    }, []);
+
+    const dismissSaveError = React.useCallback(() => {
+        setPrep(p => (p.error ? { ...p, error: '' } : p));
+    }, []);
 
     const regenerateEntry = React.useCallback(async (entry) => {
         if (!entry || regenSegId || prep.busy || typeof window === 'undefined' || typeof window.__alloRegenerateSentenceAudio !== 'function') return;
@@ -5747,8 +6001,67 @@ const useKaraokeResourceAudio = ({
         stop,
         togglePlayAll,
         saveAllAudio,
+        cancelSave,
+        dismissSaveError,
         regenerateEntry,
     };
+};
+
+// Theme layer for every Karaoke surface (play/save/edit bar, edit panel,
+// sentence spans, and data-karaoke-active cards in all Tier 1-3 views). The
+// components use light-mode Tailwind classes; this sheet keeps them legible in
+// Dark, High Contrast, tinted reading themes, and Windows forced colors.
+const _ensureKaraokeThemeCss = () => {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function') return;
+    if (document.getElementById('allo-karaoke-theme-css')) return;
+    const style = document.createElement('style');
+    style.id = 'allo-karaoke-theme-css';
+    const DARK = ':is(.theme-dark, html.dark, [data-reading-theme="dark"])';
+    const HC = ':is(.theme-contrast, [data-reading-theme="highContrast"])';
+    const TINT = ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]))';
+    const BAR = '[data-karaoke-audio-bar="true"]';
+    const PANEL = '[data-karaoke-edit-audio-panel="true"]';
+    style.textContent = [
+        BAR + ' button, ' + PANEL + ' button, [data-karaoke-sentence] { touch-action: manipulation; }',
+        BAR + ' button:focus-visible, ' + PANEL + ' button:focus-visible, [data-karaoke-sentence]:focus-visible { outline: 3px solid #4338ca; outline-offset: 2px; }',
+        '[data-karaoke-save-error] { color: #9f1239; }',
+        '@media screen {',
+        // Dark
+        '  ' + DARK + ' ' + BAR + ' button { background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }',
+        '  ' + DARK + ' ' + BAR + ' button[aria-pressed="true"] { background-color: #881337 !important; border-color: #fda4af !important; color: #ffe4e6 !important; }',
+        '  ' + DARK + ' ' + PANEL + ' { background-color: #0f172a !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
+        '  ' + DARK + ' ' + PANEL + ' > div { background-color: #1e293b !important; border-color: #475569 !important; }',
+        '  ' + DARK + ' ' + PANEL + ' button { color: #f1f5f9 !important; }',
+        '  ' + DARK + ' ' + PANEL + ' button[data-karaoke-regen-seg] { background-color: #312e81 !important; border-color: #818cf8 !important; color: #e0e7ff !important; }',
+        '  ' + DARK + ' [data-karaoke-sentence]:hover { background-color: rgba(129, 140, 248, 0.25) !important; }',
+        '  ' + DARK + ' [data-karaoke-sentence][data-karaoke-active="true"] { background-color: #fbbf24 !important; color: #0f172a !important; }',
+        '  ' + DARK + ' :not([data-karaoke-sentence])[data-karaoke-active="true"] { background-color: rgba(251, 191, 36, 0.14) !important; border-color: #fbbf24 !important; box-shadow: 0 0 0 2px #fbbf24 !important; }',
+        '  ' + DARK + ' [data-karaoke-save-error] { color: #fecdd3 !important; }',
+        // High contrast
+        '  ' + HC + ' ' + BAR + ' button, ' + HC + ' ' + PANEL + ' button { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+        '  ' + HC + ' ' + BAR + ' button[aria-pressed="true"] { background-color: #ffff00 !important; color: #000000 !important; }',
+        '  ' + HC + ' ' + BAR + ' button:focus-visible, ' + HC + ' ' + PANEL + ' button:focus-visible, ' + HC + ' [data-karaoke-sentence]:focus-visible { outline: 3px solid #00ffff !important; }',
+        '  ' + HC + ' ' + PANEL + ', ' + HC + ' ' + PANEL + ' > div { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+        '  ' + HC + ' [data-karaoke-sentence][data-karaoke-active="true"] { background-color: #ffff00 !important; color: #000000 !important; outline: 2px solid #ffff00 !important; }',
+        '  ' + HC + ' :not([data-karaoke-sentence])[data-karaoke-active="true"] { background-color: #000000 !important; border: 3px solid #00ffff !important; box-shadow: none !important; }',
+        '  ' + HC + ' [data-karaoke-save-error] { color: #ff8080 !important; }',
+        // Tinted reading themes
+        '  ' + TINT + ' ' + BAR + ' button, ' + TINT + ' ' + PANEL + ' button { background-image: none !important; background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+        '  ' + TINT + ' ' + BAR + ' button[aria-pressed="true"] { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }',
+        '  ' + TINT + ' ' + PANEL + ', ' + TINT + ' ' + PANEL + ' > div { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+        '  ' + TINT + ' [data-karaoke-sentence][data-karaoke-active="true"] { background-color: var(--allo-rt-highlight, #fde68a) !important; color: var(--allo-rt-fg, #432714) !important; }',
+        '  ' + TINT + ' :not([data-karaoke-sentence])[data-karaoke-active="true"] { border-color: var(--allo-rt-link, #1e4ed2) !important; box-shadow: 0 0 0 2px var(--allo-rt-link, #1e4ed2) !important; }',
+        '}',
+        '@media (forced-colors: active) {',
+        '  ' + BAR + ' button, ' + PANEL + ' button { border: 1px solid ButtonText !important; }',
+        '  [data-karaoke-sentence][data-karaoke-active="true"] { background-color: Highlight !important; color: HighlightText !important; forced-color-adjust: none; }',
+        '  :not([data-karaoke-sentence])[data-karaoke-active="true"] { outline: 3px solid Highlight !important; }',
+        '}',
+        '@media (prefers-reduced-motion: reduce) {',
+        '  ' + BAR + ' *, ' + PANEL + ' *, [data-karaoke-sentence], [data-karaoke-active="true"] { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }',
+        '}',
+    ].join('\n');
+    document.head.appendChild(style);
 };
 
 const KaraokeAudioControls = ({
@@ -5759,6 +6072,7 @@ const KaraokeAudioControls = ({
     className = '',
 }) => {
     const [showEditor, setShowEditor] = React.useState(false);
+    _ensureKaraokeThemeCss();
     if (!audio || !audio.totalCount) return null;
     const say = (key, fallback) => {
         const v = typeof t === 'function' ? t(key) : '';
@@ -5799,6 +6113,34 @@ const KaraokeAudioControls = ({
             audio.prep.busy
                 ? `${say('common.saving_audio', 'Saving…')} ${audio.prep.done}/${audio.prep.total}`
                 : `${say('common.save_audio', 'Save audio')} (${audio.readyCount}/${audio.totalCount})`
+        ),
+        canSave && audio.prep.busy && typeof audio.cancelSave === 'function' && React.createElement('button', {
+            type: 'button',
+            'data-karaoke-cancel-save': 'true',
+            onClick: audio.cancelSave,
+            className: 'min-h-11 inline-flex items-center gap-1 rounded-full border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600',
+        },
+            React.createElement('span', { 'aria-hidden': 'true' }, '✕'),
+            say('common.cancel_saving_audio', 'Stop saving')
+        ),
+        canSave && !audio.prep.busy && audio.prep.error && React.createElement('span', {
+            role: 'status',
+            'aria-live': 'polite',
+            'data-karaoke-save-error': audio.prep.error,
+            className: 'inline-flex flex-wrap items-center gap-1.5 text-xs font-semibold',
+        },
+            audio.prep.error === 'cancelled'
+                ? say('common.save_audio_cancelled', 'Saving stopped. Clips saved so far are kept.')
+                : audio.prep.error === 'partial'
+                    ? say('common.save_audio_partial', 'Some clips could not be saved. Try again to fill the gaps.')
+                    : say('common.save_audio_failed', 'Audio could not be saved. Check your voice settings and try again.'),
+            typeof audio.dismissSaveError === 'function' && React.createElement('button', {
+                type: 'button',
+                'data-karaoke-dismiss-save-error': 'true',
+                onClick: audio.dismissSaveError,
+                'aria-label': say('common.dismiss', 'Dismiss'),
+                className: 'min-h-9 min-w-9 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-slate-50',
+            }, React.createElement('span', { 'aria-hidden': 'true' }, '✕'))
         ),
         canRegen && React.createElement('button', {
             type: 'button',
@@ -5849,6 +6191,7 @@ const KaraokeSentenceText = ({
     className = '',
     fallbackText = '',
 }) => {
+    _ensureKaraokeThemeCss();
     if (!entries || !entries.length) return fallbackText || null;
     return React.createElement('span', { className },
         entries.map((entry, idx) => {
@@ -5891,6 +6234,7 @@ const KaraokeResourceReadAloud = {
     useKaraokeResourceAudio,
     KaraokeAudioControls,
     KaraokeSentenceText,
+    ensureThemeCss: _ensureKaraokeThemeCss,
 };
 
 window.AlloModules = window.AlloModules || {};

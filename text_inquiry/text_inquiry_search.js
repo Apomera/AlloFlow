@@ -6,8 +6,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
-  var DEFAULT_PROXY_URL = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/search';
-  var DEFAULT_METADATA_PROXY_URL = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/source-metadata';
+  var DEFAULT_PROXY_URL = 'https://api.alloflow.dev/search';
+  var DEFAULT_METADATA_PROXY_URL = 'https://api.alloflow.dev/source-metadata';
   var MAX_QUERY_CHARS = 200;
   var MAX_RESULTS = 10;
   var DEFAULT_RESULTS = 5;

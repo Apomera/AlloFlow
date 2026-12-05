@@ -5,7 +5,7 @@ A minimal (~200-line), zero-storage Cloudflare Worker + hibernating Durable Obje
 > **Why self-host just this Worker instead of the whole AlloFlow platform?**
 > AlloFlow is 100% open source, so districts *can* self-host the entire application—but most IT teams prefer not to maintain ongoing app builds and CDN updates. Deploying **only this tiny Worker** on your district's free Cloudflare account takes ~3 minutes, requires virtually zero ongoing maintenance, and ensures **zero student Live Share handshake traffic ever touches any third-party live server** while teachers continue using the public static app, PWA, Desktop app, or Gemini Canvas.
 >
-> For the full 1-page IT & privacy officer breakdown (domain allowlists, data-flow boundaries, and all 3 deployment tiers), see [`docs/PRIVACY_ARCHITECTURE.md`](../../docs/PRIVACY_ARCHITECTURE.md).
+> For the full 1-page IT & privacy officer breakdown (domain allowlists, data-flow boundaries, and all 3 deployment tiers), see the [printable web brief](https://apomera.github.io/AlloFlow/privacy-architecture.html) or [`docs/PRIVACY_ARCHITECTURE.md`](../../docs/PRIVACY_ARCHITECTURE.md). The community relay runs at `wss://signal.alloflow.dev/ws`.
 
 ## 1-Click Deploy on Your District's Cloudflare Account
 

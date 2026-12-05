@@ -30,13 +30,13 @@ describe('Timeline view accessibility', () => {
   });
 
   it('names the image-refinement field', () => {
-    expect(source()).toContain("<input aria-label={t('timeline.visuals.refine_placeholder') || 'Describe image changes'} type=\"text\" value={timelineRefinementInputs[idx]");
+    expect(source()).toMatch(/<input aria-label=\{t\('timeline\.visuals\.refine_placeholder'\) \|\| 'Describe image changes'\} type="text"[^>]*value=\{timelineRefinementInputs\[idx\]/);
   });
 
   it('honors reduced-motion preferences for spinners and entrance effects', () => {
     const text = source();
     expect(text).toContain("matchMedia('(prefers-reduced-motion: reduce)')");
-    expect(text.match(/className=\{reducedMotion \? '' : 'animate-spin'\}/g)).toHaveLength(7);
+    expect(text.match(/className=\{reducedMotion \? '' : 'animate-spin(?: motion-reduce:animate-none)?'\}/g)).toHaveLength(7);
     expect(text).not.toContain('className="animate-spin"');
     expect(text.match(/motion-safe:animate-in/g)).toHaveLength(3);
   });

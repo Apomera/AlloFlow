@@ -5,7 +5,7 @@ param([switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $TokenFile = Join-Path $RepoRoot 'desktop\.local\bug-inbox-token.dpapi.secret'
-$InboxUrl = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/bug-inbox'
+$InboxUrl = 'https://api.alloflow.dev/bug-inbox'
 
 if (-not (Test-Path -LiteralPath $TokenFile)) {
     throw 'This Windows account has no saved inbox token. See catalog/cloudflare-worker/BUG_REPORT_INBOX.md for setup.'

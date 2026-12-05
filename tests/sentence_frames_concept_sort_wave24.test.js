@@ -178,8 +178,12 @@ async function verifyAcrossThemes(page, css, html, selectors) {
 describe('Wave 24: Sentence Frames, Concept Sort Panel & ConceptSortGame full theme + WCAG AA/AAA parity', () => {
   it('Wave 24A: Sentence Frames passes >= 4.5:1 contrast & 0 axe violations across all 7 themes + portfolio HTML hardening', async () => {
     const sfSrc = readFileSync('view_sentence_frames_source.jsx', 'utf8');
-    expect(sfSrc).toContain('color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact');
-    expect(sfSrc).toContain('color:#475569;text-align:center');
+    // The portfolio is now theme-aware: color-scheme and the footer color come
+    // from the active palette (light palette keeps the AA-safe #475569 muted).
+    expect(sfSrc).toContain('color-scheme:${p.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact');
+    expect(sfSrc).toContain('color:${p.muted};text-align:center');
+    expect(sfSrc).toContain("muted: '#475569'");
+    expect(sfSrc).toContain('@media print{:root{color-scheme:light}');
     expect(sfSrc).toContain('bg-rose-700 hover:bg-rose-800');
     expect(sfSrc).not.toContain('bg-rose-600 text-white');
 

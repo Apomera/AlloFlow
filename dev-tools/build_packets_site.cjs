@@ -76,7 +76,7 @@ const OTHER_SITES = [
   { site: 'globalsymbols.com, api.openverse.org, commons/thumb/upload.wikimedia.org', pages: ['packets-pictures.html'], when: 'a picture search the teacher starts (packets-pictures.js, word_picture_matcher.js)' },
   { site: 'api.dictionaryapi.dev', pages: ['packets-vocab-lookup.html'], when: 'a word the teacher looks up (packets-vocab-lookup.js)' },
   { site: 'script.google.com, script.googleusercontent.com', pages: ['packets-open.html'], when: 'a student file made with a Class Mailbox sends its results (word_sounds_take_home_loader.js takeHomeMailbox)' },
-  { site: 'alloflow-catalog-submit.aaron-pomeranz.workers.dev', pages: ['packets-feedback.html'], when: 'a teacher ticks the confirmation box and presses Send on Send feedback (packets-feedback.js)' },
+  { site: 'api.alloflow.dev', pages: ['packets-feedback.html'], when: 'a teacher ticks the confirmation box and presses Send on Send feedback (packets-feedback.js)' },
   { site: 'github.com', pages: ['packets.html', 'packets-about.html', 'packets-it.html'], when: 'plain links, followed only when pressed' },
 ];
 // Device features, all off but where a page needs one (the page reads the code that asks for it).

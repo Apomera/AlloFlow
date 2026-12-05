@@ -243,6 +243,36 @@ function ConceptSortView(props) {
   var _speakingCsState = React.useState(false);
   var isSpeakingCs = _speakingCsState[0],
     setIsSpeakingCs = _speakingCsState[1];
+  var krRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  var KR = krRef.current;
+  var csLang = props.effectiveLanguage || props.leveledTextLanguage || generatedContent && generatedContent.config && generatedContent.config.language || 'English';
+  var csKaraokeModel = React.useMemo(function () {
+    if (!KR || !generatedContent) return {
+      entries: [],
+      firstIndexByGroup: {},
+      entriesByGroup: {}
+    };
+    var parts = KR.collectParts(generatedContent, {
+      language: csLang
+    });
+    return KR.buildEntries(parts, {
+      language: csLang
+    });
+  }, [KR, generatedContent, csLang]);
+  var csAudio = KR ? KR.useKaraokeResourceAudio({
+    contentId: 'concept-sort-active',
+    entries: csKaraokeModel.entries,
+    language: csLang,
+    handleSpeak: props.handleSpeak,
+    isPlaying: props.isPlaying,
+    playingContentId: props.playingContentId,
+    playbackState: props.playbackState,
+    stopPlayback: props.stopPlayback,
+    selectedVoice: props.selectedVoice,
+    voiceSpeed: props.voiceSpeed
+  }) : null;
+  var useCsKaraoke = Boolean(csAudio && typeof props.handleSpeak === 'function');
+  var effectiveSpeakingCs = useCsKaraoke ? Boolean(csAudio.isPlaying) : isSpeakingCs;
   var csResId = generatedContent && generatedContent.id;
   var spokeRef = React.useRef(false);
   var speakingCsRef = React.useRef(false);
@@ -539,7 +569,13 @@ function ConceptSortView(props) {
     className: "bg-indigo-50 p-4 rounded-lg border border-indigo-100 mb-6 flex justify-between items-center flex-wrap gap-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-indigo-800"
-  }, /*#__PURE__*/React.createElement("strong", null, String(t('simplified.udl_goal') || 'UDL Goal').split(':')[0], ":"), " ", t('concept_sort.udl_goal_desc')), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("strong", null, String(t('simplified.udl_goal') || 'UDL Goal').split(':')[0], ":"), " ", t('concept_sort.udl_goal_desc')), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2"
+  }, KR && csAudio && csAudio.totalCount > 0 && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+    audio: csAudio,
+    isTeacherMode: true,
+    t: t
+  }), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleSetIsConceptSortGameToTrue,
     "data-help-key": "concept_sort_start_button",
@@ -547,7 +583,7 @@ function ConceptSortView(props) {
   }, /*#__PURE__*/React.createElement(Filter, {
     size: 14,
     "aria-hidden": "true"
-  }), " ", isTeacherMode && !isIndependentMode ? _conceptSortText(t, 'concept_sort.preview', 'Preview Activity') : _conceptSortText(t, 'concept_sort.start', 'Start Concept Sort')), csAnyAiDoorDisabled && typeof window !== 'undefined' && typeof window.AlloAiSetupNotice === 'function' && /*#__PURE__*/React.createElement("div", {
+  }), " ", isTeacherMode && !isIndependentMode ? _conceptSortText(t, 'concept_sort.preview', 'Preview Activity') : _conceptSortText(t, 'concept_sort.start', 'Start Concept Sort'))), csAnyAiDoorDisabled && typeof window !== 'undefined' && typeof window.AlloAiSetupNotice === 'function' && /*#__PURE__*/React.createElement("div", {
     className: "w-full"
   }, /*#__PURE__*/React.createElement(window.AlloAiSetupNotice, {
     t: t,
@@ -573,9 +609,11 @@ function ConceptSortView(props) {
   }, _conceptSortText(t, 'concept_sort.snapshot_counts', '{categories} categories · {items} cards').replace('{categories}', String(playableCats.length)).replace('{items}', String(playableItems.length))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-center gap-1.5"
   }, playableCats.map(function (c) {
+    var isCatSpeaking = Boolean(csAudio && csAudio.isPlaying && csAudio.activeGroupKey === 'cat:' + String(c.id));
     return /*#__PURE__*/React.createElement("span", {
       key: c.id,
-      className: "rounded-full bg-white border border-slate-300 px-2.5 py-0.5 text-xs font-semibold text-slate-700"
+      "data-karaoke-active": isCatSpeaking ? 'true' : undefined,
+      className: `rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors motion-reduce:transition-none ${isCatSpeaking ? 'bg-amber-100 border-amber-400 text-slate-950 ring-2 ring-amber-400' : 'bg-white border-slate-300 text-slate-700'}`
     }, bt(c.label));
   }))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-center gap-3 motion-reduce:animate-none"
@@ -591,17 +629,21 @@ function ConceptSortView(props) {
   }), " ", _conceptSortText(t, 'concept_sort.start_action', 'Start Concept Sort')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-concept-sort-listen": true,
-    "aria-pressed": isSpeakingCs,
+    "aria-pressed": effectiveSpeakingCs,
     onClick: function () {
+      if (useCsKaraoke) {
+        csAudio.togglePlayAll();
+        return;
+      }
       var catNames = playableCats.map(function (c) {
         return c.label;
       }).filter(Boolean).join(', ');
       speakConceptSortText([_conceptSortText(t, 'concept_sort.ready_title', 'Ready to sort'), _conceptSortText(t, 'concept_sort.ready_desc', ''), catNames ? _conceptSortText(t, 'concept_sort.categories_prefix', 'Categories') + ': ' + catNames : ''].filter(Boolean).join('. '));
     },
-    className: `min-h-11 px-4 py-2 rounded-xl border text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isSpeakingCs ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`
+    className: `min-h-11 px-4 py-2 rounded-xl border text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${effectiveSpeakingCs ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, isSpeakingCs ? '⏹ ' : '🔊 '), isSpeakingCs ? _conceptSortText(t, 'common.stop', 'Stop') : _conceptSortText(t, 'concept_sort.listen_instructions', 'Listen')), /*#__PURE__*/React.createElement("button", {
+  }, effectiveSpeakingCs ? '⏹ ' : '🔊 '), effectiveSpeakingCs ? _conceptSortText(t, 'common.stop', 'Stop') : _conceptSortText(t, 'concept_sort.listen_instructions', 'Listen')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-concept-sort-reasoning-toggle": true,
     "aria-expanded": reasoningOpen,
@@ -767,11 +809,13 @@ function ConceptSortView(props) {
       'bg-fuchsia-500': 'text-fuchsia-800 bg-fuchsia-50'
     };
     const colorClass = cat.__orphans ? 'text-rose-800 bg-rose-50' : Object.prototype.hasOwnProperty.call(_csToneMap, cat.color) ? _csToneMap[cat.color] : 'text-slate-800 bg-slate-50';
+    const isReviewCatActive = Boolean(!cat.__orphans && csAudio && csAudio.isPlaying && csAudio.activeGroupKey === 'cat:' + String(cat.id));
     return /*#__PURE__*/React.createElement("div", {
       key: cat.id,
       "data-help-key": "concept_sort_category",
+      "data-karaoke-active": isReviewCatActive ? 'true' : undefined,
       "data-concept-sort-uncategorized": cat.__orphans ? 'true' : undefined,
-      className: `bg-white rounded-xl border-2 ${cat.__orphans ? 'border-rose-300' : 'border-slate-200'} shadow-sm overflow-hidden`
+      className: `bg-white rounded-xl border-2 ${isReviewCatActive ? 'border-amber-400 ring-2 ring-amber-400' : cat.__orphans ? 'border-rose-300' : 'border-slate-200'} shadow-sm overflow-hidden`
     }, /*#__PURE__*/React.createElement("div", {
       "data-concept-sort-cat-header": "true",
       className: `flex flex-wrap items-center gap-2 px-3 py-2 border-b border-slate-100 ${colorClass}`
@@ -836,10 +880,12 @@ function ConceptSortView(props) {
       const rawRefine = Object.prototype.hasOwnProperty.call(csRefinementInputs, item.id) ? csRefinementInputs[item.id] : '';
       const refineInput = typeof rawRefine === 'string' ? rawRefine : '';
       const safeItemImage = _csSafeImageUrl(item.image);
+      const isReviewItemActive = Boolean(csAudio && csAudio.isPlaying && csAudio.activeGroupKey === 'item:' + String(item.id));
       return /*#__PURE__*/React.createElement("div", {
         key: item.id,
         "data-help-key": "concept_sort_item",
-        className: "flex flex-col gap-1 bg-white p-2 rounded-lg border border-slate-400 hover:border-slate-300 transition-colors motion-reduce:transition-none"
+        "data-karaoke-active": isReviewItemActive ? 'true' : undefined,
+        className: `flex flex-col gap-1 p-2 rounded-lg border transition-colors motion-reduce:transition-none ${isReviewItemActive ? 'bg-amber-50/50 border-amber-400 ring-2 ring-amber-400' : 'bg-white border-slate-400 hover:border-slate-300'}`
       }, /*#__PURE__*/React.createElement("div", {
         className: "flex flex-wrap items-center gap-2"
       }, safeItemImage ? /*#__PURE__*/React.createElement("img", {

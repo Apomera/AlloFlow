@@ -345,7 +345,30 @@ function ImageView(props) {
     (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')
   );
   const showVisualToolsBar = hasReadableDescription && (canSpeakDescription || !isTeacherMode);
+  const imageKrRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
+  const imageKR = imageKrRef.current;
+  const imageKaraokeLang = props.effectiveLanguage || leveledTextLanguage || 'English';
+  const imageKaraokeDescription = hasReadableDescription ? String(imageDescription || '').trim() : '';
+  const imageKaraokeModel = React.useMemo(() => {
+    if (!imageKR || !generatedContent) return { entries: [], firstIndexByGroup: {}, entriesByGroup: {} };
+    return imageKR.buildEntries(imageKR.collectParts(generatedContent, { description: imageKaraokeDescription }), { language: imageKaraokeLang });
+  }, [imageKR, generatedContent, imageKaraokeDescription, imageKaraokeLang]);
+  const imageAudio = imageKR ? imageKR.useKaraokeResourceAudio({
+    contentId: 'image-active',
+    entries: imageKaraokeModel.entries,
+    language: imageKaraokeLang,
+    handleSpeak,
+    isPlaying,
+    playingContentId,
+    playbackState: props.playbackState,
+    stopPlayback,
+    selectedVoice: props.selectedVoice,
+    voiceSpeed: props.voiceSpeed,
+  }) : null;
+  const useImageKaraoke = Boolean(imageAudio && typeof handleSpeak === 'function' && imageAudio.totalCount > 0);
+  const descIsSpeaking = useImageKaraoke ? Boolean(imageAudio.isPlaying) : isSpeakingDesc;
   const toggleSpeakDescription = () => {
+    if (useImageKaraoke) { imageAudio.togglePlayAll(); return; }
     const clean = String(imageDescription || '').trim();
     if (!clean) return;
     if (isSpeakingDesc) {
@@ -458,13 +481,16 @@ function ImageView(props) {
                                       <button
                                         type="button"
                                         data-visual-listen
-                                        aria-pressed={isSpeakingDesc}
+                                        aria-pressed={descIsSpeaking}
                                         onClick={toggleSpeakDescription}
-                                        className={`min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isSpeakingDesc ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`}
+                                        className={`min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${descIsSpeaking ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`}
                                       >
-                                        <span aria-hidden="true">{isSpeakingDesc ? '⏹' : '🔊'}</span>
-                                        <span>{isSpeakingDesc ? imageText('common.stop', 'Stop') : imageText('visuals.listen_description', 'Listen to description')}</span>
+                                        <span aria-hidden="true">{descIsSpeaking ? '⏹' : '🔊'}</span>
+                                        <span>{descIsSpeaking ? imageText('common.stop', 'Stop') : imageText('visuals.listen_description', 'Listen to description')}</span>
                                       </button>
+                                    )}
+                                    {isTeacherMode && imageKR && imageAudio && imageAudio.totalCount > 0 && (
+                                      <imageKR.KaraokeAudioControls audio={imageAudio} isTeacherMode={true} t={t} hidePlayButton />
                                     )}
                                     {!isTeacherMode && (
                                       <button
@@ -482,7 +508,7 @@ function ImageView(props) {
                                   </div>
                                 )}
                                 {hasReadableDescription && !isTeacherMode && showDescription && (
-                                  <div id={descPanelId} data-visual-description-text className="mt-2 rounded-lg border border-slate-300 bg-white p-3 text-sm leading-relaxed text-slate-800 shadow-sm">
+                                  <div id={descPanelId} data-visual-description-text data-karaoke-active={descIsSpeaking && useImageKaraoke ? 'true' : undefined} className={`mt-2 rounded-lg border bg-white p-3 text-sm leading-relaxed text-slate-800 shadow-sm ${descIsSpeaking && useImageKaraoke ? 'border-amber-400 ring-2 ring-amber-400' : 'border-slate-300'}`}>
                                     {imageDescription}
                                   </div>
                                 )}

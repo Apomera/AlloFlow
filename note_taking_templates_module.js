@@ -2170,7 +2170,7 @@ const NotebookOverlay = React.memo((props) => {
     } catch (e) {
       if (!notebookMountedRef.current || insightsReqRef.current !== reqId) return;
       console.warn("[NoteInsights] failed", e);
-      addToast(t("note_insights.error") || "Could not generate insights right now. Try again in a moment.", "error");
+      addToast(t("note_insights.error", "Could not generate insights right now. Try again in a moment."), "error");
       setInsightsOpen(false);
     } finally {
       if (notebookMountedRef.current && insightsReqRef.current === reqId) {
@@ -2381,7 +2381,7 @@ const NotebookOverlay = React.memo((props) => {
     /* @__PURE__ */ React.createElement(_NoteInsightsBoundary, { insights, onError: () => {
       setInsightsOpen(false);
       setInsights(null);
-      addToast(t("note_insights.error") || "Could not generate insights right now. Try again in a moment.", "error");
+      addToast(t("note_insights.error", "Could not generate insights right now. Try again in a moment."), "error");
     } }, /* @__PURE__ */ React.createElement(
       _NoteInsightsModal,
       {
@@ -2393,7 +2393,7 @@ const NotebookOverlay = React.memo((props) => {
         },
         insights,
         isLoading: insightsLoading,
-        t
+        t: typeof props.t === "function" ? props.t : t
       }
     ))
   );

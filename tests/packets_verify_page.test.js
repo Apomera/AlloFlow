@@ -1161,7 +1161,7 @@ describe('the guide for school IT', () => {
       + "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro, about 88 MB) from Hugging Face (huggingface.co) and runs it on the device. "
       + 'They send no words: those hosts see only that the browser asked for the runtime and the voice. '
       // 2026-11-23: Send feedback (packets-feedback.html), the one more page that can reach an address, and what it sends.
-      + "And one page, Send feedback (packets-feedback.html), sends a teacher's short feedback message to AlloFlow's feedback inbox (alloflow-catalog-submit.aaron-pomeranz.workers.dev), only when the teacher checks the box saying they have read it and presses Send. "
+      + "And one page, Send feedback (packets-feedback.html), sends a teacher's short feedback message to AlloFlow's feedback inbox (api.alloflow.dev), only when the teacher checks the box saying they have read it and presses Send. "
       + 'It sends the page chosen, the kind of feedback, the message after the page has replaced anything that looks like a name, an email address, a phone or ID number, a date, an address, a link with details in it or a diagnosis, and two words about the device (such as "Chrome" and "computer"). '
       + 'There is no name or email box, nothing can be attached, and the page reads nothing other Packets pages keep. '
       + 'The inbox refuses a message that still looks personal, stores no IP address, browser details or location, and deletes each message after 30 days. '
@@ -1185,7 +1185,7 @@ describe('the guide for school IT', () => {
     // 2026-11-12: Open a practice file allows the class mailbox for the file it runs (and says so in the mailbox row); the page sends nothing.
     for (const page of pages.filter((name) => name !== 'packets-pictures.html' && name !== 'packets-open.html' && name !== 'packets-vocab-lookup.html' && name !== 'packets-voice.html' && name !== 'packets-read-along.html' && name !== 'packets-feedback.html')) expect(reaches(page), page).toEqual([]);
     // 2026-11-23: Send feedback reaches AlloFlow's feedback inbox, and nothing else.
-    expect(reaches('packets-feedback.html')).toEqual(['https://alloflow-catalog-submit.aaron-pomeranz.workers.dev']);
+    expect(reaches('packets-feedback.html')).toEqual(['https://api.alloflow.dev']);
     // 2026-11-16 (updated 2026-11-19): the computer-voice page reaches AlloFlow's CDN (for the SHA-384-verified runtime when hosted on GitHub Pages, where _config.yml excludes runtime_assets) and Hugging Face (for the voice), and nothing else.
     expect(reaches('packets-voice.html')).toEqual(['https://alloflow-cdn.pages.dev', 'https://huggingface.co', 'https://*.huggingface.co', 'https://*.hf.co']);
     // 2026-11-16 (updated 2026-11-19): Make a read-along uses the same voice, so it reaches the same places and nothing else.

@@ -45,7 +45,7 @@ Publishes the worker with the new bug-report route. Prints the worker URL + "Pub
 npx wrangler secret put ADMIN_TOKEN
 ```
 Type any password you like, press Enter. Then you can view reports at:
-`https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/bugs?token=YOURPASSWORD`
+`https://api.alloflow.dev/bugs?token=YOURPASSWORD`
 
 Skip it if you prefer; you can always read reports from the terminal:
 ```
@@ -55,7 +55,7 @@ npx wrangler kv key get  --binding BUG_REPORTS "bug:….the-id"
 
 ## Check it worked
 ```
-curl https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/healthz
+curl https://api.alloflow.dev/healthz
 ```
 Should print `{"ok":true}`.
 
@@ -136,7 +136,7 @@ Publishes the worker with the new `/submitPlugin` route.
 ### Reading the submission queue
 No new password needed — the **same `ADMIN_TOKEN`** you set for bug reports also gates
 the plugin reader:
-`https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/pluginSubmissions?token=YOURPASSWORD`
+`https://api.alloflow.dev/pluginSubmissions?token=YOURPASSWORD`
 Add `&source=1` to include each submission's full source code.
 Or from the terminal:
 ```
@@ -145,7 +145,7 @@ npx wrangler kv key list --binding PLUGIN_SUBMISSIONS
 
 ### Check it worked
 ```
-curl https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/healthz
+curl https://api.alloflow.dev/healthz
 ```
 Should print `{"ok":true}`. (The route only accepts POST, so visiting `/submitPlugin`
 in a browser correctly shows a 405 — that's expected.)

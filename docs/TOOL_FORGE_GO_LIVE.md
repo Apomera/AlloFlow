@@ -16,7 +16,7 @@ dashboard — see "Why not the command line" at the bottom.
 Open this in a browser:
 
 ```
-https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/submitPlugin
+https://api.alloflow.dev/submitPlugin
 ```
 
 | What you see | What it means | What to do |
@@ -58,7 +58,7 @@ browser GET is correctly refused.
 
 ## Verify
 
-1. `https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/healthz`
+1. `https://api.alloflow.dev/healthz`
    → should print `{"ok":true}`
 2. Re-open `/submitPlugin` in the browser → **405** is correct. A **500** means
    the binding did not take.
@@ -71,7 +71,7 @@ No new password. The **same `ADMIN_TOKEN` you already use for bug reports** gate
 the reader:
 
 ```
-https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/pluginSubmissions?token=YOURPASSWORD
+https://api.alloflow.dev/pluginSubmissions?token=YOURPASSWORD
 ```
 
 Add `&source=1` to include each submission's full source.

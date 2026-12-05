@@ -137,7 +137,8 @@ describe('the companion opens in the teacher\'s theme', () => {
 
   it('passes it on the companion URL, which defaults to dark when absent', () => {
     expect(moduleSrc).toContain("withParam(withParam(TIMELINE_STUDIO_URL, 'lang', lang), 'theme', hostTheme())");
-    expect(htmlSrc).toContain("applyAlloFlowTheme(new URLSearchParams(window.location.search).get('theme'))");
+    expect(htmlSrc).toContain('new URLSearchParams(window.location.search)');
+    expect(htmlSrc).toMatch(/applyAlloFlowTheme\((?:params|new URLSearchParams\(window\.location\.search\))\.get\('theme'\)\)/);
   });
 });
 

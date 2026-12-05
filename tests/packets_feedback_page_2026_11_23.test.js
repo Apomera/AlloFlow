@@ -78,7 +78,7 @@ describe('the page', () => {
   it('has a rule that lets it reach the feedback inbox and nothing else, and loads only its own files', () => {
     const doc = new JSDOM(read('packets-feedback.html')).window.document;
     const csp = doc.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
-    expect(csp).toContain('connect-src https://alloflow-catalog-submit.aaron-pomeranz.workers.dev;');
+    expect(csp).toContain('connect-src https://api.alloflow.dev;');
     expect(csp).toContain("default-src 'none'");
     expect(csp).toContain("script-src 'self'");
     expect(doc.querySelectorAll('script:not([src])')).toHaveLength(0);
@@ -109,7 +109,7 @@ describe('the page', () => {
     await sleep(20);
     expect(p.sent).toHaveLength(1);
     const { url, opts } = p.sent[0];
-    expect(url).toBe('https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/packetsFeedback');
+    expect(url).toBe('https://api.alloflow.dev/packetsFeedback');
     expect(opts.credentials).toBe('omit');
     expect(opts.referrerPolicy).toBe('no-referrer');
     const body = JSON.parse(opts.body);

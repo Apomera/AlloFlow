@@ -36,7 +36,7 @@ Each due digest scans KV from the beginning, follows empty continuation pages, a
 
 Invalid pages/keys, missing/repeated cursors, storage failures or more than 40 pages fail visibly without sending a partial batch. No receipt reservation occurs before the complete scan succeeds. A scan lease and settings revision prevent overlapping or disabled scans from reserving a batch. The next hourly cron may retry a failed scan, which had no email side effect. Inbox growth beyond the scan bound requires an explicit design change.
 
-Email contains no receipt keys, user information, stack traces, notes or tokens. Its fixed link is `https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/bug-inbox`; reading the inbox still requires its separate bearer token.
+Email contains no receipt keys, user information, stack traces, notes or tokens. Its fixed link is `https://api.alloflow.dev/bug-inbox`; reading the inbox still requires its separate bearer token.
 
 ## Validation and references
 

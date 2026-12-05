@@ -39,6 +39,8 @@ const DEFAULT_SCRIPT = 'alloflow-catalog-submit';
 const WORKER_DIR = path.resolve(__dirname, '..', 'catalog', 'cloudflare-worker');
 const BUG_DIGEST_DIR = path.resolve(__dirname, '..', 'catalog', 'bug-digest-worker');
 const BUG_DIGEST_DEFAULT_SCRIPT = 'alloflow-bug-digest';
+const LIVE_SHARE_DIR = path.resolve(__dirname, '..', 'services', 'live-share-matchmaker');
+const LIVE_SHARE_DEFAULT_SCRIPT = 'alloflow-live-share-matchmaker';
 
 const WORKER_TARGETS = {
   catalog: {
@@ -51,6 +53,12 @@ const WORKER_TARGETS = {
     id: 'bug-digest',
     dir: BUG_DIGEST_DIR,
     defaultScript: BUG_DIGEST_DEFAULT_SCRIPT,
+    configFile: 'wrangler.jsonc',
+  },
+  'live-share': {
+    id: 'live-share',
+    dir: LIVE_SHARE_DIR,
+    defaultScript: LIVE_SHARE_DEFAULT_SCRIPT,
     configFile: 'wrangler.jsonc',
   },
 };
@@ -591,9 +599,9 @@ async function cmdSecretPut(args) {
 
 function resolveDeployTargets(workerFlag) {
   const raw = (workerFlag || 'catalog').trim();
-  if (raw === 'all') return ['catalog', 'bug-digest'];
+  if (raw === 'all') return ['catalog', 'bug-digest', 'live-share'];
   if (WORKER_TARGETS[raw]) return [raw];
-  throw new Error(`Unknown --worker "${raw}". Expected one of: catalog, bug-digest, all`);
+  throw new Error(`Unknown --worker "${raw}". Expected one of: catalog, bug-digest, live-share, all`);
 }
 
 async function uploadWorkerForm(scriptName, form) {
@@ -648,11 +656,12 @@ async function cmdDeploy(args) {
       const scriptName = explicitScript || process.env.CF_SCRIPT || parsed.scriptName || DEFAULT_SCRIPT;
       const form = createWorkerUpload(parsed.entry, parsed.metadata);
       prepared.push({ targetId, scriptName, parsed, form });
-    } else if (targetId === 'bug-digest') {
-      const parsed = parseBugDigestConfig(BUG_DIGEST_DIR);
-      const scriptName = explicitScript || parsed.scriptName || BUG_DIGEST_DEFAULT_SCRIPT;
+    } else if (targetId === 'bug-digest' || targetId === 'live-share') {
+      const targetMeta = WORKER_TARGETS[targetId];
+      const parsed = parseBugDigestConfig(targetMeta.dir);
+      const scriptName = explicitScript || parsed.scriptName || targetMeta.defaultScript;
       const previewMetadata = buildBugDigestMetadata(parsed, {
-        destinationAddress: process.env.BUG_DIGEST_DESTINATION_ADDRESS || '',
+        destinationAddress: targetId === 'bug-digest' ? (process.env.BUG_DIGEST_DESTINATION_ADDRESS || '') : '',
         useConfigSendEmail: args.includes('--use-config-send-email'),
         includeMigrations: args.includes('--with-migrations'),
         allowUnresolvedSendEmail: true,
@@ -686,7 +695,7 @@ async function cmdDeploy(args) {
       console.log(`Deployed ${item.scriptName}.`);
       console.log(`  bindings: ${item.parsed.bindings.map((b) => b.name).join(', ') || '(none)'}`);
       console.log('  secrets preserved via keep_bindings');
-    } else if (item.targetId === 'bug-digest') {
+    } else if (item.targetId === 'bug-digest' || item.targetId === 'live-share') {
       const settingsRes = await cf(`/accounts/${ACCOUNT_ID}/workers/scripts/${item.scriptName}/settings`, { raw: true });
       const liveExists = Boolean(settingsRes.ok && settingsRes.json && settingsRes.json.success && settingsRes.json.result);
       const liveBindings = liveExists && Array.isArray(settingsRes.json.result.bindings)
@@ -695,10 +704,10 @@ async function cmdDeploy(args) {
       const includeMigrations = !liveExists || args.includes('--with-migrations');
       const finalMetadata = buildBugDigestMetadata(item.parsed, {
         liveBindings,
-        destinationAddress: process.env.BUG_DIGEST_DESTINATION_ADDRESS || '',
+        destinationAddress: item.targetId === 'bug-digest' ? (process.env.BUG_DIGEST_DESTINATION_ADDRESS || '') : '',
         useConfigSendEmail: args.includes('--use-config-send-email'),
         includeMigrations,
-        allowUnresolvedSendEmail: false,
+        allowUnresolvedSendEmail: item.targetId !== 'bug-digest',
       });
       const form = createWorkerUpload(item.parsed.entry, finalMetadata);
       await uploadWorkerForm(item.scriptName, form);
@@ -708,7 +717,9 @@ async function cmdDeploy(args) {
       const emailBinding = finalMetadata.bindings.find((b) => b.type === 'send_email');
       console.log(`Deployed ${item.scriptName}.`);
       console.log(`  bindings  : ${finalMetadata.bindings.map((b) => b.name).join(', ') || '(none)'}`);
-      console.log(`  send_email: ${emailBinding && emailBinding.destination_address ? 'preserved verified destination_address' : 'config binding'}`);
+      if (emailBinding) {
+        console.log(`  send_email: ${emailBinding.destination_address ? 'preserved verified destination_address' : 'config binding'}`);
+      }
       console.log(`  migrations: ${includeMigrations && finalMetadata.migrations ? finalMetadata.migrations.new_tag : 'skipped (already applied on live worker)'}`);
       if (item.parsed.crons.length) {
         console.log(`  crons     : ${item.parsed.crons.join(', ')}`);

@@ -105,7 +105,7 @@ Nothing is sent anywhere when a page opens. These are contacted only after a tea
 | globalsymbols.com, api.openverse.org, Wikimedia Commons | Pictures | a picture search |
 | api.dictionaryapi.dev | Look up a word | a word looked up |
 | script.google.com | Open a practice file | a student file made with a Class Mailbox sends its results |
-| alloflow-catalog-submit.aaron-pomeranz.workers.dev | Send feedback | a teacher confirms what will be sent and presses Send |
+| api.alloflow.dev | Send feedback | a teacher confirms what will be sent and presses Send |
 | github.com | front door, About, Guide for school IT | plain links, only when pressed |
 
 ## The headers

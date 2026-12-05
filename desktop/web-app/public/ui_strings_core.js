@@ -5384,7 +5384,16 @@
     "seed_also_quiz": "Also make a Quick Quiz",
     "seed_also_faq": "Also make a Study Guide / FAQ",
     "seed_also_memory_aid_words": "Also make Memory Aids with these words",
-    "word_list_memory_aid_notice": "Made from your word list, not from source material. Check the memory cues before sharing."
+    "word_list_memory_aid_notice": "Made from your word list, not from source material. Check the memory cues before sharing.",
+    "save_audio": "Save audio",
+    "saving_audio": "Saving…",
+    "save_audio_title": "Save read-aloud audio clips with this resource",
+    "edit_audio": "Edit audio",
+    "regenerate_audio": "Regenerate",
+    "cancel_saving_audio": "Stop saving",
+    "save_audio_cancelled": "Saving stopped. Clips saved so far are kept.",
+    "save_audio_partial": "Some clips could not be saved. Try again to fill the gaps.",
+    "save_audio_failed": "Audio could not be saved. Check your voice settings and try again."
   },
   "meta": {
     "engagement_ideas": "Engagement Ideas",

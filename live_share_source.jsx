@@ -14,9 +14,10 @@ const LIVE_SHARE_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const LIVE_SHARE_SECRET_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
 const LIVE_SHARE_MATCHMAKER_STORAGE_KEY = 'alloflow_live_share_matchmaker_url';
 const LIVE_SHARE_TURN_STORAGE_KEY = 'alloflow_live_share_turn_config';
-const LIVE_SHARE_DEFAULT_MATCHMAKER_URL = 'wss://alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev/ws';
+const LIVE_SHARE_DEFAULT_MATCHMAKER_URL = 'wss://signal.alloflow.dev/ws';
+const LIVE_SHARE_LEGACY_DEFAULT_MATCHMAKER_URL = 'wss://alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev/ws';
 const LIVE_SHARE_DEPLOY_WORKER_URL = 'https://deploy.workers.cloudflare.com/?url=https://github.com/Apomera/AlloFlow/tree/main/services/live-share-matchmaker';
-const LIVE_SHARE_PRIVACY_DOC_URL = 'https://github.com/Apomera/AlloFlow/blob/main/docs/PRIVACY_ARCHITECTURE.md';
+const LIVE_SHARE_PRIVACY_DOC_URL = 'https://apomera.github.io/AlloFlow/privacy-architecture.html';
 const LIVE_SHARE_DISABLE_DEFAULT_MM_STORAGE_KEY = 'alloflow_disable_default_matchmaker';
 const LIVE_SHARE_DEFAULT_STUN = 'stun:stun.cloudflare.com:3478';
 const LIVE_SHARE_DEFAULT_CHUNK_CHARS = 60000;
@@ -196,6 +197,13 @@ function isDefaultMatchmakerDisabled() {
   return false;
 }
 
+function isCommunityDefaultMatchmakerUrl(url) {
+  const clean = sanitizeLiveShareMatchmakerUrl(url);
+  if (!clean) return false;
+  return clean === sanitizeLiveShareMatchmakerUrl(LIVE_SHARE_DEFAULT_MATCHMAKER_URL)
+    || clean === sanitizeLiveShareMatchmakerUrl(LIVE_SHARE_LEGACY_DEFAULT_MATCHMAKER_URL);
+}
+
 function getStoredLiveShareMatchmakerUrl() {
   const defaultDisabled = isDefaultMatchmakerDisabled();
   try {
@@ -209,11 +217,15 @@ function getStoredLiveShareMatchmakerUrl() {
     const cleanGlobal = sanitizeLiveShareMatchmakerUrl(fromGlobal);
     const defaultClean = sanitizeLiveShareMatchmakerUrl(LIVE_SHARE_DEFAULT_MATCHMAKER_URL);
     if (defaultDisabled) {
-      const customStorage = cleanStorage && cleanStorage !== defaultClean ? cleanStorage : '';
-      const customGlobal = cleanGlobal && cleanGlobal !== defaultClean ? cleanGlobal : '';
+      const customStorage = cleanStorage && !isCommunityDefaultMatchmakerUrl(cleanStorage) ? cleanStorage : '';
+      const customGlobal = cleanGlobal && !isCommunityDefaultMatchmakerUrl(cleanGlobal) ? cleanGlobal : '';
       return customStorage || customGlobal || '';
     }
-    return cleanStorage || cleanGlobal || defaultClean;
+    // Transparently upgrade any cached legacy personal workers.dev URL to signal.alloflow.dev.
+    const migratedStorage = cleanStorage && cleanStorage === sanitizeLiveShareMatchmakerUrl(LIVE_SHARE_LEGACY_DEFAULT_MATCHMAKER_URL)
+      ? defaultClean
+      : cleanStorage;
+    return migratedStorage || cleanGlobal || defaultClean;
   } catch (_) {
     return defaultDisabled ? '' : LIVE_SHARE_DEFAULT_MATCHMAKER_URL;
   }
@@ -3041,8 +3053,7 @@ function LiveSharePanel(props) {
     } catch (_) {}
 
     const defaultMmDisabled = isDefaultMatchmakerDisabled();
-    const defaultCleanMm = sanitizeLiveShareMatchmakerUrl(LIVE_SHARE_DEFAULT_MATCHMAKER_URL);
-    if (defaultMmDisabled && (!cleanMm || cleanMm === defaultCleanMm)) {
+    if (defaultMmDisabled && (!cleanMm || isCommunityDefaultMatchmakerUrl(cleanMm))) {
       addToast(tx('live_share.default_mm_disabled_toast', 'District policy disables the default community matchmaker. Enter your district\'s self-hosted Matchmaker URL (wss://...) first.'), 'warning');
       return;
     }

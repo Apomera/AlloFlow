@@ -586,7 +586,7 @@ if [[ "$WORKER_DEPLOY_MODE" != "0" && -n "$WORKER_DEPLOY_MODE" ]]; then
   echo ""
   echo "=== Step 9: Cloudflare Workers deploy (DEPLOY_WORKERS=$WORKER_DEPLOY_MODE) ==="
   case "$WORKER_DEPLOY_MODE" in
-    all|catalog|bug-digest)
+    all|catalog|bug-digest|live-share)
       node dev-tools/cf_worker.cjs deploy --worker "$WORKER_DEPLOY_MODE" --yes
       ;;
     1|changed|true)
