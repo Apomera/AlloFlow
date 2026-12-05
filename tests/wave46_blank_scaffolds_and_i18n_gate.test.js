@@ -162,7 +162,7 @@ describe('Wave 46: Zero-AI Blank Writing Scaffolds (sentence-frames)', () => {
   it('wires blank sentence-frames edit-mode auto-entry across all 3 hosts and Lesson Map Grab & Go Open blank button', async () => {
     for (const hostPath of HOST_FILES) {
       const src = readFileSync(hostPath, 'utf8');
-      expect(src, hostPath).toContain("window.__alloBlankStartTypes = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm'];");
+      expect(src, hostPath).toContain("window.__alloBlankStartTypes = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm', 'outline'];");
       expect(src, hostPath).toContain("generatedContent.type === 'sentence-frames' && typeof setIsEditingScaffolds === 'function') setIsEditingScaffolds(true);");
     }
 

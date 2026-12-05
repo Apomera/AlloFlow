@@ -2473,6 +2473,11 @@
             lines.push(pair[0] + ': ' + pair[1]);
           });
           if (built.codeName) lines.push('Code name: ' + built.codeName);
+          if (state.mode === 'check') {
+            lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted in Check mode.');
+          } else {
+            lines.push('Practice scaffolds: worked examples and optional hints available.');
+          }
           lines.push('File: ' + (built.name || 'vocabulary.html'));
           var glossN = state.mode !== 'check' ? Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length : 0;
           lines.push('Home languages: ' + langTxt + (glossN ? (' \u00b7 Glossary: ' + count(glossN, 'term')) : '') + ' \u00b7 Station Mode: ' + (state.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
@@ -3549,8 +3554,12 @@
         var po = activeVocabPrintOpts();
         var html = cards.buildVocabDuplexFlashcardsHtml(wsState, {
           pictures: true,
+          mode: wsState.mode,
           fontFamily: po.fontFamily,
-          pageSize: po.pageSize
+          pageSize: po.pageSize,
+          bilingualLang: po.bilingualLang,
+          homeLanguages: wsState.homeLanguages,
+          bilingualGlossary: wsState.bilingualGlossary
         });
         saveTextHtmlDownload(html, fileName(wsState.title || state.title || 'vocabulary', '-study-flashcards.html'));
       });
@@ -3609,8 +3618,12 @@
             try {
               var flashHtml = cards.buildVocabDuplexFlashcardsHtml(wsState, {
                 pictures: true,
+                mode: wsState.mode,
                 fontFamily: po.fontFamily,
-                pageSize: po.pageSize
+                pageSize: po.pageSize,
+                bilingualLang: po.bilingualLang,
+                homeLanguages: wsState.homeLanguages,
+                bilingualGlossary: wsState.bilingualGlossary
               });
               if (flashHtml) zip.add('11-Study-Flashcards-2Sided' + ext, flashHtml);
             } catch (_) {}
@@ -3677,11 +3690,15 @@
               }).filter(Boolean);
               var cardsModel = {
                 title: wsState.title || 'Vocabulary Word Cards',
+                mode: wsState.mode,
                 cards: cardList,
                 size: 6,
                 shows: 'both',
                 lines: true,
                 pages: 'both',
+                bilingualLang: po.bilingualLang,
+                homeLanguages: wsState.homeLanguages,
+                bilingualGlossary: wsState.bilingualGlossary,
                 credits: typeof cards.creditsFor === 'function' ? cards.creditsFor(cardWords, pics, wsState.symbols, wsState.creditLine) : []
               };
               jobs.push(prep(cardsModel).then(function (prepared) {

@@ -277,22 +277,28 @@
     var toggleBtn = $('sc-timer-toggle');
     var resetBtn = $('sc-timer-reset');
     var autoBtn = $('sc-autoplay');
+    var shortcutsBox = $('sc-shortcuts');
     var isAdult = currentMode === 'adult';
     if (out) out.hidden = !isAdult;
     if (toggleBtn) toggleBtn.hidden = !isAdult;
     if (resetBtn) resetBtn.hidden = !isAdult;
     if (autoBtn) autoBtn.hidden = !isAdult;
+    if (shortcutsBox) shortcutsBox.hidden = !isAdult;
     if (!isAdult) return;
     var s = currentTimerMs() / 1000;
     if (out) {
       if (timerRunning) {
         out.textContent = s.toFixed(1) + ' s' + (s >= 2.5 ? ' (2.5+ s)' : '');
+        out.setAttribute('data-timer-state', s >= 2.5 ? 'slow' : 'running');
       } else if (speechPlaying) {
         out.textContent = '0.0 s \u00b7 Listening\u2026';
+        out.setAttribute('data-timer-state', 'listening');
       } else if (timerAccumMs > 0) {
         out.textContent = s.toFixed(1) + ' s' + (s >= 2.5 ? ' (2.5+ s)' : '') + ' \u00b7 Paused';
+        out.setAttribute('data-timer-state', s >= 2.5 ? 'slow' : 'paused');
       } else {
         out.textContent = '0.0 s \u00b7 Ready';
+        out.setAttribute('data-timer-state', 'ready');
       }
     }
     if (toggleBtn) {

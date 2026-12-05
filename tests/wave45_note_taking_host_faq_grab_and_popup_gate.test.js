@@ -200,12 +200,12 @@ describe('Wave 45: Lesson Map Grab & Go filters & zero-AI Word Sounds / Directio
     const wordTools = [...el.querySelectorAll('[data-lesson-map-grab-tool]')].map(b => b.getAttribute('data-lesson-map-grab-tool')).sort();
     expect(wordTools).toEqual(['concept-sort', 'glossary', 'memory-aid', 'sentence-frames']);
 
-    // Filter to No AI / Blank -> all 11 blank tools + 3 instant offline tools = 14 tools
+    // Filter to No AI / Blank -> all 12 blank tools + 3 instant offline tools = 15 tools
     act(() => el.querySelector('[data-lesson-map-grab-filter="no-ai"]').click());
     const noAiTools = [...el.querySelectorAll('[data-lesson-map-grab-tool]')].map(b => b.getAttribute('data-lesson-map-grab-tool')).sort();
     expect(noAiTools).toEqual([
       'anchor-chart', 'brainstorm', 'concept-sort', 'directions', 'faq', 'glossary', 'lesson-plan',
-      'math-fluency-probe', 'memory-aid', 'note-taking', 'quiz', 'sentence-frames', 'timeline', 'ui-tool-wordsounds',
+      'math-fluency-probe', 'memory-aid', 'note-taking', 'outline', 'quiz', 'sentence-frames', 'timeline', 'ui-tool-wordsounds',
     ]);
 
     // Click Word Sounds tile and launch offline

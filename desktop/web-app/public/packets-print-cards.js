@@ -5123,6 +5123,7 @@
     '.fc-back-word{position:absolute;top:2.5mm;right:3.5mm;font-size:8.5pt;font-weight:700;color:#808080}',
     '.fc-def{margin:0;font-size:12.5pt;font-weight:700;line-height:1.4;color:#000000;overflow-wrap:anywhere}',
     '.fc-ex{margin:2.5mm 0 0;font-size:10.5pt;font-style:italic;line-height:1.4;color:#000000;overflow-wrap:anywhere}',
+    '.fc-gloss{margin:2.5mm 0 0;padding-top:2mm;border-top:0.35mm dashed #808080;font-size:10pt;line-height:1.4;color:#000000;overflow-wrap:anywhere}',
     '.fc-write-line{width:100%;height:12mm;border-bottom:0.45mm solid #808080}',
     '.fc-empty{background:#ffffff}',
     '@media screen{.fc-page{margin-bottom:18px;border:1px solid #808080}}',
@@ -5142,6 +5143,39 @@
     (model.pictureItems || []).forEach(function (it) {
       if (it && it.word && it.uri) picByWord[String(it.word).toLowerCase()] = it.uri;
     });
+
+    var isCheckFc = model.mode === 'probe' || model.mode === 'check';
+    var glossByWord = Object.create(null);
+    var fcPrefLangs = [];
+    if (!isCheckFc && model.bilingualGlossary) {
+      var cleanFcGloss = wsCleanGlossary(model.bilingualGlossary);
+      if (typeof model.bilingualLang === 'string' && model.bilingualLang.trim()) fcPrefLangs.push(model.bilingualLang.trim().toLowerCase());
+      if (Array.isArray(model.homeLanguages)) {
+        model.homeLanguages.forEach(function (c) {
+          var lc = String(c || '').trim().toLowerCase();
+          if (lc && fcPrefLangs.indexOf(lc) < 0) fcPrefLangs.push(lc);
+        });
+      }
+      if (cleanFcGloss) {
+        Object.keys(cleanFcGloss).forEach(function (term) {
+          glossByWord[String(term).toLowerCase()] = cleanFcGloss[term];
+        });
+      }
+    }
+    var renderBackGlossary = function (word) {
+      if (isCheckFc) return '';
+      var map = glossByWord[String(word || '').toLowerCase()];
+      if (!map) return '';
+      var codes = Object.keys(map);
+      if (!codes.length) return '';
+      var matched = fcPrefLangs.length ? codes.filter(function (c) { return fcPrefLangs.indexOf(c) >= 0; }) : [];
+      var useCodes = matched.length ? matched.slice(0, 3) : codes.slice(0, 3);
+      var spans = useCodes.map(function (c) {
+        var rtl = c === 'ar' || c === 'fa';
+        return '<span lang="' + wsEsc(c) + '"' + (rtl ? ' dir="rtl"' : '') + '>' + wsEsc(map[c]) + '</span>';
+      }).join(' <span aria-hidden="true">/</span> ');
+      return spans ? '<p class="fc-gloss" data-flashcard-glossary="1">' + spans + '</p>' : '';
+    };
 
     var entries = Array.isArray(model.entries) ? model.entries : [];
     var sheets = [];
@@ -5174,10 +5208,12 @@
       var exHtml = entry.example
         ? '<p class="fc-ex">\u201c' + wsEsc(entry.example) + '\u201d</p>'
         : '';
+      var glossHtml = renderBackGlossary(entry.word);
       return '<div class="fc-card fc-card-back" data-card-row="' + rowIdx + '" data-card-col="' + colIdx + '" data-card-word="' + wsEsc(entry.word) + '">'
         + '<span class="fc-back-word">' + wsEsc(entry.word) + '</span>'
         + defHtml
         + exHtml
+        + glossHtml
         + '</div>';
     };
 
@@ -6327,6 +6363,55 @@
       }
       return wrap;
     }
+    function cardGlossaryPairs(word) {
+      if (!state || state.mode === 'probe' || state.mode === 'check' || state.helpMode === 'check') return [];
+      var clean = wsCleanGlossary(state.bilingualGlossary);
+      if (!clean) return [];
+      var target = String(word || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!target) return [];
+      var matchedMap = null;
+      var terms = Object.keys(clean);
+      for (var ti = 0; ti < terms.length; ti++) {
+        if (String(terms[ti]).toLowerCase() === target) {
+          matchedMap = clean[terms[ti]];
+          break;
+        }
+      }
+      if (!matchedMap) return [];
+      var pref = [];
+      if (typeof state.bilingualLang === 'string' && state.bilingualLang.trim()) pref.push(state.bilingualLang.trim().toLowerCase());
+      if (Array.isArray(state.homeLanguages)) {
+        state.homeLanguages.forEach(function (c) {
+          var lc = String(c || '').trim().toLowerCase();
+          if (lc && pref.indexOf(lc) < 0) pref.push(lc);
+        });
+      }
+      var codes = Object.keys(matchedMap);
+      if (!codes.length) return [];
+      var matched = pref.length ? codes.filter(function (c) { return pref.indexOf(c) >= 0; }).slice(0, 3) : [];
+      var useCodes = matched.length ? matched : codes.slice(0, 3);
+      return useCodes.map(function (c) {
+        return { code: c, val: matchedMap[c], rtl: c === 'ar' || c === 'fa' };
+      });
+    }
+    function makeCardGlossNode(word, cls) {
+      var pairs = cardGlossaryPairs(word);
+      if (!pairs.length) return null;
+      var wrap = el('span', cls);
+      wrap.setAttribute('data-card-glossary', '1');
+      pairs.forEach(function (p, idx) {
+        if (idx > 0) {
+          var sep = el('span', '', ' \u00b7 ');
+          sep.setAttribute('aria-hidden', 'true');
+          wrap.appendChild(sep);
+        }
+        var sp = el('span', '', p.val);
+        sp.setAttribute('lang', p.code);
+        if (p.rtl) sp.setAttribute('dir', 'rtl');
+        wrap.appendChild(sp);
+      });
+      return wrap;
+    }
     function cardOf(word) {
       var shows = cardsShow(), picture = shows !== 'word' ? pictures[word] : null;
       var card = el('li', 'pc-card ' + lengthClass(word));
@@ -6338,7 +6423,11 @@
         card.appendChild(img);
         card.classList.add('pc-has-pic');
       }
-      if (!picture || shows !== 'picture') card.appendChild(wordNode('span', 'pc-word', word));
+      if (!picture || shows !== 'picture') {
+        card.appendChild(wordNode('span', 'pc-word', word));
+        var gNode = makeCardGlossNode(word, 'pc-card-gloss');
+        if (gNode) card.appendChild(gNode);
+      }
       if (shows !== 'word') {
         var ownE = ownEntryFor(cardsOwn, word);
         var isSuppressed = !!(ownE && ownE.picture && ownE.picture.none);
@@ -6371,7 +6460,15 @@
       sheet.appendChild(el('p', 'pc-list-sub', TEXT.listHeading + ': ' + count(words.length, 'word') + '.'));
       var cols = words.length <= 12 ? 1 : words.length <= 26 ? 2 : 3;
       var list = el('ol', 'pc-words pc-list-cols-' + cols);
-      words.forEach(function (word) { list.appendChild(wordNode('li', '', word)); });
+      words.forEach(function (word) {
+        var li = wordNode('li', '', word);
+        var lg = makeCardGlossNode(word, 'pc-list-gloss');
+        if (lg) {
+          li.appendChild(doc.createTextNode(' \u2014 '));
+          li.appendChild(lg);
+        }
+        list.appendChild(li);
+      });
       sheet.appendChild(list);
       return sheet;
     }
@@ -6458,6 +6555,11 @@
         semanticBridge: s.semanticBridge !== undefined ? s.semanticBridge : getSemanticBridge(),
         matcher: s.matcher || defaultMatcher,
         loadPictures: s.loadPictures || null, own: s.own || null,
+        mode: s.mode || '',
+        helpMode: s.helpMode || '',
+        bilingualLang: typeof s.bilingualLang === 'string' ? s.bilingualLang.trim() : '',
+        homeLanguages: Array.isArray(s.homeLanguages) ? s.homeLanguages.slice() : [],
+        bilingualGlossary: (s.mode === 'probe' || s.mode === 'check' || s.helpMode === 'check') ? null : wsCleanGlossary(s.bilingualGlossary),
         creditLine: typeof s.creditLine === 'function' ? s.creditLine : root && root.AlloPacketMyWords && root.AlloPacketMyWords.creditLine };
       cardsOwn = typeof s.own === 'object' && typeof s.own !== 'function' ? s.own : null;
       pictures = Object.create(null); busy = false; note = ''; syllableNote = '';
@@ -6507,13 +6609,18 @@
         var p = shownPics[w];
         return { word: w, displayWord: formatCardWord(w), pictureUri: p && p.uri ? p.uri : '' };
       });
+      var wcIsCheck = state.mode === 'probe' || state.mode === 'check' || state.helpMode === 'check';
       var docModel = {
         title: state.title || TEXT.title,
+        mode: wcIsCheck ? 'probe' : 'practice',
         cards: cardList,
         size: options.size,
         shows: shows,
         lines: options.lines,
         pages: options.pages,
+        bilingualLang: state.bilingualLang || '',
+        homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
+        bilingualGlossary: wcIsCheck ? null : wsCleanGlossary(state.bilingualGlossary),
         credits: creditsFor(state.words, shownPics, state.symbols, state.creditLine)
       };
       if (nodes.said) nodes.said.textContent = 'Preparing Word cards (.docx)...';

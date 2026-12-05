@@ -371,6 +371,7 @@ function SourceStartingPointChooser({ t, handleGenerate, busy = false, gradeLeve
     ['sentence-frames', say(t('source_start.scaffolds'), 'Writing Scaffolds')],
     ['lesson-plan', say(t('source_start.lesson_plan'), 'Lesson Plan')],
     ['brainstorm', say(t('source_start.brainstorm'), 'Activities & Discussions')],
+    ['outline', say(t('source_start.outline'), 'Visual Organizer')],
   ].filter(([type]) => typeof window !== 'undefined' && Array.isArray(window.__alloBlankStartTypes)
     && window.__alloBlankStartTypes.includes(type));
   const selectedBlankType = blankTypes.some(([type]) => type === blankType) ? blankType : (blankTypes[0]?.[0] || '');
@@ -5458,7 +5459,7 @@ function GeneratorActionsView(props) {
                 <div className="text-sm font-bold text-slate-700 flex gap-2 items-center"><Layout size={16}/> {t('sidebar.tool_outline')}</div>
                 {expandedTools.includes('outline') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
               </button>
-                {expandedTools.includes('outline') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('outline', null, false, null, { seed: { kind: 'topic', text: topic } })} />}
+                {expandedTools.includes('outline') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('outline', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartBlank={canStartBlank('outline') ? () => startBlank('outline') : undefined} />}
                 {/* ── OutlinePanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('outline') && window.AlloModules && window.AlloModules.OutlinePanel && React.createElement(window.AlloModules.OutlinePanel, {
           expandedTools, handleGenerate, hasSourceOrAnalysis, isProcessing, outlineCustomInstructions,

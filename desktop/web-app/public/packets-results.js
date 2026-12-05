@@ -4227,17 +4227,23 @@
     });
     if (!filtStudents.length) return { payload: basePayload, isFilteredGroup: false };
     var t1 = 0, t2 = 0, t3 = 0, unscored = 0;
+    var mvSum = { improved: 0, steady: 0, intensified: 0, singleWindow: 0, multiWindow: 0 };
     filtStudents.forEach(function (st) {
       if (st.suggestedTier === 3) t3++;
       else if (st.suggestedTier === 2) t2++;
       else if (st.suggestedTier === 1) t1++;
       else unscored++;
+      if (st.movement === 'less_intensive') { mvSum.improved++; mvSum.multiWindow++; }
+      else if (st.movement === 'same') { mvSum.steady++; mvSum.multiWindow++; }
+      else if (st.movement === 'more_intensive') { mvSum.intensified++; mvSum.multiWindow++; }
+      else mvSum.singleWindow++;
     });
     return {
       isFilteredGroup: true,
       payload: Object.assign({}, basePayload, {
         students: filtStudents,
         filteredSubgroup: { included: filtStudents.length, totalClass: model.learners.length },
+        movementSummary: mvSum,
         summary: Object.assign({}, basePayload.summary || {}, {
           totalStudents: filtStudents.length,
           tier1: t1,
@@ -4958,23 +4964,28 @@
           measures.push(sr.name + ': latest ' + amountText(latest.value, sr) + (latest.date ? ' (' + showDate(latest.date) + ')' : ''));
         }
       });
-    } else if (model && Array.isArray(model.middles) && model.middles.length) {
-      model.middles.forEach(function (mid) {
-        measures.push({
-          label: mid.label + (formText(mid.form) ? ', version ' + mid.form : ''),
-          median: mid.median,
-          unit: unitFor(mid.median, mid.unitName),
-          count: mid.n,
-          summary: mid.mazeNet ? ('Maze net median ' + mid.mazeNet.median) : '',
-        });
-      });
     } else if (model) {
-      (model.checks || []).forEach(function (chk) {
-        measures.push(chk.label + (chk.unitName ? ' (' + chk.unitName + ')' : ''));
-      });
-      (model.strands || []).forEach(function (st) {
-        measures.push(st[1] + ' (practice)');
-      });
+      var midScoped = isFilteredGroup
+        ? activeMiddles()
+        : { list: Array.isArray(model.middles) ? model.middles : [], isFiltered: false };
+      if (midScoped.list.length) {
+        midScoped.list.forEach(function (mid) {
+          measures.push({
+            label: mid.label + (formText(mid.form) ? ', version ' + mid.form : ''),
+            median: mid.median,
+            unit: unitFor(mid.median, mid.unitName),
+            count: mid.n,
+            summary: mid.mazeNet ? ('Maze net median ' + mid.mazeNet.median) : '',
+          });
+        });
+      } else {
+        (model.checks || []).forEach(function (chk) {
+          measures.push(chk.label + (chk.unitName ? ' (' + chk.unitName + ')' : ''));
+        });
+        (model.strands || []).forEach(function (st) {
+          measures.push(st[1] + ' (practice)');
+        });
+      }
     }
 
     var totalStudents = learners.length + Object.keys(orphanPaperByKey).length;
@@ -4993,10 +5004,13 @@
 
     var aggregateMath = analyzeMathCheckErrors(allIncludedSessions);
     var groupUdlSummary = summarizeGroupUdl(learners);
-    var mtssMovement = (!singleMode && mtssPayload && mtssPayload.movementSummary && mtssPayload.movementSummary.multiWindow > 0)
+    var reportMtss = (!singleMode && isFilteredGroup && mtssPayload)
+      ? (filterMtssPayloadForActiveGroup(mtssPayload).payload || mtssPayload)
+      : mtssPayload;
+    var mtssMovement = (!singleMode && reportMtss && reportMtss.movementSummary && reportMtss.movementSummary.multiWindow > 0)
       ? {
-          movementSummary: mtssPayload.movementSummary,
-          students: (mtssPayload.students || []).filter(function (st) {
+          movementSummary: reportMtss.movementSummary,
+          students: (reportMtss.students || []).filter(function (st) {
             return st && (st.firstWindowTier != null && st.latestWindowTier != null || (st.movement && st.movement !== 'single_window'));
           }),
         }

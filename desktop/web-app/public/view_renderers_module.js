@@ -1357,6 +1357,7 @@ const renderOutlineContentCore = (deps) => {
       "aria-label": t("common.enter_main"),
       value: main,
       onChange: (e) => handleOutlineChange(null, "main", e.target.value),
+      placeholder: t("outline.placeholder_main_title") || "Topic or organizer title...",
       className: "text-2xl font-black text-center text-slate-800 bg-white border border-indigo-200 rounded p-1 focus:ring-2 focus:ring-indigo-400 w-full"
     }
   ), (main_en || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
@@ -1374,7 +1375,7 @@ const renderOutlineContentCore = (deps) => {
       type: "button",
       "data-outline-add-branch": "true",
       onClick: () => handleOutlineChange(null, "add-branch", ""),
-      className: "inline-flex min-h-9 items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      className: "inline-flex min-h-11 items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     },
     /* @__PURE__ */ React.createElement(Plus, { size: 13, "aria-hidden": "true" }),
     " ",
@@ -1397,7 +1398,7 @@ const renderOutlineContentCore = (deps) => {
       onClick: () => handleOutlineChange(bIdx, "remove-branch"),
       "aria-label": (t("outline.remove_section") || "Remove section") + (branch.title ? ": " + branch.title : ""),
       title: t("outline.remove_section") || "Remove section",
-      className: "shrink-0 inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+      className: "shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
     },
     /* @__PURE__ */ React.createElement(X, { size: 14, "aria-hidden": "true" })
   )), (branch.title_en || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
@@ -1440,7 +1441,7 @@ const renderOutlineContentCore = (deps) => {
       onClick: () => handleOutlineChange(bIdx, "remove-item", null, iIdx),
       "aria-label": (t("outline.remove_item") || "Remove item") + " " + (iIdx + 1),
       title: t("outline.remove_item") || "Remove item",
-      className: "shrink-0 inline-flex min-h-7 min-w-7 items-center justify-center rounded text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+      className: "shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
     },
     /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" })
   )), (branch.items_en?.[iIdx] || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
@@ -1458,7 +1459,7 @@ const renderOutlineContentCore = (deps) => {
       type: "button",
       "data-outline-add-item": bIdx,
       onClick: () => handleOutlineChange(bIdx, "add-item", ""),
-      className: "mt-3 inline-flex min-h-8 items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      className: "mt-3 inline-flex min-h-11 items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     },
     /* @__PURE__ */ React.createElement(Plus, { size: 12, "aria-hidden": "true" }),
     " ",
@@ -1507,6 +1508,9 @@ const renderOutlineContentCore = (deps) => {
   }
   if (type === "Venn Diagram") {
     if (!Array.isArray(branches) || branches.length < 3) {
+      if (isEditingOutline) {
+        return /* @__PURE__ */ React.createElement("div", { className: "max-w-5xl mx-auto px-4 py-6" }, renderMainTitle(), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-6" }, (Array.isArray(branches) ? branches : []).map((b, i) => renderBranchItem({ key: i, branch: b, bIdx: i }))));
+      }
       return /* @__PURE__ */ React.createElement("div", { className: "max-w-2xl mx-auto px-4 py-8" }, /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black text-amber-800 mb-2" }, t("outline.venn_fallback_title") || "This concept did not produce a complete Venn diagram"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-amber-700" }, t("outline.venn_fallback_desc") || "Venn diagrams need two distinct categories plus their shared traits. Try regenerating, or pick a different organizer type.")));
     }
     const setA = branches[0] || { title: _alloW2T("renderers.ui.set_a", "Set A"), items: [] };
@@ -1648,6 +1652,9 @@ const renderOutlineContentCore = (deps) => {
   }
   if (type === "T-Chart") {
     if (!Array.isArray(branches) || branches.length < 2) {
+      if (isEditingOutline) {
+        return /* @__PURE__ */ React.createElement("div", { className: "max-w-5xl mx-auto px-4 py-6" }, renderMainTitle(), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-6" }, (Array.isArray(branches) ? branches : []).map((b, i) => renderBranchItem({ key: i, branch: b, bIdx: i }))));
+      }
       return /* @__PURE__ */ React.createElement("div", { className: "max-w-2xl mx-auto px-4 py-8" }, /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black text-amber-800 mb-2" }, t("outline.tchart_fallback_title") || "This concept did not divide cleanly into two columns"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-amber-700" }, t("outline.tchart_fallback_desc") || "Try regenerating, refining your input text to highlight a clear contrast, or pick a different organizer type.")));
     }
     const left = branches[0] || { title: _alloW2T("renderers.ui.column_a", "Column A"), items: [] };
@@ -1711,7 +1718,18 @@ const renderOutlineContentCore = (deps) => {
             placeholder: t("common.placeholder_translation") || "Translation"
           }
         )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, _bt(text)), trans && /* @__PURE__ */ React.createElement("div", { className: "text-xs italic opacity-75 mt-0.5" }, "(", _bt(trans), ")"))));
-      }), items.length === 0 && /* @__PURE__ */ React.createElement("li", { className: "text-xs italic text-slate-600 text-center py-4" }, t("outline.no_items") || "No items")));
+      }), items.length === 0 && /* @__PURE__ */ React.createElement("li", { className: "text-xs italic text-slate-600 text-center py-4" }, t("outline.no_items") || "No items")), isEditingOutline && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-outline-add-item": branchIdx,
+          onClick: () => handleOutlineChange(branchIdx, "add-item", ""),
+          className: "mt-3 inline-flex min-h-11 items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+        },
+        /* @__PURE__ */ React.createElement(Plus, { size: 12, "aria-hidden": "true" }),
+        " ",
+        t("outline.add_item") || "Add item"
+      ));
     };
     return /* @__PURE__ */ React.createElement("div", { className: "max-w-5xl mx-auto px-2" }, renderMainTitle(), showGameButton && /* @__PURE__ */ React.createElement("div", { className: "flex justify-center mb-4" }, renderGameButtonHint(), /* @__PURE__ */ React.createElement(
       "button",
@@ -1730,6 +1748,9 @@ const renderOutlineContentCore = (deps) => {
   }
   if (type === "Fishbone") {
     if (!Array.isArray(branches) || branches.length < 2) {
+      if (isEditingOutline) {
+        return /* @__PURE__ */ React.createElement("div", { className: "max-w-5xl mx-auto px-4 py-6" }, renderMainTitle(), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-6" }, (Array.isArray(branches) ? branches : []).map((b, i) => renderBranchItem({ key: i, branch: b, bIdx: i }))));
+      }
       return /* @__PURE__ */ React.createElement("div", { className: "max-w-2xl mx-auto px-4 py-8" }, /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black text-amber-800 mb-2" }, t("outline.fishbone_fallback_title") || "This concept needs at least 2 cause categories"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-amber-700" }, t("outline.fishbone_fallback_desc") || "Try regenerating with text that has multiple distinct causes, or pick a different organizer type.")));
     }
     const itemText = (it) => typeof it === "object" ? it?.text || "" : String(it);
@@ -1974,6 +1995,9 @@ const renderOutlineContentCore = (deps) => {
   }
   if (type === "Key Concept Map" || type === "Mind Map") {
     if (!Array.isArray(branches) || branches.length === 0) {
+      if (isEditingOutline) {
+        return /* @__PURE__ */ React.createElement("div", { className: "max-w-4xl mx-auto px-4 py-6" }, renderMainTitle(), /* @__PURE__ */ React.createElement("p", { role: "status", "data-outline-blank-empty": "true", className: "rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-6 text-center text-sm text-slate-700" }, t("outline.blank_empty_hint") || "Add a topic title above, then choose Add section to build your organizer."));
+      }
       return /* @__PURE__ */ React.createElement("div", { className: "max-w-2xl mx-auto px-4 py-8" }, /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black text-amber-800 mb-2" }, t("outline.cmap_fallback_title") || "This concept map came back empty"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-amber-700" }, t("outline.cmap_fallback_desc") || "Try regenerating with more text, or pick a different organizer type.")));
     }
     if (isConceptMapSortPlaying || isInteractiveConceptMapSort && !isTeacherMode) {
@@ -2383,15 +2407,26 @@ const renderOutlineContentCore = (deps) => {
       /* @__PURE__ */ React.createElement(Gamepad2, { size: 16 }),
       " ",
       isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")
-    ), renderLiveOrganizerStatus("outline")), /* @__PURE__ */ React.createElement("div", { className: "relative mt-8 space-y-8 ml-4 md:ml-12" }, /* @__PURE__ */ React.createElement("div", { className: "absolute left-[-24px] top-4 bottom-8 w-0.5 bg-indigo-200/50 rounded-full" }), branches.map((branch, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "relative group animate-in motion-reduce:animate-none slide-in-from-left-4 duration-500", style: { animationDelay: `${i * 100}ms` } }, /* @__PURE__ */ React.createElement("div", { className: "absolute left-[-29px] top-6 w-3 h-3 rounded-full bg-white border-2 border-indigo-400 z-10 group-hover:scale-125 transition-transform shadow-sm" }), /* @__PURE__ */ React.createElement("div", { className: "absolute left-[-24px] top-[29px] w-6 h-px bg-indigo-300" }), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-r-xl rounded-bl-xl border-l-4 border-l-indigo-500 border-y border-r border-indigo-100 p-5 shadow-sm hover:shadow-md transition-all" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-3 mb-3" }, /* @__PURE__ */ React.createElement("span", { className: "font-serif font-bold text-indigo-200 text-3xl leading-none select-none -mt-1" }, toRoman(i + 1)), /* @__PURE__ */ React.createElement("div", { className: "flex-grow" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ React.createElement(
+    ), renderLiveOrganizerStatus("outline")), /* @__PURE__ */ React.createElement("div", { className: "relative mt-8 space-y-8 ml-4 md:ml-12" }, branches.length === 0 && isEditingOutline ? /* @__PURE__ */ React.createElement("p", { role: "status", "data-outline-blank-empty": "true", className: "rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-6 text-center text-sm text-slate-700" }, t("outline.blank_empty_hint") || "Add a topic title above, then choose Add section to build your organizer.") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "absolute left-[-24px] top-4 bottom-8 w-0.5 bg-indigo-200/50 rounded-full" }), branches.map((branch, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "relative group animate-in motion-reduce:animate-none slide-in-from-left-4 duration-500", style: { animationDelay: `${i * 100}ms` } }, /* @__PURE__ */ React.createElement("div", { className: "absolute left-[-29px] top-6 w-3 h-3 rounded-full bg-white border-2 border-indigo-400 z-10 group-hover:scale-125 transition-transform shadow-sm" }), /* @__PURE__ */ React.createElement("div", { className: "absolute left-[-24px] top-[29px] w-6 h-px bg-indigo-300" }), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-r-xl rounded-bl-xl border-l-4 border-l-indigo-500 border-y border-r border-indigo-100 p-5 shadow-sm hover:shadow-md transition-all" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-3 mb-3" }, /* @__PURE__ */ React.createElement("span", { className: "font-serif font-bold text-indigo-200 text-3xl leading-none select-none -mt-1" }, toRoman(i + 1)), /* @__PURE__ */ React.createElement("div", { className: "flex-grow" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         "aria-label": t("common.enter_branch"),
         value: branch.title,
         onChange: (e) => handleOutlineChange(i, "title", e.target.value),
-        className: "font-bold text-lg text-indigo-900 w-full bg-transparent border-b border-dashed border-indigo-200 focus:border-indigo-500"
+        className: "font-bold text-lg text-indigo-900 flex-1 min-w-0 bg-transparent border-b border-dashed border-indigo-200 focus:border-indigo-500"
       }
-    ), (branch.title_en || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
+    ), branches.length > 1 && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-outline-remove-branch": i,
+        onClick: () => handleOutlineChange(i, "remove-branch"),
+        "aria-label": (t("outline.remove_section") || "Remove section") + (branch.title ? ": " + branch.title : ""),
+        title: t("outline.remove_section") || "Remove section",
+        className: "shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+      },
+      /* @__PURE__ */ React.createElement(X, { size: 14, "aria-hidden": "true" })
+    )), (branch.title_en || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
       "input",
       {
         "aria-label": t("common.common_placeholder_translation"),
@@ -2415,15 +2450,26 @@ const renderOutlineContentCore = (deps) => {
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}"),
       /* @__PURE__ */ React.createElement("span", null, t("common.listen") || "Listen")
-    )), branch.title_en && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, "(", _bt(branch.title_en), ")")))), /* @__PURE__ */ React.createElement("ul", { className: "space-y-0 text-sm text-slate-700 bg-slate-50/50 rounded-lg overflow-hidden border border-slate-100" }, branch.items && branch.items.map((item, k) => /* @__PURE__ */ React.createElement("li", { key: k, className: "group/item relative flex items-start gap-3 p-3 border-b border-slate-100 last:border-0 hover:bg-indigo-50/30 transition-colors" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-indigo-600 font-bold text-xs mt-0.5 select-none" }, String.fromCharCode(65 + k), "."), /* @__PURE__ */ React.createElement("div", { className: "w-full" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ React.createElement(
+    )), branch.title_en && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, "(", _bt(branch.title_en), ")")))), /* @__PURE__ */ React.createElement("ul", { className: "space-y-0 text-sm text-slate-700 bg-slate-50/50 rounded-lg overflow-hidden border border-slate-100" }, branch.items && branch.items.map((item, k) => /* @__PURE__ */ React.createElement("li", { key: k, className: "group/item relative flex items-start gap-3 p-3 border-b border-slate-100 last:border-0 hover:bg-indigo-50/30 transition-colors" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-indigo-600 font-bold text-xs mt-0.5 select-none" }, String.fromCharCode(65 + k), "."), /* @__PURE__ */ React.createElement("div", { className: "w-full" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         "aria-label": t("common.enter_item"),
         value: item,
         onChange: (e) => handleOutlineChange(i, "item", e.target.value, k),
-        className: "w-full bg-white rounded px-2 py-1 border border-slate-400 focus:border-indigo-600"
+        className: "flex-1 min-w-0 bg-white rounded px-2 py-1 border border-slate-400 focus:border-indigo-600"
       }
-    ), (branch.items_en?.[k] || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-outline-remove-item": `${i}-${k}`,
+        onClick: () => handleOutlineChange(i, "remove-item", null, k),
+        "aria-label": (t("outline.remove_item") || "Remove item") + " " + (k + 1),
+        title: t("outline.remove_item") || "Remove item",
+        className: "shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+      },
+      /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" })
+    )), (branch.items_en?.[k] || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
       "input",
       {
         "aria-label": t("common.common_placeholder_translation"),
@@ -2432,7 +2478,18 @@ const renderOutlineContentCore = (deps) => {
         className: "w-full bg-white rounded px-2 py-0.5 text-xs text-slate-600 italic focus:ring-2 focus:ring-indigo-400 border border-slate-100",
         placeholder: t("common.placeholder_translation")
       }
-    )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "leading-relaxed" }, _bt(item)), branch.items_en?.[k] && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic mt-0.5" }, "(", _bt(branch.items_en[k]), ")")))))))))));
+    )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "leading-relaxed" }, _bt(item)), branch.items_en?.[k] && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic mt-0.5" }, "(", _bt(branch.items_en[k]), ")")))))), isEditingOutline && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-outline-add-item": i,
+        onClick: () => handleOutlineChange(i, "add-item", ""),
+        className: "mt-3 inline-flex min-h-11 items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      },
+      /* @__PURE__ */ React.createElement(Plus, { size: 12, "aria-hidden": "true" }),
+      " ",
+      t("outline.add_item") || "Add item"
+    )))))));
   }
   return /* @__PURE__ */ React.createElement("div", { className: "max-w-5xl mx-auto" }, renderMainTitle(), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-6" }, branches.map((b, i) => renderBranchItem({ key: i, branch: b, bIdx: i }))));
 };

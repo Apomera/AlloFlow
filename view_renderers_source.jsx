@@ -1501,6 +1501,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                         <input aria-label={t('common.enter_main')}
                             value={main}
                             onChange={(e) => handleOutlineChange(null, 'main', e.target.value)}
+                            placeholder={t('outline.placeholder_main_title') || 'Topic or organizer title...'}
                             className="text-2xl font-black text-center text-slate-800 bg-white border border-indigo-200 rounded p-1 focus:ring-2 focus:ring-indigo-400 w-full"
                         />
                         {(main_en || leveledTextLanguage !== 'English') && (
@@ -1516,7 +1517,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                 type="button"
                                 data-outline-add-branch="true"
                                 onClick={() => handleOutlineChange(null, 'add-branch', '')}
-                                className="inline-flex min-h-9 items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                className="inline-flex min-h-11 items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                             >
                                 <Plus size={13} aria-hidden="true" /> {t('outline.add_section') || 'Add section'}
                             </button>
@@ -1558,7 +1559,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                    onClick={() => handleOutlineChange(bIdx, 'remove-branch')}
                                    aria-label={(t('outline.remove_section') || 'Remove section') + (branch.title ? ': ' + branch.title : '')}
                                    title={t('outline.remove_section') || 'Remove section'}
-                                   className="shrink-0 inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                                   className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
                                  >
                                    <X size={14} aria-hidden="true" />
                                  </button>
@@ -1612,7 +1613,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                             onClick={() => handleOutlineChange(bIdx, 'remove-item', null, iIdx)}
                                             aria-label={(t('outline.remove_item') || 'Remove item') + ' ' + (iIdx + 1)}
                                             title={t('outline.remove_item') || 'Remove item'}
-                                            className="shrink-0 inline-flex min-h-7 min-w-7 items-center justify-center rounded text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                                            className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
                                           >
                                             <X size={12} aria-hidden="true" />
                                           </button>
@@ -1641,7 +1642,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                         type="button"
                         data-outline-add-item={bIdx}
                         onClick={() => handleOutlineChange(bIdx, 'add-item', '')}
-                        className="mt-3 inline-flex min-h-8 items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                        className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                     >
                         <Plus size={12} aria-hidden="true" /> {t('outline.add_item') || 'Add item'}
                     </button>
@@ -1701,6 +1702,16 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
             // Defensive fallback: AI sometimes returns malformed output (fewer than 3 branches).
             // Venn requires Set A + Set B + Shared — anything less makes the diagram nonsensical.
             if (!Array.isArray(branches) || branches.length < 3) {
+                if (isEditingOutline) {
+                    return (
+                        <div className="max-w-5xl mx-auto px-4 py-6">
+                            {renderMainTitle()}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {(Array.isArray(branches) ? branches : []).map((b, i) => renderBranchItem({ key: i, branch: b, bIdx: i }))}
+                            </div>
+                        </div>
+                    );
+                }
                 return (
                     <div className="max-w-2xl mx-auto px-4 py-8">
                         <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-center">
@@ -1959,6 +1970,16 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
             // Defensive fallback: AI sometimes returns malformed output (1 branch or 0).
             // Show the user a clear message rather than empty columns.
             if (!Array.isArray(branches) || branches.length < 2) {
+                if (isEditingOutline) {
+                    return (
+                        <div className="max-w-5xl mx-auto px-4 py-6">
+                            {renderMainTitle()}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {(Array.isArray(branches) ? branches : []).map((b, i) => renderBranchItem({ key: i, branch: b, bIdx: i }))}
+                            </div>
+                        </div>
+                    );
+                }
                 return (
                     <div className="max-w-2xl mx-auto px-4 py-8">
                         <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-center">
@@ -2062,6 +2083,16 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                 <li className="text-xs italic text-slate-600 text-center py-4">{t('outline.no_items') || 'No items'}</li>
                             )}
                         </ul>
+                        {isEditingOutline && (
+                            <button
+                                type="button"
+                                data-outline-add-item={branchIdx}
+                                onClick={() => handleOutlineChange(branchIdx, 'add-item', '')}
+                                className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                            >
+                                <Plus size={12} aria-hidden="true" /> {t('outline.add_item') || 'Add item'}
+                            </button>
+                        )}
                     </div>
                 );
             };
@@ -2093,6 +2124,16 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
         if (type === 'Fishbone') {
             // Defensive fallback: AI sometimes returns malformed output (no branches).
             if (!Array.isArray(branches) || branches.length < 2) {
+                if (isEditingOutline) {
+                    return (
+                        <div className="max-w-5xl mx-auto px-4 py-6">
+                            {renderMainTitle()}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {(Array.isArray(branches) ? branches : []).map((b, i) => renderBranchItem({ key: i, branch: b, bIdx: i }))}
+                            </div>
+                        </div>
+                    );
+                }
                 return (
                     <div className="max-w-2xl mx-auto px-4 py-8">
                         <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-center">
@@ -2579,6 +2620,16 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
         if (type === 'Key Concept Map' || type === 'Mind Map') {
             // Defensive fallback: AI returned no branches → silent empty render is confusing.
             if (!Array.isArray(branches) || branches.length === 0) {
+                if (isEditingOutline) {
+                    return (
+                        <div className="max-w-4xl mx-auto px-4 py-6">
+                            {renderMainTitle()}
+                            <p role="status" data-outline-blank-empty="true" className="rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-6 text-center text-sm text-slate-700">
+                                {t('outline.blank_empty_hint') || 'Add a topic title above, then choose Add section to build your organizer.'}
+                            </p>
+                        </div>
+                    );
+                }
                 return (
                     <div className="max-w-2xl mx-auto px-4 py-8">
                         <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-center">
@@ -3217,6 +3268,12 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                         </div>
                     )}
                     <div className="relative mt-8 space-y-8 ml-4 md:ml-12">
+                        {branches.length === 0 && isEditingOutline ? (
+                            <p role="status" data-outline-blank-empty="true" className="rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-6 text-center text-sm text-slate-700">
+                                {t('outline.blank_empty_hint') || 'Add a topic title above, then choose Add section to build your organizer.'}
+                            </p>
+                        ) : (
+                        <>
                         <div className="absolute left-[-24px] top-4 bottom-8 w-0.5 bg-indigo-200/50 rounded-full"></div>
                         {branches.map((branch, i) => (
                             <div key={i} className="relative group animate-in motion-reduce:animate-none slide-in-from-left-4 duration-500" style={{ animationDelay: `${i * 100}ms` }}>
@@ -3230,11 +3287,25 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                         <div className="flex-grow">
                                             {isEditingOutline ? (
                                                 <div className="flex flex-col gap-1">
-                                                    <input aria-label={t('common.enter_branch')}
-                                                        value={branch.title}
-                                                        onChange={(e) => handleOutlineChange(i, 'title', e.target.value)}
-                                                        className="font-bold text-lg text-indigo-900 w-full bg-transparent border-b border-dashed border-indigo-200 focus:border-indigo-500"
-                                                    />
+                                                    <div className="flex items-center gap-1">
+                                                        <input aria-label={t('common.enter_branch')}
+                                                            value={branch.title}
+                                                            onChange={(e) => handleOutlineChange(i, 'title', e.target.value)}
+                                                            className="font-bold text-lg text-indigo-900 flex-1 min-w-0 bg-transparent border-b border-dashed border-indigo-200 focus:border-indigo-500"
+                                                        />
+                                                        {branches.length > 1 && (
+                                                            <button
+                                                                type="button"
+                                                                data-outline-remove-branch={i}
+                                                                onClick={() => handleOutlineChange(i, 'remove-branch')}
+                                                                aria-label={(t('outline.remove_section') || 'Remove section') + (branch.title ? ': ' + branch.title : '')}
+                                                                title={t('outline.remove_section') || 'Remove section'}
+                                                                className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                                                            >
+                                                                <X size={14} aria-hidden="true" />
+                                                            </button>
+                                                        )}
+                                                    </div>
                                                     {(branch.title_en || leveledTextLanguage !== 'English') && (
                                                         <input aria-label={t('common.common_placeholder_translation')}
                                                             value={branch.title_en || ''}
@@ -3272,11 +3343,23 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                                 <div className="w-full">
                                                     {isEditingOutline ? (
                                                         <div className="flex flex-col gap-1">
-                                                            <input aria-label={t('common.enter_item')}
-                                                                value={item}
-                                                                onChange={(e) => handleOutlineChange(i, 'item', e.target.value, k)}
-                                                                className="w-full bg-white rounded px-2 py-1 border border-slate-400 focus:border-indigo-600"
-                                                            />
+                                                            <div className="flex items-center gap-1">
+                                                                <input aria-label={t('common.enter_item')}
+                                                                    value={item}
+                                                                    onChange={(e) => handleOutlineChange(i, 'item', e.target.value, k)}
+                                                                    className="flex-1 min-w-0 bg-white rounded px-2 py-1 border border-slate-400 focus:border-indigo-600"
+                                                                />
+                                                                <button
+                                                                    type="button"
+                                                                    data-outline-remove-item={`${i}-${k}`}
+                                                                    onClick={() => handleOutlineChange(i, 'remove-item', null, k)}
+                                                                    aria-label={(t('outline.remove_item') || 'Remove item') + ' ' + (k + 1)}
+                                                                    title={t('outline.remove_item') || 'Remove item'}
+                                                                    className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                                                                >
+                                                                    <X size={12} aria-hidden="true" />
+                                                                </button>
+                                                            </div>
                                                             {(branch.items_en?.[k] || leveledTextLanguage !== 'English') && (
                                                                 <input aria-label={t('common.common_placeholder_translation')}
                                                                     value={branch.items_en?.[k] || ''}
@@ -3296,9 +3379,21 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                             </li>
                                         ))}
                                     </ul>
+                                    {isEditingOutline && (
+                                        <button
+                                            type="button"
+                                            data-outline-add-item={i}
+                                            onClick={() => handleOutlineChange(i, 'add-item', '')}
+                                            className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                        >
+                                            <Plus size={12} aria-hidden="true" /> {t('outline.add_item') || 'Add item'}
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         ))}
+                        </>
+                        )}
                     </div>
                 </div>
             );

@@ -980,8 +980,8 @@ describe('MathView second-pass state hardening', () => {
       handleStudentInput: vi.fn(),
     });
     const status = findNode(tree, node => node.props?.role === 'status' && nodeText(node).includes('INCORRECT'));
-    expect(status.props.className).toContain('text-red-600');
-    expect(status.props.className).not.toContain('text-green-600');
+    expect(status.props.className).toMatch(/\btext-red-(?:600|700|800)\b/);
+    expect(status.props.className).not.toMatch(/\btext-green-(?:600|700|800)\b/);
   });
 
   it('shows only XP earned by the current attempt', () => {

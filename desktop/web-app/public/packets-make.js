@@ -6615,7 +6615,10 @@
         semanticBridge: null,
         matcher: getStrictMatcher(),
         loadPictures: (symbols || getReadingSymbolsExt()) ? loadPictures : null,
-        own: ownFor
+        own: ownFor,
+        mode: state.helpMode === 'check' ? 'probe' : 'practice',
+        homeLanguages: cleanHomeLanguages(state.homeLanguages),
+        bilingualGlossary: state.helpMode !== 'check' ? cleanGlossaryObj(state.bilingualGlossary) : null
       };
     });
     var wordSoundsWorksheetState = function () {
@@ -6776,11 +6779,14 @@
               });
               var cardsModel = {
                 title: wsState.title || 'Word Cards',
+                mode: wsState.mode || (state.helpMode === 'check' ? 'probe' : 'practice'),
                 cards: cardList,
                 size: 6,
                 shows: wsState.pictures ? 'both' : 'word',
                 lines: true,
                 pages: 'both',
+                homeLanguages: wsState.homeLanguages,
+                bilingualGlossary: wsState.bilingualGlossary,
                 credits: typeof cards.creditsFor === 'function' ? cards.creditsFor(cardWords, pics, wsState.symbols, myWords && myWords.creditLine, wsState.readingSymbolsExt) : []
               };
               jobs.push(prep(cardsModel).then(function (prepared) {

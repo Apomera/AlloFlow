@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { JSDOM, VirtualConsole } from 'jsdom';
 
 const require = createRequire(import.meta.url);
 const cat = require('../packet_cat_builder.js');
@@ -325,5 +326,113 @@ describe('Adaptive Word Reading Check (CAT) — Pre-Loaded Mixed-Tier Pools + Of
     expect(read('packets-cat.js')).toContain('Audio check (practice — not scored)');
     expect(read('packets-cat.html')).toContain('Adaptive Word Reading Check (uncalibrated)');
     expect(read('packets.html')).toContain('class="goal-btn" href="packets-cat.html"');
+  });
+
+  it('Adult-led timer starts Ready (no premature ticking), supports Start/Stop/Resume/Restart, and holds during optional Hear word again playback (live & offline)', async () => {
+    const p1 = JSON.parse(read('packets_cat_pools/pool-01.json'));
+    const quiet = () => { const vc = new VirtualConsole(); vc.on('jsdomError', () => {}); return vc; };
+    const stageClockAndAudio = (w) => {
+      const state = { now: Date.UTC(2026, 11, 5, 17, 0, 0), audios: [] };
+      w.Date.now = () => state.now;
+      w.setInterval = () => 0;
+      w.clearInterval = () => {};
+      w.Audio = class {
+        constructor() { this.src = ''; this.paused = true; state.audios.push(this); }
+        play() { this.paused = false; return Promise.resolve(); }
+        pause() { this.paused = true; }
+      };
+      return state;
+    };
+
+    // 1. Offline adult-led file
+    const offAdult = cat.buildOfflineHtml({ pool: p1, startTier: 3, mode: 'adult', studentCode: 'Calm Otter' });
+    expect(V.verifyPacket(offAdult.html).result).toBe('closed');
+    let offState;
+    const domOff = new JSDOM(offAdult.html, {
+      runScripts: 'dangerously',
+      pretendToBeVisual: true,
+      virtualConsole: quiet(),
+      beforeParse(w) { offState = stageClockAndAudio(w); },
+    });
+    const $o = (id) => domOff.window.document.getElementById(id);
+    $o('b-start').click();
+    // Nothing plays automatically in adult-led oral reading mode, and timer starts Ready without ticking.
+    expect(offState.audios).toHaveLength(0);
+    offState.now += 5000;
+    expect($o('r-timer').textContent).toBe('0.0 s · Ready');
+    expect($o('b-timer-toggle').getAttribute('aria-pressed')).toBe('false');
+    // Start -> Stop (Paused) -> wait -> Resume -> Stop -> Restart
+    $o('b-timer-toggle').click();
+    expect($o('b-timer-toggle').getAttribute('aria-pressed')).toBe('true');
+    offState.now += 1300;
+    $o('b-timer-toggle').click();
+    expect($o('r-timer').textContent).toBe('1.3 s · Paused');
+    offState.now += 4000;
+    $o('b-timer-toggle').click();
+    offState.now += 700;
+    $o('b-timer-toggle').click();
+    expect($o('r-timer').textContent).toBe('2.0 s · Paused');
+    $o('b-timer-reset').click();
+    expect($o('b-timer-toggle').getAttribute('aria-pressed')).toBe('true');
+    expect($o('r-timer').textContent).toBe('0.0 s');
+    // Optional Hear word again holds timer during playback and starts cleanly when audio ends.
+    $o('b-play').click();
+    expect($o('r-timer').textContent).toMatch(/0\.0 s · Listening/);
+    expect($o('b-timer-toggle').getAttribute('aria-pressed')).toBe('false');
+    offState.audios[offState.audios.length - 1].onended();
+    expect($o('b-timer-toggle').getAttribute('aria-pressed')).toBe('true');
+    expect($o('r-timer').textContent).toBe('0.0 s');
+    domOff.window.close();
+
+    // 2. Live page adult-led mode
+    const domLive = new JSDOM(read('packets-cat.html'), {
+      runScripts: 'outside-only',
+      pretendToBeVisual: true,
+      url: 'https://packets.test/packets-cat.html',
+      virtualConsole: quiet(),
+    });
+    const wl = domLive.window, dl = wl.document;
+    const liveState = stageClockAndAudio(wl);
+    wl.fetch = (url) => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve(String(url).includes('index.json')
+        ? { format: 'alloflow-cat-pool-index/1', pools: [{ id: 'pool-01', file: 'pool-01.json', label: 'Pool 1', words: 96 }] }
+        : p1),
+    });
+    wl.eval(read('packet_cat_builder.js'));
+    wl.eval(read('packets-cat.js'));
+    for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0));
+    const $l = (id) => dl.getElementById(id);
+    dl.querySelector('input[name="cat-mode"][value="adult"]').checked = true;
+    $l('cat-adj').value = 'Calm';
+    $l('cat-animal').value = 'Otter';
+    $l('cat-begin').click();
+    expect(liveState.audios).toHaveLength(0);
+    liveState.now += 6000;
+    expect($l('cat-timer').textContent).toBe('0.0 s · Ready');
+    expect($l('cat-timer-toggle').getAttribute('aria-pressed')).toBe('false');
+    $l('cat-timer-toggle').click();
+    liveState.now += 1400;
+    $l('cat-timer-toggle').click();
+    expect($l('cat-timer').textContent).toBe('1.4 s · Paused');
+    $l('cat-timer-reset').click();
+    expect($l('cat-timer-toggle').getAttribute('aria-pressed')).toBe('true');
+    expect($l('cat-timer').textContent).toBe('0.0 s');
+    domLive.window.close();
+
+    // 3. Offline student mode hides timer & timer controls
+    const offStu = cat.buildOfflineHtml({ pool: p1, startTier: 3, mode: 'student', studentCode: 'Calm Otter' });
+    const domStu = new JSDOM(offStu.html, {
+      runScripts: 'dangerously',
+      pretendToBeVisual: true,
+      virtualConsole: quiet(),
+      beforeParse(w) { stageClockAndAudio(w); },
+    });
+    const $s = (id) => domStu.window.document.getElementById(id);
+    $s('b-start').click();
+    expect($s('r-timer').hidden).toBe(true);
+    expect($s('b-timer-toggle').hidden).toBe(true);
+    expect($s('b-timer-reset').hidden).toBe(true);
+    domStu.window.close();
   });
 });

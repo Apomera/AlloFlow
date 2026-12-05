@@ -27,6 +27,10 @@
   var startedAt = 0;
   var itemStartedAt = 0;
   var timerId = null;
+  var timerRunning = false;
+  var timerAccumMs = 0;
+  var timerRunFrom = 0;
+  var timerUsed = false;
   var currentMode = 'student';
   var lastFiles = null;
   var lastSummary = null;
@@ -367,21 +371,34 @@
   function playClip(uri) {
     stopAudio();
     audioPlaying = false;
+    if (currentMode === 'adult') {
+      if (timerId) { window.clearInterval(timerId); timerId = null; }
+      timerRunning = false;
+      timerAccumMs = 0;
+      timerRunFrom = 0;
+    }
     var gen = ++playGen;
     soundNote(false);
-    if (!uri) { clipFailed(gen); return; }
+    if (!uri) { clipFailed(gen); renderTimerDisplay(); return; }
+    if (currentMode === 'adult') {
+      endHook = function () {
+        if (!firstEndAt) { firstEndAt = Date.now(); itemStartedAt = firstEndAt; }
+        beginTimer(true);
+      };
+    }
     try {
       // Reuse ONE audio element so iPhone/iPad Safari stays unlocked across sequential words.
       if (!activeAudio) activeAudio = new Audio();
-      activeAudio.onerror = function () { if (gen === playGen) audioPlaying = false; clipFailed(gen); };
+      activeAudio.onerror = function () { if (gen === playGen) { audioPlaying = false; renderTimerDisplay(); } clipFailed(gen); };
       activeAudio.onended = function () { if (gen !== playGen) return; audioPlaying = false; if (!endHook) return; var hook = endHook; endHook = null; hook(); };
       activeAudio.src = uri;
       applyAudioRate(activeAudio);
       if (slowAudio) itemSlowAudio = true;
       audioPlaying = true;
+      renderTimerDisplay();
       var p = activeAudio.play();
-      if (p && typeof p.catch === 'function') p.catch(function (e) { if (gen === playGen && !(e && e.name === 'AbortError')) audioPlaying = false; clipFailed(gen, e); });
-    } catch (_) { audioPlaying = false; clipFailed(gen); }
+      if (p && typeof p.catch === 'function') p.catch(function (e) { if (gen === playGen && !(e && e.name === 'AbortError')) { audioPlaying = false; renderTimerDisplay(); } clipFailed(gen, e); });
+    } catch (_) { audioPlaying = false; renderTimerDisplay(); clipFailed(gen); }
   }
 
   // Time from the end of the first playing of this word (the same moment the student-mode clock restarts, see
@@ -400,28 +417,82 @@
     return entry;
   }
 
+  function currentTimerMs() {
+    if (timerRunning) return timerAccumMs + Math.max(0, Date.now() - timerRunFrom);
+    return timerAccumMs;
+  }
+
+  function renderTimerDisplay() {
+    var out = $('cat-timer');
+    var toggleBtn = $('cat-timer-toggle');
+    var resetBtn = $('cat-timer-reset');
+    var shortcutsBox = $('cat-shortcuts');
+    var isAdult = currentMode === 'adult' && !inWarmup;
+    if (out) out.hidden = !isAdult;
+    if (toggleBtn) toggleBtn.hidden = !isAdult;
+    if (resetBtn) resetBtn.hidden = !isAdult;
+    if (shortcutsBox) shortcutsBox.hidden = !isAdult;
+    if (!isAdult) return;
+    var s = currentTimerMs() / 1000;
+    if (out) {
+      if (timerRunning) {
+        out.textContent = s.toFixed(1) + ' s' + (s >= 2.5 ? ' (2.5+ s)' : '');
+        out.setAttribute('data-timer-state', s >= 2.5 ? 'slow' : 'running');
+      } else if (audioPlaying) {
+        out.textContent = '0.0 s \u00b7 Listening\u2026';
+        out.setAttribute('data-timer-state', 'listening');
+      } else if (timerAccumMs > 0) {
+        out.textContent = s.toFixed(1) + ' s' + (s >= 2.5 ? ' (2.5+ s)' : '') + ' \u00b7 Paused';
+        out.setAttribute('data-timer-state', s >= 2.5 ? 'slow' : 'paused');
+      } else {
+        out.textContent = '0.0 s \u00b7 Ready';
+        out.setAttribute('data-timer-state', 'ready');
+      }
+    }
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-pressed', timerRunning ? 'true' : 'false');
+      toggleBtn.textContent = timerRunning ? 'Stop timer (T)' : (timerAccumMs > 0 ? 'Resume timer (T)' : 'Start timer (T)');
+    }
+  }
+
   function stopTimer() {
     if (timerId) { window.clearInterval(timerId); timerId = null; }
+    if (timerRunning) {
+      timerAccumMs += Math.max(0, Date.now() - timerRunFrom);
+      timerRunning = false;
+      timerRunFrom = 0;
+    }
+    renderTimerDisplay();
+  }
+
+  function beginTimer(resetFirst) {
+    if (currentMode !== 'adult' || inWarmup) return;
+    if (timerId) { window.clearInterval(timerId); timerId = null; }
+    if (resetFirst) timerAccumMs = 0;
+    timerRunFrom = Date.now();
+    timerRunning = true;
+    timerUsed = true;
+    if (resetFirst || !itemStartedAt) itemStartedAt = timerRunFrom;
+    renderTimerDisplay();
+    timerId = window.setInterval(renderTimerDisplay, 100);
   }
 
   function startTimer() {
-    stopTimer();
+    if (timerId) { window.clearInterval(timerId); timerId = null; }
+    timerRunning = false;
+    timerAccumMs = 0;
+    timerRunFrom = 0;
+    timerUsed = false;
     itemStartedAt = Date.now();
     itemShownAt = itemStartedAt;
     firstEndAt = 0;
     itemReplays = 0;
     itemSlowAudio = slowAudio;
-    var out = $('cat-timer');
-    if (currentMode === 'student') {
-      if (out) out.hidden = true;
-      return;
-    }
-    if (out) { out.hidden = false; out.textContent = '0.0 s'; }
-    timerId = window.setInterval(function () {
-      if (!out) return;
-      var s = (Date.now() - itemStartedAt) / 1000;
-      out.textContent = s.toFixed(1) + ' s' + (s >= 2.5 ? ' (2.5+ s)' : '');
-    }, 100);
+    renderTimerDisplay();
+  }
+
+  function recordedAdultMs() {
+    return timerUsed ? currentTimerMs() : Math.max(0, Date.now() - itemStartedAt);
   }
 
   function showScreen(id) {
@@ -1080,19 +1151,43 @@
         });
       });
     }
+    if ($('cat-timer-toggle')) {
+      $('cat-timer-toggle').addEventListener('click', function () {
+        if (!engine || currentMode !== 'adult' || inWarmup) return;
+        if (timerRunning) {
+          stopTimer();
+          return;
+        }
+        if (audioPlaying) {
+          stopAudio();
+          audioPlaying = false;
+        }
+        beginTimer(false);
+      });
+    }
+    if ($('cat-timer-reset')) {
+      $('cat-timer-reset').addEventListener('click', function () {
+        if (!engine || currentMode !== 'adult' || inWarmup) return;
+        if (audioPlaying) {
+          stopAudio();
+          audioPlaying = false;
+        }
+        beginTimer(true);
+      });
+    }
     $('cat-btn-quick').addEventListener('click', function () {
       if (!engine) return;
-      engine.record(withItemLog({ correct: true, automatic: true, ms: Date.now() - itemStartedAt }));
+      engine.record(withItemLog({ correct: true, automatic: true, ms: recordedAdultMs() }));
       renderItem();
     });
     $('cat-btn-slow').addEventListener('click', function () {
       if (!engine) return;
-      engine.record(withItemLog({ correct: true, automatic: false, ms: Date.now() - itemStartedAt }));
+      engine.record(withItemLog({ correct: true, automatic: false, ms: recordedAdultMs() }));
       renderItem();
     });
     $('cat-btn-missed').addEventListener('click', function () {
       if (!engine) return;
-      engine.record(withItemLog({ correct: false, automatic: false, ms: Date.now() - itemStartedAt }));
+      engine.record(withItemLog({ correct: false, automatic: false, ms: recordedAdultMs() }));
       renderItem();
     });
     if ($('cat-undo')) {
@@ -1179,6 +1274,7 @@
         return;
       }
       if (currentMode === 'adult') {
+        if (ev.key === 't' || ev.key === 'T') { ev.preventDefault(); if ($('cat-timer-toggle')) $('cat-timer-toggle').click(); return; }
         if (ev.key === '1' || ev.key === 'q' || ev.key === 'Q') { ev.preventDefault(); $('cat-btn-quick').click(); return; }
         if (ev.key === '2' || ev.key === 's' || ev.key === 'S') { ev.preventDefault(); $('cat-btn-slow').click(); return; }
         if (ev.key === '3' || ev.key === 'm' || ev.key === 'M') { ev.preventDefault(); $('cat-btn-missed').click(); return; }
@@ -1216,7 +1312,7 @@
       var lines = [];
       lines.push('Word Reading CAT \u2014 Examiner Directions (Starting Step ' + startVal + ', ' + poolTag + ')');
       lines.push('Mode: ' + (modeVal === 'adult'
-        ? 'Adult-led oral reading mode (Quick < 2.5 s [1], Slow 2.5+ s [2], Missed [3], Z undo)'
+        ? 'Adult-led oral reading mode (Quick < 2.5 s [1], Slow 2.5+ s [2], Missed [3], T start/stop timer, Z undo)'
         : 'Student self-tap audio mode (hear spoken word and tap matching printed word, R repeat, 0.75x Slower available)'));
       lines.push('Say to student: "You will see or hear words one at a time. Read or pick each word the best you can. Some words may feel easy and some may feel tricky, and that is okay."');
       lines.push('Scoring guide: Adaptive check adjusts difficulty automatically up to 18 words. Record responses calmly without prompting letter sounds.');

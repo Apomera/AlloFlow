@@ -10,7 +10,7 @@ const React = require(resolve('desktop/web-app/node_modules/react'));
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
 const { act } = React;
 const SOURCE = 'The class garden collects rainwater. Students compare how plants grow in sun and shade.';
-const BLANK_TYPES = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm'];
+const BLANK_TYPES = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm', 'outline'];
 const TOPIC_TYPES = [
   'anchor-chart', 'concept-sort', 'persona', 'timeline',
   'quiz', 'faq', 'sentence-frames', 'lesson-plan',

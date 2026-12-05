@@ -6716,6 +6716,64 @@
       return w ? { word: w, displayWord: disp || w, pictureUri: uri } : null;
     }).filter(Boolean);
 
+    var wcIsCheck = isCheckModeDocx(m, o);
+    var wcGlossByWord = Object.create(null);
+    var wcPrefLangs = [];
+    if (!wcIsCheck) {
+      var rawWcGloss = (o.bilingualGlossary && typeof o.bilingualGlossary === 'object' && !Array.isArray(o.bilingualGlossary))
+        ? o.bilingualGlossary
+        : ((m.bilingualGlossary && typeof m.bilingualGlossary === 'object' && !Array.isArray(m.bilingualGlossary)) ? m.bilingualGlossary : null);
+      if (rawWcGloss) {
+        var explicitWcLang = (o && typeof o.bilingualLang === 'string' && o.bilingualLang.trim()) ? resolveBilingualLang({}, o) : '';
+        var modelWcLangs = [];
+        var addWcLang = function (c) {
+          var lc = String(c || '').trim().toLowerCase().split(/[-_]/)[0];
+          if (lc && modelWcLangs.indexOf(lc) < 0) modelWcLangs.push(lc);
+        };
+        if (Array.isArray(o.homeLanguages)) o.homeLanguages.forEach(addWcLang);
+        if (Array.isArray(m.homeLanguages)) m.homeLanguages.forEach(addWcLang);
+        if (modelWcLangs.length > 1 && (!explicitWcLang || modelWcLangs.indexOf(explicitWcLang) >= 0)) {
+          if (explicitWcLang) wcPrefLangs.push(explicitWcLang);
+          modelWcLangs.forEach(function (lc) { if (wcPrefLangs.indexOf(lc) < 0) wcPrefLangs.push(lc); });
+        } else if (explicitWcLang) {
+          wcPrefLangs.push(explicitWcLang);
+        } else if (modelWcLangs.length) {
+          wcPrefLangs = modelWcLangs.slice();
+        } else {
+          var singleWc = resolveBilingualLang(m, o);
+          if (singleWc) wcPrefLangs.push(singleWc);
+        }
+        Object.keys(rawWcGloss).forEach(function (rawTerm) {
+          if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
+          var map = rawWcGloss[rawTerm];
+          if (!map || typeof map !== 'object' || Array.isArray(map)) return;
+          var key = String(rawTerm).replace(/\s+/g, ' ').trim().toLowerCase();
+          if (!key) return;
+          var codes = Object.keys(map).filter(function (c) {
+            return c !== '__proto__' && c !== 'constructor' && c !== 'prototype' && typeof map[c] === 'string' && map[c].trim();
+          });
+          if (!codes.length) return;
+          var matched = wcPrefLangs.length ? wcPrefLangs.filter(function (lc) { return codes.indexOf(lc) >= 0; }).slice(0, 3) : [];
+          var useCodes = matched.length ? matched : codes.slice(0, 3);
+          wcGlossByWord[key] = useCodes.map(function (c) {
+            var lc = String(c).trim().toLowerCase();
+            return { code: lc, val: map[c].trim(), rtl: isRtlLang(lc) };
+          });
+        });
+      }
+    }
+    var wcGlossRuns = function (word, szHp) {
+      if (wcIsCheck) return [];
+      var pairs = wcGlossByWord[String(word || '').replace(/\s+/g, ' ').trim().toLowerCase()];
+      if (!pairs || !pairs.length) return [];
+      var out = [];
+      pairs.forEach(function (pair, pi) {
+        if (pi > 0) out.push(rXml('  \u00b7  ', { sz: szHp, color: '555555' }));
+        out.push(rXml(pair.val, { sz: szHp, color: '333333', rtl: pair.rtl }));
+      });
+      return out;
+    };
+
     var body = [];
     var borderSpec = linesOn
       ? 'w:val="dashed" w:sz="8" w:space="0" w:color="444444"'
@@ -6762,9 +6820,14 @@
                 cellParas.push(pXml([drawingRunXml(drawXml)], { before: 20, after: showText ? 80 : 20, align: 'center' }));
               }
               if (showText) {
+                var mainHp = scaledWordHp(card.displayWord, layoutCfg.wordHp);
+                var subRuns = wcGlossRuns(card.word, Math.max(18, Math.round(mainHp * 0.42)));
                 cellParas.push(pXml([
-                  rXml(card.displayWord, { bold: true, sz: scaledWordHp(card.displayWord, layoutCfg.wordHp), color: '000000' })
-                ], { before: drawXml ? 20 : 0, after: 0, align: 'center' }));
+                  rXml(card.displayWord, { bold: true, sz: mainHp, color: '000000' })
+                ], { before: drawXml ? 20 : 0, after: subRuns.length ? 30 : 0, align: 'center' }));
+                if (subRuns.length) {
+                  cellParas.push(pXml(subRuns, { before: 0, after: 0, align: 'center' }));
+                }
               }
               cells.push(cellXml(cellParas, colWidths[c], { vAlign: 'center', padV: 110, padH: 100 }));
             }
@@ -6796,13 +6859,20 @@
           for (var lc = 0; lc < listCols; lc++) {
             var idx = lc * perCol + lr;
             var entry = cards[idx];
+            var listRuns = null;
+            if (entry) {
+              listRuns = [
+                rXml((idx + 1) + '.  ', { bold: true, sz: d.bodyHp, color: '555555' }),
+                rXml(entry.displayWord, { bold: true, sz: d.wordHp - 2, color: '000000' })
+              ];
+              var wlSub = wcGlossRuns(entry.word, d.smallHp);
+              if (wlSub.length) {
+                listRuns.push(rXml('  \u2014  ', { sz: d.smallHp, color: '555555' }));
+                listRuns = listRuns.concat(wlSub);
+              }
+            }
             lCells.push(cellXml(
-              entry
-                ? pXml([
-                    rXml((idx + 1) + '.  ', { bold: true, sz: d.bodyHp, color: '555555' }),
-                    rXml(entry.displayWord, { bold: true, sz: d.wordHp - 2, color: '000000' })
-                  ], { before: 40, after: 40 })
-                : pXml('', { before: 0, after: 0 }),
+              listRuns ? pXml(listRuns, { before: 40, after: 40 }) : pXml('', { before: 0, after: 0 }),
               lw[lc],
               { padV: 50, padH: 80 }
             ));

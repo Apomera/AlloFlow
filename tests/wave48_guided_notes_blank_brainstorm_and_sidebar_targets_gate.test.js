@@ -209,7 +209,7 @@ describe('Wave 48: Blank Guided Notes fix & teacher blank authoring', () => {
 describe('Wave 48: Zero-AI Blank Activities & Discussions (`brainstorm`)', () => {
   it('creates blank brainstorm with 0 AI calls, checks hasMinimumContent, and omits unfilled blank from student packs', async () => {
     expect(dispatcher.BLANK_START_TYPES).toContain('brainstorm');
-    expect(dispatcher.BLANK_START_TYPES.length).toBe(11);
+    expect(dispatcher.BLANK_START_TYPES.length).toBe(12);
 
     const f = makeDispatcherFixture();
     await dispatcher.handleGenerate('brainstorm', null, false, null, { seed: { kind: 'blank' }, rethrowErrors: true }, true, f.deps);
@@ -259,7 +259,7 @@ describe('Wave 48: Zero-AI Blank Activities & Discussions (`brainstorm`)', () =>
   it('wires blank brainstorm across all 3 hosts and Lesson Map Grab & Go (14 No AI / Blank tools)', async () => {
     for (const hostPath of HOST_FILES) {
       const src = readFileSync(hostPath, 'utf8');
-      expect(src, hostPath).toContain("window.__alloBlankStartTypes = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm'];");
+      expect(src, hostPath).toContain("window.__alloBlankStartTypes = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm', 'outline'];");
       expect(src, hostPath).toContain("generatedContent.type === 'brainstorm' && typeof setIsEditingBrainstorm === 'function') setIsEditingBrainstorm(true);");
     }
 
@@ -277,7 +277,7 @@ describe('Wave 48: Zero-AI Blank Activities & Discussions (`brainstorm`)', () =>
     act(() => host.querySelector('[data-lesson-map-branch="grab"]').click());
     act(() => host.querySelector('[data-lesson-map-grab-filter="no-ai"]').click());
     const noAiIds = [...host.querySelectorAll('[data-lesson-map-grab-tool]')].map(el => el.getAttribute('data-lesson-map-grab-tool'));
-    expect(noAiIds.length).toBe(14);
+    expect(noAiIds.length).toBe(15);
     expect(noAiIds).toContain('brainstorm');
 
     act(() => host.querySelector('[data-lesson-map-grab-tool="brainstorm"]').click());

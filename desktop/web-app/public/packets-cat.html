@@ -139,7 +139,7 @@
         </label>
         <label class="sc-radio">
           <input type="radio" name="cat-mode" value="adult">
-          <span><strong>Adult-led oral reading mode</strong> — The word appears on screen; you tap <em>Quick (&lt; 2.5 s)</em>, <em>Slow (2.5+ s)</em>, or <em>Missed</em>.</span>
+          <span><strong>Adult-led oral reading mode</strong> — The word appears on screen for the student to read aloud; press <em>Start timer</em> when ready and tap <em>Quick (&lt; 2.5 s)</em>, <em>Slow (2.5+ s)</em>, or <em>Missed</em>.</span>
         </label>
       </fieldset>
       <div class="field sc-lang-field">
@@ -213,6 +213,8 @@
           <button type="button" class="btn btn-small" id="cat-play">Hear word again (R)</button>
           <button type="button" class="btn btn-small" id="cat-hear-ins" hidden>Hear directions again</button>
           <button type="button" class="btn btn-small" id="cat-slow" aria-pressed="false">0.75× Slower</button>
+          <button type="button" class="btn btn-small" id="cat-timer-toggle" aria-pressed="false" hidden>Start timer (T)</button>
+          <button type="button" class="btn btn-small" id="cat-timer-reset" hidden>Restart timer</button>
           <span id="cat-timer" class="sc-timer" aria-live="off">0.0 s</span>
         </p>
       </div>
@@ -227,6 +229,10 @@
         <button type="button" class="btn btn-text btn-small" id="cat-skip-warm" hidden>Skip audio check</button>
         <button type="button" class="btn btn-text btn-small" id="cat-stop">Stop check now</button>
       </p>
+      <details class="sc-shortcuts-box" id="cat-shortcuts" hidden>
+        <summary>Keyboard shortcuts</summary>
+        <p class="hint">T: Start or stop timer · R: Hear word · 1 or Q: Quick (&lt; 2.5 s) · 2 or S: Slow (2.5+ s) · 3 or M: Missed · Z: Undo last word.</p>
+      </details>
     </section>
 
     <section id="cat-done" class="sheet" aria-labelledby="cat-done-title" hidden>

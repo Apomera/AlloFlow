@@ -92,7 +92,7 @@ afterEach(() => {
 describe('Wave 47: Zero-AI Blank Lesson Plan end-to-end', () => {
   it('creates blank lesson-plan with 0 AI calls, validates hasMinimumContent, and blocks unfilled student packs', async () => {
     expect(dispatcher.BLANK_START_TYPES).toContain('lesson-plan');
-    expect(dispatcher.BLANK_START_TYPES.length).toBe(11);
+    expect(dispatcher.BLANK_START_TYPES.length).toBe(12);
 
     const f = makeDispatcherFixture();
     await dispatcher.handleGenerate('lesson-plan', null, false, null, { seed: { kind: 'blank' }, rethrowErrors: true }, true, f.deps);
@@ -189,7 +189,7 @@ describe('Wave 47: Zero-AI Blank Lesson Plan end-to-end', () => {
   it('wires blank lesson-plan across all 3 hosts, SourceStartingPointChooser, and Lesson Map Grab & Go', async () => {
     for (const hostPath of HOST_FILES) {
       const src = readFileSync(hostPath, 'utf8');
-      expect(src, hostPath).toContain("window.__alloBlankStartTypes = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm'];");
+      expect(src, hostPath).toContain("window.__alloBlankStartTypes = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm', 'outline'];");
       expect(src, hostPath).toContain("generatedContent.type === 'lesson-plan' && typeof setIsEditingLessonPlan === 'function') setIsEditingLessonPlan(true);");
     }
 

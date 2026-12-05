@@ -796,6 +796,9 @@ const CornellNotesView = React.memo((props) => {
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
+  const handleTemplateUpdate = typeof props.handleTemplateUpdate === "function" ? props.handleTemplateUpdate : null;
+  const canAuthorTemplate = !!handleTemplateUpdate && !!props.isTeacherMode && !props.previewMode;
+  const updateTemplate = canAuthorTemplate ? handleTemplateUpdate : handleNoteUpdate;
   const t = _ntWrapT(props.t);
   const isTeacherMode = !!props.isTeacherMode;
   const data = generatedContent && generatedContent.data || {};
@@ -835,7 +838,7 @@ const CornellNotesView = React.memo((props) => {
     const next = cues.slice();
     while (next.length <= idx) next.push({ id: _genId("cue"), text: "" });
     next[idx] = { ...next[idx], text: newText };
-    handleNoteUpdate("cues", next);
+    updateTemplate("cues", next);
   };
   const handleNoteChange = (idx, newText) => {
     const next = notes.slice();
@@ -844,15 +847,15 @@ const CornellNotesView = React.memo((props) => {
     handleNoteUpdate("notes", next);
   };
   const handleAddRow = () => {
-    handleNoteUpdate("cues", cues.concat([{ id: _genId("cue"), text: "" }]));
-    handleNoteUpdate("notes", notes.concat([{ id: _genId("note"), text: "" }]));
+    updateTemplate("cues", cues.concat([{ id: _genId("cue"), text: "" }]));
+    updateTemplate("notes", notes.concat([{ id: _genId("note"), text: "" }]));
   };
   const handleRemoveRow = (idx) => {
-    handleNoteUpdate("cues", cues.filter((_, i) => i !== idx));
-    handleNoteUpdate("notes", notes.filter((_, i) => i !== idx));
+    updateTemplate("cues", cues.filter((_, i) => i !== idx));
+    updateTemplate("notes", notes.filter((_, i) => i !== idx));
   };
   const handleSummaryChange = (e) => handleNoteUpdate("summary", e.target.value);
-  const handleTitleChange = (e) => handleNoteUpdate("title", e.target.value);
+  const handleTitleChange = (e) => updateTemplate("title", e.target.value);
   return /* @__PURE__ */ React.createElement("div", { className: "max-w-5xl mx-auto px-4 py-6 space-y-4", "data-help-key": "cornell_notes_panel" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border-l-4 border-indigo-600 p-3 rounded" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-indigo-700 uppercase tracking-wider" }, _noteText(t, "note_taking.heading_cornell", "Cornell Notes")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, canStudyCues ? /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -893,6 +896,7 @@ const CornellNotesView = React.memo((props) => {
     {
       type: "text",
       value: title,
+      "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
       onChange: handleTitleChange,
       placeholder: _noteText(t, "note_taking.lesson_title_placeholder", "Today's lesson title"),
       className: "w-full text-xl font-black text-slate-800 bg-transparent border-b border-slate-300 focus:border-indigo-500 py-1",
@@ -926,6 +930,7 @@ const CornellNotesView = React.memo((props) => {
       "textarea",
       {
         value: cueText,
+        "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
         onChange: (e) => handleCueChange(idx, e.target.value),
         placeholder: idx === 0 ? _noteText(t, "note_taking.cue_placeholder", "Key term, question, cue...") : "",
         className: "w-full text-sm text-slate-700 bg-transparent resize-none focus:ring-2 focus:ring-indigo-300 rounded p-1 min-h-[60px]",
@@ -946,6 +951,7 @@ const CornellNotesView = React.memo((props) => {
       "textarea",
       {
         value: noteText,
+        readOnly: !!props.learnerReadOnly,
         onChange: (e) => handleNoteChange(idx, e.target.value),
         placeholder: guidance ? _noteText(t, "quiz.live_student.write_response", "Write your response") : idx === 0 ? _noteText(t, "note_taking.notes_placeholder", "Notes, details, examples...") : "",
         className: `w-full text-sm text-slate-700 focus:ring-2 focus:ring-indigo-300 rounded ${guidance ? "bg-slate-50 border border-slate-300 resize-y p-2 min-h-[96px]" : "bg-transparent resize-none p-1 min-h-[60px]"}`,
@@ -961,12 +967,12 @@ const CornellNotesView = React.memo((props) => {
         className: "mt-1 text-xs font-semibold text-indigo-700 hover:underline focus-visible:ring-2 focus-visible:ring-indigo-600 rounded px-1"
       },
       _noteText(t, "note_taking.cover_notes", "Cover notes again")
-    ) : null, /* @__PURE__ */ React.createElement(
+    ) : null, (!props.learnerReadOnly || canAuthorTemplate) && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         onClick: () => handleRemoveRow(idx),
-        className: "absolute right-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs px-1",
+        className: "absolute right-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs px-1",
         "aria-label": _noteText(t, "note_taking.remove_row_n", "Remove row {n}").replace("{n}", () => idx + 1),
         title: _noteText(t, "note_taking.remove_row", "Remove row")
       },
@@ -1009,6 +1015,9 @@ const LabReportView = React.memo((props) => {
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
+  const handleTemplateUpdate = typeof props.handleTemplateUpdate === "function" ? props.handleTemplateUpdate : null;
+  const canAuthorTemplate = !!handleTemplateUpdate && !!props.isTeacherMode && !props.previewMode;
+  const updateTemplate = canAuthorTemplate ? handleTemplateUpdate : handleNoteUpdate;
   const t = _ntWrapT(props.t);
   const data = generatedContent && generatedContent.data || {};
   const title = data.title || "";
@@ -1025,18 +1034,18 @@ const LabReportView = React.memo((props) => {
     const next = materials.slice();
     while (next.length <= idx) next.push({ id: _genId("mat"), text: "" });
     next[idx] = { ...next[idx], text: newText };
-    handleNoteUpdate("materials", next);
+    updateTemplate("materials", next);
   };
-  const addMaterial = () => handleNoteUpdate("materials", materials.concat([{ id: _genId("mat"), text: "" }]));
-  const removeMaterialAt = (idx) => handleNoteUpdate("materials", materials.filter((_, i) => i !== idx));
+  const addMaterial = () => updateTemplate("materials", materials.concat([{ id: _genId("mat"), text: "" }]));
+  const removeMaterialAt = (idx) => updateTemplate("materials", materials.filter((_, i) => i !== idx));
   const updateProcedureAt = (idx, newText) => {
     const next = procedure.slice();
     while (next.length <= idx) next.push({ id: _genId("step"), text: "" });
     next[idx] = { ...next[idx], text: newText };
-    handleNoteUpdate("procedure", next);
+    updateTemplate("procedure", next);
   };
-  const addProcedureStep = () => handleNoteUpdate("procedure", procedure.concat([{ id: _genId("step"), text: "" }]));
-  const removeProcedureStepAt = (idx) => handleNoteUpdate("procedure", procedure.filter((_, i) => i !== idx));
+  const addProcedureStep = () => updateTemplate("procedure", procedure.concat([{ id: _genId("step"), text: "" }]));
+  const removeProcedureStepAt = (idx) => updateTemplate("procedure", procedure.filter((_, i) => i !== idx));
   return /* @__PURE__ */ React.createElement("div", { className: "max-w-4xl mx-auto px-4 py-6 space-y-4", "data-help-key": "lab_report_panel" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border-l-4 border-sky-600 p-3 rounded" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-sky-700 uppercase tracking-wider" }, _noteText(t, "note_taking.heading_lab", "Lab Report")), /* @__PURE__ */ React.createElement(
     _NoteListenButton,
     {
@@ -1052,7 +1061,8 @@ const LabReportView = React.memo((props) => {
     {
       type: "text",
       value: title,
-      onChange: (e) => handleNoteUpdate("title", e.target.value),
+      "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
+      onChange: (e) => updateTemplate("title", e.target.value),
       placeholder: t("placeholders.experiment_title"),
       className: "w-full text-xl font-black text-slate-800 bg-transparent border-b border-slate-300 focus:border-sky-500 py-1",
       "aria-label": t("a11y.lab_report_title"),
@@ -1062,7 +1072,8 @@ const LabReportView = React.memo((props) => {
     "textarea",
     {
       value: question,
-      onChange: (e) => handleNoteUpdate("question", e.target.value),
+      "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
+      onChange: (e) => updateTemplate("question", e.target.value),
       placeholder: t("placeholders.research_question_q"),
       className: "w-full text-sm bg-white border border-slate-200 rounded p-2 focus:ring-2 focus:ring-sky-300 resize-y min-h-[60px]",
       rows: 2,
@@ -1084,20 +1095,22 @@ const LabReportView = React.memo((props) => {
     {
       type: "text",
       value: m.text || "",
+      "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
       onChange: (e) => updateMaterialAt(idx, e.target.value),
       className: "flex-1 text-sm bg-white border border-slate-200 rounded px-2 py-1 focus:ring-2 focus:ring-amber-300",
       "aria-label": _noteText(t, "note_taking.material_n", "Material {n}").replace("{n}", () => idx + 1)
     }
-  ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => removeMaterialAt(idx), className: "opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs", "aria-label": t("a11y.remove_material") }, "\u2715")))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: addMaterial, className: "mt-2 min-h-11 px-3 py-1 text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded hover:bg-amber-200" }, "+ ", _noteText(t, "note_taking.add_material", "Add material"))), /* @__PURE__ */ React.createElement(_CardSection, { title: _noteText(t, "note_taking.procedure", "Procedure"), hint: _noteText(t, "note_taking.procedure_hint", "Number each step. Another student should be able to follow your procedure and reproduce your experiment."), color: "emerald" }, /* @__PURE__ */ React.createElement("ol", { className: "space-y-1" }, procedure.length === 0 ? /* @__PURE__ */ React.createElement("li", { className: "text-xs text-slate-600 italic" }, _noteText(t, "note_taking.no_steps", "No steps added yet.")) : procedure.map((s, idx) => /* @__PURE__ */ React.createElement("li", { key: s.id || idx, className: "flex items-start gap-2 group" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 text-xs font-bold mt-1.5 w-5 flex-shrink-0" }, idx + 1, "."), /* @__PURE__ */ React.createElement(
+  ), (!props.learnerReadOnly || canAuthorTemplate) && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => removeMaterialAt(idx), className: "opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs", "aria-label": t("a11y.remove_material") }, "\u2715")))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: addMaterial, className: "mt-2 min-h-11 px-3 py-1 text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded hover:bg-amber-200" }, "+ ", _noteText(t, "note_taking.add_material", "Add material"))), /* @__PURE__ */ React.createElement(_CardSection, { title: _noteText(t, "note_taking.procedure", "Procedure"), hint: _noteText(t, "note_taking.procedure_hint", "Number each step. Another student should be able to follow your procedure and reproduce your experiment."), color: "emerald" }, /* @__PURE__ */ React.createElement("ol", { className: "space-y-1" }, procedure.length === 0 ? /* @__PURE__ */ React.createElement("li", { className: "text-xs text-slate-600 italic" }, _noteText(t, "note_taking.no_steps", "No steps added yet.")) : procedure.map((s, idx) => /* @__PURE__ */ React.createElement("li", { key: s.id || idx, className: "flex items-start gap-2 group" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 text-xs font-bold mt-1.5 w-5 flex-shrink-0" }, idx + 1, "."), /* @__PURE__ */ React.createElement(
     "textarea",
     {
       value: s.text || "",
+      "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
       onChange: (e) => updateProcedureAt(idx, e.target.value),
       className: "flex-1 text-sm bg-white border border-slate-200 rounded px-2 py-1 focus:ring-2 focus:ring-emerald-300 resize-y min-h-[40px]",
       rows: 1,
       "aria-label": _noteText(t, "note_taking.procedure_step_n", "Procedure step {n}").replace("{n}", () => idx + 1)
     }
-  ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => removeProcedureStepAt(idx), className: "opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs mt-2", "aria-label": t("a11y.remove_step") }, "\u2715")))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: addProcedureStep, className: "mt-2 min-h-11 px-3 py-1 text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 rounded hover:bg-emerald-200", "data-help-key": "lab_report_add_step_button" }, "+ ", _noteText(t, "note_taking.add_step", "Add step"))), /* @__PURE__ */ React.createElement(_CardSection, { title: _noteText(t, "note_taking.data_observations", "Data / Observations"), hint: _noteText(t, "note_taking.data_observations_hint", "Record what you see, measure, or count. Use specific numbers and units when possible."), color: "indigo" }, /* @__PURE__ */ React.createElement(
+  ), (!props.learnerReadOnly || canAuthorTemplate) && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => removeProcedureStepAt(idx), className: "opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs mt-1", "aria-label": t("a11y.remove_step") }, "\u2715")))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: addProcedureStep, className: "mt-2 min-h-11 px-3 py-1 text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 rounded hover:bg-emerald-200", "data-help-key": "lab_report_add_step_button" }, "+ ", _noteText(t, "note_taking.add_step", "Add step"))), /* @__PURE__ */ React.createElement(_CardSection, { title: _noteText(t, "note_taking.data_observations", "Data / Observations"), hint: _noteText(t, "note_taking.data_observations_hint", "Record what you see, measure, or count. Use specific numbers and units when possible."), color: "indigo" }, /* @__PURE__ */ React.createElement(
     "textarea",
     {
       value: dataObservations,
@@ -1137,6 +1150,9 @@ const ReadingResponseView = React.memo((props) => {
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
+  const handleTemplateUpdate = typeof props.handleTemplateUpdate === "function" ? props.handleTemplateUpdate : null;
+  const canAuthorTemplate = !!handleTemplateUpdate && !!props.isTeacherMode && !props.previewMode;
+  const updateTemplate = canAuthorTemplate ? handleTemplateUpdate : handleNoteUpdate;
   const t = _ntWrapT(props.t);
   const data = generatedContent && generatedContent.data || {};
   const title = data.title || "";
@@ -1171,7 +1187,8 @@ const ReadingResponseView = React.memo((props) => {
     {
       type: "text",
       value: title,
-      onChange: (e) => handleNoteUpdate("title", e.target.value),
+      "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
+      onChange: (e) => updateTemplate("title", e.target.value),
       placeholder: _noteText(t, "note_taking.reading_title_placeholder", "Title of what you read"),
       className: "w-full text-xl font-black text-slate-800 bg-transparent border-b border-slate-300 focus:border-violet-500 py-1",
       "aria-label": _noteText(t, "note_taking.reading_title", "Reading title"),
@@ -1182,7 +1199,8 @@ const ReadingResponseView = React.memo((props) => {
     {
       type: "text",
       value: author,
-      onChange: (e) => handleNoteUpdate("author", e.target.value),
+      "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
+      onChange: (e) => updateTemplate("author", e.target.value),
       placeholder: _noteText(t, "note_taking.author", "Author"),
       className: "flex-1 text-sm text-slate-600 bg-transparent border-b border-slate-200 focus:border-violet-300 py-1",
       "aria-label": _noteText(t, "note_taking.author", "Author")
@@ -1257,6 +1275,9 @@ const DoubleEntryView = React.memo((props) => {
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
+  const handleTemplateUpdate = typeof props.handleTemplateUpdate === "function" ? props.handleTemplateUpdate : null;
+  const canAuthorTemplate = !!handleTemplateUpdate && !!props.isTeacherMode && !props.previewMode;
+  const updateTemplate = canAuthorTemplate ? handleTemplateUpdate : handleNoteUpdate;
   const t = _ntWrapT(props.t);
   const data = generatedContent && generatedContent.data || {};
   const title = data.title || "";
@@ -1270,10 +1291,10 @@ const DoubleEntryView = React.memo((props) => {
     const next = entries.slice();
     while (next.length <= idx) next.push({ id: _genId("de"), quote: "", response: "" });
     next[idx] = { ...next[idx], [field]: value };
-    handleNoteUpdate("entries", next);
+    (field === "quote" ? updateTemplate : handleNoteUpdate)("entries", next);
   };
-  const addRow = () => handleNoteUpdate("entries", entries.concat([{ id: _genId("de"), quote: "", response: "" }]));
-  const removeRow = (idx) => handleNoteUpdate("entries", entries.filter((_, i) => i !== idx));
+  const addRow = () => updateTemplate("entries", entries.concat([{ id: _genId("de"), quote: "", response: "" }]));
+  const removeRow = (idx) => updateTemplate("entries", entries.filter((_, i) => i !== idx));
   return /* @__PURE__ */ React.createElement("div", { className: "max-w-5xl mx-auto px-4 py-6 space-y-4", "data-help-key": "double_entry_panel" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border-l-4 border-rose-600 p-3 rounded" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-rose-700 uppercase tracking-wider" }, _noteText(t, "note_taking.heading_double_entry", "Double-Entry Journal")), /* @__PURE__ */ React.createElement(
     _NoteListenButton,
     {
@@ -1289,18 +1310,20 @@ const DoubleEntryView = React.memo((props) => {
     {
       type: "text",
       value: title,
-      onChange: (e) => handleNoteUpdate("title", e.target.value),
+      "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
+      onChange: (e) => updateTemplate("title", e.target.value),
       placeholder: _noteText(t, "note_taking.reading_title_placeholder", "Title of what you read"),
       className: "w-full text-xl font-black text-slate-800 bg-transparent border-b border-slate-300 focus:border-rose-500 py-1",
       "aria-label": _noteText(t, "note_taking.reading_title", "Reading title"),
       "data-help-key": "double_entry_title_field"
     }
-  ), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-2 mt-2" }, /* @__PURE__ */ React.createElement("input", { type: "text", value: author, onChange: (e) => handleNoteUpdate("author", e.target.value), placeholder: _noteText(t, "note_taking.author", "Author"), className: "flex-1 text-sm text-slate-600 bg-transparent border-b border-slate-200 focus:border-rose-300 py-1", "aria-label": _noteText(t, "note_taking.author", "Author") }), /* @__PURE__ */ React.createElement("input", { type: "text", value: pageRange, onChange: (e) => handleNoteUpdate("pageRange", e.target.value), placeholder: _noteText(t, "note_taking.pages", "Pages or chapter"), className: "sm:w-40 text-sm text-slate-600 bg-transparent border-b border-slate-200 focus:border-rose-300 py-1", "aria-label": _noteText(t, "note_taking.pages", "Pages or chapter") })), _formatNoteDate(lessonRef.generatedAt) ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, _noteText(t, "note_taking.started_on", "Started: {date}").replace("{date}", () => _formatNoteDate(lessonRef.generatedAt))) : null), /* @__PURE__ */ React.createElement("div", { className: "border-2 border-slate-300 rounded-xl overflow-hidden bg-white", "data-help-key": "double_entry_grid" }, /* @__PURE__ */ React.createElement("div", { className: "hidden sm:grid grid-cols-2 bg-slate-100 border-b border-slate-300" }, /* @__PURE__ */ React.createElement("div", { className: "px-4 py-2 font-black text-xs uppercase tracking-wider text-slate-700 border-r border-slate-300" }, _noteText(t, "note_taking.quote_column", "Quote / Passage from the text")), /* @__PURE__ */ React.createElement("div", { className: "px-4 py-2 font-black text-xs uppercase tracking-wider text-slate-700" }, _noteText(t, "note_taking.response_column", "My response / thinking"))), Array.from({ length: rowCount }).map((_, idx) => {
+  ), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-2 mt-2" }, /* @__PURE__ */ React.createElement("input", { type: "text", value: author, "data-teacher-template-input": canAuthorTemplate ? "true" : void 0, onChange: (e) => updateTemplate("author", e.target.value), placeholder: _noteText(t, "note_taking.author", "Author"), className: "flex-1 text-sm text-slate-600 bg-transparent border-b border-slate-200 focus:border-rose-300 py-1", "aria-label": _noteText(t, "note_taking.author", "Author") }), /* @__PURE__ */ React.createElement("input", { type: "text", value: pageRange, "data-teacher-template-input": canAuthorTemplate ? "true" : void 0, onChange: (e) => updateTemplate("pageRange", e.target.value), placeholder: _noteText(t, "note_taking.pages", "Pages or chapter"), className: "sm:w-40 text-sm text-slate-600 bg-transparent border-b border-slate-200 focus:border-rose-300 py-1", "aria-label": _noteText(t, "note_taking.pages", "Pages or chapter") })), _formatNoteDate(lessonRef.generatedAt) ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, _noteText(t, "note_taking.started_on", "Started: {date}").replace("{date}", () => _formatNoteDate(lessonRef.generatedAt))) : null), /* @__PURE__ */ React.createElement("div", { className: "border-2 border-slate-300 rounded-xl overflow-hidden bg-white", "data-help-key": "double_entry_grid" }, /* @__PURE__ */ React.createElement("div", { className: "hidden sm:grid grid-cols-2 bg-slate-100 border-b border-slate-300" }, /* @__PURE__ */ React.createElement("div", { className: "px-4 py-2 font-black text-xs uppercase tracking-wider text-slate-700 border-r border-slate-300" }, _noteText(t, "note_taking.quote_column", "Quote / Passage from the text")), /* @__PURE__ */ React.createElement("div", { className: "px-4 py-2 font-black text-xs uppercase tracking-wider text-slate-700" }, _noteText(t, "note_taking.response_column", "My response / thinking"))), Array.from({ length: rowCount }).map((_, idx) => {
     const en = entries[idx] || { quote: "", response: "" };
-    return /* @__PURE__ */ React.createElement("div", { key: en && en.id || idx, className: "grid grid-cols-1 sm:grid-cols-2 border-b border-slate-200 last:border-b-0 group" }, /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2 border-b sm:border-b-0 sm:border-r border-slate-200" }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { key: idx, className: "grid grid-cols-1 sm:grid-cols-2 border-b border-slate-200 last:border-b-0 group" }, /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2 border-b sm:border-b-0 sm:border-r border-slate-200" }, /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: en.quote || "",
+        "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
         onChange: (e) => updateEntry(idx, "quote", e.target.value),
         placeholder: idx === 0 ? _noteText(t, "note_taking.quote_placeholder", '"Copy a line or passage that struck you..." (p. ___)') : "",
         className: "w-full text-sm italic text-slate-700 bg-transparent resize-none focus:ring-2 focus:ring-rose-300 rounded p-1 min-h-[70px]",
@@ -1311,19 +1334,20 @@ const DoubleEntryView = React.memo((props) => {
       "textarea",
       {
         value: en.response || "",
+        readOnly: !!props.learnerReadOnly,
         onChange: (e) => updateEntry(idx, "response", e.target.value),
         placeholder: idx === 0 ? _noteText(t, "note_taking.response_placeholder", "React, question, interpret. Why did this strike you? What does it make you think?") : "",
         className: "w-full text-sm text-slate-700 bg-transparent resize-none focus:ring-2 focus:ring-rose-300 rounded p-1 min-h-[70px]",
         rows: 3,
         "aria-label": _noteText(t, "note_taking.response_n", "Response {n}").replace("{n}", () => idx + 1)
       }
-    ), !props.learnerReadOnly && /* @__PURE__ */ React.createElement(
+    ), (!props.learnerReadOnly || canAuthorTemplate) && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         onClick: () => removeRow(idx),
         style: { minWidth: "44px", minHeight: "44px" },
-        className: "absolute right-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs px-1",
+        className: "absolute right-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs px-1",
         "aria-label": _noteText(t, "note_taking.remove_row_n", "Remove row {n}").replace("{n}", () => idx + 1),
         title: _noteText(t, "note_taking.remove_row", "Remove row")
       },
@@ -1518,6 +1542,9 @@ const QAndAView = React.memo((props) => {
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
+  const handleTemplateUpdate = typeof props.handleTemplateUpdate === "function" ? props.handleTemplateUpdate : null;
+  const canAuthorTemplate = !!handleTemplateUpdate && !!props.isTeacherMode && !props.previewMode;
+  const updateTemplate = canAuthorTemplate ? handleTemplateUpdate : handleNoteUpdate;
   const t = _ntWrapT(props.t);
   const data = generatedContent && generatedContent.data || {};
   const title = data.title || "";
@@ -1540,10 +1567,10 @@ const QAndAView = React.memo((props) => {
     const next = pairs.slice();
     while (next.length <= idx) next.push({ id: _genId("qa"), question: "", answer: "" });
     next[idx] = { ...next[idx], [field]: value };
-    handleNoteUpdate("pairs", next);
+    updateTemplate("pairs", next);
   };
-  const addPair = () => handleNoteUpdate("pairs", pairs.concat([{ id: _genId("qa"), question: "", answer: "" }]));
-  const removePair = (idx) => handleNoteUpdate("pairs", pairs.filter((_, i) => i !== idx));
+  const addPair = () => updateTemplate("pairs", pairs.concat([{ id: _genId("qa"), question: "", answer: "" }]));
+  const removePair = (idx) => updateTemplate("pairs", pairs.filter((_, i) => i !== idx));
   const toggleShown = (key) => setShown((s) => ({ ...s, [key]: !s[key] }));
   const markQaPair = (key, status) => setQaMarks((prev) => ({ ...prev, [key]: prev[key] === status ? "" : status }));
   const hasStudyable = pairs.some((p) => p && (p.question || "").trim() && (p.answer || "").trim());
@@ -1584,7 +1611,8 @@ const QAndAView = React.memo((props) => {
     {
       type: "text",
       value: title,
-      onChange: (e) => handleNoteUpdate("title", e.target.value),
+      "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
+      onChange: (e) => updateTemplate("title", e.target.value),
       placeholder: _noteText(t, "note_taking.study_set_title", "Study set title"),
       className: "w-full text-xl font-black text-slate-800 bg-transparent border-b border-slate-300 focus:border-cyan-500 py-1",
       "aria-label": _noteText(t, "note_taking.study_set_title", "Study set title"),
@@ -1627,10 +1655,11 @@ const QAndAView = React.memo((props) => {
     return /* @__PURE__ */ React.createElement("div", { key, className: `bg-white border rounded-lg p-4 ${mark === "got-it" ? "border-emerald-400" : mark === "review" ? "border-amber-400" : "border-slate-200"}` }, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-800 mb-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-cyan-700 mr-1" }, _noteText(t, "note_taking.q_n", "Q{n}").replace("{n}", () => idx + 1), "."), bt(p.question)), shown[key] ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 bg-cyan-50 border-l-4 border-cyan-400 rounded-r p-2" }, (p.answer || "").trim() ? bt(p.answer) : /* @__PURE__ */ React.createElement("span", { className: "italic text-slate-600" }, _noteText(t, "note_taking.no_answer_yet", "No answer written yet."))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-qanda-mark-got-it": idx, "aria-pressed": mark === "got-it", onClick: () => markQaPair(key, "got-it"), className: `min-h-11 px-2.5 py-1 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${mark === "got-it" ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50"}` }, "\u2713 ", _noteText(t, "note_taking.mark_got_it", "Got it")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-qanda-mark-review": idx, "aria-pressed": mark === "review", onClick: () => markQaPair(key, "review"), className: `min-h-11 px-2.5 py-1 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-600 ${mark === "review" ? "bg-amber-700 text-white border-amber-700" : "bg-white text-amber-900 border-amber-300 hover:bg-amber-50"}` }, "\u21BA ", _noteText(t, "note_taking.mark_review", "Review again"))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => toggleShown(key), className: "min-h-11 px-2 text-xs text-slate-600 hover:text-slate-700 underline" }, _noteText(t, "note_taking.hide_answer", "Hide answer")))) : /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => toggleShown(key), className: "min-h-11 text-xs font-bold text-cyan-700 bg-cyan-50 border border-cyan-300 rounded-full px-3 py-1 hover:bg-cyan-100" }, _noteText(t, "note_taking.show_answer", "Show answer")));
   })) : /* @__PURE__ */ React.createElement(React.Fragment, null, Array.from({ length: rowCount }).map((_, idx) => {
     const p = pairs[idx] || { question: "", answer: "" };
-    return /* @__PURE__ */ React.createElement("div", { key: p && p.id || idx, className: "bg-white border border-slate-200 rounded-lg p-3 group" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-cyan-700 text-xs font-black mt-2 w-8 flex-shrink-0" }, _noteText(t, "note_taking.q_n", "Q{n}").replace("{n}", () => idx + 1)), /* @__PURE__ */ React.createElement("div", { className: "flex-1 space-y-2" }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { key: idx, className: "bg-white border border-slate-200 rounded-lg p-3 group" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-cyan-700 text-xs font-black mt-2 w-8 flex-shrink-0" }, _noteText(t, "note_taking.q_n", "Q{n}").replace("{n}", () => idx + 1)), /* @__PURE__ */ React.createElement("div", { className: "flex-1 space-y-2" }, /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: p.question || "",
+        "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
         onChange: (e) => updatePair(idx, "question", e.target.value),
         placeholder: idx === 0 ? _noteText(t, "note_taking.question_placeholder_first", 'Write a study question (try a "why" or "how", not just "what")...') : _noteText(t, "note_taking.question_placeholder", "Question..."),
         className: "w-full text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded p-2 focus:ring-2 focus:ring-cyan-300 resize-y min-h-[48px]",
@@ -1641,13 +1670,14 @@ const QAndAView = React.memo((props) => {
       "textarea",
       {
         value: p.answer || "",
+        "data-teacher-template-input": canAuthorTemplate ? "true" : void 0,
         onChange: (e) => updatePair(idx, "answer", e.target.value),
         placeholder: _noteText(t, "note_taking.answer_placeholder", "Answer \u2014 explain, don't just name."),
         className: "w-full text-sm text-slate-700 bg-white border border-slate-200 rounded p-2 focus:ring-2 focus:ring-cyan-300 resize-y min-h-[48px]",
         rows: 2,
         "aria-label": _noteText(t, "note_taking.answer_n", "Answer {n}").replace("{n}", () => idx + 1)
       }
-    )), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => removePair(idx), className: "opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs mt-2", "aria-label": _noteText(t, "note_taking.remove_pair_n", "Remove pair {n}").replace("{n}", () => idx + 1), title: _noteText(t, "note_taking.remove", "Remove") }, "\u2715")));
+    )), (!props.learnerReadOnly || canAuthorTemplate) && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => removePair(idx), className: "opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs mt-1", "aria-label": _noteText(t, "note_taking.remove_pair_n", "Remove pair {n}").replace("{n}", () => idx + 1), title: _noteText(t, "note_taking.remove", "Remove") }, "\u2715")));
   }), /* @__PURE__ */ React.createElement("div", { className: "flex justify-center" }, /* @__PURE__ */ React.createElement(
     "button",
     {

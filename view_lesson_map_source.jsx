@@ -1501,7 +1501,8 @@ function _lmGrabTools(roleKey, tx) {
         { label: '🔍 Frayer: Adaptation', text: 'Understanding biological adaptation: definition, traits, examples, and non-examples' },
         { label: '⚡ Cause & Effect: Erosion', text: 'Causes of wind and water erosion and their effects on landforms and coastlines' }
       ],
-      hint: tr('lesson_map.grab_outline_hint', 'Choose Venn, Frayer, KWL, Flow Chart, or Concept Map in Options below.')
+      hint: tr('lesson_map.grab_outline_hint', 'Choose Venn, Frayer, KWL, Flow Chart, or Concept Map in Options — or open blank with no AI.'),
+      blankCapable: true
     },
     {
       id: 'persona',

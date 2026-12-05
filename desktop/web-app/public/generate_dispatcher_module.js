@@ -3215,7 +3215,8 @@ const hasMinimumContent = (type, data) => {
         case 'quiz': return some(['questions'], ['question', 'text', 'prompt']) || some(['reflections'], ['question', 'text', 'prompt']);
         case 'glossary': return some(['terms', 'glossary', 'items'], ['term', 'word']);
         case 'anchor-chart': return some(['sections'], ['label', 'title']) && _minContentList(data, ['sections']).some(section => section && Array.isArray(section.bullets) && section.bullets.some(bullet => _minContentText(bullet)));
-        case 'outline': return _minContentList(data, ['branches']).length > 0;
+        case 'outline': return !!_minContentText(data && data.main)
+            || _minContentList(data, ['branches']).some(b => b && typeof b === 'object' && (!!_minContentText(b.title) || (Array.isArray(b.items) && b.items.some(it => !!_minContentText(it)))));
         case 'timeline': return some(['items', 'events'], ['event', 'title', 'label', 'text', 'description', 'date']);
         case 'concept-sort': return some(['items'], ['text', 'label', 'term', 'content']);
         case 'faq': return some(['faqs', 'items', 'questions'], ['question', 'q']);
@@ -3457,7 +3458,7 @@ const GLOSSARY_IN_TEXT_RULES = 'Choose ONLY words that actually appear in the so
 // Tools whose prompts can start from a topic instead of source material (seed start).
 const SEED_START_TYPES = ['anchor-chart', 'concept-sort', 'persona', 'timeline', 'quiz', 'faq', 'sentence-frames', 'lesson-plan', 'adventure', 'outline', 'memory-aid', 'image', 'brainstorm', 'applied-challenge', 'note-taking'];
 // Tools whose editors can fill an empty resource by hand (Start blank, no AI call).
-const BLANK_START_TYPES = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm'];
+const BLANK_START_TYPES = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm', 'outline'];
 const blankResourceContent = (type, options = {}) => {
     if (type === 'quiz') return { questions: [], reflections: [] };
     if (type === 'glossary') return [];
@@ -3511,6 +3512,24 @@ const blankResourceContent = (type, options = {}) => {
         };
     }
     if (type === 'brainstorm') return [];
+    if (type === 'outline') {
+        const rawType = (options && typeof options.outlineType === 'string' && options.outlineType.trim()) || '';
+        const structureType = !rawType || /^auto/i.test(rawType) ? 'Structured Outline' : rawType;
+        const starterCounts = {
+            'Venn Diagram': 3,
+            'T-Chart': 2,
+            'Frayer Model': 4,
+            'KWL Chart': 3,
+            'See-Think-Wonder': 3,
+            'Claim-Evidence-Reasoning': 3,
+            'Cause and Effect': 2,
+            'Problem Solution': 2,
+            'Story Map': 5,
+        };
+        const count = starterCounts[structureType] || 0;
+        const branches = Array.from({ length: count }, () => ({ title: '', items: [''] }));
+        return { main: '', structureType, branches };
+    }
     return null;
 };
 function _wordListError(message, response) {
@@ -5213,7 +5232,9 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
             ? { templateType: (configOverride && configOverride.templateType) || deps.noteTakingTemplateType || 'cornell-notes' }
             : type === 'sentence-frames'
                 ? { frameType: (configOverride && configOverride.frameType) || frameType || 'Sentence Starters' }
-                : undefined;
+                : type === 'outline'
+                    ? { outlineType: (configOverride && configOverride.outlineType) || outlineType || 'Structured Outline' }
+                    : undefined;
         content = blankResourceContent(type, blankOpts);
       } else
       if (type === 'glossary') {

@@ -479,6 +479,16 @@
     drawLitTimerDisplay();
     drawLitLiveSummary(true);
   }
+  function restartLitTimerOnly() {
+    stopLitTimer();
+    clearLitTimerAlert();
+    clearLitHesitation();
+    litLive.elapsedSec = 0;
+    litLive.running = true;
+    litLive.timerId = window.setInterval(onLitClockStep, 1000);
+    drawLitTimerDisplay();
+    drawLitLiveSummary(true);
+  }
   function stopAndMarkLitLast() {
     stopLitTimer();
     clearLitHesitation();
@@ -815,7 +825,7 @@
     }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (isEditableTarget(ev.target)) return;
-    if (lower === 'p' || ((key === ' ' || key === 'Spacebar') && !isInteractiveTarget(ev.target))) {
+    if (lower === 'p' || lower === 't' || ((key === ' ' || key === 'Spacebar') && !isInteractiveTarget(ev.target))) {
       ev.preventDefault();
       if (litLive.running) pauseLitTimer();
       else startLitTimer();
@@ -845,7 +855,7 @@
     var details = el('details', 'why');
     details.id = 'lit-cbm-shortcuts';
     details.appendChild(el('summary', '', 'Keyboard shortcuts for live scoring'));
-    details.appendChild(el('p', 'hint', 'P (or Space outside buttons): start or pause timer \u00b7 L: toggle Set Last Item \u00b7 1 to 6: pick tap mode \u00b7 Ctrl or Cmd + Z: undo last tap \u00b7 Right-click any item: mark last item.'));
+    details.appendChild(el('p', 'hint', 'T or P (or Space outside buttons): start or pause timer \u00b7 L: toggle Set Last Item \u00b7 1 to 6: pick tap mode \u00b7 Ctrl or Cmd + Z: undo last tap \u00b7 Right-click any item: mark last item.'));
     modeBar.parentNode.insertBefore(details, modeBar.nextSibling);
   }
   function seedLitUdlDefaults() {
@@ -987,6 +997,7 @@
     if ($('lit-cbm-download-docx')) $('lit-cbm-download-docx').addEventListener('click', downloadLitExaminerDocx);
     if ($('lit-cbm-timer-start')) $('lit-cbm-timer-start').addEventListener('click', startLitTimer);
     if ($('lit-cbm-timer-pause')) $('lit-cbm-timer-pause').addEventListener('click', pauseLitTimer);
+    if ($('lit-cbm-timer-restart')) $('lit-cbm-timer-restart').addEventListener('click', restartLitTimerOnly);
     if ($('lit-cbm-timer-reset')) $('lit-cbm-timer-reset').addEventListener('click', function () { resetLitLiveCompanion(true); });
     if ($('lit-cbm-timer-stop-mark')) $('lit-cbm-timer-stop-mark').addEventListener('click', stopAndMarkLitLast);
     if ($('lit-cbm-undo')) $('lit-cbm-undo').addEventListener('click', undoLitTap);
