@@ -51,8 +51,8 @@ describe('desktop web shell boundary', () => {
       )].map((m) => m[1]);
 
       for (const url of assignments) {
-        // First-party only: the project's own Cloudflare Worker.
-        expect(url).toMatch(/^https:\/\/[a-z0-9-]+\.aaron-pomeranz\.workers\.dev\//);
+        // First-party only: the project's own Cloudflare Worker (alloflow.dev custom domain or legacy workers.dev).
+        expect(url).toMatch(/^https:\/\/[a-z0-9-]+\.(?:alloflow\.dev|aaron-pomeranz\.workers\.dev)\//);
       }
     }
   });
